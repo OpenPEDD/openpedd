@@ -117,7 +117,11 @@ const report = {
   census: Object.fromEntries(Object.entries(census).map(([k, m]) => [k, top(m)])),
 };
 
-if (args.includes('--json')) { console.log(JSON.stringify(report, null, 2)); process.exit(0); }
+// No process.exit after writing: piped stdout is flushed only when the process ends on its own.
+if (args.includes('--json')) console.log(JSON.stringify(report, null, 2));
+else printMarkdown();
+
+function printMarkdown() {
 
 const LABEL = {
   rawColor: 'Raw colors outside token files', arbitrary: 'Arbitrary values (`x-[…]`)', inlineStyle: 'Inline styles',
@@ -141,4 +145,5 @@ console.log('\n## Distinct values in use\n');
 for (const [k, list] of Object.entries(report.census)) {
   if (!list.length) continue;
   console.log(`- **${k}** (${list.length} distinct): ${list.slice(0, 16).map((e) => `\`${e.value}\` ×${e.count}`).join(', ')}${list.length > 16 ? ', …' : ''}`);
+}
 }

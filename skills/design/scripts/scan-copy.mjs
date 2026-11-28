@@ -91,7 +91,11 @@ for (const m of messages) {
 const minority = caps.title.length && caps.sentence.length ? (caps.title.length <= caps.sentence.length ? { style: 'Title Case', items: caps.title, other: caps.sentence.length } : { style: 'Sentence case', items: caps.sentence, other: caps.title.length }) : null;
 const report = { files, messages: messages.length, hits, capitalization: { title: caps.title.length, sentence: caps.sentence.length, minority }, ellipsis: { threeDots: dots, character: ellipsis } };
 
-if (args.includes('--json')) { console.log(JSON.stringify(report, null, 2)); process.exit(0); }
+// No process.exit after writing: piped stdout is flushed only when the process ends on its own.
+if (args.includes('--json')) console.log(JSON.stringify(report, null, 2));
+else printMarkdown();
+
+function printMarkdown() {
 const LABEL = {
   generic: 'Actions and links that say nothing alone ("OK", "Submit", "Click here")', vagueError: 'Errors that say only that something failed',
   noNextStep: 'Errors with no next step for the person', jargon: 'System words a person does not use', blame: 'Copy that blames the person',
@@ -110,3 +114,4 @@ for (const [k, v] of Object.entries(hits)) {
   if (v.length > 30) console.log(`- … ${v.length - 30} more (use --json)`);
 }
 if (minority) { console.log(`\n## Labels in ${minority.style}, the minority\n`); for (const h of minority.items.slice(0, 30)) console.log(`- \`${h.key}\`: "${h.text}"`); }
+}
