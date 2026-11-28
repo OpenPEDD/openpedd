@@ -62,7 +62,10 @@ const NEXT_STEP = /\b(try|check|enter|use|choose|select|contact|make sure|add|re
 const VAGUE = /^(an? )?(unknown |unexpected )?(error|something went wrong|invalid( input| value| data)?|oops|this field is required|required)( occurred| has occurred| happened)?[.!]*$/i;
 const JARGON = /\b(illegal|fatal|exception|null|undefined|NaN|stack|payload|request failed|status code|error code|HTTP|500|404|403|401|abort(ed)?|execute|invalid)\b/i;
 const BLAME = /\b(you (failed|forgot|didn't|did not|must|entered an? (invalid|wrong))|your (mistake|fault))\b/i;
-const titleCase = (t) => { const w = words(t).filter((x) => /^[A-Za-z]/.test(x)); return w.length >= 2 && w.filter((x) => x.length > 3).every((x) => /^[A-Z]/.test(x)); };
+// Only words of 4+ letters decide: Title Case needs two of them, all capitalized ("Download Resume");
+// "Jump to the end" and "See the CV" have one or none, so they count as neither.
+const significant = (t) => words(t).filter((x) => /^[A-Za-z]/.test(x) && x.length > 3);
+const titleCase = (t) => { const w = significant(t); return w.length >= 2 && w.every((x) => /^[A-Z]/.test(x)); };
 const sentenceCase = (t) => { const w = words(t).filter((x) => /^[A-Za-z]/.test(x)); return w.length >= 2 && /^[A-Z]/.test(w[0]) && w.slice(1).filter((x) => x.length > 3).some((x) => /^[a-z]/.test(x)); };
 
 const hits = { generic: [], vagueError: [], noNextStep: [], jargon: [], blame: [], plural: [], concatenation: [], oldName: [], exclamation: [] };

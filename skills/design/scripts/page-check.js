@@ -1,5 +1,5 @@
 // Measures the rendered page in the browser, at the current width and in the current state: page
-// overflow, clipped text, targets under 24 px, controls with no accessible name, fields with no label,
+// overflow, clipped text, targets under 24 px that do not pass by spacing, controls with no accessible name, fields with no label,
 // text contrast, heading order, images with no alt, the distinct font sizes and colors in use, and
 // every layout shift since the page loaded, with what moved (a skeleton that does not match its
 // screen shows here when the data arrives).
@@ -85,13 +85,26 @@
     out.clipped.push({ el: sel(el), text: text(el), ellipsis: s.textOverflow === 'ellipsis', fullTextReachable: Boolean(full) });
   }
 
-  // 3. Targets under 24 × 24 px, except links inside a sentence (WCAG 2.5.8).
+  // 3. Targets under 24 × 24 px, except links inside a sentence and targets that pass by spacing:
+  // a 24 px circle on the target's center reaches no other target, nor another small target's circle (WCAG 2.5.8).
   const interactive = all.filter((el) => el.matches('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=menuitem], [tabindex]:not([tabindex="-1"])'));
-  for (const el of interactive) {
-    const r = el.getBoundingClientRect();
-    if (r.width >= 24 && r.height >= 24) continue;
+  const targets = interactive.map((el) => ({ el, r: el.getBoundingClientRect() })).filter((t) => t.r.width > 0 && t.r.height > 0);
+  const isSmall = (r) => r.width < 24 || r.height < 24;
+  const center = (r) => [r.left + r.width / 2, r.top + r.height / 2];
+  const toRect = ([x, y], r) => Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+  const spaced = (t) => {
+    const c = center(t.r);
+    return targets.every((o) => o === t || o.el.contains(t.el) || t.el.contains(o.el) ||
+      (toRect(c, o.r) >= 12 && (!isSmall(o.r) || Math.hypot(c[0] - center(o.r)[0], c[1] - center(o.r)[1]) >= 24)));
+  };
+  out.smallTargetsSpaced = 0;
+  for (const t of targets) {
+    const { el, r } = t;
+    if (!isSmall(r)) continue;
     const inline = el.tagName === 'A' && el.parentElement && /^(P|LI|SPAN|TD|DD|LABEL)$/.test(el.parentElement.tagName) && text(el.parentElement).length > text(el).length + 10;
-    if (!inline) out.smallTargets.push({ el: sel(el), size: `${Math.round(r.width)}×${Math.round(r.height)}`, name: text(el) || el.getAttribute('aria-label') || '' });
+    if (inline) continue;
+    if (spaced(t)) { out.smallTargetsSpaced++; continue; }
+    out.smallTargets.push({ el: sel(el), size: `${Math.round(r.width)}×${Math.round(r.height)}`, name: text(el) || el.getAttribute('aria-label') || '' });
   }
 
   // 4. Controls with no accessible name, fields with no label (WCAG 4.1.2, 1.3.1).
@@ -172,16 +185,20 @@
     const moved = new Map();
     for (const e of counted) for (const s of e.sources || []) {
       if (!s.node || s.node.nodeType !== 1) continue;
-      const k = sel(s.node), m = moved.get(k) ?? { el: k, times: 0, maxDy: 0 };
-      m.times++; m.maxDy = Math.max(m.maxDy, Math.round(Math.abs(s.currentRect.y - s.previousRect.y)));
+      const k = sel(s.node), m = moved.get(k) ?? { el: k, times: 0, maxDy: 0, maxDx: 0, resized: false };
+      m.times++;
+      m.maxDy = Math.max(m.maxDy, Math.round(Math.abs(s.currentRect.y - s.previousRect.y)));
+      m.maxDx = Math.max(m.maxDx, Math.round(Math.abs(s.currentRect.x - s.previousRect.x)));
+      m.resized ||= Math.round(s.currentRect.width) !== Math.round(s.previousRect.width) || Math.round(s.currentRect.height) !== Math.round(s.previousRect.height);
       moved.set(k, m);
     }
+    // A source that neither moved nor changed size is not what moved: it is left out.
     out.layoutShift = { total: Math.round(counted.reduce((t, e) => t + e.value, 0) * 1000) / 1000, shifts: counted.length,
-      moved: [...moved.values()].sort((a, b) => b.maxDy - a.maxDy).slice(0, MAX) };
+      moved: [...moved.values()].filter((m) => m.maxDy || m.maxDx || m.resized).sort((a, b) => b.maxDy - a.maxDy || b.maxDx - a.maxDx).slice(0, MAX) };
   }
 
   out.summary = { layoutShift: out.layoutShift.total ?? 'unverified', pageScrollsSideways: wider, clipped: out.clipped.length, clippedUnreachable: out.clipped.filter((c) => !c.fullTextReachable).length,
-    smallTargets: out.smallTargets.length, unnamed: out.unnamed.length, unlabelled: out.unlabelled.length, contrastPairsFailing: out.contrast.length,
+    smallTargets: out.smallTargets.length, smallTargetsSpaced: out.smallTargetsSpaced, unnamed: out.unnamed.length, unlabelled: out.unlabelled.length, contrastPairsFailing: out.contrast.length,
     contrastUnverified: out.contrastUnverified.length, headingProblems: out.headings.length, imagesNoAlt: out.imagesNoAlt.length, distinctFontSizes: fs.size };
   return JSON.stringify(out, null, 2);
 })();

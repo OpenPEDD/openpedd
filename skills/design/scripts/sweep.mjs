@@ -10,11 +10,15 @@
 //
 //   node sweep.mjs <plan.json> [--only <screen>,<screen>] [--widths 375,1280] [--themes light]
 //                  [--base-url <url>] [--out <dir>] [--no-shots] [--shots-only] [--baseline <dir>]
+//                  [--chromium <path to a Chrome or Chromium>]
 //
 // It reaches each state through the development menu's URL contract (design PRD, step 7):
 //   ?pedd-state=<state>&pedd-role=<role>&pedd-theme=<light|dark>&pedd-delay=<ms>&pedd-fail-writes=1
 // and the page confirms it by setting <html data-pedd-state="<state>">. A state the page does not
-// confirm is measured anyway and reported as not confirmed: it may be showing another state.
+// confirm is measured anyway and reported as not confirmed: it may be showing another state. A product
+// without the contract sets "contract": false in the plan: each screen is measured as it loads, and the
+// checklist says the states were not confirmable instead of not confirmed.
+// Measure a production build: a development server adds its own overlay and console errors.
 //
 // A screen of the plan:
 //   { "name": "Invoices list", "route": "/invoices", "states": ["loading", "empty", "populated", "error"],
@@ -33,7 +37,7 @@ import { fileURLToPath } from 'node:url';
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
 const flag = (name) => args.includes(`--${name}`);
-const VALUED = new Set(['--only', '--widths', '--themes', '--out', '--base-url', '--baseline']);
+const VALUED = new Set(['--only', '--widths', '--themes', '--out', '--base-url', '--baseline', '--chromium']);
 const planPath = args.find((a, i) => !a.startsWith('--') && !VALUED.has(args[i - 1]));
 if (!planPath) { console.error('usage: node sweep.mjs <plan.json> [--only a,b] [--widths 375,1280] [--themes light] [--base-url <url>] [--out <dir>] [--no-shots] [--shots-only] [--baseline <dir>]'); process.exit(2); }
 
@@ -45,6 +49,8 @@ const BASE_URL = opt('base-url') ?? plan.baseUrl;
 const OUT = resolve(opt('out') ?? plan.out ?? 'design-sweep');
 const BASELINE = opt('baseline') ? resolve(opt('baseline')) : null;
 const DELAY = plan.delay ?? 1500;
+const CONTRACT = plan.contract !== false;
+const CHROMIUM = opt('chromium') ?? process.env.PEDD_CHROMIUM;
 const SHOTS_ONLY = flag('shots-only');
 const SHOTS = !flag('no-shots') || SHOTS_ONLY;
 const only = list(opt('only')).map((s) => s.toLowerCase());
@@ -52,9 +58,9 @@ const screens = (plan.screens ?? []).filter((s) => !only.length || only.some((o)
 const PAGE_CHECK = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'page-check.js'), 'utf8');
 const NARROW = Math.min(...WIDTHS), WIDE = Math.max(...WIDTHS);
 
-// Playwright and axe come from the project, never from here.
-const req = createRequire(join(process.cwd(), 'noop.js'));
-const load = (names) => { for (const n of names) { try { return req(n); } catch {} } return null; };
+// Playwright and axe come from the project first; a copy installed next to this script also works.
+const requires = [createRequire(join(process.cwd(), 'noop.js')), createRequire(import.meta.url)];
+const load = (names) => { for (const req of requires) for (const n of names) { try { return req(n); } catch {} } return null; };
 const pw = load(['playwright', 'playwright-core', '@playwright/test']);
 if (!pw) { console.error('not run: Playwright is not installed in this project. Install it (npm i -D playwright && npx playwright install chromium), then run again.'); process.exit(3); }
 const axeModule = SHOTS_ONLY ? null : load(['@axe-core/playwright']);
@@ -68,15 +74,19 @@ const urlFor = (route, params) => {
 };
 
 let browser;
-try { browser = await pw.chromium.launch(); } catch (e) {
-  console.error(`not run: Chromium did not start (${e.message.split('\n')[0]}). Run: npx playwright install chromium`);
+try { browser = await pw.chromium.launch(CHROMIUM ? { executablePath: CHROMIUM } : {}); } catch (e) {
+  console.error(`not run: Chromium did not start (${e.message.split('\n')[0]}). Run: npx playwright install chromium, or pass --chromium <path> to a Chrome already installed`);
   process.exit(3);
 }
 
 // What the focused element is, whether it shows focus, and whether something covers it (WCAG 2.4.7, 2.4.11).
+// Each element gets an id of its own (data-pedd-k): siblings that share a selector are still told apart.
+const FOCUS_ID = `const peddId = (n) => { if (!n.dataset.peddK) { window.__peddK = (window.__peddK || 0) + 1; n.dataset.peddK = String(window.__peddK); } return n.dataset.peddK; };`;
 const FOCUS_PROBE = `(() => {
+  ${FOCUS_ID}
   const el = document.activeElement;
   if (!el || el === document.body || el === document.documentElement) return null;
+  if (el.tagName === 'NEXTJS-PORTAL') return { skip: true };
   const sel = (n) => { if (n.id) return '#' + CSS.escape(n.id); const p = []; for (let e = n; e && e.nodeType === 1 && p.length < 4; e = e.parentElement) {
     const g = e.getAttribute('data-guide') || e.getAttribute('data-testid'); if (g) { p.unshift(e.tagName.toLowerCase() + '[data-' + (e.hasAttribute('data-guide') ? 'guide' : 'testid') + '="' + g + '"]'); break; }
     let s = e.tagName.toLowerCase(); const c = [...e.classList].filter((x) => !/[:[\\]/]/.test(x)).slice(0, 2); if (c.length) s += '.' + c.map((x) => CSS.escape(x)).join('.'); p.unshift(s); } return p.join(' > '); };
@@ -86,14 +96,14 @@ const FOCUS_PROBE = `(() => {
     .filter(([x, y]) => x >= 0 && y >= 0 && x < innerWidth && y < innerHeight);
   let covered = 0, by = null;
   for (const [x, y] of pts) { const top = document.elementFromPoint(x, y); if (top && top !== el && !el.contains(top) && !top.contains(el)) { covered++; by = sel(top); } }
-  return { key: sel(el), name: (el.getAttribute('aria-label') || el.innerText || el.value || '').trim().slice(0, 40), top: Math.round(r.top + scrollY), left: Math.round(r.left),
+  return { id: peddId(el), key: sel(el), name: (el.getAttribute('aria-label') || el.innerText || el.value || '').trim().slice(0, 40), top: Math.round(r.top + scrollY), left: Math.round(r.left),
     indicator, hidden: pts.length > 0 && covered === pts.length, partly: covered > 0 && covered < pts.length, by, offscreen: pts.length === 0 };
 })()`;
-const FOCUSABLE = `(() => [...document.querySelectorAll('a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"]), [contenteditable=true]')]
+const FOCUSABLE = `(() => { ${FOCUS_ID} return [...document.querySelectorAll('a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"]), [contenteditable=true]')].filter((el) => el.getAttribute('tabindex') !== '-1')
   .filter((el) => { const s = getComputedStyle(el), r = el.getBoundingClientRect(); return s.visibility !== 'hidden' && s.display !== 'none' && r.width > 0 && r.height > 0 && !el.closest('[inert], [aria-hidden=true]'); })
-  .map((el) => { if (el.id) return '#' + CSS.escape(el.id); const p = []; for (let e = el; e && e.nodeType === 1 && p.length < 4; e = e.parentElement) {
+  .map((el) => { const id = peddId(el); if (el.id) return { id, key: '#' + CSS.escape(el.id) }; const p = []; for (let e = el; e && e.nodeType === 1 && p.length < 4; e = e.parentElement) {
     const g = e.getAttribute('data-guide') || e.getAttribute('data-testid'); if (g) { p.unshift(e.tagName.toLowerCase() + '[data-' + (e.hasAttribute('data-guide') ? 'guide' : 'testid') + '="' + g + '"]'); break; }
-    let s = e.tagName.toLowerCase(); const c = [...e.classList].filter((x) => !/[:[\\]/]/.test(x)).slice(0, 2); if (c.length) s += '.' + c.map((x) => CSS.escape(x)).join('.'); p.unshift(s); } return p.join(' > '); }))()`;
+    let s = e.tagName.toLowerCase(); const c = [...e.classList].filter((x) => !/[:[\\]/]/.test(x)).slice(0, 2); if (c.length) s += '.' + c.map((x) => CSS.escape(x)).join('.'); p.unshift(s); } return { id, key: p.join(' > ') }; }); })()`;
 
 async function keyboardWalk(page) {
   const reachable = await page.evaluate(FOCUSABLE);
@@ -103,10 +113,11 @@ async function keyboardWalk(page) {
     await page.keyboard.press('Tab');
     const f = await page.evaluate(FOCUS_PROBE);
     if (!f) { if (seen.length) break; continue; }
-    if (seen.length && f.key === seen[0].key) break;
-    if (prev && f.key === prev.key) { if (++same >= 2 && reachable.length > 1) { problems.trap = f.key; break; } continue; }
+    if (f.skip) continue;
+    if (seen.length && f.id === seen[0].id) break;
+    if (prev && f.id === prev.id) { if (++same >= 2 && reachable.length > 1) { problems.trap = f.key; break; } continue; }
     same = 0;
-    if (!seen.some((s) => s.key === f.key)) seen.push(f);
+    if (!seen.some((s) => s.id === f.id)) seen.push(f);
     if (f.hidden) problems.hidden.push(`${f.key}${f.by ? ` under ${f.by}` : ''}`);
     else if (f.partly) problems.partly.push(`${f.key}${f.by ? ` under ${f.by}` : ''}`);
     if (f.offscreen) problems.offscreen.push(f.key);
@@ -114,8 +125,8 @@ async function keyboardWalk(page) {
     if (prev && f.top < prev.top - 40) problems.backwards.push(`${prev.key} → ${f.key}`);
     prev = f;
   }
-  const reached = new Set(seen.map((s) => s.key));
-  return { focusable: reachable.length, reached: seen.length, unreachable: reachable.filter((k) => !reached.has(k)).slice(0, 25), order: seen.map((s) => s.name || s.key).slice(0, 60), ...problems };
+  const reached = new Set(seen.map((s) => s.id));
+  return { focusable: reachable.length, reached: reachable.filter((r) => reached.has(r.id)).length, unreachable: reachable.filter((r) => !reached.has(r.id)).map((r) => r.key).slice(0, 25), order: seen.map((s) => s.name || s.key).slice(0, 60), ...problems };
 }
 
 async function runSteps(page, steps = []) {
@@ -143,7 +154,7 @@ async function measure({ screen, kind, state, role, width, theme, params = {}, a
     const res = await page.goto(url, { waitUntil: 'load', timeout: 30000 });
     run.status = res?.status() ?? null;
     if (params.delay) await page.waitForTimeout(params.delay + 800);
-    run.confirmed = await page.waitForSelector(`html[data-pedd-state="${state}"]`, { timeout: params.delay ? 1000 : 5000 }).then(() => true, () => false);
+    run.confirmed = CONTRACT ? await page.waitForSelector(`html[data-pedd-state="${state}"]`, { timeout: params.delay ? 1000 : 5000 }).then(() => true, () => false) : null;
     await page.waitForTimeout(150);
     if (kind === 'keyboard') run.keyboard = await keyboardWalk(page);
     if (kind === 'action') {
@@ -163,7 +174,7 @@ async function measure({ screen, kind, state, role, width, theme, params = {}, a
       const dir = join(OUT, slug(screen.name));
       mkdirSync(dir, { recursive: true });
       run.shot = join(dir, `${[kind === 'action' ? `action-${action.name}` : null, state, role, width, theme].filter(Boolean).map(slug).join('-')}.png`);
-      await page.screenshot({ path: run.shot, fullPage: true, animations: 'disabled' });
+      await page.screenshot({ path: run.shot, fullPage: kind !== 'action', animations: 'disabled' });
     }
   } catch (e) {
     run.error = e.message.split('\n')[0];
@@ -172,7 +183,7 @@ async function measure({ screen, kind, state, role, width, theme, params = {}, a
   await context.close();
   results.push(run);
   const s = run.check?.summary, k = run.keyboard;
-  process.stdout.write(`${run.error ? '✗' : run.confirmed ? '·' : '?'} ${screen.name} · ${kind === 'action' ? `${action.name} · ` : kind === 'keyboard' ? 'keyboard · ' : ''}${state}${role ? ` · ${role}` : ''} · ${width} · ${theme}${kind === 'shift' ? ' · slow load' : ''}${run.error ? ` · ${run.error}` : ''}${s ? ` · overflow ${s.pageScrollsSideways ? 'yes' : 'no'} · contrast ${s.contrastPairsFailing} · small ${s.smallTargets}` : ''}${k ? ` · reached ${k.reached} of ${k.focusable}` : ''}${kind === 'action' ? ` · ${run.stepsOk && run.expectOk !== false ? 'ok' : 'failed'}` : ''}\n`);
+  process.stdout.write(`${run.error ? '✗' : run.confirmed !== false ? '·' : '?'} ${screen.name} · ${kind === 'action' ? `${action.name} · ` : kind === 'keyboard' ? 'keyboard · ' : ''}${state}${role ? ` · ${role}` : ''} · ${width} · ${theme}${kind === 'shift' ? ' · slow load' : ''}${run.error ? ` · ${run.error}` : ''}${s ? ` · overflow ${s.pageScrollsSideways ? 'yes' : 'no'} · contrast ${s.contrastPairsFailing} · small ${s.smallTargets}` : ''}${k ? ` · reached ${k.reached} of ${k.focusable}` : ''}${kind === 'action' ? ` · ${run.stepsOk && run.expectOk !== false ? 'ok' : 'failed'}` : ''}\n`);
 }
 
 for (const screen of screens) {
@@ -237,7 +248,7 @@ for (const screen of screens) {
   const runs = mine.filter((r) => r.kind === 'state'), shifts = mine.filter((r) => r.kind === 'shift');
   const walks = mine.filter((r) => r.kind === 'keyboard' && r.keyboard), acts = mine.filter((r) => r.kind === 'action');
   const states = [...new Set(runs.map((r) => r.state))];
-  const unconfirmed = states.filter((st) => runs.some((r) => r.state === st && !r.confirmed));
+  const unconfirmed = states.filter((st) => runs.some((r) => r.state === st && r.confirmed === false));
   const failed = mine.filter((r) => r.error);
   const ok = runs.filter((r) => r.check?.summary);
   const at = (pred) => [...new Set(ok.filter(pred).map((r) => `${r.state}@${r.width}${r.theme === 'dark' ? ' dark' : ''}`))];
@@ -248,7 +259,8 @@ for (const screen of screens) {
   const moved = shifts.filter((r) => r.check?.layoutShift?.moved?.length);
   const kb = walks.length ? walks.map((w) => `${w.width}: ${w.keyboard.reached} of ${w.keyboard.focusable}${w.keyboard.unreachable.length ? ` · unreachable ${w.keyboard.unreachable.length}` : ''}${w.keyboard.hidden.length ? ` · hidden ${w.keyboard.hidden.length}` : ''}${w.keyboard.noIndicator.length ? ` · no indicator ${w.keyboard.noIndicator.length}` : ''}${w.keyboard.trap ? ' · trap' : ''}${w.keyboard.backwards.length ? ` · jumps back ${w.keyboard.backwards.length}` : ''}`).join(' / ') : screen.keyboard === false ? 'off in plan' : measured('not run');
   const actions = acts.length ? `${acts.filter((a) => a.stepsOk && a.expectOk !== false).length} of ${acts.length}${acts.some((a) => !(a.stepsOk && a.expectOk !== false)) ? `: failed ${[...new Set(acts.filter((a) => !(a.stepsOk && a.expectOk !== false)).map((a) => `${a.action}@${a.width}`))].join(', ')}` : ''}` : '—';
-  rows.push(`| ${screen.name} | ${states.length - unconfirmed.length} of ${states.length}${unconfirmed.length ? ` · not confirmed: ${unconfirmed.join(', ')}` : ''}${failed.length ? ` · ${failed.length} loads failed` : ''} | ${measured(cut(at((r) => r.check.summary.pageScrollsSideways)))} | ${measured(cut(at((r) => r.check.summary.clippedUnreachable > 0)))} | ${measured(cut(at((r) => r.check.summary.smallTargets > 0)))} | ${measured(cut(at((r) => r.check.summary.unnamed + r.check.summary.unlabelled > 0)))} | ${measured(`${contrast.size}${unverified ? ` · ${unverified} unverified` : ''}`)} | ${SHOTS_ONLY ? 'not run: --shots-only' : axe} | ${shifts.length ? (moved.length ? `moves at ${moved.map((r) => r.width).join(', ')}: ${moved[0].check.layoutShift.moved.slice(0, 2).map((m) => `${m.el} ${m.maxDy}px`).join(', ')}` : '0 moved') : measured('not run')} | ${kb} | ${actions} | ${new Set(mine.flatMap((r) => r.consoleErrors)).size} |`);
+  const confirmedCell = CONTRACT ? `${states.length - unconfirmed.length} of ${states.length}${unconfirmed.length ? ` · not confirmed: ${unconfirmed.join(', ')}` : ''}` : `not confirmable: no contract in the plan (${states.length} measured as loaded)`;
+  rows.push(`| ${screen.name} | ${confirmedCell}${failed.length ? ` · ${failed.length} loads failed` : ''} | ${measured(cut(at((r) => r.check.summary.pageScrollsSideways)))} | ${measured(cut(at((r) => r.check.summary.clippedUnreachable > 0)))} | ${measured(cut(at((r) => r.check.summary.smallTargets > 0)))} | ${measured(cut(at((r) => r.check.summary.unnamed + r.check.summary.unlabelled > 0)))} | ${measured(`${contrast.size}${unverified ? ` · ${unverified} unverified` : ''}`)} | ${SHOTS_ONLY ? 'not run: --shots-only' : axe} | ${shifts.length ? (moved.length ? `moves at ${moved.map((r) => r.width).join(', ')}: ${moved[0].check.layoutShift.moved.slice(0, 2).map((m) => `${m.el} ${m.maxDy ? `${m.maxDy}px down` : m.maxDx ? `${m.maxDx}px across` : 'resized'}`).join(', ')}` : '0 moved') : measured('not run')} | ${kb} | ${actions} | ${new Set(mine.flatMap((r) => r.consoleErrors)).size} |`);
 }
 const changed = regression.filter((r) => r.status === 'changed');
 const md = `# Design sweep\n\n${new Date().toISOString().slice(0, 16)} · ${screens.length} screens · widths ${WIDTHS.join(', ')} · themes ${THEMES.join(', ')} · ${results.length} loads · screenshots ${SHOTS ? `in ${OUT}` : 'off'}\n\n` +
