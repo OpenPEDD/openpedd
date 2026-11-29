@@ -33,7 +33,7 @@ the person and `build` can open each one without inventing data.
 
    ```json
    { "baseUrl": "http://localhost:3000", "widths": [320, 375, 768, 1024, 1280, 1440], "themes": ["light", "dark"],
-     "out": "spec/changes/CHG-nnn/evidence/design", "delay": 1500,
+     "out": "spec/changes/CHG-nnn/evidence/design", "delay": 1500, "modes": ["forced-colors"],
      "screens": [{ "name": "Invoices list", "route": "/invoices", "states": ["loading", "empty", "populated", "error"],
        "roles": ["admin", "seller"], "keyboard": true,
        "actions": [

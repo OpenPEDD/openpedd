@@ -30,7 +30,7 @@ What no action covers yet, you open by hand with the Playwright CLI, and then ad
 | 1 | **Mobile and long text** | [responsive.md](../design/references/responsive.md) | The sweep's columns for overflow, clipping and targets, and its screenshots at the narrow widths; then the pseudo-locale, and the menus and panels opened by hand, with [page-check.js](../design/scripts/page-check.js) evaluated in each. Fix what overflows, clips with no way to read the rest, or is under 24 px. Check headers, tables, side panels, floating controls | No horizontal scroll, every action reachable, `page-check` shows no overflow and no unreachable clipping, in every state |
 | 2 | **Skeletons and inline states** | *loading* and *Inline states* in [states.md](../design/references/states.md) | The sweep's slow load per width: its layout-shift column lists every element that moved when the data arrived. Each inline state is an action of the plan (a button writing, a field saving, a section failing alone), with its screenshot | Each skeleton draws the final layout, and **no element moves when the data arrives** (`layoutShift.moved` empty); every inline state keeps its space and leaves the rest usable |
 | 3 | **Writes** | *Loading, errors and writes* in [frontend.md](../design/references/frontend.md) | **First list every write** of the change. Then compare each with the write contract in `Quality Standards`; each is an action of the plan with `fail-writes`, expecting its error next to the action. A product without the contract proposes it as a delta | With the switch on, every write goes back and says so: every write action passes |
-| 4 | **Refactor** | *A component* in [tokens.md](../design/references/tokens.md) | In order: copies of something shared; the same thing written twice **anywhere in the product** (run [scan-styles.mjs](../design/scripts/scan-styles.mjs) and the copy detector, `npx jscpd@5.4.3 --min-tokens 50 --reporters console <dirs>`, over the whole app and `packages/ui`, not only the change); reads that skip the seam; dead code and copy keys; inline types in sample data. Extract only what has two real uses, without changing behaviour; each extracted piece gets its story with its docblock | Nothing left on the list; `scan-styles` shows no raw color or arbitrary value the change added and no new repeated class set; the copy detector shows no clone that involves a file of the change |
+| 4 | **Refactor** | *A component* in [tokens.md](../design/references/tokens.md) | In order: copies of something shared; the same thing written twice **anywhere in the product** (run [scan-pieces.mjs](../design/scripts/scan-pieces.mjs), [scan-styles.mjs](../design/scripts/scan-styles.mjs) and the copy detector, `npx jscpd@5.4.3 --min-tokens 50 --reporters console <dirs>`, over the whole app and `packages/ui`, not only the change); reads that skip the seam; dead code and copy keys; inline types in sample data. Extract only what has two real uses, without changing behaviour; each extracted piece gets its story with its docblock | Nothing left on the list; `scan-pieces` shows no local variant and no raw element the change added; `scan-styles` shows no raw color or arbitrary value the change added and no new repeated class set; the copy detector shows no clone that involves a file of the change |
 | 5 | **Copy** | [copy.md](../design/references/copy.md) | Run [scan-copy.mjs](../design/scripts/scan-copy.mjs) over the base locale with the `Glossary`, read each hit in context, then read every state's words in the sweep's screenshots: each error says how to fix it, each button names its action, each empty state offers its action | No hit left without a reason; every message one whole key, plurals with ICU |
 | 6 | **Improvements** | — | Only the small and safe. Anything larger is a suggestion in the design sub-issue | — |
 
@@ -48,7 +48,7 @@ outside the change. Take the base's screenshots, then the change's, and compare 
 3. `node <design skill>/scripts/sweep.mjs apps/app/design-sweep.json --shots-only --baseline ../base-<CHG>/shots`
 
 Each screenshot that changed, outside the change's screens, is either meant (a token delta that says
-so) or a regression to fix. Look at each `.diff.png`: red is what changed. Compare only screenshots
+so) or a regression to fix. Look at each `.diff.png`: red is what changed. Read the accessibility tree's list too: a name or role that changed is a regression even when no pixel did. Compare only screenshots
 taken on the same machine. What fails is fixed in
 the pass it belongs to: a target in pass 1, a contrast in the token (pass 4).
 
@@ -61,9 +61,9 @@ copies from `scan-styles` and the copy detector, and what changed against the ba
 no evidence is not done; the judge runs every one again.
 
 ```markdown
-| Screen | States opened | System (`scan-styles`) | Copies (jscpd) | Layout shift | Inline states | Widths (`page-check`) | axe light · dark | Keyboard | Writes fail back | Copy (`scan-copy`) | Against the base |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Invoices list | 11 of 11 | 0 raw · 0 arbitrary | 0 clones | 0 moved | 4 of 4 actions | 6 widths: 0 overflow · 0 clipped · 0 small | 0 · 0 | 14 of 14 · 0 hidden · 0 traps | 3 of 3 actions | 1 hit: "Submit" on the import form, kept: it submits | 2 other screens changed: the new border token, meant |
+| Screen | States opened | Pieces (`scan-pieces`) | System (`scan-styles`) | Copies (jscpd) | Layout shift | Inline states | Widths (`page-check`) | axe light · dark | Keyboard | Writes fail back | Copy (`scan-copy`) | Against the base |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Invoices list | 11 of 11 | 9 used · 0 variants · 0 raw | 0 raw · 0 arbitrary | 0 clones | 0 moved | 4 of 4 actions | 6 widths: 0 overflow · 0 clipped · 0 small | 0 · 0 | 14 of 14 · 0 hidden · 0 traps | 3 of 3 actions | 1 hit: "Submit" on the import form, kept: it submits | 2 other screens changed: the new border token, meant |
 | Invoice detail | 7 of 8: offline not run, no throttling in this browser | … |
 ```
 

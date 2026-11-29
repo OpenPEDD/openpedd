@@ -1,6 +1,6 @@
 ---
 name: design-variants
-description: Decide the big pieces, set the seam, and build two or three options for a change's key screens in code, from the product's own catalog, tokens and test data. Steps 3 to 5 of OpenPEDD's design stage. Use once the screen and state inventory exists, when someone asks for "options", "variantes", "diseñá esta pantalla", "a new screen for this requirement", or to turn a requirement into a layout. Reuses existing patterns before creating any; builds accessible from the start.
+description: Decide the big pieces, set the seam, and design two or three options for a change's key screens in Claude Design, from the product's own catalog, tokens and test data, then build the winner in code. Steps 3 to 5 of OpenPEDD's design stage. Use once the screen and state inventory exists, when someone asks for "options", "variantes", "diseñá esta pantalla", "a new screen for this requirement", or to turn a requirement into a layout. Every new or improved screen is designed in Claude Design before any code; reuses existing patterns before creating any; builds accessible from the start.
 ---
 
 <!-- Source: OpenPEDD spec design PRD v1.7 (steps 3 to 5), RULE-32 v1.0, RULE-33 v1.0, MKT-22 v1.0 and DEC-36 v1.0. Change those first, then this file. -->
@@ -13,7 +13,7 @@ product's real pieces**, on the design branch. The person picks one next.
 ## Before building
 
 1. **The inventory** is in the design sub-issue. Without it, stop: run `/design-inventory`.
-2. **The system.** List the catalog's components (Storybook MCP: list them, then read the docblock of each you may use), the tokens, and the `Brand System`'s patterns. Find the screens in the product most like the ones in scope, and read their code.
+2. **The system, before anything is drawn.** List the catalog's components (the Storybook MCP, or `node <design skill>/scripts/scan-pieces.mjs --list` without it), then read the docblock of each you may use; the tokens, and the `Brand System`'s patterns. Find the screens in the product most like the ones in scope, and read their code.
 3. **Read now, in full:** [../design/references/screens.md](../design/references/screens.md) and [../design/references/visual.md](../design/references/visual.md). Read [../design/references/frontend.md](../design/references/frontend.md) before writing the first component, [../design/references/accessibility.md](../design/references/accessibility.md) (*Build it in*) before the first interactive one, and [../design/references/copy.md](../design/references/copy.md) before writing the first string that the PRD does not already give.
 
 ## Steps
@@ -21,18 +21,24 @@ product's real pieces**, on the design branch. The person picks one next.
 1. **The big pieces first.** A canvas, an editor, a new navigation entry: decide its visual base, and for navigation where each new entry leads, with the person, before the rest. They are what gets rebuilt when decided late.
 2. **The seam.** One file per feature through which every read and every write goes, returning the `Test Data`. Every screen reads from it; none fetches on its own.
 3. **The pieces, in words.** For each key screen, write the catalog pieces it is made of, top to bottom, with the job line and ranking of `screens.md`. A piece the catalog lacks says why none fits: it becomes a delta to the `Brand System` (RULE-33).
-4. **Two or three options** that differ in what matters (structure, density, where the primary action lives), not in color. Each one:
-   - is made of catalog pieces and tokens: no raw value, no arbitrary class;
-   - runs on the `Test Data` through the seam;
-   - is keyboard-operable, labelled and with contrast from the first commit;
-   - follows the product's existing pattern wherever one exists.
-5. **Say what each option trades**, in two lines: what it makes easier, and for whom; what it costs.
-6. **Check before showing.** Run [../design/scripts/scan-styles.mjs](../design/scripts/scan-styles.mjs) over the files you touched: any raw color or arbitrary value is fixed or explained. Open each option at the narrowest and widest width.
+4. **Two or three options in Claude Design**, for every new or improved screen, before any code. In Claude Code it is the Artifact tool: `quickstart` with `intent: "design"`, then the canvas its instructions describe. Each option is a board at the narrowest and the widest width, and:
+   - is drawn with the product's real look: its tokens, its catalog pieces by name, the `Test Data`;
+   - differs from the others in what matters (structure, density, where the primary action lives), not in color;
+   - for an improvement, sits beside a capture of the screen as it is today («Antes» · «Después»);
+   - adds a board per state the inventory marks for that screen beyond the ideal one.
+   An agent without Claude Design says so in its report (RULE-22) and draws the options in code on the design branch instead.
+5. **Say what each option trades**, in two lines on its board: what it makes easier, and for whom; what it costs.
 
 ## Hand to the person
 
-The options running, each with its two lines and its route, and the question: *"Which one, and what
-would you change?"* Each round of adjustments that follows is one commit.
+The canvas's link, and the question: *"Which one, and what would you change?"* Adjust it there until
+the person picks.
+
+## Build the winner
+
+1. **In code, on the design branch**, made of catalog pieces and tokens (no raw value, no arbitrary class), on the `Test Data` through the seam, keyboard-operable, labelled and with contrast from the first commit, following the product's existing pattern wherever one exists.
+2. **Check it.** Run [../design/scripts/scan-styles.mjs](../design/scripts/scan-styles.mjs) and [../design/scripts/scan-pieces.mjs](../design/scripts/scan-pieces.mjs) over the files you touched: any raw color or arbitrary value, any local variant of a catalog piece and any raw element the catalog replaces is fixed, or explained in its delta. Open it at the narrowest and widest width beside its board.
+3. The person adjusts it with small prompts, with the product running; each round is one commit.
 
 ## Never
 
@@ -40,3 +46,4 @@ would you change?"* Each round of adjustments that follows is one commit.
 - Overwrite or add next to the project's tokens or theme. A new token is a delta.
 - Build a copy of a piece that exists, even "to adjust it a little": extend it, or propose the change.
 - Differ the options only in decoration.
+- Write the code of a screen before the person picked its design.

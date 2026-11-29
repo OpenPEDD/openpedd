@@ -20,6 +20,10 @@
 // checklist says the states were not confirmable instead of not confirmed.
 // Measure a production build: a development server adds its own overlay and console errors.
 //
+// The plan may also list "modes": ["forced-colors", "more-contrast"]: every state again, emulated, at
+// the narrowest and widest width. Each screenshot keeps its accessibility tree beside it (.aria.yml),
+// and --baseline compares both: the pixels, and the roles and names a screen reader gets.
+//
 // A screen of the plan:
 //   { "name": "Invoices list", "route": "/invoices", "states": ["loading", "empty", "populated", "error"],
 //     "roles": ["admin", "seller"], "keyboard": true,
@@ -57,6 +61,10 @@ const only = list(opt('only')).map((s) => s.toLowerCase());
 const screens = (plan.screens ?? []).filter((s) => !only.length || only.some((o) => s.name.toLowerCase().includes(o)));
 const PAGE_CHECK = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'page-check.js'), 'utf8');
 const NARROW = Math.min(...WIDTHS), WIDE = Math.max(...WIDTHS);
+// High-contrast modes, emulated: each state again at the narrowest and widest width (WCAG 1.4.11 in
+// forced colors, where borders and focus often vanish).
+const MODES = { 'forced-colors': { forcedColors: 'active' }, 'more-contrast': { contrast: 'more' } };
+const PLAN_MODES = (plan.modes ?? []).filter((m) => MODES[m]);
 
 // Playwright and axe come from the project first; a copy installed next to this script also works.
 const requires = [createRequire(join(process.cwd(), 'noop.js')), createRequire(import.meta.url)];
@@ -142,14 +150,16 @@ async function runSteps(page, steps = []) {
 }
 
 const results = [];
-async function measure({ screen, kind, state, role, width, theme, params = {}, action }) {
-  const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme, reducedMotion: 'reduce' });
+async function measure({ screen, kind, state, role, width, theme, params = {}, action, mode }) {
+  let context;
+  try { context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme, reducedMotion: 'reduce', ...(mode ? MODES[mode] : {}) }); }
+  catch (e) { results.push({ screen: screen.name, kind, state, width, theme, mode, error: `not run: ${mode} is not supported by this Playwright (${e.message.split('\n')[0]})`, consoleErrors: [] }); return; }
   const page = await context.newPage();
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
   page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
   const url = urlFor(screen.route, { state, role, theme, ...params });
-  const run = { screen: screen.name, kind, state, role: role ?? null, width, theme, url, ...(action ? { action: action.name } : {}) };
+  const run = { screen: screen.name, kind, state, role: role ?? null, width, theme, url, ...(mode ? { mode } : {}), ...(action ? { action: action.name } : {}) };
   try {
     const res = await page.goto(url, { waitUntil: 'load', timeout: 30000 });
     run.status = res?.status() ?? null;
@@ -173,8 +183,11 @@ async function measure({ screen, kind, state, role, width, theme, params = {}, a
     if ((kind === 'state' || kind === 'action') && SHOTS) {
       const dir = join(OUT, slug(screen.name));
       mkdirSync(dir, { recursive: true });
-      run.shot = join(dir, `${[kind === 'action' ? `action-${action.name}` : null, state, role, width, theme].filter(Boolean).map(slug).join('-')}.png`);
+      run.shot = join(dir, `${[kind === 'action' ? `action-${action.name}` : null, state, role, width, theme, mode].filter(Boolean).map(slug).join('-')}.png`);
       await page.screenshot({ path: run.shot, fullPage: kind !== 'action', animations: 'disabled' });
+      // The accessibility tree beside the picture: roles, names and levels a screen reader gets.
+      try { writeFileSync(run.shot.replace(/\.png$/, '.aria.yml'), await page.locator('body').ariaSnapshot({ timeout: 5000 })); run.aria = true; }
+      catch (e) { run.aria = `not run: ${e.message.split('\n')[0]}`; }
     }
   } catch (e) {
     run.error = e.message.split('\n')[0];
@@ -183,12 +196,13 @@ async function measure({ screen, kind, state, role, width, theme, params = {}, a
   await context.close();
   results.push(run);
   const s = run.check?.summary, k = run.keyboard;
-  process.stdout.write(`${run.error ? '✗' : run.confirmed !== false ? '·' : '?'} ${screen.name} · ${kind === 'action' ? `${action.name} · ` : kind === 'keyboard' ? 'keyboard · ' : ''}${state}${role ? ` · ${role}` : ''} · ${width} · ${theme}${kind === 'shift' ? ' · slow load' : ''}${run.error ? ` · ${run.error}` : ''}${s ? ` · overflow ${s.pageScrollsSideways ? 'yes' : 'no'} · contrast ${s.contrastPairsFailing} · small ${s.smallTargets}` : ''}${k ? ` · reached ${k.reached} of ${k.focusable}` : ''}${kind === 'action' ? ` · ${run.stepsOk && run.expectOk !== false ? 'ok' : 'failed'}` : ''}\n`);
+  process.stdout.write(`${run.error ? '✗' : run.confirmed !== false ? '·' : '?'} ${screen.name} · ${kind === 'action' ? `${action.name} · ` : kind === 'keyboard' ? 'keyboard · ' : ''}${state}${role ? ` · ${role}` : ''} · ${width} · ${theme}${mode ? ` · ${mode}` : ''}${kind === 'shift' ? ' · slow load' : ''}${run.error ? ` · ${run.error}` : ''}${s ? ` · overflow ${s.pageScrollsSideways ? 'yes' : 'no'} · contrast ${s.contrastPairsFailing} · small ${s.smallTargets}` : ''}${k ? ` · reached ${k.reached} of ${k.focusable}` : ''}${kind === 'action' ? ` · ${run.stepsOk && run.expectOk !== false ? 'ok' : 'failed'}` : ''}\n`);
 }
 
 for (const screen of screens) {
   const roles = screen.roles?.length ? screen.roles : [null];
   for (const state of screen.states) for (const role of roles) for (const width of WIDTHS) for (const theme of THEMES) await measure({ screen, kind: 'state', state, role, width, theme });
+  for (const mode of PLAN_MODES) for (const state of screen.states) for (const width of [...new Set([NARROW, WIDE])]) await measure({ screen, kind: 'state', state, role: roles[0], width, theme: THEMES[0], mode });
   for (const action of screen.actions ?? []) {
     for (const width of action.widths ?? [...new Set([NARROW, WIDE])]) {
       await measure({ screen, kind: 'action', action, state: action.state ?? screen.states[0], role: action.role ?? roles[0], width, theme: THEMES[0], params: action.params ?? {} });
@@ -229,6 +243,15 @@ if (BASELINE) {
       return { ratio: diff / (w * h), sizeChanged: x.width !== y.width || x.height !== y.height, before: `${x.width}×${x.height}`, after: `${y.width}×${y.height}`, rows: diff ? [top, bottom] : null, png };
     }, [`data:image/png;base64,${readFileSync(before).toString('base64')}`, `data:image/png;base64,${readFileSync(r.shot).toString('base64')}`]).catch((e) => ({ error: e.message.split('\n')[0] }));
     const entry = { shot: rel, status: out.error ? 'error' : out.ratio > 0.001 || out.sizeChanged ? 'changed' : 'same', ...out };
+    // The accessibility tree, line by line: what a screen reader lost or gained.
+    const [ariaBefore, ariaNow] = [before, r.shot].map((f) => f.replace(/\.png$/, '.aria.yml'));
+    if (existsSync(ariaBefore) && existsSync(ariaNow)) {
+      const lines = (f) => readFileSync(f, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean);
+      const [a, b] = [lines(ariaBefore), lines(ariaNow)];
+      const minus = (x, y) => { const left = [...y]; return x.filter((l) => { const i = left.indexOf(l); if (i >= 0) { left.splice(i, 1); return false; } return true; }); };
+      const removed = minus(a, b), added = minus(b, a);
+      if (removed.length || added.length) entry.aria = { removed: removed.slice(0, 8), added: added.slice(0, 8), counts: [removed.length, added.length] };
+    }
     if (out.png) { entry.diff = r.shot.replace(/\.png$/, '.diff.png'); writeFileSync(entry.diff, Buffer.from(out.png, 'base64')); }
     delete entry.png;
     regression.push(entry);
@@ -251,7 +274,7 @@ for (const screen of screens) {
   const unconfirmed = states.filter((st) => runs.some((r) => r.state === st && r.confirmed === false));
   const failed = mine.filter((r) => r.error);
   const ok = runs.filter((r) => r.check?.summary);
-  const at = (pred) => [...new Set(ok.filter(pred).map((r) => `${r.state}@${r.width}${r.theme === 'dark' ? ' dark' : ''}`))];
+  const at = (pred) => [...new Set(ok.filter(pred).map((r) => `${r.state}@${r.width}${r.theme === 'dark' ? ' dark' : ''}${r.mode ? ` ${r.mode}` : ''}`))];
   const measured = (v) => (SHOTS_ONLY ? 'not run: --shots-only' : v);
   const contrast = new Set(ok.flatMap((r) => r.check.contrast.map((c) => `${c.color} on ${c.background} ${c.ratio}:1`)));
   const unverified = ok.reduce((n, r) => n + r.check.summary.contrastUnverified, 0);
@@ -263,9 +286,10 @@ for (const screen of screens) {
   rows.push(`| ${screen.name} | ${confirmedCell}${failed.length ? ` · ${failed.length} loads failed` : ''} | ${measured(cut(at((r) => r.check.summary.pageScrollsSideways)))} | ${measured(cut(at((r) => r.check.summary.clippedUnreachable > 0)))} | ${measured(cut(at((r) => r.check.summary.smallTargets > 0)))} | ${measured(cut(at((r) => r.check.summary.unnamed + r.check.summary.unlabelled > 0)))} | ${measured(`${contrast.size}${unverified ? ` · ${unverified} unverified` : ''}`)} | ${SHOTS_ONLY ? 'not run: --shots-only' : axe} | ${shifts.length ? (moved.length ? `moves at ${moved.map((r) => r.width).join(', ')}: ${moved[0].check.layoutShift.moved.slice(0, 2).map((m) => `${m.el} ${m.maxDy ? `${m.maxDy}px down` : m.maxDx ? `${m.maxDx}px across` : 'resized'}`).join(', ')}` : '0 moved') : measured('not run')} | ${kb} | ${actions} | ${new Set(mine.flatMap((r) => r.consoleErrors)).size} |`);
 }
 const changed = regression.filter((r) => r.status === 'changed');
-const md = `# Design sweep\n\n${new Date().toISOString().slice(0, 16)} · ${screens.length} screens · widths ${WIDTHS.join(', ')} · themes ${THEMES.join(', ')} · ${results.length} loads · screenshots ${SHOTS ? `in ${OUT}` : 'off'}\n\n` +
+const ariaChanged = regression.filter((r) => r.aria);
+const md = `# Design sweep\n\n${new Date().toISOString().slice(0, 16)} · ${screens.length} screens · widths ${WIDTHS.join(', ')} · themes ${THEMES.join(', ')}${PLAN_MODES.length ? ` · modes ${PLAN_MODES.join(', ')}` : ''} · ${results.length} loads · screenshots ${SHOTS ? `in ${OUT}` : 'off'}\n\n` +
   '| Screen | States confirmed | Page scrolls sideways | Clipped, unreachable | Targets < 24 px | Unnamed or unlabelled | Contrast pairs failing | axe rules failing | Layout shift on slow load | Keyboard (width: reached of focusable) | Actions | Console errors |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n' +
   rows.join('\n') + '\n\nEach cell counts the state@width where it happened; the details are in results.json.\n' +
-  (BASELINE ? `\n## Against the baseline\n\n${regression.length} screenshots · ${changed.length} changed · ${regression.filter((r) => r.status === 'new').length} new · ${regression.filter((r) => r.status === 'same').length} the same\n\n${changed.length ? '| Screenshot | Pixels changed | Rows | Size | Diff |\n|---|---|---|---|---|\n' + changed.sort((a, b) => b.ratio - a.ratio).map((r) => `| ${r.shot} | ${(r.ratio * 100).toFixed(2)} % | ${r.rows ? r.rows.join('–') : '—'} | ${r.sizeChanged ? `${r.before} → ${r.after}` : 'same'} | ${r.diff ? r.diff.slice(OUT.length + 1) : '—'} |`).join('\n') + '\n' : ''}\nScreenshots compare only when both were taken on the same OS and browser.\n` : '');
+  (BASELINE ? `\n## Against the baseline\n\n${regression.length} screenshots · ${changed.length} changed · ${regression.filter((r) => r.status === 'new').length} new · ${regression.filter((r) => r.status === 'same').length} the same\n\n${changed.length ? '| Screenshot | Pixels changed | Rows | Size | Diff |\n|---|---|---|---|---|\n' + changed.sort((a, b) => b.ratio - a.ratio).map((r) => `| ${r.shot} | ${(r.ratio * 100).toFixed(2)} % | ${r.rows ? r.rows.join('–') : '—'} | ${r.sizeChanged ? `${r.before} → ${r.after}` : 'same'} | ${r.diff ? r.diff.slice(OUT.length + 1) : '—'} |`).join('\n') + '\n' : ''}\nScreenshots compare only when both were taken on the same OS and browser.\n${ariaChanged.length ? `\n## The accessibility tree against the baseline\n\n${ariaChanged.length} screens changed what a screen reader gets.\n\n| Screenshot | Lines gone · new | Gone | New |\n|---|---|---|---|\n${ariaChanged.map((r) => `| ${r.shot} | ${r.aria.counts.join(' · ')} | ${r.aria.removed.slice(0, 3).map((l) => `\`${l.replace(/[|`]/g, ' ')}\``).join('<br>') || '—'} | ${r.aria.added.slice(0, 3).map((l) => `\`${l.replace(/[|`]/g, ' ')}\``).join('<br>') || '—'} |`).join('\n')}\n` : ''}` : '');
 writeFileSync(join(OUT, 'checklist.md'), md);
 console.log(`\n${md}`);

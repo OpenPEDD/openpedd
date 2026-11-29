@@ -14,7 +14,7 @@ step it launched, and you follow that step's skill (RULE-24).
 ## Before the first step
 
 1. **The branch.** Work on the change's design branch: `pedd branch design CHG-nnn`. Never cut it yourself.
-2. **The pack, and nothing else**: the flows, `FR`s, screens and copy in scope; the `Brand System` and its component catalog (through the Storybook MCP when it runs: list the components before you draw anything); `Voice & Tone`; the `Glossary`; `Roles & Permissions`; `Quality Standards`; the `Test Data`; the area's `ARCH` documents as they stand on the architecture branch.
+2. **The pack, and nothing else**: the flows, `FR`s, screens and copy in scope; the `Brand System` and its component catalog (through the Storybook MCP when it runs, or `node <design skill>/scripts/scan-pieces.mjs --list` when it does not: list the components before you draw or code anything); `Voice & Tone`; the `Glossary`; `Roles & Permissions`; `Quality Standards`; the `Test Data`; the area's `ARCH` documents as they stand on the architecture branch.
 3. **No `Brand System`, no screens.** A product with screens and no `Brand System` gets a branding change first: run `/design-brand`, not this stage.
 4. **Read the code before deciding anything about it.** Every claim about what exists names the file that proves it (RULE-21): the component, the route, the token file.
 
@@ -24,8 +24,8 @@ step it launched, and you follow that step's skill (RULE-24).
 |---|---|---|---|---|
 | 1 | Walk what exists against the sources | This one, below | The pack is read and the product runs locally with a test user | The gap table, answered by the person in one reply |
 | 2 | Inventory every screen and state | `/design-inventory` | The gaps are answered | The screen × state matrix, in the design sub-issue |
-| 3–5 | Big pieces, the seam, the options | `/design-variants` | The inventory is in the sub-issue | The seam; two or three options for the key screens, on the design branch |
-| 6 | The person picks and adjusts | The person, with you | The options run | The winner; one commit per round of adjustments |
+| 3–5 | Big pieces, the seam, the options | `/design-variants` | The inventory is in the sub-issue | The seam; two or three options for the key screens **in Claude Design**, desk and phone |
+| 6 | The person picks, then it is built | The person, with you; `/design-variants` builds the winner | The canvas is shared | The winner in code with the catalog's pieces; one commit per round of adjustments |
 | 7–8 | Complete the winner | `/design-complete` | A winner is picked | Every state of the inventory, reachable from the development menu |
 | 9 | Closing passes | `/design-close` | Every state is reachable | Mobile, skeletons and inline states, writes, refactor, copy, improvements, in that order, and the whole product against the base |
 | — | Judge | The `design-judge` agent, in another session | The closing passes delivered | Green, or interface findings |
@@ -66,10 +66,12 @@ command from the project's root.
 | Tool | Does | Run |
 |---|---|---|
 | [scripts/scan-styles.mjs](scripts/scan-styles.mjs) | Reads the code: values outside the tokens, inline styles, class sets repeated across files, and the census of values in use | `node <design skill>/scripts/scan-styles.mjs <dir>` |
+| [scripts/scan-pieces.mjs](scripts/scan-pieces.mjs) | **The catalog, read from the code**: every component `packages/ui` exports, with its docblock (`--list`), and the pieces an agent cannot pick well: no docblock, no story, no docblock above the stories' meta; and, over what you touched, the catalog pieces used, local components that look like one (`InboxEmptyState` next to `EmptyState`, a `ConversationTable` next to the product's grid) and raw elements where the catalog has the piece | `node <design skill>/scripts/scan-pieces.mjs --list`, then `node <design skill>/scripts/scan-pieces.mjs <files>` |
+| [scripts/token-contrast.mjs](scripts/token-contrast.mjs) | **Contrast at the token level**: every pair that meets on screen (`x-foreground` on `x`, `on-x` on `x`, inputs and rings on the background at 3:1), in every theme, from the CSS variables or the DTCG files; `--fail` makes it a test | `node <design skill>/scripts/token-contrast.mjs <globals.css or tokens.json> --fail` |
 | [scripts/scan-copy.mjs](scripts/scan-copy.mjs) | Reads the base locale's messages: generic buttons and links, errors with no way out, system words, blame, plurals with no rule, joined strings, mixed capitalization, names the `Glossary` retired | `node <design skill>/scripts/scan-copy.mjs packages/i18n --glossary <spec>/foundations/glossary.md` |
 | The copy detector | Blocks of code copied across files | `npx jscpd@5.4.3 --min-tokens 50 --reporters console <dirs>` |
 | [scripts/page-check.js](scripts/page-check.js) | Measures the rendered page: overflow, clipping, targets under 24 px, unnamed controls, unlabelled fields, contrast, headings, and every layout shift with what moved | Evaluated in the page, by the sweep or by the browser below |
-| [scripts/sweep.mjs](scripts/sweep.mjs) | **Opens every screen in every state, role, width and theme** through the development menu's URL contract: a screenshot, `page-check` and axe at each; a slow load per width for what moves; a keyboard walk; the plan's actions (hover, open, fill, a write failing) with what each must show; and, with `--baseline`, every screenshot against the base's. Writes `results.json` and the measured columns of the closing checklist | `node <design skill>/scripts/sweep.mjs apps/app/design-sweep.json [--only <screens>] [--baseline <dir>]` |
+| [scripts/sweep.mjs](scripts/sweep.mjs) | **Opens every screen in every state, role, width and theme** through the development menu's URL contract: a screenshot, `page-check` and axe at each; a slow load per width for what moves; a keyboard walk; the plan's high-contrast modes (forced colors, more contrast); the plan's actions (hover, open, fill, a write failing) with what each must show; and, with `--baseline`, every screenshot and its accessibility tree against the base's. Writes `results.json` and the measured columns of the closing checklist | `node <design skill>/scripts/sweep.mjs apps/app/design-sweep.json [--only <screens>] [--baseline <dir>]` |
 | The Playwright CLI and its skill | **Looking and acting by hand**: hover, open a menu, walk the keyboard, fill a form, make a write fail, take a screenshot. It ships with Playwright 1.59 and later, and costs fewer tokens than its MCP | `npx playwright cli install --skills` once; then `npx playwright cli open <url>`, `snapshot`, `press Tab`, `screenshot` |
 
 **Setup, once per project**: `npm i -D playwright @axe-core/playwright && npx playwright install
@@ -87,6 +89,7 @@ They hold in every step. When two pull apart, the one higher in the table wins.
 | Principle | When deciding, it means | Source |
 |---|---|---|
 | The project's stack and conventions win | `Architecture Rules` and the patterns already in the code win over any reference here | RULE-21 |
+| Designed before it is coded | Every new or improved screen is designed in Claude Design and picked there before any code; without Claude Design, the agent says so and designs in code | design PRD, step 5 |
 | Every state it can reach | A screen is not done in its ideal state: empty, partial, error and no permission are designed too | RULE-32 |
 | Made of the product's system | Search the catalog and the code before drawing a piece. A value outside the tokens or a piece outside the catalog enters as a delta that says why none fits | RULE-33 |
 | Usability over looks | When a visual choice costs a task (less contrast, a hidden label, a smaller target, a gesture with no alternative), the task wins | WCAG 2.2, Nielsen |
@@ -97,6 +100,7 @@ They hold in every step. When two pull apart, the one higher in the table wins.
 ## Never
 
 - Write the spec. Every change to it is a `proposal` delta (RULE-10).
+- Code a new or improved screen before its design was picked in Claude Design.
 - Design only the screen with data, or judge a screen by its screenshot alone.
 - Invent data. The mockup runs on the `Test Data`, through the seam.
 - Review your own output as the judge. `design-judge` runs in another session (RULE-12).

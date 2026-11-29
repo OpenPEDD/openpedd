@@ -39,6 +39,9 @@ it.
 | axe on every story and every screen state, in light and dark | The sweep ([scripts/sweep.mjs](../scripts/sweep.mjs)) runs `@axe-core/playwright` at each; Storybook's a11y addon through `addon-vitest` for the stories | Names, roles, labels, contrast, structure |
 | **Keyboard walk** | The sweep tabs through each screen and lists what Tab cannot reach, focus hidden under something, focus with no outline or shadow, traps, and focus that jumps back up. Then by hand with the Playwright CLI (`npx playwright cli press Tab`, `snapshot`, `screenshot`), for dialogs and Escape: every action reachable, order follows the reading order, focus always visible, no trap, Escape closes | 2.1.1, 2.1.2, 2.4.3, 2.4.7, 2.4.11 |
 | Zoom to 200 % and reflow at 320 CSS px | Set the viewport to 320 px wide, and zoom a 1280 px window to 200 % | 1.4.4, 1.4.10 |
+| High-contrast modes | The sweep's `modes`: `forced-colors` (Windows High Contrast) and `more-contrast`; read their screenshots for borders, focus and icons that vanish | 1.4.11, 2.4.7 |
+| The accessibility tree against the base | The sweep keeps each screen's tree beside its screenshot; `--baseline` lists the roles, names and levels that changed, even when no pixel did | 1.3.1, 4.1.2 |
+| Token contrast | [scripts/token-contrast.mjs](../scripts/token-contrast.mjs) over the theme, every pair in every theme | 1.4.3, 1.4.11 |
 | Text spacing | Apply line height 1.5, paragraph spacing 2, letter 0.12, word 0.16 em; nothing clips | 1.4.12 |
 | Page check | [scripts/page-check.js](../scripts/page-check.js): small targets, unnamed controls, unlabelled fields, text contrast, heading order | 2.5.8, 4.1.2, 1.3.1, 1.4.3 |
 | Screen reader pass on the main flow | VoiceOver or NVDA: each step can be done hearing only | What the tools cannot see |
