@@ -16,7 +16,7 @@ already specified its steps and its judge; none had a skill yet.
 |---|---|
 | How eleven skills and formats give an agent design instructions, which read the product's own system and which impose a look, the standards (WCAG 2.2, DTCG 2025.10, Nielsen, GOV.UK) and the tools that measure a screen | [`MKT-20`](../../foundations/market/interface-design.md) |
 | **The knowledge lives in the design stage's skills, one per step, with references each step names; no skill per topic, no skill that picks skills**. `/design-audit` and `/design-brand` join the core | [`DEC-36`](../../decisions/DEC-36-interface-quality.md) |
-| Every screen in each state it can reach; a screen made of the product's system, with what is outside it saying why | [`RULE-32`, `RULE-33`](../../foundations/rules/interface.md) |
+| Every screen in each state it can reach; a screen written as the catalog's pieces before it is drawn or coded, in any stage, and made of the product's system, with what is outside it saying why | [`RULE-32`, `RULE-33`](../../foundations/rules/interface.md) |
 | What an interface finding names and how severe it is, shared by the lens, the judge and the audit | [`ARCH-14`](../../foundations/architecture/review-lenses.md#interface-findings) |
 | The inventory by `RULE-32`; the branding change and the audit; the principles; the measuring scripts and a copy detector; the closing checklist, one row per screen with each cell's evidence, run again by the judge; skeletons measured by what moves when the data arrives; inline states; a copy pass | [design](../../modules/design/prd.md) |
 | How an agent drives a browser: Playwright's library for the sweep, its CLI for looking by hand | [`MKT-21`](../../foundations/market/agent-browsers.md) |
@@ -26,7 +26,7 @@ already specified its steps and its judge; none had a skill yet.
 | The `Audit Report` · the `Brand System`'s token tiers · `adopt` offers the audit · a part names the reference it reads | [`ENT-08`](../../foundations/domain/report.md) · [`ENT-02`](../../foundations/domain/foundation.md) · [workspace](../../modules/workspace/prd.md#adopting-a-running-product) · [`ARCH-04`](../../foundations/architecture/agents.md) |
 
 Built with it: `skills/design` and its six parts (`-inventory`, `-variants`, `-complete`, `-close`,
-`-brand`, `-audit`), ten references, four scripts and `agents/design-judge.md`. The scripts, the
+`-brand`, `-audit`), ten references, six scripts and `agents/design-judge.md`. Every new or improved screen is designed in Claude Design before any code. The scripts, the
 copy detector and the Playwright CLI ran on fixtures with known defects and found each one; no skill has run on a real change yet, so nothing
 here is measured on a product. No Interface lens item was added: an item comes only from a
 correction.

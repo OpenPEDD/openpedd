@@ -38,7 +38,10 @@ looked at them.**
 
 ## RULE-33 · A screen is made of the product's system; what is outside it says why [#rule-33]
 
-A screen uses the `Brand System`'s tokens, its catalog's pieces and its patterns. A value outside the
+**Before a screen, a view or a state is drawn or coded, in whatever stage creates it, it is written as
+the catalog's pieces it is made of**, read from the catalog itself (its MCP, or the code when no MCP
+serves it, [`ARCH-25`](../architecture/screen-checks.md#the-tools)). A screen uses the `Brand
+System`'s tokens, its catalog's pieces and its patterns. A value outside the
 tokens, a piece outside the catalog, or a second pattern for something the product already does,
 enters only as a `proposal` delta to the `Brand System` that says why none of its own fits: in
 `design`, before it is used. Found later, in `build`, `verify` or an audit, it is a finding

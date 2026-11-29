@@ -41,19 +41,20 @@ press, wait) with what each must show. Each change adds its screens. The sweep, 
 | Load | A screenshot; overflow, clipping, targets under 24 px, unnamed controls, unlabelled fields, contrast and headings, in the rendered page; axe at WCAG 2.2 AA; console errors |
 | Slow load, per width | Every element that moves when the data arrives: a skeleton that does not match |
 | Keyboard walk | What Tab cannot reach, focus hidden under something or with no indicator, traps, focus that jumps back up |
+| High-contrast mode, when the plan lists it | Forced colors and more contrast, emulated, at the narrowest and widest width |
 | Action | Whether its steps ran and what it must show appeared, with a screenshot |
 
 ## Against the base [#against-the-base]
 
 After the refactor, every screen of the plan is captured on the base and on the change, on the same
-machine, and compared pixel by pixel. **A screen outside the change that changed is meant, by a delta
+machine, and compared pixel by pixel, and so is its accessibility tree, line by line: a button that lost its name changes no pixel. **A screen outside the change that changed is meant, by a delta
 that says so (a token, a shared piece), or it is a regression.** Two screenshots are compared only
 when the same system and browser took both: fonts render differently on each.
 
 ## The closing checklist [#the-closing-checklist]
 
 What the closing passes deliver: one row per screen of the inventory, one column per check (states
-confirmed, values outside the system, copied code, layout shift, inline states, widths, axe, keyboard,
+confirmed, pieces outside the catalog, values outside the system, copied code, layout shift, inline states, widths, axe, keyboard,
 writes, copy, against the base), **each cell with the number the tool printed, or *not run* and why**
 ([`RULE-22`](../rules/cycle.md#rule-22)). The agent does not tick its own list; the judge runs every cell
 again ([`RULE-24`](../rules/cycle.md#rule-24)). The screenshots are read too: a number says what broke;
@@ -63,6 +64,8 @@ only the picture says whether the screen reads right.
 
 | Tool | Reads | Source |
 |---|---|---|
+| `scan-pieces` | The catalog read from the code, when no MCP serves it, and its pieces with no docblock or story; over a change: the pieces used, local components that look like a catalog piece, raw elements a piece replaces | The `/design` skill |
+| `token-contrast` | Every pair of tokens that meets on screen, in every theme, as a test | The `/design` skill |
 | `scan-styles` | The code: values outside the tokens, inline styles, class sets repeated across files, the values in use | The `/design` skill |
 | `scan-copy` | The base locale's messages: generic actions, errors with no way out, plurals with no rule, joined strings, retired names | The `/design` skill |
 | `page-check` | The rendered page, at one state and width | The `/design` skill |

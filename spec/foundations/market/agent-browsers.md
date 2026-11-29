@@ -33,6 +33,8 @@ defects.
 | A keyboard walk with the library: Tab, then where focus is and what covers it | A button under a fixed footer; one with no focus outline; a positive `tabindex` sending focus back up the page |
 | Actions in the page: click, then wait for what must show | A menu that opens and an error on a failing write passed; a success message that never appears failed |
 | Two runs' screenshots compared pixel by pixel in the browser, after changing one heading's color | Only the heading's rows changed, 0.12 % to 0.42 % of the page |
+| Each state's accessibility tree (`ariaSnapshot`), against the base's, after renaming one button | No pixel changed; the tree showed `button "Send invoice"` become `button "Send"` in all six screenshots |
+| Forced colors and more contrast, emulated (`forcedColors`, `contrast`) on Playwright 1.65.1 | Both ran; each state captured in each mode |
 | `npx playwright cli --help` on Playwright 1.65.1 | The CLI and its bundled skill, with no other package |
 
 22 page loads with screenshots, page check and axe took well under a minute on one machine. No figure

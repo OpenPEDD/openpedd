@@ -48,8 +48,8 @@ reference images aside.
 2. **Screen inventory.** A list of every screen the scope needs, and each state it can reach ([`RULE-32`](../../foundations/rules/interface.md#rule-32)), with what triggers it or why it does not apply. It goes in the design sub-issue.
 3. **Decides the big pieces first**: the visual base of the large ones (a canvas, an editor), and, for new navigation, where each new entry leads, confirmed with the person. These are the ones that get rebuilt when decided late.
 4. **Sets the seam.** Every read and every write goes through **one file**. `build` replaces that file, not the feature.
-5. **Diverge, from the catalog.** Before drawing, each screen is listed as the catalog pieces it is made of: a list of records is the product's table, a confirmation is its dialog, an empty state is its own. Then two or three options for the key screens, with those pieces and the test data, on the design branch. **A piece of its own says why no piece in the catalog fits**, and enters the catalog with its story ([`RULE-33`](../../foundations/rules/interface.md#rule-33)).
-6. **The person picks** the winner and adjusts it with small prompts, with the product running. Each round of adjustments is one commit.
+5. **Diverge in Claude Design, from the catalog.** Before drawing, each screen is listed as the catalog pieces it is made of: a list of records is the product's table, a confirmation is its dialog, an empty state is its own. Then **every new or improved screen is designed first in Claude Design**: two or three options for the key screens, desk and phone, with those pieces, the tokens and the test data; an improvement shows the screen as it is beside each option. An agent without Claude Design says so, and draws the options in code on the design branch. **A piece of its own says why no piece in the catalog fits**, and enters the catalog with its story ([`RULE-33`](../../foundations/rules/interface.md#rule-33)).
+6. **The person picks** the winner in Claude Design. It is built in code with the catalog's pieces, and adjusted with small prompts with the product running; each round is one commit.
 7. **Converge.** The winner is completed in every state of the inventory, each reachable from a **development menu**, which includes a switch that makes every write fail. The menu renders only in development, and **opens every state from its URL too**, so the sweep reaches every screen in every state, role, width and theme without clicking; the change adds its screens to the product's sweep plan ([`ARCH-25`](../../foundations/architecture/screen-checks.md)). What a Walkthrough would point at gets its `data-guide`.
 8. **Reads `architect`'s decisions before each round**, so a screen is not built against a model that already changed.
 9. **Closing passes**, in order ([below](#closing-passes)).
@@ -126,7 +126,7 @@ Then **`design-merge`**: the person reads the `Delta Report` and decides what en
 |---|---|---|---|---|
 | Skill | `/design` | The whole stage | The approved flows, `FR`s, screens and copy; the `Test Data`; the screens that exist; `architect`'s decisions | The screens in code, every state; the seam; the stories; `proposal` deltas; the `Delta Report` |
 | Skill | `/design-inventory` | The screen and state inventory | The PRD in scope; the screens that exist | The screen and state inventory, in the design sub-issue |
-| Skill | `/design-variants` | The options | The inventory; the component catalog; the `Test Data` | Two or three options for the key screens, on the design branch |
+| Skill | `/design-variants` | The options | The inventory; the component catalog; the `Test Data` | Two or three options for the key screens in Claude Design; the winner in code, on the design branch |
 | Skill | `/design-complete` | Completing the winner in every state | The winner; the inventory | The winner in every state, with the development menu and its `data-guide`s |
 | Skill | `/design-close` | The closing passes | The complete screens; `Brand System`; `Quality Standards` | The closing passes done; each extracted piece with its story; suggestions in the design sub-issue |
 | Skill | `/design-brand` | The branding change, or one more token, theme or piece | What the code and the brand already use; `Brand System` | Tokens and components in `packages/ui`, a story per state; a `proposal` delta to the `Brand System` |
@@ -136,7 +136,7 @@ Then **`design-merge`**: the person reads the `Delta Report` and decides what en
 | Tool | The product's code and components | Where the mockup is built | — | — |
 | Tool | The component catalog and its MCP (Storybook, or equivalent) | Finding the piece before drawing one; its stories run as tests with axe | — | — |
 | Tool | The measuring scripts, the sweep and Playwright ([`ARCH-25`](../../foundations/architecture/screen-checks.md#the-tools)) | Measuring and seeing the screens instead of judging by eye | — | — |
-| Tool | Claude Design, or a design tool through an adapter | Exploring options before building them | — | — |
+| Tool | Claude Design (in Claude Code, the Artifact tool with `intent: "design"`), or a design tool through an adapter | The options of every new or improved screen, before any code | — | — |
 
 ## Per track
 
