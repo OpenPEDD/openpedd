@@ -33,6 +33,7 @@ tools: {}                               # the tool chosen for each capability a 
 #  flags: <tool>
 #  observability: <tool>
 #  tracker: <tool>
+#  web_guidance: { tool: modern-web-guidance, version: <x.y.z>, browsers: baseline-widely-available }  # or baseline-<year>; DEC-36
 
 references: []                          # other specs this one builds on, read-only (ARCH-03, several specs)
 

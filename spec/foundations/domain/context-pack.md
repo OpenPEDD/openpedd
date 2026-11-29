@@ -2,8 +2,8 @@
 title: Context Pack
 description: ENT-13 · The only thing an agent reads while it works
 owner: Kevin
-version: "1.2"
-updated: "2026-11-20"
+version: "1.3"
+updated: "2026-11-29"
 ---
 
 # ENT-13 · Context Pack
@@ -20,6 +20,7 @@ the spec that the stage names, in one call to the MCP (`get_context_for`).
 | `code` | The [code index](../architecture/code-index.md) entries of the modules in scope, and the files and line ranges the task touches |
 | `designs` | The mockups that apply: their files on the change branch, and screenshots |
 | `decisions` | The `ADR`s and `DEC`s that affect it |
+| `guides` | The web platform guides that apply, each with its ID and the guidance version, when the task touches HTML, CSS or browser JavaScript ([`DEC-36`](../../decisions/DEC-36-modern-web-guidance.md)) |
 | `tokens` | Its size |
 
 **Budget: 12,000 tokens target, 20,000 max** ([`RULE-04`](../rules/writing.md#rule-04)). If a task's
