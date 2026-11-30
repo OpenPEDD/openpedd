@@ -3,7 +3,7 @@ name: design-complete
 description: Complete the chosen design in every state of the inventory, each one reachable in a click from a development menu that also makes every write fail and slows the network. Steps 7 and 8 of OpenPEDD's design stage. Use once the person picked the winning option, or when someone asks to "add the empty and error states", "completá los estados", "make every state reachable", or to design what happens with no data, partial data, a failed request or no permission.
 ---
 
-<!-- Source: OpenPEDD spec design PRD v1.7 (steps 7 and 8), RULE-32 v1.0, ARCH-25 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec design PRD v1.10 (steps 7 and 8), RULE-32 v1.0, ARCH-25 v1.3 and DEC-37 v1.0. Change those first, then this file. -->
 
 # Design complete: every state, in a click
 
@@ -29,11 +29,25 @@ the person and `build` can open each one without inventing data.
    | `pedd-delay=<ms>` | Every read waits that long: the slow network |
    | `pedd-fail-writes=1` | Every write fails |
 
+   - **Who confirms**: the view that draws the screen's main content sets `data-pedd-state`, once that content is drawn in the state asked for. A read inside it (a list's rows, a panel that loads later, a count) does not.
+   - **On live data too**: the seam answers a forced state before it reads, so the menu keeps working after `build` wires it.
+   - **A product with a development menu of its own** (`?dev=forced:empty,person:p-luis`): add the contract on top, mapped to the existing one, in the few lines that read the URL:
+
+     ```ts
+     // pedd-state=empty&pedd-role=p-luis → the menu's own forced:empty, person:p-luis
+     const q = new URLSearchParams(location.search);
+     const forced = q.get('pedd-state') ?? ownMenu.forced, person = q.get('pedd-role') ?? ownMenu.person;
+     ```
+
+     When only the prefix differs (`?dev-state=`), the plan's `"paramPrefix": "dev-"` is enough.
+   - **Signing in per role**: seed the `Test Data` into the local database (the project's seed script, with one test user per role of `Roles & Permissions`), and give the plan a `login` per role, its credentials from the environment, never in the plan: `"login": { "admin": { "route": "/sign-in", "steps": [{ "fill": ["#email", "$E2E_ADMIN_EMAIL"] }, { "fill": ["#password", "$E2E_ADMIN_PASSWORD"] }, { "click": "[type=submit]" }], "ready": "[data-guide=home]" } }`. `pedd-role` switches users only on the mockup's data.
+
 3. **The sweep plan.** The product keeps one, `design-sweep.json` at the root of its app (`apps/app/`), with **every screen it has**: that is what a change is compared against. Add or update the change's screens from the inventory: the route, the `✓` states, the roles that reach it, and **one action per inline state and per write** of the inventory, each with what it must show. `/design-close` and the judge run [../design/scripts/sweep.mjs](../design/scripts/sweep.mjs) on it:
 
    ```json
-   { "baseUrl": "http://localhost:3000", "widths": [320, 375, 768, 1024, 1280, 1440], "themes": ["light", "dark"],
-     "out": "spec/changes/CHG-nnn/evidence/design", "delay": 1500, "modes": ["forced-colors"],
+   { "baseUrl": "http://localhost:<the port of the app's dev script>", "widths": [320, 375, 768, 1024, 1280, 1440], "themes": ["light", "dark"],
+     "out": "spec/changes/CHG-nnn/evidence/design", "delay": 1500, "modes": ["forced-colors", "zoom-200", "text-spacing"],
+     "ignore": ["[data-guide=dev-menu]"],
      "screens": [{ "name": "Invoices list", "route": "/invoices", "states": ["loading", "empty", "populated", "error"],
        "roles": ["admin", "seller"], "keyboard": true,
        "actions": [
@@ -42,7 +56,7 @@ the person and `build` can open each one without inventing data.
            "steps": [{ "click": "[data-guide=send]" }], "expect": "[data-guide=send-error]" }] }] }
    ```
 
-   Steps are `click`, `hover`, `focus`, `fill` (`[selector, text]`), `press`, `wait` (ms) and `waitFor`. Select by the `data-guide` the Walkthroughs use, or by role.
+   Steps are `click`, `hover`, `focus`, `fill` (`[selector, text]`), `press`, `wait` (ms) and `waitFor`. Select by the `data-guide` the Walkthroughs use, or by role. `expect` is a selector that must show, or `{ "text": [selector, text] }`, `{ "value": [selector, text] }` (a failed write kept what was typed), `{ "hidden": selector }`, or a list of them. A screen whose route differs per role gives `"routes": { "<role>": "<route>" }`. `ignore` keeps the development menu's own button out of the keyboard walk, `page-check` and axe. `"settle"` is the selector every screen shows once drawn, when the data arrives late. With no change number, `out` is `design-runs/<YYYY-MM-DD>-<name>/`.
 4. **Each state, row by row of the inventory**, as `states.md` designs it, with the catalog's own pieces (its empty state, its error, its skeleton). Order: the main flow's states first, then the exception flows'.
 5. **Each write** shows `busy`, refuses a double submit, and on failure goes back and says so, next to the action, keeping the input.
 6. **Each role** that reaches the screen: switch to it (a test user per role) and check every `no-permission` cell.

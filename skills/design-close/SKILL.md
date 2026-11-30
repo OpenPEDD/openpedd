@@ -3,7 +3,7 @@ name: design-close
 description: Run the closing passes of OpenPEDD's design stage, in order, on screens that are complete in every state - mobile and long text, skeletons and inline states, writes, refactor, copy, small improvements, and the whole product against the base - then hand them to design-judge. Use once every state is reachable from the development menu, or when someone asks to "close the design", "pasada mobile", "revisá responsive y accesibilidad", "visual QA", "revisá los textos", "regresión visual", or to check a change's screens before review. Measures with scripts instead of judging by eye.
 ---
 
-<!-- Source: OpenPEDD spec design PRD v1.7 (closing passes), RULE-32 v1.0, RULE-33 v1.0, ARCH-14 v1.3, ARCH-25 v1.0, MKT-23 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec design PRD v1.10 (closing passes), RULE-32 v1.0, RULE-33 v1.0, ARCH-14 v1.4, ARCH-25 v1.3, MKT-23 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
 
 # Design close: the closing passes
 
@@ -18,7 +18,9 @@ installed in the project (*Seeing and measuring* in [the design skill](../design
 it, every check that needs a browser is reported as not run (RULE-22).
 
 **First, the sweep** over the change's screens:
-`node <design skill>/scripts/sweep.mjs apps/app/design-sweep.json --only "<the change's screens>"`.
+`node <design skill>/scripts/sweep.mjs apps/app/design-sweep.json --only "<the change's screens>" --out <the evidence folder>`
+(`changes/<CHG>/evidence/design`, or `design-runs/<YYYY-MM-DD>-<name>/` with no change). `--only` takes
+the screens' exact names.
 It measures every state, role, width and theme, walks the keyboard, and runs every action of the plan;
 run it again after each pass that changes the screens. **Then look at its screenshots**, pass by pass.
 What no action covers yet, you open by hand with the Playwright CLI, and then add as an action.
@@ -37,15 +39,24 @@ What no action covers yet, you open by hand with the Playwright CLI, and then ad
 Between passes 1 and 4, also run the **accessibility checks** of
 [accessibility.md](../design/references/accessibility.md) (*Check it*) on each screen in each state:
 axe in light and dark, and the keyboard walk (what Tab cannot reach, focus hidden or without an
-indicator, traps, jumps back), come from the sweep; dialogs and Escape, zoom to 200 % and the text
-spacing, by hand with the Playwright CLI.
+indicator, traps, jumps back), come from the sweep; zoom to 200 % and the text spacing too, with
+`"modes": ["zoom-200", "text-spacing"]` in the plan; dialogs and Escape, by hand with the Playwright CLI.
 
 **After pass 4, the whole product against the base.** The refactor and any token change reach screens
-outside the change. Take the base's screenshots, then the change's, and compare them:
+outside the change. The plan holds every screen of the product; a product with none gets its first
+from `node <design skill>/scripts/plan-from-routes.mjs apps/app --out apps/app/design-sweep.json`
+(each route in its default state; the dynamic ones listed apart, to fill with a real id from the
+`Test Data`). Take the base's screenshots, then the change's, **the same way on both sides**, and
+compare them:
 
-1. `git worktree add ../base-<CHG> <base>`, install it, and run it on another port.
-2. `node <design skill>/scripts/sweep.mjs apps/app/design-sweep.json --shots-only --base-url http://localhost:<port> --out ../base-<CHG>/shots`
-3. `node <design skill>/scripts/sweep.mjs apps/app/design-sweep.json --shots-only --baseline ../base-<CHG>/shots`
+1. `git worktree add ../base-<name> <base>`, install it, and run it on another port.
+2. `node <design skill>/scripts/sweep.mjs apps/app/design-sweep.json --shots-only --base-url http://localhost:<port> --out ../base-<name>/shots [--settle <selector>]`
+3. `node <design skill>/scripts/sweep.mjs apps/app/design-sweep.json --shots-only --baseline ../base-<name>/shots [--settle <selector>]`
+
+**The base does not speak the URL contract when the change brings it**: run both sides with
+`--default-only`, each screen in its default state. The change's new states have no base; they are
+measured on their own. Give both sides the same `--settle` (a selector every screen shows once drawn,
+or milliseconds) when the pages load their data late.
 
 Each screenshot that changed, outside the change's screens, is either meant (a token delta that says
 so) or a regression to fix. Look at each `.diff.png`: red is what changed. Read the accessibility tree's list too: a name or role that changed is a regression even when no pixel did. Compare only screenshots
