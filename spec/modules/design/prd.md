@@ -2,8 +2,8 @@
 title: design
 description: Stage 3 · Turns the spec into screens; another implementation of the spec, with its own judge and its closing passes
 owner: Kevin
-version: "1.7"
-updated: "2026-11-28"
+version: "1.8"
+updated: "2026-11-30"
 status: draft
 ---
 
@@ -49,7 +49,7 @@ reference images aside.
 3. **Decides the big pieces first**: the visual base of the large ones (a canvas, an editor), and, for new navigation, where each new entry leads, confirmed with the person. These are the ones that get rebuilt when decided late.
 4. **Sets the seam.** Every read and every write goes through **one file**. `build` replaces that file, not the feature.
 5. **Diverge in Claude Design, from the catalog.** Before drawing, each screen is listed as the catalog pieces it is made of: a list of records is the product's table, a confirmation is its dialog, an empty state is its own. Then **every new or improved screen is designed first in Claude Design**: two or three options for the key screens, desk and phone, with those pieces, the tokens and the test data; an improvement shows the screen as it is beside each option. An agent without Claude Design says so, and draws the options in code on the design branch. **A piece of its own says why no piece in the catalog fits**, and enters the catalog with its story ([`RULE-33`](../../foundations/rules/interface.md#rule-33)).
-6. **The person picks** the winner in Claude Design. It is built in code with the catalog's pieces, and adjusted with small prompts with the product running; each round is one commit.
+6. **The person picks** the winner in Claude Design. A new flow is tested with people before it is built in full, and a new navigation with a tree test ([`ARCH-26`](../../foundations/architecture/research.md)). It is built in code with the catalog's pieces, and adjusted with small prompts with the product running; each round is one commit.
 7. **Converge.** The winner is completed in every state of the inventory, each reachable from a **development menu**, which includes a switch that makes every write fail. The menu renders only in development, and **opens every state from its URL too**, so the sweep reaches every screen in every state, role, width and theme without clicking; the change adds its screens to the product's sweep plan ([`ARCH-25`](../../foundations/architecture/screen-checks.md)). What a Walkthrough would point at gets its `data-guide`.
 8. **Reads `architect`'s decisions before each round**, so a screen is not built against a model that already changed.
 9. **Closing passes**, in order ([below](#closing-passes)).
@@ -131,6 +131,7 @@ Then **`design-merge`**: the person reads the `Delta Report` and decides what en
 | Skill | `/design-close` | The closing passes | The complete screens; `Brand System`; `Quality Standards` | The closing passes done; each extracted piece with its story; suggestions in the design sub-issue |
 | Skill | `/design-brand` | The branding change, or one more token, theme or piece | What the code and the brand already use; `Brand System` | Tokens and components in `packages/ui`, a story per state; a `proposal` delta to the `Brand System` |
 | Skill | `/design-audit` | Auditing screens that exist | The routes; `Brand System`; the catalog; the running product | The `Audit Report`: proposed `fix` changes and `Q`s |
+| Skill | `/design-research` | A study with people: interviews, tree test, usability test, benchmark | The question; the flows and criteria in scope; the winner | The study's record, findings with evidence, `proposal` deltas and `fix` changes |
 | Agent | `design-judge` | The judge | — | — |
 | MCP | `get_context_for` · `propose_delta` | The pack and the deltas | — | — |
 | Tool | The product's code and components | Where the mockup is built | — | — |

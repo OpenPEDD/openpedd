@@ -2,8 +2,8 @@
 title: Measuring screens
 description: ARCH-25 · How every screen is opened in every state, role, width and theme, measured, compared with the base, and reported as the closing checklist
 owner: Kevin
-version: "1.0"
-updated: "2026-11-28"
+version: "1.1"
+updated: "2026-11-30"
 ---
 
 # ARCH-25 · Measuring screens
@@ -64,8 +64,8 @@ only the picture says whether the screen reads right.
 
 | Tool | Reads | Source |
 |---|---|---|
-| `scan-pieces` | The catalog read from the code, when no MCP serves it, and its pieces with no docblock or story; over a change: the pieces used, local components that look like a catalog piece, raw elements a piece replaces | The `/design` skill |
-| `token-contrast` | Every pair of tokens that meets on screen, in every theme, as a test | The `/design` skill |
+| `scan-pieces` | The catalog read from the code, when no MCP serves it, each piece's status (`experimental`, `stable`, `deprecated`), and its pieces with no docblock or story; over a change, also every use of a deprecated piece; over a change: the pieces used, local components that look like a catalog piece, raw elements a piece replaces | The `/design` skill |
+| `token-contrast` | Every pair of tokens that meets on screen, in every theme, as a test; with `--ramps`, each ramp's steps: no step back, and from which step it reads as text or as a border ([`DEC-38`](../../decisions/DEC-38-design-foundations.md)) | The `/design` skill |
 | `scan-styles` | The code: values outside the tokens, inline styles, class sets repeated across files, the values in use | The `/design` skill |
 | `scan-copy` | The base locale's messages: generic actions, errors with no way out, plurals with no rule, joined strings, retired names | The `/design` skill |
 | `page-check` | The rendered page, at one state and width | The `/design` skill |

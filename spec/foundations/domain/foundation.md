@@ -2,8 +2,8 @@
 title: Foundation
 description: ENT-02 · A document every stage reads before working
 owner: Kevin
-version: "1.12"
-updated: "2026-11-28"
+version: "1.13"
+updated: "2026-11-30"
 ---
 
 # ENT-02 · Foundation
@@ -20,12 +20,12 @@ includes.
 | `Domain Model` | Each entity (`ENT`), once: fields, states, transitions | All |
 | `Glossary` | What each thing is called in code (`Name`) and on screen, one column per locale headed by its code (`en`, `es`); names no longer used ([`DEC-33`](../../decisions/DEC-33-names-per-locale.md)) | All |
 | `Roles & Permissions` | Which role performs which action | `specify` · `design` · `verify` |
-| `Brand System` | Colors, type, tokens in three tiers (primitive, semantic, component) with a mode per theme, in the W3C DTCG format unless the code keeps them another way ([`MKT-21`](../market/interface-design.md)), components, UI libraries and preferences; the pattern each recurring piece follows (filters, badges, toasts, settings, paywalls); the widths a screen is checked at; and its **component catalog**: every reusable piece with a story per state and when to use it, served to agents through an MCP ([`MKT-06`](../market/component-catalogs.md)) | `design` · `build` |
+| `Brand System` | Its palette (a ramp per hue and theme, each step with its role; status and data-visualization palettes), type, the space scale named by use, the heights of its controls, radii, focus, widths, tokens in three tiers (primitive, semantic, component) with a mode per theme, in the W3C DTCG format unless the code keeps them another way ([`MKT-21`](../market/interface-design.md)), components, UI libraries and preferences; the pattern each recurring piece follows (filters, badges, toasts, settings, paywalls); the widths a screen is checked at; and its **component catalog**: every reusable piece with a story per state, when to use it and its status (`experimental`, `stable`, `deprecated` with its replacement), versioned with a changelog, served to agents through an MCP ([`MKT-06`](../market/component-catalogs.md), [`DEC-38`](../../decisions/DEC-38-design-foundations.md)) | `design` · `build` |
 | `Voice & Tone` | How the product speaks to its users, inside the product | `design` · `publish` |
 | `Marketing` (optional) | How the product speaks to people who do not know it yet: messages, channels and the rules of each format | `specify` · `publish` |
 | `Architecture Rules` | Layers, conventions and patterns, why each exists, why the stack was chosen, and what must not be touched | `architect` · `plan` · `build` · `verify` |
 | `Security Policy` | Security rules that always hold | `architect` · `verify` |
-| `Privacy` | Which data is personal, why it is held, how long it is kept, who processes it and how it is deleted | `specify` · `architect` · `verify` |
+| `Privacy` | Which data is personal, why it is held, how long it is kept, who processes it and how it is deleted, research recordings included ([`ARCH-26`](../architecture/research.md)) | `specify` · `architect` · `verify` |
 | `Quality Standards` | The system's qualities, a table `NFR` (`NFR-SYS-nn`) · `Quality` (one of ISO/IEC 25010's, [`MKT-18`](../market/quality-and-risk.md)) · `The system shall` · `Measured by`; performance, accessibility and i18n budgets; eval thresholds; the contract every write follows | `architect` · `design` · `verify` |
 | `Integrations` | Each external provider: what is used, its sandbox, its limits | `architect` · `build` |
 | `Delivery Pipeline` | CI/CD: checks (among them the one that rejects a change to `plan`'s tests), the mutation tool, what runs at each moment, environments, feature flags, the watch window, rollout | `plan` · `build` · `verify` · `publish` |
