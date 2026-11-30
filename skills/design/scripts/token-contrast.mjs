@@ -6,11 +6,14 @@
 // bare "222 84% 5%" triplets), oklch() and oklab() to sRGB.
 //
 //   node token-contrast.mjs <globals.css | tokens.json>... [--theme dark=tokens.dark.json]
-//                           [--pair fg:bg[:3]]... [--fail] [--json]
+//                           [--pair fg:bg[:3]]... [--ramps] [--fail] [--json]
 //
 // Pairs: every "<x>-foreground" on "<x>", and "foreground" on "background" (the shadcn convention);
 // "muted-foreground" also on "background"; "input" and "ring" on "background" at 3:1 (WCAG 1.4.11);
 // in DTCG, every "on-<x>" or "<x>.on" on "<x>". --pair adds one (threshold 4.5 unless given).
+// --ramps also reads every ramp (tokens named <hue>-<step> or <hue>.<step>, five steps or more): whether
+// its lightness moves without a step back, and from which step it reads as text (4.5:1) or as a border
+// or icon (3:1) on its lightest and on its darkest step (DEC-38: never assume it from the number).
 // --fail exits 1 when a pair fails, for a test or CI. Zero dependencies, Node 18+.
 // Source: OpenPEDD design skill, RULE-33 v1.0, WCAG 2.2 (1.4.3, 1.4.11), MKT-06 v1.1.
 import { readFileSync } from 'node:fs';
@@ -117,11 +120,36 @@ for (const [tname, t] of themes) {
   }
 }
 const failing = rows.filter((r) => r.ratio !== null && r.ratio < r.need);
+
+// Ramps: every token whose name ends in a number, grouped by what comes before it.
+const ramps = [];
+if (args.includes('--ramps')) {
+  const groups = new Map();
+  for (const n of names) { const m = n.match(/^(.*?)[-.](\d+)$/); if (m) (groups.get(m[1]) ?? groups.set(m[1], []).get(m[1])).push({ name: n, step: +m[2] }); }
+  for (const [tname, t] of themes) {
+    for (const [hue, steps] of groups) {
+      if (steps.length < 5) continue;
+      const list = steps.sort((a, b) => a.step - b.step).map((s) => ({ ...s, rgb: parseColor(resolve(s.name, t) ?? '') })).filter((s) => s.rgb);
+      if (list.length < 5) continue;
+      const L = list.map((s) => lum(s.rgb));
+      const dir = Math.sign(L.at(-1) - L[0]);
+      const back = list.slice(1).filter((s, i) => Math.sign(L[i + 1] - L[i]) === -dir && Math.abs(L[i + 1] - L[i]) > 0.002).map((s) => s.step);
+      const lightest = list[L.indexOf(Math.max(...L))], darkest = list[L.indexOf(Math.min(...L))];
+      const first = (bg, need) => list.filter((s) => s !== bg).find((s) => ratio(s.rgb, bg.rgb) >= need)?.step ?? '—';
+      const lastFromDark = (need) => [...list].reverse().filter((s) => s !== darkest).find((s) => ratio(s.rgb, darkest.rgb) >= need)?.step ?? '—';
+      ramps.push({ theme: tname, ramp: hue, steps: list.length, back, onLightest: { bg: lightest.step, text: first(lightest, 4.5), mark: first(lightest, 3) }, onDarkest: { bg: darkest.step, text: lastFromDark(4.5), mark: lastFromDark(3) } });
+    }
+  }
+}
 // No process.exit after writing: piped stdout is flushed only when the process ends on its own.
-if (args.includes('--json')) console.log(JSON.stringify({ themes: [...themes.keys()], pairs: pairs.size, failing: failing.length, rows }));
+if (args.includes('--json')) console.log(JSON.stringify({ themes: [...themes.keys()], pairs: pairs.size, failing: failing.length, rows, ramps }));
 else {
   console.log(`# Token contrast\n\n${pairs.size} pairs × ${themes.size} theme(s) (${[...themes.keys()].join(', ')}) · ${failing.length} failing · ${rows.filter((r) => r.ratio === null).length} unreadable\n`);
   console.log('| Theme | Text or mark | On | Ratio | Needs | |\n|---|---|---|---|---|---|');
   for (const r of rows.sort((x, y) => (x.ratio ?? 99) - (y.ratio ?? 99))) console.log(`| ${r.theme} | \`${r.fg}\` | \`${r.bg}\` | ${r.ratio ?? '—'} ${r.colors ? `(${r.colors})` : ''} | ${r.need} | ${r.ratio === null ? `not read: ${r.why}` : r.ratio >= r.need ? 'passes' : '**fails**'} |`);
+}
+if (ramps.length && !args.includes('--json')) {
+  console.log(`\n## Ramps\n\nRead the step for its job (color.md), and check it here: the same step number differs by hue.\n\n| Theme | Ramp | Steps | Steps back | Text (4.5) on its lightest | Border or icon (3) on its lightest | Text on its darkest, up to | Border or icon on its darkest, up to |\n|---|---|---|---|---|---|---|---|`);
+  for (const r of ramps) console.log(`| ${r.theme} | \`${r.ramp}\` | ${r.steps} | ${r.back.length ? `**${r.back.join(', ')}**` : '0'} | from ${r.onLightest.text} (on ${r.onLightest.bg}) | from ${r.onLightest.mark} | ${r.onDarkest.text} (on ${r.onDarkest.bg}) | ${r.onDarkest.mark} |`);
 }
 if (args.includes('--fail') && failing.length) process.exitCode = 1;

@@ -47,8 +47,11 @@ for (const dir of P.dirs) {
     for (const name of names) {
       const at = text.search(new RegExp(`(function|const|class)\\s+${name}\\b`));
       const pre = at > 0 ? text.slice(0, at) : '', open = pre.lastIndexOf('/**'), close = pre.lastIndexOf('*/');
-      const doc = open >= 0 && close > open && /^\s*(export\s+)?(default\s+)?$/.test(pre.slice(close + 2)) ? pre.slice(open + 3, close).replace(/^\s*\*\s?/gm, '').trim().split('\n')[0] : '';
-      if (!catalog.has(name)) catalog.set(name, { file: relative('.', file), doc: doc ?? '' });
+      const block = open >= 0 && close > open && /^\s*(export\s+)?(default\s+)?$/.test(pre.slice(close + 2)) ? pre.slice(open + 3, close).replace(/^\s*\*\s?/gm, '').trim() : '';
+      const doc = block.split('\n').find((l) => l && !l.startsWith('@')) ?? '';
+      const dep = block.match(/@deprecated\b\s*([^\n]*)/);
+      const status = dep ? 'deprecated' : /@(experimental|beta|preview)\b/.test(block) ? 'experimental' : 'stable';
+      if (!catalog.has(name)) catalog.set(name, { file: relative('.', file), doc, status, replacement: dep ? dep[1].trim() : '' });
     }
   }
 }
@@ -68,21 +71,21 @@ if (args.includes('--list') || !targets.length) {
     const mine = storyFiles.filter(({ text }) => new RegExp(`component:\\s*${name}\\b|<${name}\\b`).test(text));
     const stories = mine.reduce((n, { text }) => n + [...text.matchAll(/export\s+const\s+[A-Z]\w*\s*(?::\s*\w+)?\s*=/g)].length, 0);
     const metaDoc = mine.some(({ text }) => /\*\/\s*(?:const\s+meta\b|export\s+default\b)/.test(text));
-    return { name, file: v.file, doc: v.doc, storyFiles: mine.length, stories, metaDoc };
+    return { name, file: v.file, doc: v.doc, status: v.status, replacement: v.replacement, storyFiles: mine.length, stories, metaDoc };
   });
   const noDoc = out.filter((c) => !c.doc), noStory = out.filter((c) => !c.stories), noMetaDoc = out.filter((c) => c.stories && !c.metaDoc);
   if (args.includes('--json')) console.log(JSON.stringify({ catalog: out, noDoc: noDoc.map((c) => c.name), noStory: noStory.map((c) => c.name), noMetaDoc: noMetaDoc.map((c) => c.name) }));
   else {
-    console.log(`# The catalog\n\n${out.length} components under ${P.dirs.join(', ')}. Use these before writing any markup.\n\n| Component | File | What it is for | Stories | Docblock above meta |\n|---|---|---|---|---|`);
-    for (const c of out) console.log(`| \`${c.name}\` | ${c.file} | ${c.doc || '—'} | ${c.stories || '—'} | ${c.stories ? (c.metaDoc ? 'yes' : '**no**') : '—'} |`);
+    console.log(`# The catalog\n\n${out.length} components under ${P.dirs.join(', ')}. Use these before writing any markup.\n\n| Component | Status | File | What it is for | Stories | Docblock above meta |\n|---|---|---|---|---|---|`);
+    for (const c of out) console.log(`| \`${c.name}\` | ${c.status === 'deprecated' ? `**deprecated**${c.replacement ? `: ${c.replacement}` : ''}` : c.status} | ${c.file} | ${c.doc || '—'} | ${c.stories || '—'} | ${c.stories ? (c.metaDoc ? 'yes' : '**no**') : '—'} |`);
     console.log(`\n## A piece an agent cannot pick well\n\n| Missing | Pieces |\n|---|---|\n| No docblock | ${noDoc.length ? noDoc.map((c) => `\`${c.name}\``).join(', ') : '0'} |\n| No story | ${noStory.length ? noStory.map((c) => `\`${c.name}\``).join(', ') : '0'} |\n| Stories with no docblock above meta | ${noMetaDoc.length ? noMetaDoc.map((c) => `\`${c.name}\``).join(', ') : '0'} |`);
   }
 } else {
   const files = targets.flatMap((t) => walk(t)).filter((f) => EXT.test(f) && !P.dirs.some((d) => relative(d, f).split('/')[0] !== '..'));
-  const used = new Map(), variants = [], raw = [];
+  const used = new Map(), variants = [], raw = [], deprecated = [], experimental = new Set();
   for (const file of files) {
     const text = readFileSync(file, 'utf8'), rel = relative('.', file);
-    for (const m of text.matchAll(/<([A-Z]\w*)/g)) if (catalog.has(m[1])) used.set(m[1], (used.get(m[1]) ?? 0) + 1);
+    text.split('\n').forEach((line, i) => { for (const m of line.matchAll(/<([A-Z]\w*)/g)) { const piece = catalog.get(m[1]); if (!piece) continue; used.set(m[1], (used.get(m[1]) ?? 0) + 1); if (piece.status === 'deprecated') deprecated.push({ at: `${rel}:${i + 1}`, piece: m[1], replacement: piece.replacement }); if (piece.status === 'experimental') experimental.add(m[1]); } });
     for (const m of text.matchAll(/(?:^|\n)\s*(?:export\s+)?(?:default\s+)?(?:function|const)\s+([A-Z]\w*)\s*(?:=|\()/g)) {
       const local = m[1];
       if (catalog.has(local)) { variants.push({ at: rel, local, piece: local, why: 'same name as a catalog piece' }); continue; }
@@ -98,12 +101,14 @@ if (args.includes('--list') || !targets.length) {
       }
     });
   }
-  const report = { catalog: catalog.size, files: files.length, used: Object.fromEntries(used), variants, raw };
+  const report = { catalog: catalog.size, files: files.length, used: Object.fromEntries(used), variants, raw, deprecated, experimental: [...experimental] };
   if (args.includes('--json')) console.log(JSON.stringify(report));
   else {
-    console.log(`# Pieces\n\n${files.length} files against ${catalog.size} catalog components.\n\n| Kind | Total |\n|---|---|\n| Catalog pieces used | ${used.size} |\n| Local components that look like a catalog piece | ${variants.length} |\n| Raw elements where the catalog has the piece | ${raw.length} |`);
+    console.log(`# Pieces\n\n${files.length} files against ${catalog.size} catalog components.\n\n| Kind | Total |\n|---|---|\n| Catalog pieces used | ${used.size} |\n| Local components that look like a catalog piece | ${variants.length} |\n| Raw elements where the catalog has the piece | ${raw.length} |\n| Uses of a deprecated piece | ${deprecated.length} |\n| Experimental pieces used | ${experimental.size} |`);
     if (used.size) console.log(`\n## Used\n\n${[...used].sort((a, b) => b[1] - a[1]).map(([n, c]) => `\`${n}\` ×${c}`).join(', ')}`);
     if (variants.length) { console.log('\n## Local variants: use the catalog piece, or say why none fits\n'); for (const v of variants) console.log(`- \`${v.at}\`: \`${v.local}\` → \`${v.piece}\` (${v.why})`); }
+    if (deprecated.length) { console.log('\n## Deprecated pieces: move to the replacement\n'); for (const d of deprecated.slice(0, 40)) console.log(`- \`${d.at}\`: \`<${d.piece}>\`${d.replacement ? ` → ${d.replacement}` : ''}`); }
+    if (experimental.size) console.log(`\n## Experimental pieces used\n\n${[...experimental].map((n) => `\`${n}\``).join(', ')}: they may change without a major.`);
     if (raw.length) { console.log('\n## Raw elements\n'); for (const r of raw.slice(0, 40)) console.log(`- \`${r.at}\`: \`<${r.element}>\` → \`<${r.piece}>\``); }
   }
 }

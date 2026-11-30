@@ -3,7 +3,7 @@ name: design
 description: Run the design stage of an OpenPEDD change. Turns the approved flows, requirements and copy into screens built in code with the product's own components, in every state each screen can reach, then closes them (mobile, skeletons, writes, refactor, copy, the whole product against the base) and leaves the deltas for design-merge. Use when a change with screens reaches design ("design CHG-044", "diseñá las pantallas", "/design"), when someone asks which design skill or reference a UI task needs, or before building any screen in a project that uses OpenPEDD. Each step is its own skill; this one keeps their order, their preconditions and what each reads.
 ---
 
-<!-- Source: OpenPEDD spec design PRD v1.7, RULE-32 v1.0, RULE-33 v1.0, ARCH-14 v1.3, ARCH-25 v1.0, MKT-23 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec design PRD v1.8, ARCH-26 v1.0, RULE-32 v1.0, RULE-33 v1.0, ARCH-14 v1.3, ARCH-25 v1.0, MKT-23 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
 
 # Design: the stage
 
@@ -26,6 +26,7 @@ step it launched, and you follow that step's skill (RULE-24).
 | 2 | Inventory every screen and state | `/design-inventory` | The gaps are answered | The screen × state matrix, in the design sub-issue |
 | 3–5 | Big pieces, the seam, the options | `/design-variants` | The inventory is in the sub-issue | The seam; two or three options for the key screens **in Claude Design**, desk and phone |
 | 6 | The person picks, then it is built | The person, with you; `/design-variants` builds the winner | The canvas is shared | The winner in code with the catalog's pieces; one commit per round of adjustments |
+| 6b | Test with people | `/design-research` | The change brings a new flow (a usability test of the winner) or a new navigation (a tree test) | The study's record; findings with evidence, as deltas or back to the winner |
 | 7–8 | Complete the winner | `/design-complete` | A winner is picked | Every state of the inventory, reachable from the development menu |
 | 9 | Closing passes | `/design-close` | Every state is reachable | Mobile, skeletons and inline states, writes, refactor, copy, improvements, in that order, and the whole product against the base |
 | — | Judge | The `design-judge` agent, in another session | The closing passes delivered | Green, or interface findings |
@@ -49,11 +50,12 @@ skill names its own.
 |---|---|
 | Which states a screen can reach, and how each is designed | [references/states.md](references/states.md) |
 | How a kind of screen is laid out: list, detail, form, settings, dashboard, onboarding, landing | [references/screens.md](references/screens.md) |
-| Hierarchy, type, spacing, grid, color, density, surfaces, icons, motion | [references/visual.md](references/visual.md) |
+| How a palette is built, each step's job, status and data-visualization colors | [references/color.md](references/color.md) |
+| Hierarchy, type, spacing named by use, sizing controls, widths, grid, color, density, surfaces, icons, motion | [references/visual.md](references/visual.md) |
 | Whether it is usable: heuristics, interaction laws, forms, errors, feedback, friction | [references/usability.md](references/usability.md) |
 | WCAG 2.2 AA: what to build in, and how to check it | [references/accessibility.md](references/accessibility.md) |
 | Widths, reflow, long text, touch | [references/responsive.md](references/responsive.md) |
-| Tokens, scales, themes, a new component and its variants | [references/tokens.md](references/tokens.md) |
+| Tokens, scales, themes, a new component and its variants, a component's life (experimental, stable, deprecated) | [references/tokens.md](references/tokens.md) |
 | Component boundaries, data, state, forms, errors and performance in code | [references/frontend.md](references/frontend.md) |
 | The words on screen: buttons, links, labels, errors, empty states, confirmations, and copy that survives translation | [references/copy.md](references/copy.md) |
 | Whether something is a finding, how severe it is, and how to report it | [references/findings.md](references/findings.md) |
