@@ -1,0 +1,17 @@
+{
+  "inbox": {
+    "count": "{count, plural, one {# message} other {# messages}}",
+    "greeting": "{name} has {count, plural, one {# task} other {# tasks}}",
+    "range": "Last 30 days",
+    "updates": "{user} updates the list",
+    "unread": "{count} messages",
+    "broken": "{count, plural, one {# item}}"
+  },
+  "terms": { "start": "By signing up you accept the", "link": "terms" },
+  "actions": {
+    "invite": "Invite your team",
+    "export": "Export the report",
+    "save": "Save your changes",
+    "connect": "Connect Reclee Inbox"
+  }
+}
