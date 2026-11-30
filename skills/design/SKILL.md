@@ -15,7 +15,7 @@ step it launched, and you follow that step's skill (RULE-24).
 
 1. **The branch.** Work on the change's design branch: `pedd branch design CHG-nnn`. Never cut it yourself.
 2. **The pack, and nothing else**: the flows, `FR`s, screens and copy in scope; the `Brand System` and its component catalog (through the Storybook MCP when it runs, or `node <design skill>/scripts/scan-pieces.mjs --list` when it does not: list the components before you draw or code anything); `Voice & Tone`; the `Glossary`; `Roles & Permissions`; `Quality Standards`; the `Test Data`; the area's `ARCH` documents as they stand on the architecture branch.
-3. **No `Brand System`, no screens.** A product with screens and no `Brand System` gets a branding change first: run `/design-brand`, not this stage.
+3. **No `Brand System`, no screens.** A product with screens and no `Brand System` gets a branding change first: run `/design-brand`, not this stage. **Components that exist but no agent can read** (`scan-pieces --list` shows pieces with no docblock or story): run `/design-catalog` first.
 4. **Read the code before deciding anything about it.** Every claim about what exists names the file that proves it (RULE-21): the component, the route, the token file.
 
 ## The steps

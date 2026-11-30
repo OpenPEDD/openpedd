@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // The product's catalog of components, and whether a screen is made of it (RULE-33). Two modes:
 //
-//   node scan-pieces.mjs [--dirs packages/ui,src/shared/components] --list
+//   node scan-pieces.mjs [--dirs packages/ui,src/shared/components] --list [--usage apps/app/src]
 //     The catalog: every component exported from those folders, with its file, the first line of its
 //     docblock, its stories and whether the docblock above the stories' meta says when to use it (what
 //     an agent reads to pick the piece, MKT-06). Read it before a screen is drawn or coded, when the
-//     Storybook MCP is not running. The pieces with no docblock or no story are listed apart.
+//     Storybook MCP is not running. The pieces with no docblock or no story are listed apart. With
+//     --usage, each piece's uses across those folders, most used first: what to document first.
 //
 //   node scan-pieces.mjs [--dirs …] [--raw table=DataTable,button=Button] <files or dirs touched>
 //     For those files: which catalog pieces they use; local components that look like a piece the
@@ -24,7 +25,7 @@ const opt = (n) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 
 const list = (s) => (s ?? '').split(',').map((x) => x.trim()).filter(Boolean);
 const P = { dirs: list(opt('dirs')).length ? list(opt('dirs')) : ['packages/ui'], raw: Object.fromEntries(list(opt('raw')).map((r) => r.split('='))) };
 const RAW = { button: 'Button', input: 'Input', textarea: 'Textarea', select: 'Select', table: 'Table', dialog: 'Dialog', ...P.raw };
-const targets = args.filter((a, i) => !a.startsWith('--') && !['--dirs', '--raw'].includes(args[i - 1]));
+const targets = args.filter((a, i) => !a.startsWith('--') && !['--dirs', '--raw', '--usage'].includes(args[i - 1]));
 const EXT = /\.(tsx|jsx|vue|svelte)$/;
 const SKIP = new Set(['node_modules', '.git', '.next', 'dist', 'build', 'coverage', 'storybook-static']);
 
@@ -73,11 +74,20 @@ if (args.includes('--list') || !targets.length) {
     const metaDoc = mine.some(({ text }) => /\*\/\s*(?:const\s+meta\b|export\s+default\b)/.test(text));
     return { name, file: v.file, doc: v.doc, status: v.status, replacement: v.replacement, storyFiles: mine.length, stories, metaDoc };
   });
+  const usageDirs = list(opt('usage'));
+  if (usageDirs.length) {
+    const uses = new Map();
+    for (const f of usageDirs.flatMap((d) => walk(d)).filter((f) => EXT.test(f) && !P.dirs.some((d) => relative(d, f).split('/')[0] !== '..'))) {
+      for (const m of readFileSync(f, 'utf8').matchAll(/<([A-Z]\w*)/g)) if (catalog.has(m[1])) uses.set(m[1], (uses.get(m[1]) ?? 0) + 1);
+    }
+    for (const c of out) c.uses = uses.get(c.name) ?? 0;
+    out.sort((a, b) => b.uses - a.uses);
+  }
   const noDoc = out.filter((c) => !c.doc), noStory = out.filter((c) => !c.stories), noMetaDoc = out.filter((c) => c.stories && !c.metaDoc);
   if (args.includes('--json')) console.log(JSON.stringify({ catalog: out, noDoc: noDoc.map((c) => c.name), noStory: noStory.map((c) => c.name), noMetaDoc: noMetaDoc.map((c) => c.name) }));
   else {
-    console.log(`# The catalog\n\n${out.length} components under ${P.dirs.join(', ')}. Use these before writing any markup.\n\n| Component | Status | File | What it is for | Stories | Docblock above meta |\n|---|---|---|---|---|---|`);
-    for (const c of out) console.log(`| \`${c.name}\` | ${c.status === 'deprecated' ? `**deprecated**${c.replacement ? `: ${c.replacement}` : ''}` : c.status} | ${c.file} | ${c.doc || '—'} | ${c.stories || '—'} | ${c.stories ? (c.metaDoc ? 'yes' : '**no**') : '—'} |`);
+    console.log(`# The catalog\n\n${out.length} components under ${P.dirs.join(', ')}. Use these before writing any markup.\n\n| Component |${usageDirs.length ? ' Uses |' : ''} Status | File | What it is for | Stories | Docblock above meta |\n|---|${usageDirs.length ? '---|' : ''}---|---|---|---|---|`);
+    for (const c of out) console.log(`| \`${c.name}\` |${usageDirs.length ? ` ${c.uses} |` : ''} ${c.status === 'deprecated' ? `**deprecated**${c.replacement ? `: ${c.replacement}` : ''}` : c.status} | ${c.file} | ${c.doc || '—'} | ${c.stories || '—'} | ${c.stories ? (c.metaDoc ? 'yes' : '**no**') : '—'} |`);
     console.log(`\n## A piece an agent cannot pick well\n\n| Missing | Pieces |\n|---|---|\n| No docblock | ${noDoc.length ? noDoc.map((c) => `\`${c.name}\``).join(', ') : '0'} |\n| No story | ${noStory.length ? noStory.map((c) => `\`${c.name}\``).join(', ') : '0'} |\n| Stories with no docblock above meta | ${noMetaDoc.length ? noMetaDoc.map((c) => `\`${c.name}\``).join(', ') : '0'} |`);
   }
 } else {
