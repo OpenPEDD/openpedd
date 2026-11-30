@@ -6,6 +6,7 @@ import { readFiles } from '@openpedd/reader/files';
 import { BranchError, cutChange, cutChild, cutEdit, renameChange } from './branch.mjs';
 import { checkBranch } from './branch-check.mjs';
 import { CHECKS, runChecks } from './check.mjs';
+import { InstallError, install } from './install.mjs';
 import { Git } from './git.mjs';
 import { changedPaths, filesAt, viewSources } from './sources.mjs';
 import { RecordsError, records } from './records.mjs';
@@ -21,7 +22,6 @@ export const NOT_BUILT = {
   init: 'onboarding a project (modules/workspace): the template is copied by hand for now',
   doctor: 'needs the stack detection and the baseline gaps (modules/workspace)',
   update: 'needs the manifest pedd init writes (.pedd/manifest.json)',
-  install: 'needs the skills, judges and MCP to install; it will also install the permission rule that denies agents git checkout -b',
   index: 'the spec graph and the code index (ARCH-05, ARCH-19) are specified, not built',
   status: 'needs the spec graph of pedd index (modules/trace)',
   trace: 'needs the trace links (modules/trace)',
@@ -89,6 +89,12 @@ const HELP = `pedd ${VERSION}
       The weight of each assumption and deviation of a change, high, medium or low, with the factors
       that set it, heaviest first, those with the same target and reason grouped (ARCH-23).
       --fan-out: how many tasks build on each, while the plan's dependencies are not read.
+
+  pedd install [--from <OpenPEDD checkout>] [--link] [--force] [--root <dir>]
+      The skills and agents into .claude/skills and .claude/agents: from the OpenPEDD checkout this pedd
+      runs from, or --from another. --link links them instead of copying, to try work not merged yet.
+      A folder of the same name that is not OpenPEDD's is kept, unless --force. The permission rules,
+      the read hook and the MCP are not installed yet.
 
   pedd version · pedd help
 
@@ -309,6 +315,21 @@ function need(v, usage) {
   return v;
 }
 
+function installCmd(args, { cwd, out, err }) {
+  const { opts } = options(args, ['link', 'force']);
+  try {
+    const r = install({ root: resolve(cwd, opts.root || '.'), from: opts.from, link: opts.link, force: opts.force });
+    for (const it of r.items) out(`${it.result.startsWith('kept') ? yellow('!') : green('✓')} ${it.kind} ${it.name}: ${it.result}`);
+    const n = (k) => r.items.filter((i) => i.kind === k && !i.result.startsWith('kept')).length;
+    out(`\n${n('skill')} skills and ${n('agent')} agents in ${resolve(r.root, '.claude')}, from ${r.source}${r.link ? ' (linked: they follow that checkout\'s branch)' : ''}.`);
+    out(yellow('Not run: the permission rules, the read hook and the MCP are not installed yet.'));
+    return r.items.some((i) => i.result.startsWith('kept')) ? 1 : 0;
+  } catch (e) {
+    if (e instanceof InstallError) { err(red(e.message)); return 2; }
+    throw e;
+  }
+}
+
 export async function main(argv, io) {
   const [command, ...args] = argv;
   try {
@@ -319,6 +340,7 @@ export async function main(argv, io) {
       case 'weigh': return weighCmd(args, io);
       case 'records': return recordsCmd(args, io);
       case 'sweep': return await sweepCmd(args, io);
+      case 'install': return installCmd(args, io);
       case 'version': case '--version': io.out(VERSION); return 0;
       case undefined: case 'help': case '--help': io.out(HELP); return 0;
       default:
