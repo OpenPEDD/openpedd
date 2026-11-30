@@ -16,7 +16,9 @@
 (async () => {
   const MAX = 25;
   const vw = document.documentElement.clientWidth;
+  // What the sweep's plan says to leave out (the development menu) is not measured.
   const visible = (el) => {
+    if (el.closest('[data-pedd-ignore]')) return false;
     const s = getComputedStyle(el);
     if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0) return false;
     const r = el.getBoundingClientRect();
