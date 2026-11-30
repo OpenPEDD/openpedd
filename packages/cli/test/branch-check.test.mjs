@@ -66,6 +66,17 @@ test('branch check: a change branch holding two new changes was cut from another
   assert.match(out.problems[0], /holds 2 new changes \(CHG-001, CHG-002\)/);
 });
 
+test('branch check: on the checked-out head (the default, as in CI), HEAD is that branch, not the remote\'s HEAD', () => {
+  const { r, ws } = setup();
+  commitOn(r, 'feat/automations', { 'spec/changes/CHG-002/definition.md': 'x' });
+  sh(r.work, 'remote', 'set-head', 'origin', 'dev');
+  sh(r.work, 'checkout', '--quiet', '-B', 'pr-head', 'origin/feat/automations');
+  assert.equal(r.git.sha('HEAD'), sh(r.work, 'rev-parse', 'origin/feat/automations'));
+  const out = checkBranch(r.git, ws, { head: 'feat/automations', target: 'dev' });
+  assert.equal(out.ok, false);
+  assert.match(out.problems[0], /holds 2 new changes \(CHG-001, CHG-002\)/);
+});
+
 test('branch check: the change is not held against its own implementation branch', () => {
   const { r, ws, c, check } = setup();
   cutChild(r.git, ws, { kind: 'implementation', change: c.id });
