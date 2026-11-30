@@ -2,8 +2,8 @@
 title: build
 description: Stage 5 · One agent, one task, one context pack, until its tests pass
 owner: Kevin
-version: "1.15"
-updated: "2026-11-29"
+version: "1.16"
+updated: "2026-11-30"
 status: draft
 ---
 
@@ -40,6 +40,20 @@ opens to work.
 5. **Records deltas** ([`ENT-07`](../../foundations/domain/delta.md)): a `deviation` when the spec cannot be met as written (with the technical reason and the alternative); an `assumption` when it had to fill a gap. Each says what backs it and what changes if it is rejected; `pedd` weighs it ([`ARCH-23`](../../foundations/architecture/weight.md)).
 6. **Commits the task, once, and pushes**: the task's ID first in the title (`feat(automations): 1.1 triggers`), and the **Spec** section in the body: IDs covered, deviations, assumptions, as `## Spec` and one line each, even if it says there are none. `pedd records <change> commit` fails if the section and the task's deltas do not match ([`ARCH-11`](../../foundations/architecture/pipeline.md#nothing-left-unrecorded)). It opens no PR: the first push opens the implementation PR as a draft, and it is marked ready when `verify` passes ([`ARCH-06`](../../foundations/architecture/branches.md)).
 7. **Ticks the task** in the implementation sub-issue's checklist when its commit is pushed, naming the commit ([`ARCH-15`](../../foundations/architecture/tracker.md#the-tasks)).
+
+## With screens [#with-screens]
+
+The design merged screens measured in every state ([`ARCH-25`](../../foundations/architecture/screen-checks.md)).
+Wiring them keeps that, measured again:
+
+| Step | Does |
+|---|---|
+| **The seam** | The body of the one file the mockup's data goes through becomes the real calls; its interface stays. In development the menu and its URL still reach every state through it |
+| **Every state, still** | The sweep over the task's screens, on the `Test Data` seeded in development: every state confirmed, every action of the plan passing |
+| **Against the design** | The same screenshots and accessibility trees compared with the ones the design merged, on the same machine; `scan-pieces`, `scan-styles` and `scan-copy` over the files touched, with nothing new |
+| **What differs** | A difference that is a defect is fixed. One that is not (a real value longer than the test data) is a `deviation`, with both screenshots |
+
+The commit's Spec section names the checks and their results, or each one *not run*, and why.
 
 ## When findings come back [#when-findings-come-back]
 
@@ -87,7 +101,7 @@ is `verify`. Passes when everything is green.
 |---|---|---|---|---|
 | Skill | `/build` | One whole task | One task's context pack and its red tests | Anchored code; the tests green; the task's commit with its Spec section, pushed; `deviation` and `assumption` deltas |
 | Skill | `/build-batch` | Several tasks with no dependencies between them and no file in common, each in its own session | The tasks with no blockers between them | One session per task, each on a short branch merged locally into the implementation branch; no PR |
-| Skill | `/build-findings` | The findings that came back: fix, answer or stop ([above](#when-findings-come-back)) | The findings that came back, one at a time | A fix with its test, an answer that cites the code, or a `deviation` |
+| Skill | `/build-findings` | The findings that came back: fix, answer or stop ([above](#when-findings-come-back)) | The findings that came back, one at a time | A fix with its test, an answer that cites the code or the measurement, or a `deviation` |
 | MCP | `get_context_for` · `propose_delta` · the tracker's MCP | The pack, the deltas, and ticking the task. Statuses move from the PRs ([`ARCH-15`](../../foundations/architecture/tracker.md#what-moves-a-status)) | — | — |
 
 ## Per track

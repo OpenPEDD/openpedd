@@ -2,7 +2,7 @@
 title: Measuring screens
 description: ARCH-25 · How every screen is opened in every state, role, width and theme, measured, compared with the base, and reported as the closing checklist
 owner: Kevin
-version: "1.1"
+version: "1.2"
 updated: "2026-11-30"
 ---
 
@@ -11,7 +11,7 @@ updated: "2026-11-30"
 A screen is checked by **measuring it, not by looking at one screenshot of its ideal state**: every
 state it can reach ([`RULE-32`](../rules/interface.md#rule-32)), at every width and theme, with the
 keyboard, with its writes failing, and against how it looked before. `design` measures in its closing
-passes, `design-judge` measures again, and `/design-audit` measures what exists
+passes, `design-judge` measures again, `build` measures once more after wiring the real data, and `/design-audit` measures what exists
 ([design](../../modules/design/prd.md), [`DEC-37`](../../decisions/DEC-37-interface-quality.md)).
 
 ## The development menu and its URL [#the-url-contract]
@@ -50,6 +50,9 @@ After the refactor, every screen of the plan is captured on the base and on the 
 machine, and compared pixel by pixel, and so is its accessibility tree, line by line: a button that lost its name changes no pixel. **A screen outside the change that changed is meant, by a delta
 that says so (a token, a shared piece), or it is a regression.** Two screenshots are compared only
 when the same system and browser took both: fonts render differently on each.
+
+In `build`, the base is the design's own screenshots, kept in `changes/<CHG>/evidence/design`: what
+the person approved is what the wired screen is compared with ([build](../../modules/build/prd.md#with-screens)).
 
 ## The closing checklist [#the-closing-checklist]
 

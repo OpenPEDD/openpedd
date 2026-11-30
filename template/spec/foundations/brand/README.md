@@ -10,7 +10,7 @@ source: spec/foundations/brand/README.md@1.0
 **The Brand System holds what a product's screens are made of** ([`ENT-02`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/foundation.md)):
 its palette, its scales, its tokens, its catalog of components and its patterns. It is filled by the
 branding change, before a product's first screens, from what the code and the brand already use
-([design](https://github.com/openpedd/openpedd/blob/main/spec/modules/design/prd.md#the-branding-change-and-what-exists)). **The values are the
+([design](https://github.com/openpedd/openpedd/blob/main/spec/modules/design/system.md#when-each-runs)). **The values are the
 product's; how each part is built and checked is the framework's** ([`DEC-38`](https://github.com/openpedd/openpedd/blob/main/spec/decisions/DEC-38-design-foundations.md)).
 The tokens themselves live in code, in `packages/ui`; this folder holds what was decided and why.
 

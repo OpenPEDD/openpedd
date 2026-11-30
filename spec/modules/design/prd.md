@@ -2,7 +2,7 @@
 title: design
 description: Stage 3 · Turns the spec into screens; another implementation of the spec, with its own judge and its closing passes
 owner: Kevin
-version: "1.8"
+version: "1.9"
 updated: "2026-11-30"
 status: draft
 ---
@@ -79,12 +79,9 @@ success. A product that does not have it yet proposes it as a delta to `Quality 
 passes deliver the closing checklist, one row per screen, each cell with what the tool printed or
 *not run*; the judge runs every cell again ([`ARCH-25`](../../foundations/architecture/screen-checks.md)).
 
-## The branding change and what exists [#the-branding-change-and-what-exists]
+## The design system
 
-| Skill | Runs | Does | Leaves |
-|---|---|---|---|
-| `/design-brand` | The branding change, before a product's first screens ([open](../../open/README.md#the-roadmap)); or to add a token, a theme or a catalog piece | Extracts the primitives from what the code and the brand already use, puts semantic roles on top, the scales and the themes, with **every pair of tokens that meets on screen tested for contrast in each theme**, and the first components, a story per state | The tokens and components in `packages/ui`; a `proposal` delta to the `Brand System` |
-| `/design-audit` | On `adopt`, before the branding change, before a launch, or on request | Measures the screens that exist, in every state, width and theme, against the `Brand System`, the catalog, the interface rules and WCAG 2.2 AA; each finding as [`ARCH-14`](../../foundations/architecture/review-lenses.md#interface-findings) names it, grouped by cause | An `Audit Report` ([`ENT-08`](../../foundations/domain/report.md)): one proposed `fix` change per cause, a `Q` per fact it could not get. It fixes nothing |
+The branding change, the catalog and auditing what exists are in [The design system](system.md).
 
 ## Outputs
 
@@ -129,8 +126,6 @@ Then **`design-merge`**: the person reads the `Delta Report` and decides what en
 | Skill | `/design-variants` | The options | The inventory; the component catalog; the `Test Data` | Two or three options for the key screens in Claude Design; the winner in code, on the design branch |
 | Skill | `/design-complete` | Completing the winner in every state | The winner; the inventory | The winner in every state, with the development menu and its `data-guide`s |
 | Skill | `/design-close` | The closing passes | The complete screens; `Brand System`; `Quality Standards` | The closing passes done; each extracted piece with its story; suggestions in the design sub-issue |
-| Skill | `/design-brand` | The branding change, or one more token, theme or piece | What the code and the brand already use; `Brand System` | Tokens and components in `packages/ui`, a story per state; a `proposal` delta to the `Brand System` |
-| Skill | `/design-audit` | Auditing screens that exist | The routes; `Brand System`; the catalog; the running product | The `Audit Report`: proposed `fix` changes and `Q`s |
 | Skill | `/design-research` | A study with people: interviews, tree test, usability test, benchmark | The question; the flows and criteria in scope; the winner | The study's record, findings with evidence, `proposal` deltas and `fix` changes |
 | Agent | `design-judge` | The judge | — | — |
 | MCP | `get_context_for` · `propose_delta` | The pack and the deltas | — | — |
