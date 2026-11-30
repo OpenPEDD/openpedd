@@ -3,7 +3,7 @@ name: build-findings
 description: Take the findings that came back to an OpenPEDD change from verify or the judges in CI, one at a time - fix the real ones with a test first, answer the wrong ones citing the code or a measurement, and stop on the ones where the spec is what is wrong - answering every finding in its thread. Use when verify or a CI judge left findings on the implementation PR ("fix the findings", "/build-findings", "resolvé lo que marcó verify").
 ---
 
-<!-- Source: OpenPEDD spec build PRD v1.16 (when findings come back), ARCH-13, ARCH-14 v1.3, ARCH-25 v1.2, RULE-21 and RULE-22. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec build PRD v1.17 (when findings come back), ARCH-13, ARCH-14 v1.4, ARCH-25 v1.3, RULE-21 and RULE-22. Change those first, then this file. -->
 
 # Build findings: fix, answer, or stop
 
@@ -26,7 +26,9 @@ It names where (screen, state, width, theme, element), the source it breaks and 
 (ARCH-14). Fix it at its cause: the token when a token fails, the catalog piece when a piece does, the
 seam when data does. Then **measure it again where it was found** and answer with the numbers:
 `page-check` or the sweep at that screen, state, width and theme, before and after. One cause fixed
-closes every finding it caused; list them in the answer.
+closes every finding it caused; list them in the answer. A finding that is on the base too, measured
+there the same way, is marked `predates` (ARCH-14): answer it with both measurements; it becomes a
+proposed `fix` change, not a commit on this branch.
 
 ## Report
 
