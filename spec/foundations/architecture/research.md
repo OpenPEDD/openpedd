@@ -2,7 +2,7 @@
 title: Research with people
 description: ARCH-26 · When a change researches with the people who use the product, which method answers which question, how big a study is, where its record lives, and what an agent may and may not do in it
 owner: Kevin
-version: "1.0"
+version: "1.1"
 updated: "2026-11-30"
 ---
 
@@ -22,7 +22,10 @@ an agent prepares and digests it; it never stands in for them** ([`MKT-25`](../m
 | Before and after a change meant to improve a flow | Did it get better | Benchmark: task success, time, SEQ, the same tasks | 20–25 at least (about ±20 %); 40 for ±15 % |
 
 **Every study is tagged `discovery` or `benchmark`.** Five people find frequent problems; they measure
-nothing: a figure from a discovery study is never reported as a measure.
+nothing: a figure from a discovery study is never reported as a measure. Two groups of users are two
+rounds of five, one per group: a round of five split between them finds neither group's problems.
+**The prototype speaks the participants' language**: its interface and its `Test Data`; content in
+another language is said in the plan, as a limit of the study.
 
 ## The study
 
