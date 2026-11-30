@@ -2,8 +2,8 @@
 title: build
 description: Stage 5 · One agent, one task, one context pack, until its tests pass
 owner: Kevin
-version: "1.14"
-updated: "2026-11-25"
+version: "1.15"
+updated: "2026-11-29"
 status: draft
 ---
 
@@ -79,6 +79,7 @@ is `verify`. Passes when everything is green.
 - **A technical question goes to whoever runs the stage; a product question is assumed.** The person who defines is not in the middle.
 - **Only the irreversible or the costly stops the work** ([`RULE-14`](../../foundations/rules/cycle.md#rule-14)): a migration that deletes data, a charge, a real email.
 - **Integrations are tested against each provider's sandbox**, from `Integrations`.
+- **Web platform code follows the guides in the pack**, with the fallbacks the pinned browser policy asks for, and the commit's Spec section names each guide applied. The agent does not search for more guides: one that is missing is a technical question ([`DEC-36`](../../decisions/DEC-36-modern-web-guidance.md)).
 
 ## Skills, agents and tools
 
@@ -101,4 +102,5 @@ is `verify`. Passes when everything is green.
 
 TDD · ODD (contracts are not changed) · OpenSpec (`/opsx:apply`) · Spec Kit (`/implement`) · Reclee
 Spec (the Spec section, now per task commit) · Crysk (`crysk-loop`: fix, answer each thread, stop on design),
-surveyed in [`MKT-04`](../../foundations/market/agent-tooling.md).
+surveyed in [`MKT-04`](../../foundations/market/agent-tooling.md) · Google Chrome's
+`modern-web-guidance` (guides read from the pack), surveyed in [`MKT-20`](../../foundations/market/web-guidance.md).

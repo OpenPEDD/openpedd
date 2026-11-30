@@ -115,7 +115,7 @@ Then **`design-merge`**: the person reads the `Delta Report` and decides what en
 - **Contrast fails in the theme, not the component.** When axe flags the same colour in many stories, the token is fixed once.
 - **The mockup has no backend.** It runs on the test data through the seam; wiring it is `build`'s work, on the same files.
 - **If it touches the same ID as `architect`**, whichever merges second sees the conflict.
-- **The product's system and conventions win** over any default of the skills: taste is the `Brand System`'s, not the agent's ([`DEC-36`](../../decisions/DEC-36-interface-quality.md)).
+- **The product's system and conventions win** over any default of the skills: taste is the `Brand System`'s, not the agent's ([`DEC-37`](../../decisions/DEC-37-interface-quality.md)).
 - **Usability over looks**: a visual choice that costs a task (contrast, a hidden label, a smaller target) loses. **Decoration earns its place**: a border, shadow, gradient or animation separates, groups, ranks or signals a state, or it goes.
 - **Accessible as it is built**: every option is keyboard-operable, labelled and with contrast from its first commit; the closing passes check what was built in.
 - **What pays the most**: the switch that fails every write, listing the writes before reviewing them, copying the app's patterns, reading `architect`'s decisions, and using every menu in the browser.
@@ -148,6 +148,6 @@ Then **`design-merge`**: the person reads the `Delta Report` and decides what en
 
 ## Sources
 
-Double Diamond · design tokens (W3C DTCG 2025.10) · Nielsen · WCAG 2.2 · GOV.UK's validation pattern · how agents design and audit interfaces, and how interface copy is written ([`MKT-20`](../../foundations/market/interface-design.md), [`MKT-22`](../../foundations/market/interface-copy.md)) · BMAD (UX expert) · Reclee Spec
+Double Diamond · design tokens (W3C DTCG 2025.10) · Nielsen · WCAG 2.2 · GOV.UK's validation pattern · how agents design and audit interfaces, and how interface copy is written ([`MKT-21`](../../foundations/market/interface-design.md), [`MKT-23`](../../foundations/market/interface-copy.md)) · BMAD (UX expert) · Reclee Spec
 (design as another implementation, with its judge) · the design of Reclee's Automations, where the
 closing passes were first run end to end · Storybook MCP and Reclee's first component catalog ([`MKT-06`](../../foundations/market/component-catalogs.md)).

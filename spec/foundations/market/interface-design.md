@@ -1,12 +1,12 @@
 ---
 title: How agents design and audit interfaces
-description: MKT-20 · The skills that give a coding agent design, UX and frontend instructions, the standards they read, and the tools that measure a rendered screen. Surveyed 2026-11-28
+description: MKT-21 · The skills that give a coding agent design, UX and frontend instructions, the standards they read, and the tools that measure a rendered screen. Surveyed 2026-11-28
 owner: Kevin
 version: "1.0"
 updated: "2026-11-28"
 ---
 
-# MKT-20 · How agents design and audit interfaces
+# MKT-21 · How agents design and audit interfaces
 
 Surveyed on 2026-11-28. Read through their repos on `main`: the `SKILL.md`, references and issues of
 every skill in the table below, plus `emilkowalski/skills` and `snapsynapse/skill-a11y-audit`. Sizes

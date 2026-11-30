@@ -3,7 +3,7 @@ name: design-variants
 description: Decide the big pieces, set the seam, and design two or three options for a change's key screens in Claude Design, from the product's own catalog, tokens and test data, then build the winner in code. Steps 3 to 5 of OpenPEDD's design stage. Use once the screen and state inventory exists, when someone asks for "options", "variantes", "diseñá esta pantalla", "a new screen for this requirement", or to turn a requirement into a layout. Every new or improved screen is designed in Claude Design before any code; reuses existing patterns before creating any; builds accessible from the start.
 ---
 
-<!-- Source: OpenPEDD spec design PRD v1.7 (steps 3 to 5), RULE-32 v1.0, RULE-33 v1.0, MKT-22 v1.0 and DEC-36 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec design PRD v1.7 (steps 3 to 5), RULE-32 v1.0, RULE-33 v1.0, MKT-23 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
 
 # Design variants: options from the catalog
 

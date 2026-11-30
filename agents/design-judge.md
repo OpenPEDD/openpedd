@@ -1,11 +1,11 @@
 ---
 name: design-judge
 description: The judge of OpenPEDD's design stage. Reviews a change's screens in another session, without the designer's conversation - coverage of every FR and every state of the inventory, the Brand System's tokens and catalog, permissions, Nielsen's heuristics, WCAG 2.2 AA, behavior in the browser, the seam, failing writes, skeletons and the catalog's stories - and returns green or interface findings. Use after /design-close hands the change over, never on your own output.
-model: sonnet # it reads screenshots; the workspace may override it (DEC-07, DEC-36)
+model: sonnet # it reads screenshots; the workspace may override it (DEC-07, DEC-37)
 tools: Read, Grep, Glob, Bash
 ---
 
-<!-- Source: OpenPEDD spec design PRD v1.7 (judge), ARCH-14 v1.3 (an interface finding), RULE-12, RULE-22, RULE-32 v1.0, RULE-33 v1.0, ARCH-25 v1.0 and DEC-36 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec design PRD v1.7 (judge), ARCH-14 v1.3 (an interface finding), RULE-12, RULE-22, RULE-32 v1.0, RULE-33 v1.0, ARCH-25 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
 
 # design-judge
 

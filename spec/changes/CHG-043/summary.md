@@ -1,32 +1,25 @@
 ---
-title: "CHG-043 · Interface quality: summary for Kevin"
-description: One page — what the market does for agents that design and audit interfaces, where that knowledge lives in OpenPEDD, and what changed in the design stage
+title: "CHG-043 · Modern web guidance: summary for Kevin"
+description: One page — whether to add Google Chrome's modern-web-guidance, where it goes in the cycle, and what is pinned
 owner: Kevin
 version: "1.0"
-updated: "2026-11-28"
+updated: "2026-11-29"
 ---
 
-# CHG-043 · Interface quality
+# CHG-043 · Modern web guidance
 
-Stage: `specify`. Asked: give the framework real frontend, UX, UI, design-system and visual-QA
-capability, with every screen designed in every state, not only the one with data. The design stage
-already specified its steps and its judge; none had a skill yet.
+Stage: `specify`. Asked: whether Google Chrome's `modern-web-guidance` belongs in the framework, so
+the agents in `build` write current web code. It does, but not as its README installs it: there the
+agent searches the guides on its own while it works, which `build`'s pack does not allow.
 
 | What | Where |
 |---|---|
-| How eleven skills and formats give an agent design instructions, which read the product's own system and which impose a look, the standards (WCAG 2.2, DTCG 2025.10, Nielsen, GOV.UK) and the tools that measure a screen | [`MKT-20`](../../foundations/market/interface-design.md) |
-| **The knowledge lives in the design stage's skills, one per step, with references each step names; no skill per topic, no skill that picks skills**. `/design-audit` and `/design-brand` join the core | [`DEC-36`](../../decisions/DEC-36-interface-quality.md) |
-| Every screen in each state it can reach; a screen written as the catalog's pieces before it is drawn or coded, in any stage, and made of the product's system, with what is outside it saying why | [`RULE-32`, `RULE-33`](../../foundations/rules/interface.md) |
-| What an interface finding names and how severe it is, shared by the lens, the judge and the audit | [`ARCH-14`](../../foundations/architecture/review-lenses.md#interface-findings) |
-| The inventory by `RULE-32`; the branding change and the audit; the principles; the measuring scripts and a copy detector; the closing checklist, one row per screen with each cell's evidence, run again by the judge; skeletons measured by what moves when the data arrives; inline states; a copy pass | [design](../../modules/design/prd.md) |
-| How an agent drives a browser: Playwright's library for the sweep, its CLI for looking by hand | [`MKT-21`](../../foundations/market/agent-browsers.md) |
-| How interface copy is written and checked: the guides, the skills, the linters, the i18n rules | [`MKT-22`](../../foundations/market/interface-copy.md) |
-| How screens are measured: the development menu's URL, the sweep with keyboard walk and actions, the whole product against the base, the closing checklist | [`ARCH-25`](../../foundations/architecture/screen-checks.md) |
-| The design judge runs on Sonnet by default: it reads screenshots | [`DEC-36`](../../decisions/DEC-36-interface-quality.md) |
-| The `Audit Report` · the `Brand System`'s token tiers · `adopt` offers the audit · a part names the reference it reads | [`ENT-08`](../../foundations/domain/report.md) · [`ENT-02`](../../foundations/domain/foundation.md) · [workspace](../../modules/workspace/prd.md#adopting-a-running-product) · [`ARCH-04`](../../foundations/architecture/agents.md) |
+| What the tool is, how an agent reads it, its browser policy, its legacy scan and where it breaks; what was read only as a summary is marked *unverified* | [`MKT-20`](../../foundations/market/web-guidance.md) |
+| **An extension, read by `plan` into the pack; `build` does not search.** Version and browser policy pinned in `workspace.yaml`; the legacy scan a warning in `verify`; telemetry off | [`DEC-36`](../../decisions/DEC-36-modern-web-guidance.md) |
+| The pack gets a `guides` field | [`ENT-13`](../../foundations/domain/context-pack.md) |
+| `plan` searches the guides for a task that touches HTML, CSS or browser JavaScript | [plan](../../modules/plan/prd.md#procedure), step 10 |
+| `build` follows the guides in its pack and names them in the commit's Spec section | [build](../../modules/build/prd.md#keep-in-mind) |
+| A recommended capability with screens, and its line in the template's `workspace.yaml` | [workspace](../../modules/workspace/prd.md#the-tools-of-each-stage) |
 
-Built with it: `skills/design` and its six parts (`-inventory`, `-variants`, `-complete`, `-close`,
-`-brand`, `-audit`), ten references, six scripts and `agents/design-judge.md`. Every new or improved screen is designed in Claude Design before any code. The scripts, the
-copy detector and the Playwright CLI ran on fixtures with known defects and found each one; no skill has run on a real change yet, so nothing
-here is measured on a product. No Interface lens item was added: an item comes only from a
-correction.
+Not done: the tool was not run on any project, `pedd` does not read `tools.web_guidance` yet, and
+`get_context_for` does not fill `guides`. Nothing here is measured.

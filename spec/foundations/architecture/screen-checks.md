@@ -12,7 +12,7 @@ A screen is checked by **measuring it, not by looking at one screenshot of its i
 state it can reach ([`RULE-32`](../rules/interface.md#rule-32)), at every width and theme, with the
 keyboard, with its writes failing, and against how it looked before. `design` measures in its closing
 passes, `design-judge` measures again, and `/design-audit` measures what exists
-([design](../../modules/design/prd.md), [`DEC-36`](../../decisions/DEC-36-interface-quality.md)).
+([design](../../modules/design/prd.md), [`DEC-37`](../../decisions/DEC-37-interface-quality.md)).
 
 ## The development menu and its URL [#the-url-contract]
 
@@ -70,5 +70,5 @@ only the picture says whether the screen reads right.
 | `scan-copy` | The base locale's messages: generic actions, errors with no way out, plurals with no rule, joined strings, retired names | The `/design` skill |
 | `page-check` | The rendered page, at one state and width | The `/design` skill |
 | The sweep | Every screen of the plan, as above | The `/design` skill, on Playwright |
-| `jscpd` | Blocks of code copied across files | [`MKT-20`](../market/interface-design.md) |
-| Playwright, its library and its CLI | The browser: the sweep drives the library; an agent looks and acts by hand with the CLI | [`MKT-21`](../market/agent-browsers.md) |
+| `jscpd` | Blocks of code copied across files | [`MKT-21`](../market/interface-design.md) |
+| Playwright, its library and its CLI | The browser: the sweep drives the library; an agent looks and acts by hand with the CLI | [`MKT-22`](../market/agent-browsers.md) |

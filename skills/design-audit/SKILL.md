@@ -3,7 +3,7 @@ name: design-audit
 description: Audit the screens of a running product, whole or one area, against its own Brand System, its catalog, WCAG 2.2 AA and its own patterns - spacing, type and colors outside the system, look-alike components built apart, inconsistencies between pages, alignment and hierarchy, responsive overflow and clipping, contrast, missing states, accessibility and inconsistent interaction - and turn each confirmed finding into a proposed fix change. Use on adopt, before a branding change extracts the Brand System, before a launch, or when someone asks for a "UI audit", "auditoría visual", "visual debt", "design debt", "inconsistencias de UI". It fixes nothing.
 ---
 
-<!-- Source: OpenPEDD spec design PRD v1.7 (auditing what exists), ARCH-14 v1.3 (an interface finding), RULE-32 v1.0, RULE-33 v1.0, ENT-08 v1.3, ARCH-25 v1.0 and DEC-36 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec design PRD v1.7 (auditing what exists), ARCH-14 v1.3 (an interface finding), RULE-32 v1.0, RULE-33 v1.0, ENT-08 v1.3, ARCH-25 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
 
 # Design audit: the screens that exist, measured
 

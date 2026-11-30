@@ -32,7 +32,7 @@
 //                 { "name": "send fails", "state": "populated", "params": { "fail-writes": 1 },
 //                   "steps": [{ "click": "text=Send" }, { "waitFor": "[role=alert]" }], "expect": "[role=alert]" }] }
 // Steps: click, hover, focus, fill [selector, text], press <key>, wait <ms>, waitFor <selector>.
-// Source: OpenPEDD design skill, design PRD v1.7, RULE-32 v1.0, WCAG 2.2 (2.1.1, 2.1.2, 2.4.7, 2.4.11), MKT-21 v1.0, ARCH-25 v1.0.
+// Source: OpenPEDD design skill, design PRD v1.7, RULE-32 v1.0, WCAG 2.2 (2.1.1, 2.1.2, 2.4.7, 2.4.11), MKT-22 v1.0, ARCH-25 v1.0.
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

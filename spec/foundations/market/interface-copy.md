@@ -1,12 +1,12 @@
 ---
 title: How interface copy is written and checked
-description: MKT-22 · What the large content guides ask of buttons, links, errors and capitalization, the agent skills for UX writing, the linters for copy and messages, and the i18n rules strings must follow. Surveyed 2026-11-28
+description: MKT-23 · What the large content guides ask of buttons, links, errors and capitalization, the agent skills for UX writing, the linters for copy and messages, and the i18n rules strings must follow. Surveyed 2026-11-28
 owner: Kevin
 version: "1.0"
 updated: "2026-11-28"
 ---
 
-# MKT-22 · How interface copy is written and checked
+# MKT-23 · How interface copy is written and checked
 
 Surveyed on 2026-11-28, from each guide's pages and each tool's repo and issues. **Not opened**:
 Material 3's pages (they rendered empty), Atlassian's error-writing page (404) and Polaris's

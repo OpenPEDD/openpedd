@@ -7,7 +7,7 @@ updated: "2026-11-28"
 ---
 
 These rules apply to every stage that touches a screen: `design` draws it, `build` wires it, `verify`
-reviews it, and `/design-audit` measures one that exists ([`DEC-36`](../../decisions/DEC-36-interface-quality.md)).
+reviews it, and `/design-audit` measures one that exists ([`DEC-37`](../../decisions/DEC-37-interface-quality.md)).
 
 ## RULE-32 · Every screen is designed, built and checked in each state it can reach [#rule-32]
 

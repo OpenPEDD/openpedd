@@ -3,7 +3,7 @@ name: design-inventory
 description: List every screen a change needs and every state each one can reach (initial, loading, empty, partial, populated, error, success, busy, disabled, no permission, no quota, offline), before any screen is drawn. Step 2 of OpenPEDD's design stage. Use when design starts on a change, when someone asks "what screens and states does this need", "inventario de pantallas", "qué estados faltan", or before building any screen from a PRD. Leaves the screen × state matrix in the design sub-issue; draws nothing.
 ---
 
-<!-- Source: OpenPEDD spec design PRD v1.7 (step 2), RULE-32 v1.0 and DEC-36 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec design PRD v1.7 (step 2), RULE-32 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
 
 # Design inventory: every screen, every state
 

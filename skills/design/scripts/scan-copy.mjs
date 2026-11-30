@@ -9,7 +9,7 @@
 //   node scan-copy.mjs <messages.json | dir> [--glossary <spec>/foundations/glossary.md] [--json]
 //
 // A directory is read for its `en.json`, `en/*.json` or `*.en.json`. Keys are flattened with dots.
-// Source: OpenPEDD design skill, references/copy.md, RULE-33 v1.0, MKT-22 v1.0.
+// Source: OpenPEDD design skill, references/copy.md, RULE-33 v1.0, MKT-23 v1.0.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 

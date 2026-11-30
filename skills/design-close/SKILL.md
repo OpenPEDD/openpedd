@@ -3,7 +3,7 @@ name: design-close
 description: Run the closing passes of OpenPEDD's design stage, in order, on screens that are complete in every state - mobile and long text, skeletons and inline states, writes, refactor, copy, small improvements, and the whole product against the base - then hand them to design-judge. Use once every state is reachable from the development menu, or when someone asks to "close the design", "pasada mobile", "revisá responsive y accesibilidad", "visual QA", "revisá los textos", "regresión visual", or to check a change's screens before review. Measures with scripts instead of judging by eye.
 ---
 
-<!-- Source: OpenPEDD spec design PRD v1.7 (closing passes), RULE-32 v1.0, RULE-33 v1.0, ARCH-14 v1.3, ARCH-25 v1.0, MKT-22 v1.0 and DEC-36 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec design PRD v1.7 (closing passes), RULE-32 v1.0, RULE-33 v1.0, ARCH-14 v1.3, ARCH-25 v1.0, MKT-23 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
 
 # Design close: the closing passes
 

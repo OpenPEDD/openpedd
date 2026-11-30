@@ -33,6 +33,7 @@ tools: {}                               # the tool chosen for each capability a 
 #  flags: <tool>
 #  observability: <tool>
 #  tracker: <tool>
+#  web_guidance: { tool: modern-web-guidance, version: <x.y.z>, browsers: baseline-widely-available }  # or baseline-<year>; DEC-36
 
 references: []                          # other specs this one builds on, read-only (ARCH-03, several specs)
 
@@ -58,7 +59,7 @@ branches:                               # ARCH-06
 models:
   profile: balanced                     # max · balanced (default) · economy (DEC-07)
   overrides:
-    design: { judge: sonnet }           # the design judge reads screenshots (DEC-36)
+    design: { judge: sonnet }           # the design judge reads screenshots (DEC-37)
 
 stages:
   architect: { mode: guided }           # guided (default) · delegated (DEC-08)

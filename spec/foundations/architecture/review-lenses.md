@@ -73,7 +73,7 @@ A whole repository is not reviewed here: it is audited by an extension, on reque
 
 ## An interface finding [#interface-findings]
 
-Shared by the Interface lens, `design-judge` and `/design-audit` ([`DEC-36`](../../decisions/DEC-36-interface-quality.md)), the way a security finding is:
+Shared by the Interface lens, `design-judge` and `/design-audit` ([`DEC-37`](../../decisions/DEC-37-interface-quality.md)), the way a security finding is:
 
 | It names | For example |
 |---|---|

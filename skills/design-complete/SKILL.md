@@ -3,7 +3,7 @@ name: design-complete
 description: Complete the chosen design in every state of the inventory, each one reachable in a click from a development menu that also makes every write fail and slows the network. Steps 7 and 8 of OpenPEDD's design stage. Use once the person picked the winning option, or when someone asks to "add the empty and error states", "completá los estados", "make every state reachable", or to design what happens with no data, partial data, a failed request or no permission.
 ---
 
-<!-- Source: OpenPEDD spec design PRD v1.7 (steps 7 and 8), RULE-32 v1.0, ARCH-25 v1.0 and DEC-36 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec design PRD v1.7 (steps 7 and 8), RULE-32 v1.0, ARCH-25 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
 
 # Design complete: every state, in a click
 

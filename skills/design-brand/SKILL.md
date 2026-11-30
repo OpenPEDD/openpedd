@@ -3,7 +3,7 @@ name: design-brand
 description: Run the branding change of an OpenPEDD product - build or extend its design system before its first screens - primitive and semantic tokens in the W3C DTCG format, scales for space, type, radius, shadow, motion and layers, light and dark themes with every contrast pair tested, and the first components in packages/ui, each with a story per state. Use when a product with screens has no Brand System, when someone asks to "create a design system", "armar el design system", "design tokens", "dark mode", or to add a token, scale, theme or catalog component. Extracts from what exists before choosing anything new.
 ---
 
-<!-- Source: OpenPEDD spec design PRD v1.7 (the branding change), ENT-02 v1.12 (Brand System), RULE-33 v1.0, MKT-06 v1.1, MKT-20 v1.0 and DEC-36 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec design PRD v1.7 (the branding change), ENT-02 v1.12 (Brand System), RULE-33 v1.0, MKT-06 v1.1, MKT-21 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
 
 # Design brand: the system screens are made of
 
