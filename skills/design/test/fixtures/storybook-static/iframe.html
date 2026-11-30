@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><title>story</title></head><body><div id="storybook-root"></div>
+<script>
+  // Draws each story as a static Storybook would, in the scheme its globals ask for.
+  const q = new URLSearchParams(location.search), dark = /scheme:dark/.test(q.get('globals') || '');
+  document.body.style.background = dark ? '#111' : '#fff';
+  const root = document.getElementById('storybook-root');
+  setTimeout(() => {
+    if (q.get('id') === 'button--primary') root.innerHTML = '<button style="background:#1d4ed8;color:#fff;padding:8px">Save</button>';
+    else root.innerHTML = '<p style="color:' + (dark ? '#333' : '#555') + '">Saved two minutes ago</p>';
+  }, 200);
+</script></body></html>
