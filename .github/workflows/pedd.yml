@@ -21,12 +21,14 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0              # every branch, to see where this one was cut from
+      - uses: pnpm/action-setup@v4     # the version in package.json's packageManager
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - run: npm ci
+          node-version: 22            # pnpm 11 needs 22.13 or later
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: pedd branch check
-        run: npx pedd branch check --head "$HEAD_REF" --target "$BASE_REF"
+        run: pnpm pedd branch check --head "$HEAD_REF" --target "$BASE_REF"
         env:
           HEAD_REF: ${{ github.head_ref }}
           BASE_REF: ${{ github.base_ref }}
@@ -40,13 +42,15 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
+      - uses: pnpm/action-setup@v4     # the version in package.json's packageManager
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - run: npm ci
+          node-version: 22            # pnpm 11 needs 22.13 or later
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: pedd check
-        run: npx pedd check --against "origin/$BASE_REF"   # a document over budget fails if it grew, a loose item if the PR adds or touches it
+        run: pnpm pedd check --against "origin/$BASE_REF"   # a document over budget fails if it grew, a loose item if the PR adds or touches it
         env:
           BASE_REF: ${{ github.base_ref }}
       - run: node scripts/check-template.mjs
-      - run: npm test
+      - run: pnpm test

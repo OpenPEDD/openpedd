@@ -24,7 +24,8 @@ reviewed at its gates, before any code.
 ## Checks
 
 ```bash
-npm run check
+pnpm install
+pnpm check
 ```
 
 ## License
