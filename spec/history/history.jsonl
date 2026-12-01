@@ -622,3 +622,6 @@
 {"path": "changes/CHG-048/summary.md", "version": "1.0", "date": "2026-11-30", "change": "CHG-048", "story": null, "stage": "specify", "summary": "Summary of the data model from the schema change"}
 {"path": "modules/views/data-model.md", "version": "1.0", "date": "2026-11-30", "change": "CHG-048", "story": null, "stage": "specify", "summary": "The data-model view: the schema, how a table meets its entity, FR-VEW-34 to FR-VEW-37"}
 {"path": "modules/README.md", "version": "1.6 → 1.7", "date": "2026-11-30", "change": "CHG-048", "story": null, "stage": "specify", "summary": "The data model's view listed with views"}
+{"path": "foundations/architecture/reader.md", "version": "1.6 → 1.7", "date": "2026-12-01", "change": "CHG-050", "story": null, "stage": "specify", "summary": "The framework map runs as `pnpm run view`"}
+{"path": "capabilities.md", "version": "1.18 → 1.19", "date": "2026-12-01", "change": "CHG-050", "story": null, "stage": "specify", "summary": "The checks run as `pnpm check`"}
+{"path": "changes/CHG-050/definition.md", "version": "0.1", "date": "2026-12-01", "change": "CHG-050", "story": null, "stage": "specify", "summary": "Definition of moving this repo to pnpm"}
