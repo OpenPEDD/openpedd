@@ -2,8 +2,8 @@
 title: Architecture
 description: How architecture documents are written
 owner: Kevin
-version: "1.15"
-updated: "2026-11-28"
+version: "1.16"
+updated: "2026-11-30"
 ---
 
 Architecture says **how the product is built and run**. What it is and what it must do live in the
@@ -36,6 +36,7 @@ domain and the modules; a technical choice with options is an `ADR` in `decision
 | [Weight](weight.md) | `ARCH-23` | How each decision the AI takes alone is weighed, so the heavy ones are asked and read first |
 | [The map of a definition](definition-map.md) | `ARCH-24` | Every level of a definition, from the business to the data model, in order, and where each lives |
 | [Measuring screens](screen-checks.md) | `ARCH-25` | How every screen is opened in every state, role, width and theme, measured, compared with the base, and reported as the closing checklist |
+| [Research with people](research.md) | `ARCH-26` | When a change researches with the people who use the product, the method for each question, the size of a study, its record, and what an agent may do in it |
 
 ## How an architecture document is written
 

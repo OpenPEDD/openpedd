@@ -16,6 +16,8 @@ find one, weigh it and write it.
 | All three named, measured on the screen or read in the code | A finding, with its severity |
 | A preference with no source broken ("it could feel more modern") | Not a finding. At most an improvement at the end of the report (RULE-25) |
 | What decides it is outside the product (real content length, how often a flow is used) | A `Q` with the fact that is missing, and no severity |
+| A state the inventory marks, that the `Test Data` does not hold (no seeded account is over quota) | A `Q` for `specify`: the `Test Data` lacks it. Not a coverage failure |
+| Already on the base, measured there with the same check | Marked `predates`: listed apart as a proposed `fix` change; the change's verdict does not count it (ARCH-14) |
 | A brief or an approved design asked for it | Not a finding, even when a default here says otherwise |
 
 ## Severity
@@ -29,6 +31,12 @@ happening, mapped onto the review's `high`, `medium` and `low` (ARCH-13).
 | `medium` | 2 minor | The task is finished with friction or doubt: two patterns for the same thing, a value outside the tokens a person can see, a missing state off the main flow, a label in the team's words |
 | `low` | 1 cosmetic | Seen only side by side: spacing one step off the scale, an icon from another set |
 | — | 0 | Not a problem: not reported |
+
+**Reach weighs in.** A failure only one role, one width or one theme meets drops one level (a 47 px
+jump only the client role sees: `medium`, not `high`), **unless that is where the flow mostly runs**:
+a flow people do on a phone, the only role that pays, a dark-only product. Say which in the finding's
+*Where*. Frequency inside the screen does not lower it: a cut on the main action is `high` at the one
+width it happens.
 
 **One finding per cause.** A token that fails contrast in forty places is one finding on the token,
 listing where it shows. A copied component in six files is one finding with six places.
@@ -61,9 +69,10 @@ included. A check of the page as it first loads misses them.
 
 **Where:** <screen> · <state> · <width> · <theme> · `<selector or file:line>`
 **Breaks:** <the source, with its ID or criterion>: <measured value against the expected one>
-**Stops:** <who, from doing what>
+**Stops:** <who, from doing what>; the role, width or theme it is limited to, if any
 **Fix:** <the change, at its root: the token, the catalog piece, the pattern>
 **Also in:** <other places with the same cause>
 ```
 
 The report puts findings in order of severity, and says which checks ran and which did not (RULE-22).
+A finding marked `predates` says so in its title: `### <what is wrong>  ·  medium  ·  predates`.

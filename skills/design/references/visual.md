@@ -33,13 +33,19 @@ first. If it is a border, a badge or an illustration, the hierarchy is wrong.
 | Rule | Default |
 |---|---|
 | Every space comes from the scale | A base of 4: 4, 8, 12, 16, 24, 32, 48, 64 |
+| **Space is named by its use**, never `padding` or `margin` in a token's name: **inset** (all sides of a box), **squish** (an inset with the vertical halved: buttons, table cells), **stretch** (the vertical grown: fields), **stack** (between things one above another), **inline** (between things side by side) | The same 16 means different things in a card and in a list; named by use, each can be retuned alone |
 | The space inside a group is smaller than the space between groups | Proximity is how the eye groups; equal spacing everywhere groups nothing |
 | One gutter per layout | The same gap between the columns of one layout |
 | One left edge per column | Text, inputs and headings of a column start on the same line; icons hang outside it or inside the gutter |
 | App layout | A fixed side navigation and a fluid content area, with a maximum width for reading text |
+| A reading line | 50 to 75 characters (`max-width: 65ch`) |
+| A form | One column at about two-thirds of the page; **each input as wide as its expected answer** (a postcode 5 characters, a year 4, a name 20), not stretched to the column: the width says what goes in it |
+| Breakpoints | Where the content breaks, not where a device does; the `Brand System`'s widths are where it is checked |
 | Marketing layout | A 12-column grid, with sections on a vertical rhythm from the scale |
 
 ## Color
+
+How a palette is built, and the one job of each of its steps, is in [color.md](color.md).
 
 | Rule | Why |
 |---|---|
@@ -48,6 +54,16 @@ first. If it is a border, a badge or an illustration, the hierarchy is wrong.
 | Color never says something alone | WCAG 1.4.1: add an icon, a text or a pattern |
 | Text against its background: 4.5:1; large text (24 px, or 18.66 px bold) 3:1; borders of inputs, icons and focus 3:1 | WCAG 1.4.3 and 1.4.11 |
 | Contrast is checked per theme, on the pair of tokens | A failure in many places is one token (MKT-06) |
+
+## Sizing controls
+
+| Rule | Default | Why |
+|---|---|---|
+| **Controls of one size share one height**: button, input, select, segmented control, tab | sm 32 · md 40 · lg 48 (and 24 for dense tables), each a step of the space scale | Side by side in a row, they line up without a nudge |
+| An icon is sized by the text it sits with, centered on it, not on the baseline | 16 with 14 px text, 20 with 16 px | An icon larger than its text outranks the label |
+| **A radius inside a radius is the outer minus the gap between them**, never below 0 | A card of 12 with 8 of padding holds a button of 4 | Equal radii nested look pinched at the corners |
+| **Focus is one token**: a ring of 2 px, 2 px away, at 3:1 against what is inside and outside it | The ramp's step 8 ([color.md](color.md)) | WCAG 2.4.7, 2.4.11, 2.4.13 |
+| Targets | 24 × 24 px at least; 44 for the primary ones on touch | WCAG 2.5.8 |
 
 ## Density
 

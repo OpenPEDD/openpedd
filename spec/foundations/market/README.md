@@ -2,7 +2,7 @@
 title: Market
 description: How market documents are written — outside facts that expire
 owner: Kevin
-version: "1.19"
+version: "1.20"
 updated: "2026-12-01"
 ---
 
@@ -35,6 +35,8 @@ a market document carries the date it was surveyed and is reviewed when it goes 
 | [How agents design and audit interfaces](interface-design.md) | `MKT-21` | The skills that give an agent design, UX and frontend instructions, the standards they read, and the tools that measure a rendered screen |
 | [How agents drive a browser](agent-browsers.md) | `MKT-22` | The libraries, CLIs and MCP servers an agent opens, looks at and measures a running screen with |
 | [How interface copy is written and checked](interface-copy.md) | `MKT-23` | What the content guides ask of buttons, links, errors and capitalization, the skills for UX writing, the copy linters, and the i18n rules strings follow |
+| [How design systems build their foundations](design-foundations.md) | `MKT-24` | How the large systems build palettes and data-visualization colors, space and size their controls, set widths, and govern their components' lifecycle |
+| [How product teams research with people](ux-research.md) | `MKT-25` | Which method answers which question, sample sizes, usability metrics, repositories, consent, AI in research, and the tools |
 | [Conventions of a pnpm and Turborepo monorepo](monorepo-conventions.md) | `MKT-26` | Tasks, internal packages, shared configs, TypeScript, versions and lint, as the tools' own docs and examples do them |
 
 ## How a market document is written

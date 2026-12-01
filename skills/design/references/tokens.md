@@ -29,9 +29,12 @@ variables, a Tailwind theme), that way stays, and the tiers still hold.
 
 | Scale | Default for a branding change |
 |---|---|
-| Space | Base 4: 0, 4, 8, 12, 16, 24, 32, 48, 64, 96 |
+| Space | Base 4: 0, 4, 8, 12, 16, 24, 32, 48, 64, 96; named by use: `space.inset.*`, `space.squish.*`, `space.stretch.*`, `space.stack.*`, `space.inline.*` ([visual.md](visual.md)) |
+| Color | A ramp per hue and theme, each step with one job, and the semantic roles on top ([color.md](color.md)) |
+| Control heights | `size.control.sm` 32 · `md` 40 · `lg` 48, from the space scale; one per size for every control |
 | Type | Five to seven sizes on a ratio of 1.2 to 1.25, from a 16 px body ([visual.md](visual.md)) |
-| Radius | none, 4, 8, 12, full; grows with the element's size |
+| Radius | none, 4, 8, 12, full; grows with the element's size; nested, the inner is the outer minus the gap |
+| Focus | `focus.ring.width` 2 px · `focus.ring.offset` 2 px · `focus.ring.color`, at 3:1 on both sides |
 | Shadow | Three elevations: raised, overlay, modal |
 | Motion | Durations 100, 200, 300 ms; one ease out, one ease in |
 | Layers (z-index) | Named, never numbers in code: base, dropdown, sticky, overlay, modal, toast |
@@ -57,6 +60,20 @@ variables, a Tailwind theme), that way stays, and the tiers still hold.
 | Wrap vendor primitives; never edit the vendor's files | They are rewritten by the vendor's CLI (MKT-06) |
 | **One story per state**, and the docblock above `meta` says when to use it and when not | It is what an agent reads to pick the piece (MKT-06) |
 | It enters the catalog with its story, through a delta to the `Brand System` that says why no piece fit | RULE-33 |
+
+## A component's life
+
+| Status | Marked in its docblock | Means |
+|---|---|---|
+| `experimental` | `@experimental` | It may change without a major; used where the person accepted it |
+| `stable` | Nothing | It changes its API only in a major, with a migration path |
+| `deprecated` | `@deprecated Use <Piece>. <date>` | It stays until nothing uses it, then leaves in a major |
+
+[scripts/scan-pieces.mjs](../scripts/scan-pieces.mjs) shows each piece's status in `--list`, and over a
+change lists every use of a deprecated one with its replacement. `packages/ui` follows semver (a fix
+is a patch, a new piece or variant a minor, a removal or a broken API a major), and its changelog
+groups each version as Added, Changed, Deprecated, Removed, Fixed and Security. A piece becomes
+`stable` once it has two real uses, a story per state, its docblock, and passes axe in light and dark.
 
 ## Keeping it clean
 

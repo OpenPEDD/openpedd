@@ -653,3 +653,35 @@
 {"path": "open/ideas.md", "version": "1.2 → 1.3", "date": "2026-11-28", "change": "CHG-044", "story": null, "stage": "specify", "summary": "Judge bench, pedd design check, lint per stack, speed in verify"}
 {"path": "changes/CHG-044/summary.md", "version": "1.0", "date": "2026-11-28", "change": "CHG-044", "story": null, "stage": "specify", "summary": "Summary of CHG-044"}
 {"path": "foundations/market/component-catalogs.md", "version": "1.0 → 1.1", "date": "2026-11-29", "change": "CHG-044", "story": null, "stage": "specify", "summary": "react-scanner, and what a scan against the catalog finds"}
+{"path": "foundations/market/design-foundations.md", "version": "1.0", "date": "2026-11-30", "change": "CHG-045", "story": null, "stage": "specify", "summary": "How design systems build their foundations, surveyed"}
+{"path": "foundations/market/ux-research.md", "version": "1.0", "date": "2026-11-30", "change": "CHG-045", "story": null, "stage": "specify", "summary": "How product teams research with people, surveyed"}
+{"path": "foundations/market/README.md", "version": "1.19 → 1.20", "date": "2026-11-30", "change": "CHG-045", "story": null, "stage": "specify", "summary": "Lists MKT-24 and MKT-25"}
+{"path": "decisions/DEC-38-design-foundations.md", "version": "1.0", "date": "2026-11-30", "change": "CHG-045", "story": null, "stage": "specify", "summary": "Foundations built by method, declared, enforced by tools"}
+{"path": "foundations/architecture/research.md", "version": "1.0", "date": "2026-11-30", "change": "CHG-045", "story": null, "stage": "specify", "summary": "ARCH-26: research with people, method, size, record, the agent"}
+{"path": "foundations/architecture/README.md", "version": "1.15 → 1.16", "date": "2026-11-30", "change": "CHG-045", "story": null, "stage": "specify", "summary": "Lists ARCH-26"}
+{"path": "foundations/architecture/screen-checks.md", "version": "1.0 → 1.1", "date": "2026-11-30", "change": "CHG-045", "story": null, "stage": "specify", "summary": "scan-pieces reads statuses; token-contrast checks ramps"}
+{"path": "foundations/domain/foundation.md", "version": "1.12 → 1.13", "date": "2026-11-30", "change": "CHG-045", "story": null, "stage": "specify", "summary": "Brand System palette, scales, sizes, statuses; research data"}
+{"path": "foundations/brand/README.md", "version": "1.0", "date": "2026-11-30", "change": "CHG-045", "story": null, "stage": "specify", "summary": "How a Brand System is written"}
+{"path": "foundations/artifacts.md", "version": "1.9 → 1.10", "date": "2026-11-30", "change": "CHG-045", "story": null, "stage": "specify", "summary": "Adds the research study"}
+{"path": "modules/design/prd.md", "version": "1.7 → 1.8", "date": "2026-11-30", "change": "CHG-045", "story": null, "stage": "specify", "summary": "A new flow tested with people; /design-research"}
+{"path": "capabilities.md", "version": "1.20 → 1.21", "date": "2026-11-30", "change": "CHG-045", "story": null, "stage": "specify", "summary": "Research with the people who use the product"}
+{"path": "foundations/glossary.md", "version": "1.26 → 1.27", "date": "2026-11-30", "change": "CHG-045", "story": null, "stage": "specify", "summary": "Ramp and step job, component status, research study"}
+{"path": "changes/CHG-045/summary.md", "version": "1.0", "date": "2026-11-30", "change": "CHG-045", "story": null, "stage": "specify", "summary": "Summary of CHG-045"}
+{"path": "modules/design/system.md", "version": "1.0", "date": "2026-11-30", "change": "CHG-046", "story": null, "stage": "specify", "summary": "The design system: branding change, the catalog, the audit"}
+{"path": "modules/design/prd.md", "version": "1.8 → 1.9", "date": "2026-11-30", "change": "CHG-046", "story": null, "stage": "specify", "summary": "The design system moves to its own document"}
+{"path": "modules/README.md", "version": "1.7 → 1.8", "date": "2026-11-30", "change": "CHG-046", "story": null, "stage": "specify", "summary": "Lists design's system document"}
+{"path": "modules/build/prd.md", "version": "1.15 → 1.16", "date": "2026-11-30", "change": "CHG-046", "story": null, "stage": "specify", "summary": "With screens: the seam, every state, measured against the design"}
+{"path": "foundations/architecture/screen-checks.md", "version": "1.1 → 1.2", "date": "2026-11-30", "change": "CHG-046", "story": null, "stage": "specify", "summary": "build measures after wiring, against the design's screenshots"}
+{"path": "modules/workspace/prd.md", "version": "1.16 → 1.17", "date": "2026-11-30", "change": "CHG-046", "story": null, "stage": "specify", "summary": "adopt offers the catalog, then the audit"}
+{"path": "capabilities.md", "version": "1.21 → 1.22", "date": "2026-11-30", "change": "CHG-046", "story": null, "stage": "specify", "summary": "Document the components a product has"}
+{"path": "foundations/glossary.md", "version": "1.27 → 1.28", "date": "2026-11-30", "change": "CHG-046", "story": null, "stage": "specify", "summary": "/design-catalog"}
+{"path": "changes/CHG-046/summary.md", "version": "1.0", "date": "2026-11-30", "change": "CHG-046", "story": null, "stage": "specify", "summary": "Summary of CHG-046"}
+{"path": "foundations/architecture/screen-checks.md", "version": "1.2 → 1.3", "date": "2026-11-30", "change": "CHG-047", "story": null, "stage": "specify", "summary": "Who confirms, sign-in, settling, modes, no base contract, no change"}
+{"path": "foundations/architecture/review-lenses.md", "version": "1.3 → 1.4", "date": "2026-11-30", "change": "CHG-047", "story": null, "stage": "specify", "summary": "Reach lowers severity; predates marks the base's debt"}
+{"path": "foundations/domain/report.md", "version": "1.3 → 1.4", "date": "2026-11-30", "change": "CHG-047", "story": null, "stage": "specify", "summary": "Audit Report: the numbers in an appendix outside the budget"}
+{"path": "foundations/rules/writing.md", "version": "1.5 → 1.6", "date": "2026-11-30", "change": "CHG-047", "story": null, "stage": "specify", "summary": "Audit Report budget leaves out its appendix"}
+{"path": "foundations/architecture/research.md", "version": "1.0 → 1.1", "date": "2026-11-30", "change": "CHG-047", "story": null, "stage": "specify", "summary": "A round per group; the prototype in the participants' language"}
+{"path": "modules/design/prd.md", "version": "1.9 → 1.10", "date": "2026-11-30", "change": "CHG-047", "story": null, "stage": "specify", "summary": "Options in their ideal state, pieces labelled; predates"}
+{"path": "modules/build/prd.md", "version": "1.16 → 1.17", "date": "2026-11-30", "change": "CHG-047", "story": null, "stage": "specify", "summary": "The seam answers a forced state first; without pedd"}
+{"path": "foundations/brand/README.md", "version": "1.0 → 1.1", "date": "2026-11-30", "change": "CHG-047", "story": null, "stage": "specify", "summary": "Roles declare the pairs that meet on screen"}
+{"path": "changes/CHG-047/summary.md", "version": "1.0", "date": "2026-11-30", "change": "CHG-047", "story": null, "stage": "specify", "summary": "Summary of CHG-047"}

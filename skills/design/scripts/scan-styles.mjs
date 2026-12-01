@@ -4,19 +4,25 @@
 // the catalog lacks). It also counts the distinct values in use, so an auditor sees "11 font sizes".
 // It measures; it decides nothing. Zero dependencies, Node 18+.
 //
-//   node scan-styles.mjs <dir> [--allow <substring>]... [--min-files 3] [--min-classes 4] [--json]
+//   node scan-styles.mjs <dir>... [--allow <substring>]... [--min-files 3] [--min-classes 4] [--min-text 11] [--json]
 //
-// Files whose path contains "token", "theme" or a --allow substring are where raw values belong:
-// their values are counted but not reported. Source: OpenPEDD design skill, RULE-33 v1.0, MKT-06.
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+// Several folders are read as one codebase (the app and packages/ui). Files whose path contains
+// "token", "theme" or a --allow substring are where raw values belong: their values are counted but
+// not reported. Font sizes are counted from the scale (text-sm) and from arbitrary values
+// (text-[13px]); one under --min-text px is reported. Source: OpenPEDD design skill, RULE-33 v1.0, MKT-06.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
 const many = (name) => args.flatMap((a, i) => (a === `--${name}` ? [args[i + 1]] : []));
-const VALUED = new Set(['--allow', '--min-files', '--min-classes']);
-const root = args.find((a, i) => !a.startsWith('--') && !VALUED.has(args[i - 1]));
-if (!root) { console.error('usage: node scan-styles.mjs <dir> [--allow <substring>]... [--min-files 3] [--min-classes 4] [--json]'); process.exit(2); }
+const VALUED = new Set(['--allow', '--min-files', '--min-classes', '--min-text']);
+const roots = args.filter((a, i) => !a.startsWith('--') && !VALUED.has(args[i - 1]));
+if (!roots.length) { console.error('usage: node scan-styles.mjs <dir>... [--allow <substring>]... [--min-files 3] [--min-classes 4] [--min-text 11] [--json]'); process.exit(2); }
+const missing = roots.filter((r) => !existsSync(r));
+if (missing.length) { console.error(`not run: no such folder: ${missing.join(', ')}`); process.exit(2); }
+const root = roots.length === 1 ? roots[0] : '.';
+const MIN_TEXT = Number(opt('min-text', 11));
 
 const MIN_FILES = Number(opt('min-files', 3));
 const MIN_CLASSES = Number(opt('min-classes', 4));
@@ -26,7 +32,7 @@ const EXT = /\.(tsx|jsx|ts|js|mjs|vue|svelte|astro|html|css|scss|less)$/;
 const SKIP_FILE = /\.(test|spec|stories|d)\.[a-z]+$|\.min\.(js|css)$/;
 
 const files = [];
-(function walk(dir) {
+const walk = (dir) => {
   for (const name of readdirSync(dir).sort()) {
     if (SKIP_DIRS.has(name)) continue;
     const full = join(dir, name);
@@ -34,10 +40,11 @@ const files = [];
     if (st.isDirectory()) walk(full);
     else if (EXT.test(name) && !SKIP_FILE.test(name) && st.size < 1_000_000) files.push(full);
   }
-})(root);
+};
+for (const r of roots) statSync(r).isDirectory() ? walk(r) : files.push(r);
 
 const rel = (p) => relative(root, p).split(sep).join('/');
-const findings = { rawColor: [], arbitrary: [], inlineStyle: [], rawPx: [], important: [], zIndex: [] };
+const findings = { rawColor: [], arbitrary: [], inlineStyle: [], rawPx: [], important: [], zIndex: [], smallText: [] };
 const census = { color: new Map(), fontSize: new Map(), spacing: new Map(), radius: new Map(), shadow: new Map() };
 const classSets = new Map(); // normalized class set → Set(files)
 const bump = (map, key, where) => { const e = map.get(key) ?? { count: 0, files: new Set() }; e.count++; e.files.add(where); map.set(key, e); };
@@ -46,6 +53,8 @@ const COLOR = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|\b(?:rgba?|
 const ARBITRARY = /(?<![\w-])(?:[a-z]+:)*-?[a-z][a-z0-9-]*-\[[^\]\s"'`]+\]/g;
 const TW_SPACE = /(?<![\w-])-?(?:p|px|py|pt|pr|pb|pl|ps|pe|m|mx|my|mt|mr|mb|ml|ms|me|gap|gap-x|gap-y|space-x|space-y|inset|top|right|bottom|left)-(\d+(?:\.\d+)?|px)(?![\w-])/g;
 const TW_TEXT = /(?<![\w-])text-(xs|sm|base|lg|xl|[2-9]xl)(?![\w-])/g;
+const TW_TEXT_ARB = /(?<![\w-])text-\[(\d*\.?\d+)(px|rem|em)\]/g;
+const px = (n, unit) => (unit === 'px' ? +n : +n * 16);
 const TW_RADIUS = /(?<![\w-])rounded(?:-[trbl]{1,2})?(?:-(none|xs|sm|md|lg|xl|2xl|3xl|full))?(?![\w-])/g;
 const TW_SHADOW = /(?<![\w-])shadow(?:-(2xs|xs|sm|md|lg|xl|2xl|inner|none))?(?![\w-])/g;
 const CSS_DECL = /(?:^|[;{\s])(margin|padding|gap|row-gap|column-gap|font-size|border-radius|top|right|bottom|left|width|height|line-height|letter-spacing)(?:-[a-z]+)?\s*:\s*([^;}{\n]+)/g;
@@ -78,6 +87,7 @@ for (const file of files) {
     if (z && !allowed) findings.zIndex.push({ at, value: z[0] });
     for (const m of line.matchAll(TW_SPACE)) bump(census.spacing, m[1], path);
     for (const m of line.matchAll(TW_TEXT)) bump(census.fontSize, `text-${m[1]}`, path);
+    for (const m of line.matchAll(TW_TEXT_ARB)) { bump(census.fontSize, m[0], path); if (px(m[1], m[2]) < MIN_TEXT) findings.smallText.push({ at, value: m[0] }); }
     for (const m of line.matchAll(TW_RADIUS)) bump(census.radius, m[0], path);
     for (const m of line.matchAll(TW_SHADOW)) bump(census.shadow, m[0], path);
   });
@@ -86,7 +96,7 @@ for (const file of files) {
     for (const m of text.matchAll(CSS_DECL)) {
       const [prop, value] = [m[1], m[2].trim()];
       const line = text.slice(0, m.index).split('\n').length;
-      if (prop === 'font-size') bump(census.fontSize, value, path);
+      if (prop === 'font-size') { bump(census.fontSize, value, path); const v = value.match(/^(\d*\.?\d+)(px|rem|em)$/); if (v && px(v[1], v[2]) < MIN_TEXT) findings.smallText.push({ at: `${path}:${line}`, value: `font-size: ${value}` }); }
       else if (prop === 'border-radius') bump(census.radius, value, path);
       else if (/margin|padding|gap/.test(prop)) bump(census.spacing, value, path);
       if (!allowed && /(?<![\w.-])\d*\.?\d+px\b/.test(value) && !/var\(--|calc\(|^0(px)?$/.test(value) && !/^1px\b/.test(value)) {
@@ -111,7 +121,7 @@ const repeated = [...classSets].filter(([, fs]) => fs.size >= MIN_FILES)
   .sort((a, b) => b.files.length - a.files.length);
 const top = (map) => [...map].map(([value, e]) => ({ value, count: e.count, files: e.files.size })).sort((a, b) => b.count - a.count);
 const report = {
-  root, files: files.length, allowed: ALLOW,
+  roots, files: files.length, allowed: ALLOW,
   findings: Object.fromEntries(Object.entries(findings).map(([k, v]) => [k, { total: v.length, items: v }])),
   repeatedClassSets: repeated,
   census: Object.fromEntries(Object.entries(census).map(([k, m]) => [k, top(m)])),
@@ -125,9 +135,9 @@ function printMarkdown() {
 
 const LABEL = {
   rawColor: 'Raw colors outside token files', arbitrary: 'Arbitrary values (`x-[…]`)', inlineStyle: 'Inline styles',
-  rawPx: 'Raw px in CSS declarations', important: '`!important`', zIndex: 'Numeric z-index',
+  rawPx: 'Raw px in CSS declarations', important: '`!important`', zIndex: 'Numeric z-index', smallText: `Font sizes under ${MIN_TEXT} px`,
 };
-console.log(`# Style scan of ${root}\n\n${files.length} files read. Token files (path contains ${ALLOW.map((a) => `"${a}"`).join(', ')}) are counted, not reported.\n`);
+console.log(`# Style scan of ${roots.join(', ')}\n\n${files.length} files read. Token files (path contains ${ALLOW.map((a) => `"${a}"`).join(', ')}) are counted, not reported.\n`);
 console.log('| Kind | Total |\n|---|---|');
 for (const [k, v] of Object.entries(findings)) console.log(`| ${LABEL[k]} | ${v.length} |`);
 console.log(`| Class sets of ${MIN_CLASSES}+ classes repeated in ${MIN_FILES}+ files | ${repeated.length} |`);
