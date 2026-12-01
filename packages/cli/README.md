@@ -72,7 +72,7 @@ why, with exit code 3.
 ## Tests
 
 ```bash
-npm test
+pnpm test
 ```
 
 The branch tests run real git against a throwaway remote.

@@ -12,8 +12,8 @@
 //   openpedd-reader views-html [root]                  → its page
 //   openpedd-reader version
 import { resolve } from 'node:path';
-import { VERSION, mapData, nextChangeId, readSpec, readStages, renderMap, renderViews, viewData } from '../src/index.mjs';
-import { readFiles } from '../src/files.mjs';
+import { VERSION, mapData, nextChangeId, readSpec, readStages, renderMap, renderViews, viewData } from '../dist/index.js';
+import { readFiles } from '../dist/files.js';
 
 const args = process.argv.slice(2);
 const flag = (name) => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1] : undefined; };

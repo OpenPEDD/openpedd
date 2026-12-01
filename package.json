@@ -3,16 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@11.10.0",
   "scripts": {
+    "build": "pnpm -r build",
     "check": "node packages/cli/bin/pedd.mjs check && node scripts/check-template.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:size": "node scripts/check-size.mjs",
     "check:template": "node scripts/check-template.mjs",
     "view": "node scripts/view.mjs",
-    "test": "npm test --workspaces",
+    "test": "pnpm -r test",
     "pedd": "node packages/cli/bin/pedd.mjs"
-  },
-  "workspaces": [
-    "packages/*"
-  ]
+  }
 }

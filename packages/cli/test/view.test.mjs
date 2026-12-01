@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { get } from 'node:http';
 import { main } from '../src/cli.mjs';
 import { watchViews } from '../src/view.mjs';
-import { product } from '../../reader/test/views-fixture.mjs';
+import { product } from '../../reader/test/views-fixture.ts';
 import { commitOn, repo, sh, write } from './helpers.mjs';
 
 const run = async (argv, cwd) => {
