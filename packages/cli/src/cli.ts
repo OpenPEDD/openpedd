@@ -2,6 +2,8 @@
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { isAsked, pendingFor, readSpec, viewData, weighChange } from '@openpedd/reader';
+import type { Loose as LooseItem, Spec } from '@openpedd/reader';
+type Loose = LooseItem[];
 import { readFiles } from '@openpedd/reader/files';
 import { BranchError, cutChange, cutChild, cutEdit, renameChange } from './branch.js';
 import { checkBranch } from './branch-check.js';
@@ -17,8 +19,6 @@ import { readWorkspace } from './workspace.js';
 import { VERSION } from './version.js';
 import type { Workspace } from './workspace.js';
 
-type Spec = ReturnType<typeof readSpec>;
-type Loose = ReturnType<typeof viewData>['loose'];
 
 /** Where a command runs and where it writes: the package's one entry, `main(argv, io)`. */
 export interface Io {

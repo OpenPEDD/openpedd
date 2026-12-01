@@ -10,13 +10,13 @@ function setup() {
   const r = repo({ 'spec/history/history.jsonl': '' });
   const ws = readWorkspace(r.work);
   const c = cutChange(r.git, ws, { slug: 'automations' });
-  return { r, ws, c, check: (head, target) => checkBranch(r.git, ws, { head, target, commit: `origin/${head}` }) };
+  return { r, ws, c, check: (head: string, target: string) => checkBranch(r.git, ws, { head, target, commit: `origin/${head}` }) };
 }
 
 test('branch check: each kind into its target passes', () => {
   const { r, ws, c, check } = setup();
-  cutChild(r.git, ws, { kind: 'implementation', change: c.id });
-  cutChild(r.git, ws, { kind: 'design', change: c.id });
+  cutChild(r.git, ws, { kind: 'implementation', change: c.id! });
+  cutChild(r.git, ws, { kind: 'design', change: c.id! });
   commitOn(r, 'impl/automations', { 'apps/a.js': '1' });
   commitOn(r, 'design/automations', { 'apps/screen.js': '1' });
   assert.equal(check('feat/automations', 'dev').ok, true);
@@ -32,12 +32,12 @@ test('branch check: a name that is no work branch fails, with the command that f
   const out = check('build/pedd-cli', 'dev');
   assert.equal(out.ok, false);
   assert.match(out.problems[0], /not named as a work branch/);
-  assert.match(out.fix, /^pedd branch change <slug>/);
+  assert.match(out.fix!, /^pedd branch change <slug>/);
 });
 
 test('branch check: the wrong target fails', () => {
   const { r, ws, c, check } = setup();
-  cutChild(r.git, ws, { kind: 'implementation', change: c.id });
+  cutChild(r.git, ws, { kind: 'implementation', change: c.id! });
   const toBase = check('impl/automations', 'dev');
   assert.equal(toBase.ok, false);
   assert.match(toBase.problems[0], /merges into its change branch, feat\/automations; this PR targets dev/);
@@ -54,7 +54,7 @@ test('branch check: a change cut from another change fails; both are named, git 
   const out = check('feat/billing', 'dev');
   assert.equal(out.ok, false);
   assert.match(out.problems[0], /shares 2 commit\(s\) with feat\/automations that dev does not have/);
-  assert.match(out.fix, /^pedd branch change/);
+  assert.match(out.fix!, /^pedd branch change/);
   assert.match(check('feat/automations', 'dev').problems[0], /with feat\/billing/);
 });
 
@@ -68,7 +68,7 @@ test('branch check: a change branch holding two new changes was cut from another
 
 test('branch check: the change is not held against its own implementation branch', () => {
   const { r, ws, c, check } = setup();
-  cutChild(r.git, ws, { kind: 'implementation', change: c.id });
+  cutChild(r.git, ws, { kind: 'implementation', change: c.id! });
   commitOn(r, 'feat/automations', { 'apps/x.js': '1' });
   sh(r.work, 'push', '--quiet', '--force', 'origin', 'origin/feat/automations:refs/heads/impl/automations');
   commitOn(r, 'impl/automations', { 'apps/a.js': '1' });
@@ -78,7 +78,7 @@ test('branch check: the change is not held against its own implementation branch
 
 test('branch check: an implementation branch cut from the design branch fails', () => {
   const { r, ws, c, check } = setup();
-  cutChild(r.git, ws, { kind: 'design', change: c.id });
+  cutChild(r.git, ws, { kind: 'design', change: c.id! });
   commitOn(r, 'design/automations', { 'apps/screen.js': '1' });
   sh(r.work, 'push', '--quiet', 'origin', 'origin/design/automations:refs/heads/impl/automations');
   const out = check('impl/automations', 'feat/automations');
@@ -93,13 +93,13 @@ test('branch check: a PR from a task, short branch or old task branch, fails: a 
   const out = check('impl/automations--1-2', 'feat/automations');
   assert.equal(out.ok, false);
   assert.match(out.problems[0], /not named as a work branch/);
-  assert.match(out.fix, /^pedd branch implementation feat\/automations, or .*a task is a commit on the implementation branch, never a PR/);
+  assert.match(out.fix!, /^pedd branch implementation feat\/automations, or .*a task is a commit on the implementation branch, never a PR/);
 });
 
 test('branch check: an edit branch goes to the change holding its folder, and holds only the definition', () => {
   const { r, ws, c, check } = setup();
   commitOn(r, 'feat/automations', { [`spec/changes/${c.id}/definition.md`]: writeDefinition({ status: 'agreed', items: [] }) });
-  const e = cutEdit(r.git, ws, { change: c.id });
+  const e = cutEdit(r.git, ws, { change: c.id! });
   commitOn(r, e.branch, { [`spec/changes/${c.id}/definition.md`]: writeDefinition({ status: 'agreed', items: [{ item: 'Main flow', state: 'answered', words: 'Pay' }] }) });
   assert.equal(check(e.branch, 'feat/automations').ok, true);
   commitOn(r, e.branch, { 'apps/z.js': '1' });

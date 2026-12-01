@@ -6,6 +6,8 @@ import { existsSync, mkdirSync, readFileSync, statSync, watch, writeFileSync } f
 import { createServer } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
 import { KINDS, firstView, localizeViews, readSpec, renderViews, scopeView, toMermaid, viewData } from '@openpedd/reader';
+import type { OpenAt, ViewsData } from '@openpedd/reader';
+export type { OpenAt, ViewsData };
 import { readFiles } from '@openpedd/reader/files';
 import type { Server, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -16,13 +18,11 @@ import { readWorkspace } from './workspace.js';
 export class ViewError extends Error {}
 
 /** `views.json`: what the reader's `viewData` gives. */
-export type ViewsData = ReturnType<typeof viewData>;
 
 /** The arguments of `pedd view [<kind> [<id>]]`: the view, and the ID and depth it is scoped to. */
 export interface ViewTarget { kind: string | null; id: string | null; depth: number }
 
 /** Where the page opens, as the reader's `renderViews` takes it. */
-export type OpenAt = NonNullable<Parameters<typeof renderViews>[1]>['open'];
 
 /** Every view of the working tree at `root`, as `views.json` gives it. */
 export function buildViews(root: string): ViewsData {
@@ -43,7 +43,7 @@ export function viewLocale(root: string, locale?: string | null): string {
 }
 
 /** Writes `views.json` and `index.html` to `.pedd/view/`; gives the page's path. */
-export function writeViews(root: string, data: ViewsData, open: OpenAt, { live = false, locale = null }: { live?: boolean; locale?: string | null } = {}): string {
+export function writeViews(root: string, data: ViewsData, open: OpenAt | null | undefined, { live = false, locale = null }: { live?: boolean; locale?: string | null } = {}): string {
   const dir = join(root, '.pedd', 'view');
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'views.json'), `${JSON.stringify(data, null, 2)}\n`);
@@ -63,7 +63,7 @@ const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.j
  * `--watch`: serves the page on localhost and rebuilds the views each time a file of the spec is saved;
  * the open page reloads (FR-VEW-07). Gives { url, rebuilt, close }; `rebuilt` counts the rebuilds.
  */
-export async function watchViews(root: string, { open = null, port = 0, locale = null, onBuild = () => {} }: { open?: OpenAt; port?: number; locale?: string | null; onBuild?: (data: ViewsData | null, e?: Error) => void } = {}): Promise<{ url: string; readonly rebuilt: number; close: () => void }> {
+export async function watchViews(root: string, { open = null, port = 0, locale = null, onBuild = () => {} }: { open?: OpenAt | null; port?: number; locale?: string | null; onBuild?: (data: ViewsData | null, e?: Error) => void } = {}): Promise<{ url: string; readonly rebuilt: number; close: () => void }> {
   const ws = readWorkspace(root);
   const clients = new Set<ServerResponse>();
   const state = { rebuilt: 0 };

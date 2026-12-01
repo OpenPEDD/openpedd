@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { BRANCH_DEFAULTS, parseYaml, readWorkspace } from '../dist/workspace.js';
+import type { WorkspaceData } from '../dist/workspace.js';
 
 const REPO = fileURLToPath(new URL('../../..', import.meta.url));
 
@@ -24,15 +25,15 @@ environments:
   - { name: production, branch: main, public: true }
 budgets:
   modules: 4000
-`);
+`) as WorkspaceData;
   assert.equal(y.project, 'x');
   assert.deepEqual(y.tools, {});
   assert.deepEqual(y.references, []);
   assert.deepEqual(y.components, [{ path: 'apps/app', modules: [] }, { path: 'packages/ui', modules: ['a', 'b'] }]);
   assert.equal(y.stages.architect.mode, 'guided');
-  assert.equal(y.branches.change, '{prefix}/{slug}');
+  assert.equal(y.branches!.change, '{prefix}/{slug}');
   assert.equal(y.environments[0].public, true);
-  assert.equal(y.budgets.modules, 4000);
+  assert.equal(y.budgets!.modules, 4000);
 });
 
 test('readWorkspace: the template fills every branch name from its file and the defaults', () => {
@@ -40,7 +41,7 @@ test('readWorkspace: the template fills every branch name from its file and the 
   assert.deepEqual(ws.branches, BRANCH_DEFAULTS);
   assert.equal(ws.production, 'main');
   assert.equal(ws.spec, 'spec');
-  assert.equal(parseYaml(readFileSync(`${REPO}template/workspace.yaml`, 'utf8')).locales[0], 'en');
+  assert.equal((parseYaml(readFileSync(`${REPO}template/workspace.yaml`, 'utf8')) as WorkspaceData).locales[0], 'en');
 });
 
 test('readWorkspace: this repository lands on main, its spec in spec/', () => {

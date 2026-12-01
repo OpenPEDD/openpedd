@@ -12,10 +12,8 @@
 import { existsSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { REQUIREMENT_STATUSES, leastAdvanced, markdown } from '@openpedd/reader';
-import type { readSpec, viewData } from '@openpedd/reader';
+import type { Loose, Spec } from '@openpedd/reader';
 
-type Spec = ReturnType<typeof readSpec>;
-type Loose = ReturnType<typeof viewData>['loose'][number];
 
 /** One thing a check found. `loose` carries the loose item it came from. */
 export interface Finding { path: string; line?: number; message: string; loose?: Loose }

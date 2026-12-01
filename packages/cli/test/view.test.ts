@@ -4,18 +4,22 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { get } from 'node:http';
+import type { IncomingMessage } from 'node:http';
 import { main } from '../dist/cli.js';
 import { watchViews } from '../dist/view.js';
+// The reader's fixture lives outside this package's root dir.
 import { product } from '../../reader/test/views-fixture.ts';
 import { commitOn, repo, sh, write } from './helpers.ts';
+import type { ViewsData } from '@openpedd/reader';
+import type { CheckResult } from '../dist/check.js';
 
-const run = async (argv, cwd) => {
-  const out = [], err = [];
+const run = async (argv: string[], cwd: string) => {
+  const out: string[] = [], err: string[] = [];
   const code = await main(argv, { out: (s) => out.push(s), err: (s) => err.push(s), cwd });
   return { code, out: out.join('\n'), err: err.join('\n') };
 };
-const plain = (s) => s.replace(/\x1b\[\d+m/g, '');
-const dir = (files) => { const d = mkdtempSync(join(tmpdir(), 'pedd-view-')); write(d, files); return d; };
+const plain = (s: string) => s.replace(/\x1b\[\d+m/g, '');
+const dir = (files: Record<string, string>) => { const d = mkdtempSync(join(tmpdir(), 'pedd-view-')); write(d, files); return d; };
 
 test('pedd view: writes views.json and index.html to .pedd/view/, and opens on context when nothing is loose', async () => {
   const d = dir(product());
@@ -62,14 +66,14 @@ test('FR-VEW-07.AC1: --watch rebuilds on a save of an entity file and tells the 
   const d = dir(product());
   const w = await watchViews(d);
   try {
-    const page = await new Promise((resolve, reject) => get(w.url, (res) => { let b = ''; res.on('data', (c) => (b += c)); res.on('end', () => resolve(b)); }).on('error', reject));
+    const page = await new Promise<string>((resolve, reject) => get(w.url, (res) => { let b = ''; res.on('data', (c) => (b += c)); res.on('end', () => resolve(b)); }).on('error', reject));
     assert.match(page, /"live":true/);
-    const events = await new Promise((resolve, reject) => get(`${w.url}events`, resolve).on('error', reject));
-    const got = new Promise((resolve) => events.on('data', (c) => { if (String(c).startsWith('data:')) resolve(String(c)); }));
+    const events = await new Promise<IncomingMessage>((resolve, reject) => get(`${w.url}events`, resolve).on('error', reject));
+    const got = new Promise<string>((resolve) => events.on('data', (c: Buffer) => { if (String(c).startsWith('data:')) resolve(String(c)); }));
     writeFileSync(join(d, 'spec/foundations/domain/invoice.md'), readFileSync(join(d, 'spec/foundations/domain/invoice.md'), 'utf8').replace('What a company pays for a post.', 'What a company pays.'));
     assert.match(await got, /^data: 1/);
-    const data = JSON.parse(readFileSync(join(d, '.pedd/view/views.json'), 'utf8'));
-    assert.equal(data.views.entities.nodes.find((n) => n.id === 'ENT-02').what, 'What a company pays.');
+    const data: ViewsData = JSON.parse(readFileSync(join(d, '.pedd/view/views.json'), 'utf8'));
+    assert.equal(data.views.entities.nodes.find((n) => n.id === 'ENT-02')!.what, 'What a company pays.');
     // Only the working tree is served.
     const status = await new Promise((resolve) => get(`${w.url}..%2F..%2Fetc%2Fpasswd`, (res) => resolve(res.statusCode)));
     assert.equal(status, 404);
@@ -96,8 +100,8 @@ test('FR-VEW-09.AC1 · AC2: pedd check fails on a loose item the change adds, an
   // Touching the old decision's file makes it the change's.
   write(r.work, { 'spec/decisions/DEC-02-old.md': '# DEC-02 · An old decision\n\n**Date:** 2026-11-01\n\nOnly prose, edited.\n' });
   c = await run(['check', '--only', 'loose', '--json'], r.work);
-  const res = JSON.parse(c.out).checks[0];
-  assert.deepEqual(res.failures.map((x) => x.loose.id).sort(), ['DEC-02', 'ENT-03']);
+  const res: CheckResult = JSON.parse(c.out).checks[0];
+  assert.deepEqual(res.failures.map((x) => x.loose!.id).sort(), ['DEC-02', 'ENT-03']);
   // Committed, and compared with the base: still the change's.
   sh(r.work, 'add', '-A'); sh(r.work, 'commit', '--quiet', '-m', 'tag');
   c = await run(['check', '--only', 'loose', '--against', 'origin/main'], r.work);
@@ -112,9 +116,9 @@ test('pedd check: a loose item on another change branch is that change\'s', asyn
   commitOn(r, 'feat/other', { 'spec/changes/CHG-005/deltas/DLT-0001.md': '# DLT-0001 · x\n\n| Field | Value |\n|---|---|\n| `target` | `FR-NOP-01` |\n| `op` | `MODIFIED` |\n' });
   sh(r.work, 'fetch', '--quiet', 'origin');
   const c = await run(['check', '--only', 'loose', '--json'], r.work);
-  const res = JSON.parse(c.out).checks[0];
+  const res: CheckResult = JSON.parse(c.out).checks[0];
   assert.equal(c.code, 0);
-  assert.deepEqual(res.warnings.map((w) => w.loose.at), ['feat/other:spec/changes/CHG-005/deltas/DLT-0001.md']);
+  assert.deepEqual(res.warnings.map((w) => w.loose!.at), ['feat/other:spec/changes/CHG-005/deltas/DLT-0001.md']);
   const v = await run(['view', 'changes', '--format', 'mermaid'], r.work);
   assert.match(v.out, /CHG-005/);
 });

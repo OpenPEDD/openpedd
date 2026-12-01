@@ -2,11 +2,11 @@
 // (ARCH-11). The reader judges; this reads the task commit, the PR, the branch's history and the change's files.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { changeDeltas, checkChecklist, checkDecisions, checkImplementationPr, checkReport, checkTaskCommit, readSpec } from '@openpedd/reader';
+import { changeDeltas, checkChecklist, checkDecisions, checkImplementationPr, checkReport, checkTaskCommit } from '@openpedd/reader';
+import type { Spec } from '@openpedd/reader';
 import type { Git } from './git.js';
 import type { Workspace } from './workspace.js';
 
-type Spec = ReturnType<typeof readSpec>;
 
 /** The options `pedd records` reads, as `--flag value`. */
 export interface RecordsOptions { body?: string; report?: string; commit?: string; task?: string; checklist?: string; branch?: string; [flag: string]: string | boolean | undefined }

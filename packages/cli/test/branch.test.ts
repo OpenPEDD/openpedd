@@ -61,17 +61,17 @@ test('pedd branch design · architecture · implementation: from the change bran
   const ws = readWorkspace(r.work);
   const c = cutChange(r.git, ws, { slug: 'automations' });
   const tip = sh(r.work, 'rev-parse', 'origin/feat/automations');
-  assert.equal(cutChild(r.git, ws, { kind: 'design', change: c.id }).branch, 'design/automations');
+  assert.equal(cutChild(r.git, ws, { kind: 'design', change: c.id! }).branch, 'design/automations');
   assert.equal(cutChild(r.git, ws, { kind: 'architecture', change: 'feat/automations' }).branch, 'arch/automations');
-  const t = cutChild(r.git, ws, { kind: 'implementation', change: c.id });
+  const t = cutChild(r.git, ws, { kind: 'implementation', change: c.id! });
   assert.equal(t.branch, 'impl/automations');
   for (const b of ['design/automations', 'arch/automations', 'impl/automations']) assert.equal(sh(r.work, 'rev-parse', `origin/${b}`), tip);
-  assert.throws(() => cutChild(r.git, ws, { kind: 'design', change: c.id }), /already exists/);
+  assert.throws(() => cutChild(r.git, ws, { kind: 'design', change: c.id! }), /already exists/);
   commitOn(r, 'impl/automations', { 'apps/a.js': '1' });
-  const again = cutChild(r.git, ws, { kind: 'implementation', change: c.id });
+  const again = cutChild(r.git, ws, { kind: 'implementation', change: c.id! });
   assert.equal(again.existed, true, 'one implementation branch per change: the second call returns it');
   assert.equal(again.commit, sh(r.work, 'rev-parse', 'origin/impl/automations'));
-  assert.deepEqual(findChange(r.git, ws, c.id), { id: c.id, branch: 'feat/automations', kind: 'change', prefix: 'feat', slug: 'automations' });
+  assert.deepEqual(findChange(r.git, ws, c.id!), { id: c.id, branch: 'feat/automations', kind: 'change', prefix: 'feat', slug: 'automations' });
   assert.throws(() => cutChild(r.git, ws, { kind: 'design', change: 'CHG-099' }), /no change branch/);
 });
 
@@ -79,10 +79,10 @@ test('pedd branch edit: only for an agreed definition, numbered per change', () 
   const r = repo(base);
   const ws = readWorkspace(r.work);
   const c = cutChange(r.git, ws, { slug: 'automations' });
-  assert.throws(() => cutEdit(r.git, ws, { change: c.id }), /"draft", not agreed/);
+  assert.throws(() => cutEdit(r.git, ws, { change: c.id! }), /"draft", not agreed/);
   commitOn(r, 'feat/automations', { [`spec/changes/${c.id}/definition.md`]: writeDefinition({ status: 'agreed', agreed: { by: 'Ana', at: '2026-11-20T10:00' }, items: [] }) });
-  assert.equal(cutEdit(r.git, ws, { change: c.id }).branch, `edit/${c.id}-1`);
-  assert.equal(cutEdit(r.git, ws, { change: c.id }).branch, `edit/${c.id}-2`);
+  assert.equal(cutEdit(r.git, ws, { change: c.id! }).branch, `edit/${c.id}-1`);
+  assert.equal(cutEdit(r.git, ws, { change: c.id! }).branch, `edit/${c.id}-2`);
 });
 
 test('pedd branch rename: the track\'s prefix and the issue key, once, before any branch is cut from it', () => {
@@ -90,13 +90,13 @@ test('pedd branch rename: the track\'s prefix and the issue key, once, before an
   const ws = readWorkspace(r.work);
   const c = cutChange(r.git, ws, { slug: 'automations' });
   const tip = sh(r.work, 'rev-parse', 'origin/feat/automations');
-  const out = renameChange(r.git, ws, { change: c.id, track: 'story', key: 'REC-412' });
+  const out = renameChange(r.git, ws, { change: c.id!, track: 'story', key: 'REC-412' });
   assert.equal(out.branch, 'feat/rec-412-automations');
   assert.equal(sh(r.work, 'rev-parse', 'origin/feat/rec-412-automations'), tip);
   assert.equal(r.git.remoteSha('feat/automations'), null);
-  assert.equal(renameChange(r.git, ws, { change: c.id, track: 'story', key: 'REC-412' }).renamed, false);
-  const fix = renameChange(r.git, ws, { change: c.id, track: 'fix' });
+  assert.equal(renameChange(r.git, ws, { change: c.id!, track: 'story', key: 'REC-412' }).renamed, false);
+  const fix = renameChange(r.git, ws, { change: c.id!, track: 'fix' });
   assert.equal(fix.branch, 'fix/rec-412-automations');
-  cutChild(r.git, ws, { kind: 'design', change: c.id });
-  assert.throws(() => renameChange(r.git, ws, { change: c.id, track: 'chore' }), /before the rename/);
+  cutChild(r.git, ws, { kind: 'design', change: c.id! });
+  assert.throws(() => renameChange(r.git, ws, { change: c.id!, track: 'chore' }), /before the rename/);
 });

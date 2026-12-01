@@ -4,11 +4,11 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import type { viewData } from '@openpedd/reader';
+import type { ViewSources } from '@openpedd/reader';
+export type { ViewSources };
 import type { Workspace } from './workspace.js';
 
 /** What `viewData` takes beyond the model. */
-export type ViewSources = NonNullable<Parameters<typeof viewData>[1]>;
 /** A change branch's `changes/` that differ from the working tree's. */
 export type BranchChanges = { name: string; files: Map<string, string>; changes: string[] };
 

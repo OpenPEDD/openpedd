@@ -4,7 +4,7 @@
     "noEmit": true,
     "declaration": false,
     "allowImportingTsExtensions": true,
-    "rootDir": ".."
+    "rootDir": "../.."
   },
   "include": ["."]
 }

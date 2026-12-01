@@ -4,14 +4,13 @@
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { FINDERS, SWEEP_STAGES, answersSoFar, applyReply, decideByAi, leastAdvanced, mergeQuestions, readDefinition, readSpec, renderSheet, rewriteReopened, stagesAhead } from '@openpedd/reader';
+import { FINDERS, SWEEP_STAGES, answersSoFar, applyReply, decideByAi, leastAdvanced, mergeQuestions, readDefinition, renderSheet, rewriteReopened, stagesAhead } from '@openpedd/reader';
+import type { RawQuestion, Spec, SweepState } from '@openpedd/reader';
+export type { SweepState };
 import type { Workspace } from './workspace.js';
 
-type Spec = ReturnType<typeof readSpec>;
 /** The sweep's state, as the reader keeps it in `sweep/state.json`. */
-export type SweepState = ReturnType<typeof decideByAi>;
 /** A finder's question as its session wrote it: JSON, read field by field. */
-type RawQuestion = Parameters<typeof mergeQuestions>[0][string] extends (infer Q)[] | undefined ? Q : never;
 
 /** Where a sweep keeps its files. */
 export interface SweepPaths { dir: string; sheet: string; state: string; findings: string }
