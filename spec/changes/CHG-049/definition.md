@@ -2,8 +2,8 @@
 title: "CHG-049 · Deciding what to build, from evidence: definition"
 description: The request, item by item — a `discover` step that turns what customers say and do into ranked opportunities, each one a change ready for `specify`
 owner: Kevin
-version: "0.2"
-updated: "2026-11-30"
+version: "0.3"
+updated: "2026-12-01"
 status: draft
 prds: []
 ---
@@ -38,12 +38,29 @@ only: **it connects to the tools a team already uses to capture data; it does no
 | 1 | **Discover** | What hurts the customer | `map --business` once, at the start | Continuous evidence from: feature-request boards and public roadmaps, call recordings, support tools |
 | 2 | **Decide** | Which one now, and why | Nothing: decided by word of mouth | The ranking, over **metrics tracked all the time**, not only on a review date |
 | 3 | **Define** | What exactly, how it looks, how it is built | `specify` → `architect` → `design` → `plan` | The change prefilled from the opportunity |
-| 4 | **Build and validate** | Is it built as defined | `build` → `verify` → `accept` | Nothing |
-| 5 | **Launch and measure** | Did the bet pay off | `publish` → `measure`, once per PRD | **Recurring measurement with charts** of how each metric is trending |
+| 4 | **Build** (and validate) | Is it built as defined | `build` → `verify` → `accept` | Nothing |
+| 5 | **Maintain** (launch and measure) | Did the bet pay off | `publish` → `measure`, once per PRD | **Recurring measurement with charts** of how each metric is trending |
 
 Part 5 feeds part 1: a metric that did not move is evidence. The client's stages
 ([`DEC-31`](../../decisions/DEC-31-client-stages.md)) are a client's first pass, done once; these five
 are the loop every improvement goes through.
+
+### The loop, simply
+
+![The OpenPEDD loop: Discover, Decide, Define, Build, Maintain](loop.png)
+
+Its source is [`loop.html`](loop.html).
+
+| Part | Starts | Ends | What stands out |
+|---|---|---|---|
+| **Discover** | Evidence arrives | Opportunities, each citing its evidence | **Integrations**: feedback boards, call recordings, support, analytics, surveys |
+| **Decide** | Ranked opportunities | A person picks one; a change opens | **A person decides**: the tool ranks, with visible factors |
+| **Define** | A requested change | Spec approved, plan ready | **Framework and skills**: the spec, the skills, the merge gates |
+| **Build** | The plan's tasks | A person accepts | **The AI builds**: agents, judges, sandboxes, tests |
+| **Maintain** | It is published | The metric answers | **Launch and measure**: deploy, flags, analytics; spec and code kept in step |
+
+Discover and Decide are what this change adds; Define and Build exist today; Maintain exists, once
+per PRD, and becomes recurring here.
 
 ## The items
 
