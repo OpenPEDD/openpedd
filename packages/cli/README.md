@@ -85,6 +85,19 @@ With uncommitted changes it asks, and with `--yes` stops unless `--allow-dirty`.
 template is the copy this package carries ([DEC-42](../../spec/decisions/DEC-42-pedd-carries-its-template.md));
 what each folder gets is in [pedd init](../../spec/modules/workspace/init.md).
 
+## `pedd install`
+
+```bash
+pedd install                                  # copies the skills and agents into .claude/
+pedd install --link --from ../openpedd        # links them to a checkout, to try work not merged yet
+```
+
+Every skill of `skills/` goes to `.claude/skills/<name>`, without its tests, and every agent of
+`agents/` to `.claude/agents/`, where the judge's links to the design skill resolve. A folder of the
+same name that is not OpenPEDD's is kept, unless `--force`. A linked skill follows the checkout's
+branch: switching it changes what the project reads. The permission rules, the read hook and the MCP
+of [workspace](../../spec/modules/workspace/prd.md) are not installed yet, and the command says so.
+
 ## Not built yet
 
 Every other command in [the CLI](../../spec/capabilities.md#cli) answers that it is not built, and

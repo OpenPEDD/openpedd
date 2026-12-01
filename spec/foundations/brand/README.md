@@ -1,0 +1,39 @@
+---
+title: Brand System
+description: How a product's Brand System is written — what it declares, in which order, and the tool that checks each part
+owner: Kevin
+version: "1.1"
+updated: "2026-11-30"
+---
+
+**The Brand System holds what a product's screens are made of** ([`ENT-02`](../domain/foundation.md)):
+its palette, its scales, its tokens, its catalog of components and its patterns. It is filled by the
+branding change, before a product's first screens, from what the code and the brand already use
+([design](../../modules/design/system.md#when-each-runs)). **The values are the
+product's; how each part is built and checked is the framework's** ([`DEC-38`](../../decisions/DEC-38-design-foundations.md)).
+The tokens themselves live in code, in `packages/ui`; this folder holds what was decided and why.
+
+## What it declares
+
+| Part | Declares | Checked by |
+|---|---|---|
+| **Palette** | A ramp per hue and per theme, dark tuned apart; the job of each step (backgrounds, component states, borders, solid fill, text); the status ramps; the data-visualization palettes, if the product shows data | `token-contrast --ramps`: no step back; each role's step reads as its job |
+| **Roles** | The semantic tokens code reads (`color.text.muted` → `gray.11`), each with its "on" color, per theme; **the pairs that meet on screen**, as a table of text or mark, what it sits on, and the ratio it needs | `token-contrast --pairs` on that table, `--fail`: every pair in every theme |
+| **Type** | Families, the scale (five to seven sizes), weights, line heights, tabular figures | `scan-styles` census: no size outside the scale |
+| **Space** | The scale, and its names by use: inset, squish, stretch, stack, inline | `scan-styles` census: no value outside the scale |
+| **Sizes** | One control height per size, shared by every control; icon sizes per text size; radii, nested as the outer minus the gap; focus ring width, offset and color | The sweep's targets and keyboard walk; `token-contrast` for the focus |
+| **Surfaces and motion** | Elevations, the border color, durations and easings, layers | `scan-styles`: no raw shadow or z-index |
+| **Widths** | The breakpoints a screen is checked at; the reading line; how wide each kind of input is | The sweep, at each width |
+| **Themes and density** | Light and dark, comfortable and compact, as modes of the same tokens | The sweep, in each theme |
+| **Catalog** | Every reusable piece: a story per state, when to use it and when not, its status (`experimental`, `stable`, `deprecated` with its replacement) | `scan-pieces --list`; the stories' tests with axe |
+| **Patterns** | How the product does each recurring thing once: filters, empty states, toasts, settings, confirmations | The audit, side by side |
+| **Version** | `packages/ui`'s version and changelog | Review |
+
+## How it is written
+
+| Rule | Why |
+|---|---|
+| Each part says the decision and its reason in one line; the values are in the token files, linked, not copied | Two copies of a value drift ([`RULE-01`](../rules/writing.md#rule-01)) |
+| A new token, piece or pattern enters through a `proposal` delta that says why none of the existing fits | [`RULE-33`](../rules/interface.md#rule-33) |
+| Every rule added after the first version names the correction it came from | A rule nobody can trace is a candidate to drop |
+| Budget: 2,000 tokens per file; a file per part beyond it | [`RULE-04`](../rules/writing.md#rule-04) |

@@ -1,0 +1,4 @@
+{ "v": 5, "entries": {
+  "button--primary": { "type": "story", "id": "button--primary", "title": "Button", "name": "Primary" },
+  "note--muted": { "type": "story", "id": "note--muted", "title": "Note", "name": "Muted" },
+  "button--docs": { "type": "docs", "id": "button--docs", "title": "Button", "name": "Docs" } } }

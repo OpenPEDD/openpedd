@@ -2,8 +2,8 @@
 title: Component catalogs for agents
 description: MKT-06 · How a product's components are offered to agents, tested and compared visually; what Reclee's first catalog found. Surveyed 2026-11-17
 owner: Kevin
-version: "1.0"
-updated: "2026-11-17"
+version: "1.1"
+updated: "2026-11-29"
 ---
 
 # MKT-06 · Component catalogs for agents
@@ -19,6 +19,7 @@ tried it (PR `Reclee-team/scout#244`, 2026-11-17).
 | **Storybook MCP** (`@storybook/addon-mcp`, 10.3+) | A **component manifest**: each component, its props, its stories and the docblock above `meta`, served at `/mcp`. Tools: list and show docs, show a story, preview URLs, run the story tests | The manifest is off by default (`features.componentsManifest`). The docs list only Vue/Vite and React as covered | storybook.js.org/docs/ai/mcp |
 | **Chromatic** | The same MCP, hosted, for a team with several Storybooks; screenshot review in the cloud | Paid past 5,000 snapshots a month (Starter $179 for 35,000, checked Nov 2026); on the free plan, testing pauses at the cap | chromatic.com/pricing |
 | **shadcn registry + MCP** | Search and install items from public or private registries declared in `components.json` | It installs vendor pieces; it does not know the product's own components unless they are published as a registry | ui.shadcn.com/docs/mcp |
+| **react-scanner** 1.2.0 (MIT) | Read on 2026-11-29: crawls the code and counts how often each component imported from the design system is rendered, and with which props | Counts use only: it does not see a local copy of a piece or a raw `<table>` where the piece exists; fails to parse newer syntax (`??=`, #81; `JSXElement`, #79) | github.com/moroshko/react-scanner |
 
 ## What Reclee measured
 
