@@ -2,7 +2,7 @@
 title: Market
 description: How market documents are written — outside facts that expire
 owner: Kevin
-version: "1.19"
+version: "1.20"
 updated: "2026-12-01"
 ---
 
@@ -32,6 +32,7 @@ a market document carries the date it was surveyed and is reviewed when it goes 
 | [How the industry writes qualities and risks](quality-and-risk.md) | `MKT-18` | ISO/IEC 25010's product quality, and the risk register or RAID log |
 | [How agents audit a codebase's security](security-audit.md) | `MKT-19` | Security review by agents, of a diff or a whole repository, the static analysis they call, and the OWASP standards |
 | [Web platform guidance for agents](web-guidance.md) | `MKT-20` | How an agent is given current web practice and browser support |
+| [Conventions of a pnpm and Turborepo monorepo](monorepo-conventions.md) | `MKT-26` | Tasks, internal packages, shared configs, TypeScript, versions and lint, as the tools' own docs and examples do them |
 | [How scaffolding tools get their template](template-delivery.md) | `MKT-27` | Bundled or fetched, tied to the tool's version or not, and what a project records for a later update |
 | [Building a TypeScript library](typescript-build.md) | `MKT-28` | How a TypeScript library is compiled, run and published, and which tools keep up with TypeScript 7 |
 
