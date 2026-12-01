@@ -608,6 +608,8 @@
 {"path": "modules/build/prd.md", "version": "1.14 → 1.15", "date": "2026-11-29", "change": "CHG-043", "story": null, "stage": "specify", "summary": "Web code follows the guides in the pack, named in the Spec section"}
 {"path": "modules/workspace/prd.md", "version": "1.14 → 1.15", "date": "2026-11-29", "change": "CHG-043", "story": null, "stage": "specify", "summary": "Web platform guidance as a recommended capability with screens"}
 {"path": "changes/CHG-043/summary.md", "version": "1.0", "date": "2026-11-29", "change": "CHG-043", "story": null, "stage": "specify", "summary": "Summary of the modern web guidance change"}
+{"path": "changes/CHG-049/definition.md", "version": "0.1", "date": "2026-11-30", "change": "CHG-049", "story": null, "stage": "specify", "summary": "Definition draft of deciding what to build from evidence"}
+{"path": "changes/CHG-049/definition.md", "version": "0.1 → 0.2", "date": "2026-11-30", "change": "CHG-049", "story": null, "stage": "specify", "summary": "The five parts of the loop, all covered; capture tools connected, not built"}
 {"path": "decisions/DEC-39-data-model-read-from-schema.md", "version": "1.0", "date": "2026-11-30", "change": "CHG-048", "story": null, "stage": "specify", "summary": "The data model is read from the schema in the code; the domain stays written"}
 {"path": "modules/views/prd.md", "version": "1.12 → 1.13", "date": "2026-11-30", "change": "CHG-048", "story": null, "stage": "specify", "summary": "The data-model view beside entities; nineteen kinds"}
 {"path": "foundations/architecture/views.md", "version": "1.6 → 1.7", "date": "2026-11-30", "change": "CHG-048", "story": null, "stage": "specify", "summary": "The data-model view reads the schema; nineteen kinds"}
