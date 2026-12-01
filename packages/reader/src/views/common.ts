@@ -36,8 +36,8 @@ export interface ViewSources {
   workspaceLines?: Record<string, number>;
   files?: Record<string, string> | Map<string, string>;
   stack?: Record<string, any> | null;
-  packages?: Record<string, { name?: string; dependencies?: string[]; [field: string]: unknown }>;
-  codeIndex?: Map<string, string>;
+  packages?: Record<string, { name?: string | null; dependencies?: string[]; [field: string]: unknown }>;
+  codeIndex?: Map<string, string> | null;
   specGraph?: Record<string, any> | null;
   traceEvents?: Record<string, any>[];
   branches?: BranchSource[];
