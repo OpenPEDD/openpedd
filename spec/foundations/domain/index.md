@@ -2,8 +2,8 @@
 title: Domain
 description: Every concept OpenPEDD is made of, each defined once
 owner: Kevin
-version: "1.4"
-updated: "2026-11-23"
+version: "1.5"
+updated: "2026-11-30"
 ---
 
 The domain names every concept the framework works with. A PRD that needs one of these references
@@ -69,6 +69,9 @@ then its tables, under these headings, which the `entities` and `states` views r
 | `States` | `State` · `Means` | Only when it has states |
 | `Transitions` | `From` · `To` · `When` · `By` | As UML's state machine ([`MKT-14`](../market/modeling-standards.md#state-machine-uml)): the first state is where the initial pseudostate leads; `When` is the trigger and its guard, `event [condition]`; `By` is the role or stage that fires it; a state with no row out is final |
 
-`Type` may be left out of an entity that is never stored. A PRD cites the entity, never copies these
+`Type` may be left out of an entity that is never stored. **A stored entity has its table**, and the
+table says which entity it is: `COMMENT ON TABLE <table> IS 'ENT-nn'`, or the entity's name as the
+table's. The entity keeps the why and the states; the schema keeps the columns, and once
+`views.data-model` is declared the two are checked against each other ([`DEC-39`](../../decisions/DEC-39-data-model-read-from-schema.md)). A PRD cites the entity, never copies these
 tables; the modules that use an entity are the ones whose PRDs cite it
 ([`RULE-27`](../rules/writing.md#rule-27)).

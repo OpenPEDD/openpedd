@@ -2,8 +2,8 @@
 title: architect
 description: Stage 2 · Decides how to build what specify defined, after reading the spec, the code, the design and those who solved it before
 owner: Kevin
-version: "1.8"
-updated: "2026-11-23"
+version: "1.9"
+updated: "2026-11-30"
 status: draft
 ---
 
@@ -51,7 +51,7 @@ it cites. Budget: **15,000 tokens**; the code and the references are opened by t
 9. **Walks one or two real use cases** through the design, from the PRD's flows. A concrete case finds the gaps a list of requirements does not.
 10. **Decides**, or in `guided` **asks the person every open decision at once**, in one sweep sheet: each question as written, its options table and a recommendation; the light ones shown decided by it ([`ARCH-16`](../../foundations/architecture/sweep.md)).
 11. **Records each decision** where it belongs ([decisions](../../decisions/README.md#where-an-architecture-decision-goes)): a row in the area's decisions table, or an `ADR` when it has real alternatives and lasting consequences.
-12. **Updates the `ARCH` documents**: the area's diagram at the right C4 level, the data model, migrations that work with both versions of the code, integrations, the policies that enforce each role on the data, **down to the field: who writes each column, from what the PRD says**, every table the plan will need, working tables included, and retention and deletion.
+12. **Updates the `ARCH` documents**: the area's diagram at the right C4 level, the data model as migrations and the schema `views.data-model` names, each table commented with its `ENT` and never copied into `ARCH` ([`DEC-39`](../../decisions/DEC-39-data-model-read-from-schema.md)), migrations that work with both versions of the code, integrations, the policies that enforce each role on the data, **down to the field: who writes each column, from what the PRD says**, every table the plan will need, working tables included, and retention and deletion.
 13. **Records deltas.** A `FR` or `NFR` that cannot be met as written, or one that is missing, is a `proposal` delta. **The PRD is not edited**: a contradiction found here is corrected in the spec through the gate, never noted on the side.
 14. **Builds the `Delta Report`.**
 
