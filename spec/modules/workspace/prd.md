@@ -2,7 +2,7 @@
 title: Workspace
 description: pedd init and the onboarding — a new or a running project, its repos, its documentation, its stack and the tools each stage needs
 owner: Kevin
-version: "1.16"
+version: "1.17"
 updated: "2026-11-30"
 status: draft
 ---
@@ -177,7 +177,7 @@ a count and a percentage.
 | A gap is never filled outside a change | Each piece is reviewed, and the trace records it |
 | What `cover` finds wrong is not fixed there | It opens a `Q` or a `fix`; covering and changing are kept apart |
 | With a security-audit extension installed, `adopt` offers to run it once over the whole repository before ordering; each confirmed finding is a `fix`, each it could not validate a `Q` ([`DEC-35`](../../decisions/DEC-35-whole-repo-audit.md)) | The diff review never reads code nobody changes; a running product has never been audited whole |
-| When the product has screens, `adopt` offers `/design-audit` once over them before ordering; each cause it confirms is a `fix`, each fact it could not get a `Q`, and its census is what the branding change extracts the `Brand System` from ([`DEC-37`](../../decisions/DEC-37-interface-quality.md)) | Screens built before the framework were never measured against one system |
+| When the product has screens, `adopt` offers `/design-catalog` and then `/design-audit` once over them before ordering ([the design system](../design/system.md#when-each-runs)); each cause it confirms is a `fix`, each fact it could not get a `Q`, and its census is what the branding change extracts the `Brand System` from ([`DEC-37`](../../decisions/DEC-37-interface-quality.md)) | Screens built before the framework were never measured against one system |
 | The order is a proposal; the person may change it | They know what the business needs first |
 
 ## Alternate flows

@@ -2,7 +2,7 @@
 title: Modules
 description: How a module and its PRDs are written
 owner: Kevin
-version: "1.7"
+version: "1.8"
 updated: "2026-11-30"
 ---
 
@@ -17,7 +17,7 @@ budget (`modules/<module>/<topic>.md`).
 | [workspace](workspace/prd.md) · [baseline](workspace/baseline.md) | `WSP` | `pedd init` and the repos; what every project starts with, and keeping up with it |
 | [trace](trace/prd.md) | `TRC` | `pedd trace` and `pedd status` |
 | [views](views/prd.md) · [business](views/business.md) · [document](views/document.md) · [data model](views/data-model.md) | `VEW` | `pedd view`: every view of a project's spec, and the check for loose items; the glossary, the organization chart, activities and use cases |
-| [map](map/prd.md) · [specify](specify/prd.md) · [architect](architect/prd.md) · [design](design/prd.md) · [plan](plan/prd.md) · [build](build/prd.md) · [verify](verify/prd.md) · [accept](accept/prd.md) · [publish](publish/prd.md) · [measure](measure/prd.md) | `MAP` · `SPC` · `ARC` · `DSG` · `PLN` · `BLD` · `VRF` · `ACC` · `PUB` · `MSR` | One per stage |
+| [map](map/prd.md) · [specify](specify/prd.md) · [architect](architect/prd.md) · [design](design/prd.md) · [system](design/system.md) · [plan](plan/prd.md) · [build](build/prd.md) · [verify](verify/prd.md) · [accept](accept/prd.md) · [publish](publish/prd.md) · [measure](measure/prd.md) | `MAP` · `SPC` · `ARC` · `DSG` · `PLN` · `BLD` · `VRF` · `ACC` · `PUB` · `MSR` | One per stage |
 
 ## The sections of a PRD, in order
 

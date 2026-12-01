@@ -3,12 +3,13 @@ name: design-variants
 description: Decide the big pieces, set the seam, and design two or three options for a change's key screens in Claude Design, from the product's own catalog, tokens and test data, then build the winner in code. Steps 3 to 5 of OpenPEDD's design stage. Use once the screen and state inventory exists, when someone asks for "options", "variantes", "diseñá esta pantalla", "a new screen for this requirement", or to turn a requirement into a layout. Every new or improved screen is designed in Claude Design before any code; reuses existing patterns before creating any; builds accessible from the start.
 ---
 
-<!-- Source: OpenPEDD spec design PRD v1.7 (steps 3 to 5), RULE-32 v1.0, RULE-33 v1.0, MKT-23 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec design PRD v1.10 (steps 3 to 5), RULE-32 v1.0, RULE-33 v1.0, MKT-23 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
 
 # Design variants: options from the catalog
 
-You turn the inventory into two or three options for the key screens, **built in code with the
-product's real pieces**, on the design branch. The person picks one next.
+You turn the inventory into two or three options for the key screens, **drawn in Claude Design from
+the product's real pieces**, before any code. The person picks one; then the winner is built in code,
+on the design branch.
 
 ## Before building
 
@@ -21,12 +22,11 @@ product's real pieces**, on the design branch. The person picks one next.
 1. **The big pieces first.** A canvas, an editor, a new navigation entry: decide its visual base, and for navigation where each new entry leads, with the person, before the rest. They are what gets rebuilt when decided late.
 2. **The seam.** One file per feature through which every read and every write goes, returning the `Test Data`. Every screen reads from it; none fetches on its own.
 3. **The pieces, in words.** For each key screen, write the catalog pieces it is made of, top to bottom, with the job line and ranking of `screens.md`. A piece the catalog lacks says why none fits: it becomes a delta to the `Brand System` (RULE-33).
-4. **Two or three options in Claude Design**, for every new or improved screen, before any code. In Claude Code it is the Artifact tool: `quickstart` with `intent: "design"`, then the canvas its instructions describe. Each option is a board at the narrowest and the widest width, and:
-   - is drawn with the product's real look: its tokens, its catalog pieces by name, the `Test Data`;
+4. **Two or three options in Claude Design**, for every new or improved screen, before any code. In Claude Code it is the Artifact tool: `quickstart` with `intent: "design"`, then the canvas its instructions describe. Each option is one board at the narrowest and one at the widest width, **in its ideal state**, and:
+   - is drawn with the product's real look: its tokens and the `Test Data`; Claude Design draws the pieces, it cannot mount them, so **each element carries the catalog piece it stands for as a label** (`EmptyState`, `DataTable`), and the stories' screenshots sit beside the boards as the reference;
    - differs from the others in what matters (structure, density, where the primary action lives), not in color;
-   - for an improvement, sits beside a capture of the screen as it is today («Antes» · «Después»);
-   - adds a board per state the inventory marks for that screen beyond the ideal one.
-   An agent without Claude Design says so in its report (RULE-22) and draws the options in code on the design branch instead.
+   - for an improvement, sits beside a capture of the screen as it is today («Antes» · «Después»).
+   **The other states of the inventory are drawn for the winner only**, once picked: three options × their states × two widths is more boards than a person compares. The canvas is never evidence: the screens are measured in the browser once built. An agent without Claude Design says so in its report (RULE-22) and draws the options in code on the design branch instead.
 5. **Say what each option trades**, in two lines on its board: what it makes easier, and for whom; what it costs.
 
 ## Hand to the person

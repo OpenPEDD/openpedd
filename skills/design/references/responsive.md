@@ -21,7 +21,10 @@ fits at 320 px is what the screen is really about.
 ## Long text
 
 Check every screen again with a **pseudo-locale** (about 40 % longer, with accents), and with the
-longest values of the `Test Data`.
+longest values of the `Test Data`. **A pseudo-locale transforms only the literal text** of each
+message, never an ICU argument or the names of its branches: one that wraps the whole message breaks
+every plural and shows raw keys of its own. When the project's does, use its second locale as the
+long-text proxy (Spanish and German run 20–35 % longer than English), and say so in the report.
 
 | Rule | How |
 |---|---|

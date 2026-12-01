@@ -3,7 +3,7 @@ name: design
 description: Run the design stage of an OpenPEDD change. Turns the approved flows, requirements and copy into screens built in code with the product's own components, in every state each screen can reach, then closes them (mobile, skeletons, writes, refactor, copy, the whole product against the base) and leaves the deltas for design-merge. Use when a change with screens reaches design ("design CHG-044", "diseñá las pantallas", "/design"), when someone asks which design skill or reference a UI task needs, or before building any screen in a project that uses OpenPEDD. Each step is its own skill; this one keeps their order, their preconditions and what each reads.
 ---
 
-<!-- Source: OpenPEDD spec design PRD v1.8, ARCH-26 v1.0, RULE-32 v1.0, RULE-33 v1.0, ARCH-14 v1.3, ARCH-25 v1.0, MKT-23 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec design PRD v1.10, ARCH-26 v1.1, RULE-32 v1.0, RULE-33 v1.0, ARCH-14 v1.4, ARCH-25 v1.3, MKT-23 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
 
 # Design: the stage
 
@@ -13,9 +13,9 @@ step it launched, and you follow that step's skill (RULE-24).
 
 ## Before the first step
 
-1. **The branch.** Work on the change's design branch: `pedd branch design CHG-nnn`. Never cut it yourself.
+1. **The branch.** Work on the change's design branch: `pedd branch design CHG-nnn`. Never cut it yourself. Without `pedd`, cut `design/<slug>` from the change branch, and say so in the report. **Work with no change** (a small request, an audit asked for alone): the person's words are the scope, and the evidence and reports go in `design-runs/<YYYY-MM-DD>-<name>/` at the project's root, the request named in each header (ARCH-25).
 2. **The pack, and nothing else**: the flows, `FR`s, screens and copy in scope; the `Brand System` and its component catalog (through the Storybook MCP when it runs, or `node <design skill>/scripts/scan-pieces.mjs --list` when it does not: list the components before you draw or code anything); `Voice & Tone`; the `Glossary`; `Roles & Permissions`; `Quality Standards`; the `Test Data`; the area's `ARCH` documents as they stand on the architecture branch.
-3. **No `Brand System`, no screens.** A product with screens and no `Brand System` gets a branding change first: run `/design-brand`, not this stage.
+3. **No `Brand System`, no screens.** A product with screens and no `Brand System` gets a branding change first: run `/design-brand`, not this stage. **Components that exist but no agent can read** (`scan-pieces --list` shows pieces with no docblock or story): run `/design-catalog` first.
 4. **Read the code before deciding anything about it.** Every claim about what exists names the file that proves it (RULE-21): the component, the route, the token file.
 
 ## The steps
@@ -62,22 +62,29 @@ skill names its own.
 
 ## Seeing and measuring
 
-`<design skill>` below is this skill's folder: `.claude/skills/design` once installed. Run every
-command from the project's root.
+**`<design skill>`, in every skill and in the judge, is the folder of this `SKILL.md`**: `.claude/skills/design`
+once installed (`pedd install`, or `pedd install --link --from <checkout>` to try work not merged
+yet); `$PEDD_SKILLS/design` when the skills are read from a checkout. Run every command from the
+project's root, where Playwright is installed.
 
 | Tool | Does | Run |
 |---|---|---|
 | [scripts/scan-styles.mjs](scripts/scan-styles.mjs) | Reads the code: values outside the tokens, inline styles, class sets repeated across files, and the census of values in use | `node <design skill>/scripts/scan-styles.mjs <dir>` |
 | [scripts/scan-pieces.mjs](scripts/scan-pieces.mjs) | **The catalog, read from the code**: every component `packages/ui` exports, with its docblock (`--list`), and the pieces an agent cannot pick well: no docblock, no story, no docblock above the stories' meta; and, over what you touched, the catalog pieces used, local components that look like one (`InboxEmptyState` next to `EmptyState`, a `ConversationTable` next to the product's grid) and raw elements where the catalog has the piece | `node <design skill>/scripts/scan-pieces.mjs --list`, then `node <design skill>/scripts/scan-pieces.mjs <files>` |
-| [scripts/token-contrast.mjs](scripts/token-contrast.mjs) | **Contrast at the token level**: every pair that meets on screen (`x-foreground` on `x`, `on-x` on `x`, inputs and rings on the background at 3:1), in every theme, from the CSS variables or the DTCG files; `--fail` makes it a test | `node <design skill>/scripts/token-contrast.mjs <globals.css or tokens.json> --fail` |
+| [scripts/token-contrast.mjs](scripts/token-contrast.mjs) | **Contrast at the token level**: every pair that meets on screen, as the `Brand System`'s roles declare them (`--pairs`), or by the naming convention when it declares none, in every theme, from the CSS variables (`color-mix` included) or the DTCG files; `--fail` makes it a test; `--baseline` the base's `--json` output, so only a pair new or worse fails | `node <design skill>/scripts/token-contrast.mjs <globals.css> --pairs <the Brand System's roles> --fail` |
 | [scripts/scan-copy.mjs](scripts/scan-copy.mjs) | Reads the base locale's messages: generic buttons and links, errors with no way out, system words, blame, plurals with no rule, joined strings, mixed capitalization, names the `Glossary` retired | `node <design skill>/scripts/scan-copy.mjs packages/i18n --glossary <spec>/foundations/glossary.md` |
 | The copy detector | Blocks of code copied across files | `npx jscpd@5.4.3 --min-tokens 50 --reporters console <dirs>` |
+| [scripts/axe-stories.mjs](scripts/axe-stories.mjs) | The catalog's stories with axe, from a static Storybook build, in each set of globals the catalog switches (its theme, a scheme of its own), for a project with no story test runner | `node <design skill>/scripts/axe-stories.mjs <storybook-static> --globals theme:light --globals theme:dark` |
+| [scripts/plan-from-routes.mjs](scripts/plan-from-routes.mjs) | A first `design-sweep.json` from a Next app's routes, each in its default state: the whole product, to compare against the base | `node <design skill>/scripts/plan-from-routes.mjs apps/app --out apps/app/design-sweep.json` |
 | [scripts/page-check.js](scripts/page-check.js) | Measures the rendered page: overflow, clipping, targets under 24 px, unnamed controls, unlabelled fields, contrast, headings, and every layout shift with what moved | Evaluated in the page, by the sweep or by the browser below |
 | [scripts/sweep.mjs](scripts/sweep.mjs) | **Opens every screen in every state, role, width and theme** through the development menu's URL contract: a screenshot, `page-check` and axe at each; a slow load per width for what moves; a keyboard walk; the plan's high-contrast modes (forced colors, more contrast); the plan's actions (hover, open, fill, a write failing) with what each must show; and, with `--baseline`, every screenshot and its accessibility tree against the base's. Writes `results.json` and the measured columns of the closing checklist | `node <design skill>/scripts/sweep.mjs apps/app/design-sweep.json [--only <screens>] [--baseline <dir>]` |
-| The Playwright CLI and its skill | **Looking and acting by hand**: hover, open a menu, walk the keyboard, fill a form, make a write fail, take a screenshot. It ships with Playwright 1.59 and later, and costs fewer tokens than its MCP | `npx playwright cli install --skills` once; then `npx playwright cli open <url>`, `snapshot`, `press Tab`, `screenshot` |
+| The Playwright CLI and its skill | **Looking and acting by hand**: hover, open a menu, walk the keyboard, fill a form, make a write fail, take a screenshot. It ships with Playwright 1.59 and later, and costs fewer tokens than its MCP | `npx playwright cli install --skills` once; then `npx playwright cli open <url> --browser chromium`, `snapshot`, `press Tab`, `screenshot` |
 
-**Setup, once per project**: `npm i -D playwright @axe-core/playwright && npx playwright install
-chromium`. Without a browser, every check that needs one is reported as not run (RULE-22).
+**Setup, once per project**, with the package manager the lockfile names: `pnpm add -D -w`, `yarn add
+-D` or `npm i -D` of `playwright @axe-core/playwright`, then `npx playwright install chromium`. Add
+`.playwright-cli/` to `.gitignore`: the CLI keeps its sessions there. The sweep writes to a temporary
+folder unless `--out` says where. Without a browser, every check that needs one is reported as not
+run (RULE-22).
 
 **Look at what you built.** Read the sweep's screenshots, not only its numbers: the squint test, the
 same pattern side by side, what a person sees first. The numbers say what broke; the screenshots say
@@ -91,7 +98,7 @@ They hold in every step. When two pull apart, the one higher in the table wins.
 | Principle | When deciding, it means | Source |
 |---|---|---|
 | The project's stack and conventions win | `Architecture Rules` and the patterns already in the code win over any reference here | RULE-21 |
-| Designed before it is coded | Every new or improved screen is designed in Claude Design and picked there before any code; without Claude Design, the agent says so and designs in code | design PRD, step 5 |
+| Designed before it is coded | Every new or improved screen is designed in Claude Design and picked there before any code; without Claude Design, the agent says so and designs in code. **The canvas is never evidence**: what is measured is the browser, so the canvas's own "do not verify" holds for the drawing, never for the screen | design PRD, step 5 |
 | Every state it can reach | A screen is not done in its ideal state: empty, partial, error and no permission are designed too | RULE-32 |
 | Made of the product's system | Search the catalog and the code before drawing a piece. A value outside the tokens or a piece outside the catalog enters as a delta that says why none fits | RULE-33 |
 | Usability over looks | When a visual choice costs a task (less contrast, a hidden label, a smaller target, a gesture with no alternative), the task wins | WCAG 2.2, Nielsen |

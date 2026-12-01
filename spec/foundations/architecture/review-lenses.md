@@ -2,8 +2,8 @@
 title: Review lenses
 description: ARCH-14 · What each hunter looks at, the default checklist of each lens, and how a project adds its own
 owner: Kevin
-version: "1.3"
-updated: "2026-11-28"
+version: "1.4"
+updated: "2026-11-30"
 ---
 
 # ARCH-14 · Review lenses
@@ -87,6 +87,8 @@ Shared by the Interface lens, `design-judge` and `/design-audit` ([`DEC-37`](../
 | The fact that decides is outside the product (real content, how often a flow runs) | A `Q` with the fact missing, and no severity |
 | A preference, with no source broken | Not a finding: at most an improvement in the report ([`RULE-25`](../rules/cycle.md#rule-25)) |
 | One cause seen in many places (a token, a copied piece) | One finding on the cause, listing the places |
+| Met by one role, one width or one theme only | One level lower, unless that is where the flow mostly runs (a phone-first flow, the only role that pays) |
+| Already on the base, measured there | Marked `predates`: a proposed `fix` change, outside the verdict, which counts only what the change causes |
 
 ## A project's own items
 

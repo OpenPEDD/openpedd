@@ -2,7 +2,7 @@
 title: Glossary
 description: What each thing is called, and the names no longer used
 owner: Kevin
-version: "1.27"
+version: "1.28"
 updated: "2026-11-30"
 ---
 
@@ -90,7 +90,7 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 | Ramp · step job · `experimental` · `stable` · `deprecated` | A hue's steps by lightness, each with one use; a catalog piece's status | [`DEC-38`](../decisions/DEC-38-design-foundations.md) |
 | Research study · `discovery` · `benchmark` · `/design-research` | A study with the people who use the product, run by people; it finds problems or measures | [`ARCH-26`](architecture/research.md) |
 | Interface finding | What a review or an audit of screens reports: where, the source it breaks, who it stops | [`ARCH-14`](architecture/review-lenses.md#interface-findings) |
-| `/design-brand` · `/design-audit` · `Audit Report` | Building the design system; measuring the screens that exist; what the audit leaves | [design](../modules/design/prd.md#the-branding-change-and-what-exists) · [`ENT-08`](domain/report.md) |
+| `/design-brand` · `/design-catalog` · `/design-audit` · `Audit Report` | Building the design system; documenting its pieces; measuring the screens that exist; what the audit leaves | [design](../modules/design/system.md#when-each-runs) · [`ENT-08`](domain/report.md) |
 | Token tiers: primitive · semantic · component | Raw values; their roles, which code reads; a component's own decisions | [`ENT-02`](domain/foundation.md) |
 | `Merge Gate`: `spec-approval` · `architecture-merge` · `design-merge` · `acceptance-merge` | The way into the spec | [`ENT-09`](domain/merge-gate.md) |
 | `Delta`, with `op` `ADDED` · `MODIFIED` · `REMOVED` | A proposed change | [`ENT-07`](domain/delta.md) |

@@ -16,7 +16,9 @@
 (async () => {
   const MAX = 25;
   const vw = document.documentElement.clientWidth;
+  // What the sweep's plan says to leave out (the development menu) is not measured.
   const visible = (el) => {
+    if (el.closest('[data-pedd-ignore]')) return false;
     const s = getComputedStyle(el);
     if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0) return false;
     const r = el.getBoundingClientRect();
@@ -38,6 +40,11 @@
     return parts.join(' > ');
   };
   const text = (el) => (el.innerText || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+  // Text hidden on purpose for screen readers (.sr-only: a 1 px box, clipped): read aloud, never cut.
+  const srOnly = (el) => { const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+    return r.width <= 1 && r.height <= 1 && (s.clip !== 'auto' || s.clipPath !== 'none' || s.position === 'absolute'); };
+  // Out of the accessibility tree (a library's hidden input, aria-hidden or inert): no name to give.
+  const hiddenFromAt = (el) => Boolean(el.closest('[aria-hidden="true"], [inert]'));
 
   // Any CSS color to sRGB [r, g, b, a], through a canvas, so oklch and color-mix resolve too.
   const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
@@ -78,7 +85,7 @@
   // 2. Text cut by its box, with no way to read the rest.
   for (const el of all) {
     const s = getComputedStyle(el);
-    if (!/(hidden|clip)/.test(s.overflow + s.overflowX + s.overflowY) || !text(el)) continue;
+    if (!/(hidden|clip)/.test(s.overflow + s.overflowX + s.overflowY) || !text(el) || srOnly(el)) continue;
     const cutX = el.scrollWidth > el.clientWidth + 1, cutY = el.scrollHeight > el.clientHeight + 1;
     if (!cutX && !cutY) continue;
     const full = el.getAttribute('title') || el.getAttribute('aria-label') || el.closest('[title]');
@@ -120,7 +127,7 @@
     return [...el.querySelectorAll('img[alt], svg title, [aria-label]')].some((n) => (n.getAttribute('alt') || n.textContent || n.getAttribute('aria-label') || '').trim());
   };
   for (const el of interactive) {
-    if (named(el)) continue;
+    if (hiddenFromAt(el) || named(el)) continue;
     (el.matches('input, select, textarea') ? out.unlabelled : out.unnamed).push({ el: sel(el), tag: el.tagName.toLowerCase(), placeholder: el.getAttribute('placeholder') || undefined });
   }
 

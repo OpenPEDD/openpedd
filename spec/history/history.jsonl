@@ -667,3 +667,21 @@
 {"path": "capabilities.md", "version": "1.20 → 1.21", "date": "2026-11-30", "change": "CHG-045", "story": null, "stage": "specify", "summary": "Research with the people who use the product"}
 {"path": "foundations/glossary.md", "version": "1.26 → 1.27", "date": "2026-11-30", "change": "CHG-045", "story": null, "stage": "specify", "summary": "Ramp and step job, component status, research study"}
 {"path": "changes/CHG-045/summary.md", "version": "1.0", "date": "2026-11-30", "change": "CHG-045", "story": null, "stage": "specify", "summary": "Summary of CHG-045"}
+{"path": "modules/design/system.md", "version": "1.0", "date": "2026-11-30", "change": "CHG-046", "story": null, "stage": "specify", "summary": "The design system: branding change, the catalog, the audit"}
+{"path": "modules/design/prd.md", "version": "1.8 → 1.9", "date": "2026-11-30", "change": "CHG-046", "story": null, "stage": "specify", "summary": "The design system moves to its own document"}
+{"path": "modules/README.md", "version": "1.7 → 1.8", "date": "2026-11-30", "change": "CHG-046", "story": null, "stage": "specify", "summary": "Lists design's system document"}
+{"path": "modules/build/prd.md", "version": "1.15 → 1.16", "date": "2026-11-30", "change": "CHG-046", "story": null, "stage": "specify", "summary": "With screens: the seam, every state, measured against the design"}
+{"path": "foundations/architecture/screen-checks.md", "version": "1.1 → 1.2", "date": "2026-11-30", "change": "CHG-046", "story": null, "stage": "specify", "summary": "build measures after wiring, against the design's screenshots"}
+{"path": "modules/workspace/prd.md", "version": "1.16 → 1.17", "date": "2026-11-30", "change": "CHG-046", "story": null, "stage": "specify", "summary": "adopt offers the catalog, then the audit"}
+{"path": "capabilities.md", "version": "1.21 → 1.22", "date": "2026-11-30", "change": "CHG-046", "story": null, "stage": "specify", "summary": "Document the components a product has"}
+{"path": "foundations/glossary.md", "version": "1.27 → 1.28", "date": "2026-11-30", "change": "CHG-046", "story": null, "stage": "specify", "summary": "/design-catalog"}
+{"path": "changes/CHG-046/summary.md", "version": "1.0", "date": "2026-11-30", "change": "CHG-046", "story": null, "stage": "specify", "summary": "Summary of CHG-046"}
+{"path": "foundations/architecture/screen-checks.md", "version": "1.2 → 1.3", "date": "2026-11-30", "change": "CHG-047", "story": null, "stage": "specify", "summary": "Who confirms, sign-in, settling, modes, no base contract, no change"}
+{"path": "foundations/architecture/review-lenses.md", "version": "1.3 → 1.4", "date": "2026-11-30", "change": "CHG-047", "story": null, "stage": "specify", "summary": "Reach lowers severity; predates marks the base's debt"}
+{"path": "foundations/domain/report.md", "version": "1.3 → 1.4", "date": "2026-11-30", "change": "CHG-047", "story": null, "stage": "specify", "summary": "Audit Report: the numbers in an appendix outside the budget"}
+{"path": "foundations/rules/writing.md", "version": "1.5 → 1.6", "date": "2026-11-30", "change": "CHG-047", "story": null, "stage": "specify", "summary": "Audit Report budget leaves out its appendix"}
+{"path": "foundations/architecture/research.md", "version": "1.0 → 1.1", "date": "2026-11-30", "change": "CHG-047", "story": null, "stage": "specify", "summary": "A round per group; the prototype in the participants' language"}
+{"path": "modules/design/prd.md", "version": "1.9 → 1.10", "date": "2026-11-30", "change": "CHG-047", "story": null, "stage": "specify", "summary": "Options in their ideal state, pieces labelled; predates"}
+{"path": "modules/build/prd.md", "version": "1.16 → 1.17", "date": "2026-11-30", "change": "CHG-047", "story": null, "stage": "specify", "summary": "The seam answers a forced state first; without pedd"}
+{"path": "foundations/brand/README.md", "version": "1.0 → 1.1", "date": "2026-11-30", "change": "CHG-047", "story": null, "stage": "specify", "summary": "Roles declare the pairs that meet on screen"}
+{"path": "changes/CHG-047/summary.md", "version": "1.0", "date": "2026-11-30", "change": "CHG-047", "story": null, "stage": "specify", "summary": "Summary of CHG-047"}
