@@ -72,12 +72,24 @@ Every version of a document gets one line in `spec/history/history.jsonl`
 `{"path", "version", "date", "change", "story", "stage", "summary"}`. The summary says what
 changed, not why: the why lives in the document.
 
+### The monorepo
+
+pnpm and Turborepo, always ([`ARCH-03`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/workspace.md#tooling)):
+every package runs the same tasks (`dev`, `build`, `lint`, `check-types`, `test`) and the root runs
+them through `turbo run`; a package is `@<project>/<folder>`, imported by its subpath `exports`,
+never by a path into it; `ui` and `i18n` are read from their source, with no build; every `tsconfig`
+and ESLint config extends the shared ones in `packages/`; a dependency two packages use takes its
+version from the catalog (`catalog:`), a workspace one is `workspace:*`. Add a dependency where it is
+used: `pnpm add <dep> --filter @<project>/<package>`.
+
 ### Checks
 
 ```bash
-npm run check          # both checks
-npm run check:links    # relative links to a missing file or anchor
-npm run check:size     # token budget per document (RULE-04)
+pnpm check             # every check: links, token budgets, the workspace's conventions
+pnpm check:links       # relative links to a missing file or anchor
+pnpm check:size        # token budget per document (RULE-04)
+pnpm check:workspace   # the monorepo's conventions, each problem with its fix
+pnpm lint && pnpm check-types && pnpm test   # the code, through turbo
 pedd view              # every view of the spec as a map, once the CLI is installed
 ```
 

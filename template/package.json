@@ -1,11 +1,25 @@
 {
-  "name": "project-spec",
-  "version": "0.0.0",
+  "name": "project",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "check": "node scripts/check-links.mjs && node scripts/check-size.mjs",
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "check-types": "turbo run check-types",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "check": "node scripts/check-links.mjs && node scripts/check-size.mjs && node scripts/check-workspace.mjs",
     "check:links": "node scripts/check-links.mjs",
-    "check:size": "node scripts/check-size.mjs"
+    "check:size": "node scripts/check-size.mjs",
+    "check:workspace": "node scripts/check-workspace.mjs"
+  },
+  "devDependencies": {
+    "prettier": "catalog:",
+    "turbo": "catalog:"
   }
 }

@@ -2,8 +2,8 @@
 title: Ideas
 description: Loose ideas, without a decision
 owner: Kevin
-version: "1.2"
-updated: "2026-11-28"
+version: "1.3"
+updated: "2026-12-01"
 ---
 
 Loose ideas. None of this governs ([`ENT-19`](../foundations/domain/open-item.md)).
@@ -18,3 +18,4 @@ Loose ideas. None of this governs ([`ENT-19`](../foundations/domain/open-item.md
 - **A lint per stack**, installed by `pedd init` from `.pedd/stack.json`, that refuses raw values outside the token files ([`MKT-21`](../foundations/market/interface-design.md)).
 - **Interface lens items from corrections**: once `design-judge` runs on real changes, a finding confirmed in two of them becomes an Interface lens item ([how the rules grow](../foundations/architecture/review.md#how-the-rules-grow)).
 - **`verify` measures the page's speed** against the `Quality Standards` budgets (LCP, INP, CLS, bundle size) with Lighthouse CI or the Chrome DevTools MCP's traces and Lighthouse audit ([`MKT-22`](../foundations/market/agent-browsers.md)), on the real backend; `design` measures only the layout shift, since its mockup has none ([`MKT-21`](../foundations/market/interface-design.md)).
+- **The template on TypeScript 7** once `typescript-eslint` and `eslint-config-next` support it, and `turbo boundaries` in place of part of `check-workspace` once it is stable ([`DEC-41`](../decisions/DEC-41-pnpm-turborepo.md)).

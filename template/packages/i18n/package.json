@@ -1,0 +1,20 @@
+{
+  "name": "@project/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./locales": "./src/locales.ts",
+    "./messages/*": "./messages/*.json"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@project/eslint-config": "workspace:*",
+    "@project/typescript-config": "workspace:*",
+    "eslint": "catalog:",
+    "typescript": "catalog:"
+  }
+}

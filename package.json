@@ -10,7 +10,7 @@
     "check:size": "node scripts/check-size.mjs",
     "check:template": "node scripts/check-template.mjs",
     "view": "node scripts/view.mjs",
-    "test": "pnpm -r test && node --test skills/design/test/*.test.mjs",
+    "test": "pnpm -r test && node --test scripts/test/*.test.mjs skills/design/test/*.test.mjs",
     "pedd": "node packages/cli/bin/pedd.mjs"
   }
 }

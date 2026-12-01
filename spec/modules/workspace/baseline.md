@@ -2,8 +2,8 @@
 title: Baseline
 description: What every project starts with, as a versioned baseline, and how a product already built keeps up with it
 owner: Kevin
-version: "1.1"
-updated: "2026-11-25"
+version: "1.2"
+updated: "2026-12-01"
 status: draft
 ---
 
@@ -24,12 +24,13 @@ has it**.
 | Part | What it is | Level | Defined in |
 |---|---|---|---|
 | Layout | One monorepo: `spec/`, `apps/` (`app`, `landing`, `docs`, `help`), `packages/` (`ui` with its Storybook, `i18n`), each app deployed on its own | Recommended for a running product | [`ARCH-03`](../../foundations/architecture/workspace.md) |
+| Tooling | pnpm and Turborepo; the same tasks in every package; internal packages read from their source; shared `typescript-config` and `eslint-config`; versions in the catalog; `check-workspace` | Required for a new project; recommended for one adopted | [`ARCH-03`](../../foundations/architecture/workspace.md#tooling) · [`DEC-41`](../../decisions/DEC-41-pnpm-turborepo.md) |
 | `spec/` | Foundations marked empty, `modules/`, `decisions/`, `open/`, `changes/`, `history/` | Required | [Artifacts](../../foundations/artifacts.md) |
 | `workspace.yaml` | Mode, repos, components, tools, runners, `locales: [en]` | Required | [`ENT-16`](../../foundations/domain/workspace.md) |
 | i18n | English as the base; every text a person reads is a key | Required | [`DEC-21`](../../decisions/DEC-21-i18n-from-day-one.md) |
 | Agents' instructions | OpenPEDD's block in `AGENTS.md` or `CLAUDE.md`, between markers | Required | [Main flow](prd.md#main-flow), step 5 |
 | Code index | One file per module and package, regenerated on every merge to the base | Recommended | [`ARCH-19`](../../foundations/architecture/code-index.md) |
-| Checks | Links and token budgets now; the rest of `pedd check` as it ships | Required | [`RULE-04`](../../foundations/rules/writing.md#rule-04) |
+| Checks | Links, token budgets and the workspace's tooling now; the rest of `pedd check` as it ships | Required | [`RULE-04`](../../foundations/rules/writing.md#rule-04) · [`ARCH-03`](../../foundations/architecture/workspace.md#tooling) |
 | Stages | `map` to `measure`, each run only where its track says | Required | [cycle](../cycle/prd.md) · [tracks](../tracks/prd.md) |
 | Skills, judges and MCP | Installed in each agent found, recorded in `.pedd/manifest.json` | Required | [Capabilities](../../capabilities.md#skills) |
 | Tools per stage | Each capability, with its own level, and what is lost without it | Per row | [workspace](prd.md#the-tools-of-each-stage) |
@@ -64,8 +65,8 @@ What `init` installs comes from one place: the `template/` folder of `openpedd/o
 CLI exists, the first client starts from it by hand**, with the skills already written, today
 `/specify-interview`. Other skills are written and improved as that work needs them.
 
-It holds the first six rows [above](#what-a-project-starts-with) (the apps and packages as empty
-skeletons), with each folder's guide, every `workspace.yaml` default commented, and the same check
+It holds the first seven rows [above](#what-a-project-starts-with) (the apps as empty skeletons; the
+packages with their `package.json`, their `tsconfig` and the shared configs), with each folder's guide, every `workspace.yaml` default commented, and the same check
 scripts this repo runs.
 
 | Rule | Why |
