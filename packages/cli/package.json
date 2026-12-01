@@ -1,7 +1,7 @@
 {
   "name": "@openpedd/cli",
-  "version": "0.15.0",
-  "description": "pedd, the OpenPEDD command line: the spec checks, the project views, and the one way a work branch is cut",
+  "version": "0.16.0",
+  "description": "pedd, the OpenPEDD command line: the spec checks, the project views, onboarding a project, and the one way a work branch is cut",
   "license": "Apache-2.0",
   "type": "module",
   "repository": {
@@ -23,6 +23,7 @@
     "dist",
     "bin",
     "prompts",
+    "template",
     "README.md"
   ],
   "engines": {
@@ -34,6 +35,7 @@
   "scripts": {
     "build": "tsc -p .",
     "prepare": "pnpm build",
+    "prepack": "node bin/pack-template.mjs",
     "test": "pnpm build && tsc -p test && node --test test/*.test.ts"
   },
   "devDependencies": {

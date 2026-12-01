@@ -633,3 +633,12 @@
 {"path": "foundations/architecture/reader.md", "version": "1.7 → 1.8", "date": "2026-12-01", "change": "CHG-051", "story": null, "stage": "specify", "summary": "Build: TypeScript compiled to dist/ with its types"}
 {"path": "changes/CHG-051/definition.md", "version": "0.1", "date": "2026-12-01", "change": "CHG-051", "story": null, "stage": "specify", "summary": "Definition of the reader in TypeScript"}
 {"path": "changes/CHG-052/definition.md", "version": "0.1", "date": "2026-12-01", "change": "CHG-052", "story": null, "stage": "specify", "summary": "Definition of the CLI in TypeScript"}
+{"path": "modules/workspace/init.md", "version": "1.0", "date": "2026-12-01", "change": "CHG-054", "story": null, "stage": "specify", "summary": "pedd init: what it installs per folder; FR-WSP-01 to 13, NFR-WSP-01"}
+{"path": "modules/README.md", "version": "1.7 → 1.8", "date": "2026-12-01", "change": "CHG-054", "story": null, "stage": "specify", "summary": "Lists pedd init's document"}
+{"path": "foundations/domain/workspace.md", "version": "1.11 → 1.12", "date": "2026-12-01", "change": "CHG-054", "story": null, "stage": "specify", "summary": "paths.spec"}
+{"path": "decisions/DEC-42-pedd-carries-its-template.md", "version": "1.0", "date": "2026-12-01", "change": "CHG-054", "story": null, "stage": "specify", "summary": "pedd carries the template it installs"}
+{"path": "foundations/market/template-delivery.md", "version": "1.0", "date": "2026-12-01", "change": "CHG-054", "story": null, "stage": "specify", "summary": "How scaffolding tools get their template"}
+{"path": "foundations/market/README.md", "version": "1.18 → 1.19", "date": "2026-12-01", "change": "CHG-054", "story": null, "stage": "specify", "summary": "Lists MKT-27"}
+{"path": "modules/workspace/baseline.md", "version": "1.1 → 1.2", "date": "2026-12-01", "change": "CHG-054", "story": null, "stage": "specify", "summary": "init installs the CLI's copy; degit at the CLI's tag by hand"}
+{"path": "open/questions.md", "version": "1.4 → 1.5", "date": "2026-12-01", "change": "CHG-054", "story": null, "stage": "specify", "summary": "Q-24: whether init commits and creates the base branch"}
+{"path": "changes/CHG-054/summary.md", "version": "1.0", "date": "2026-12-01", "change": "CHG-054", "story": null, "stage": "specify", "summary": "Summary of CHG-054"}

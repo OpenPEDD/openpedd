@@ -15,6 +15,8 @@ import { SweepError, answer as sweepAnswer, sweep as runSweep } from './sweep.js
 import { ViewError, buildViews, firstView, mermaidOf, openInBrowser, viewLocale, viewTarget, watchViews, writeViews } from './view.js';
 import type { OpenAt } from './view.js';
 import type { Cut } from './branch.js';
+import { InitError, init, reportText } from './init.js';
+import type { Ask } from './init.js';
 import { readWorkspace } from './workspace.js';
 import { VERSION } from './version.js';
 import type { Workspace } from './workspace.js';
@@ -28,6 +30,8 @@ export interface Io {
   out: (line: string) => void;
   /** A line of error. */
   err: (line: string) => void;
+  /** Asks a person one question; without it, a command takes its proposals (pedd init). */
+  ask?: Ask;
 }
 
 /**
@@ -40,7 +44,6 @@ const red = (s: string) => `\x1b[31m${s}\x1b[0m`, yellow = (s: string) => `\x1b[
 
 /** The commands the spec names (capabilities.md, CLI) that this version does not build, and why. */
 export const NOT_BUILT: Record<string, string> = {
-  init: 'onboarding a project (modules/workspace): the template is copied by hand for now',
   doctor: 'needs the stack detection and the baseline gaps (modules/workspace)',
   update: 'needs the manifest pedd init writes (.pedd/manifest.json)',
   install: 'needs the skills, judges and MCP to install; it will also install the permission rule that denies agents git checkout -b',
@@ -68,6 +71,13 @@ const HELP = `pedd ${VERSION}
       context, code, business, org, activity, prd, use-cases, glossary, trace, changes. <kind> <id> opens one view on that ID; --format mermaid
       prints it instead; --watch rebuilds it on each save. Names show by their Glossary label in --locale,
       the prose's language by default.
+
+  pedd init [--yes] [--json] [--dry-run] [--allow-dirty] [--project <name>] [--language <code>]
+            [--locales es,pt] [--root <dir>]
+      Takes a folder to a project ready for specify or map (modules/workspace/init.md): an empty one
+      gets the whole template, a running product only the spec's part, its own files kept. Writes only
+      what is missing, the agents' block between its markers after a backup, and .pedd/manifest.json.
+      --dry-run prints each file and its difference; --yes takes the proposals; --json prints the report.
 
   pedd branch change <slug> [--track full|story|fix|chore|hotfix]    (also: pedd branch request <slug>)
       A change's branch, from the base (a hotfix: from production), numbered CHG-nnn, holding only
@@ -332,6 +342,22 @@ function need(v: string | undefined, usage: string): string {
   return v;
 }
 
+async function initCmd(args: string[], io: Io): Promise<number> {
+  const { opts } = options(args, ['yes', 'json', 'dry-run', 'allow-dirty']);
+  try {
+    const report = await init({
+      root: resolve(io.cwd, opts.root || '.'), yes: opts.yes || opts.json, dryRun: opts['dry-run'], allowDirty: opts['allow-dirty'],
+      project: opts.project, language: opts.language, locales: opts.locales ? String(opts.locales).split(',').map((x) => x.trim()).filter(Boolean) : undefined,
+    }, io.ask ?? null);
+    if (opts.json) io.out(JSON.stringify(report, null, 2));
+    else for (const line of reportText(report)) io.out(line);
+    return 0;
+  } catch (e) {
+    if (e instanceof InitError) { io.err(red(`✗ ${e.message}`)); return e.code; }
+    throw e;
+  }
+}
+
 export async function main(argv: string[], io: Io): Promise<number> {
   const [command, ...args] = argv;
   try {
@@ -342,6 +368,7 @@ export async function main(argv: string[], io: Io): Promise<number> {
       case 'weigh': return weighCmd(args, io);
       case 'records': return recordsCmd(args, io);
       case 'sweep': return await sweepCmd(args, io);
+      case 'init': return await initCmd(args, io);
       case 'version': case '--version': io.out(VERSION); return 0;
       case undefined: case 'help': case '--help': io.out(HELP); return 0;
       default:

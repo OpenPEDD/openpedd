@@ -2,3 +2,4 @@
 .pedd/map/
 node_modules/
 packages/*/dist/
+packages/cli/template/

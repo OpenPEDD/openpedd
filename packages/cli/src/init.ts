@@ -1,0 +1,343 @@
+// pedd init, its first slice (spec/modules/workspace/init.md): reads the folder, finds its components,
+// installs from the template what it lacks, writes OpenPEDD's block in the agents' instructions, asks
+// what the code does not say, and reports. It writes safely (modules/workspace, Writing safely): a dry
+// run first if asked, only what is missing, a backup before the one file it may change, a manifest of
+// what it wrote. The template is the copy this CLI carries (DEC-42).
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { VERSION } from './version.js';
+
+export class InitError extends Error {
+  code: number;
+  constructor(message: string, code = 1) { super(message); this.code = code; }
+}
+
+/** Asks a person one question, with the proposal they take by answering nothing. */
+export type Ask = (question: string, proposal: string) => Promise<string>;
+
+export interface InitOptions {
+  root: string;
+  yes?: boolean;
+  dryRun?: boolean;
+  allowDirty?: boolean;
+  project?: string;
+  language?: string;
+  locales?: string[];
+  /** The template's folder; the one this CLI carries by default. */
+  template?: string;
+  now?: Date;
+}
+
+export type Situation = 'new' | 'running' | 'openpedd' | 'split';
+export interface Write { path: string; action: 'create' | 'change'; before: string | null; after: string }
+export interface NotRun { step: string; why: string }
+export interface InitReport {
+  situation: Situation;
+  components: string[];
+  workspace: string[];
+  written: { path: string; action: 'create' | 'change' }[];
+  kept: string[];
+  gaps: string[];
+  notRun: NotRun[];
+  branch: string | null;
+  next: 'map' | 'specify' | null;
+  dryRun: boolean;
+  diff: string[];
+}
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const MARK = /<!-- pedd -->[\s\S]*?<!-- \/pedd -->/;
+
+/** The template this CLI carries: packaged next to dist/, or the repository's own in a checkout. */
+export function templateDir(): string {
+  const found = [resolve(HERE, '../template'), resolve(HERE, '../../../template')].find((d) => existsSync(join(d, 'workspace.yaml')));
+  if (!found) throw new InitError('this pedd carries no template: reinstall @openpedd/cli', 3);
+  return found;
+}
+
+const sha = (text: string | Buffer) => createHash('sha256').update(text).digest('hex');
+const posix = (p: string) => p.split(sep).join('/');
+function filesUnder(dir: string, base = dir, out: string[] = []): string[] {
+  for (const n of readdirSync(dir).sort()) {
+    const f = join(dir, n);
+    if (statSync(f).isDirectory()) filesUnder(f, base, out);
+    else out.push(posix(relative(base, f)));
+  }
+  return out;
+}
+const readJson = (path: string): Record<string, unknown> | null => { try { return JSON.parse(readFileSync(path, 'utf8')); } catch { return null; } };
+
+// ---- what the folder is ----------------------------------------------------------------------
+
+/** What a folder holds that makes it more than empty: anything but git, a README, a license and an ignore file. */
+const CARRIED = /^(\.git|readme(\..*)?|license(\..*)?|\.gitignore|\.ds_store)$/i;
+
+export function situationOf(root: string): Situation {
+  if (existsSync(join(root, 'workspace.yaml'))) {
+    const spec = /^paths:\s*\n\s+spec:\s*(\S+)/m.exec(readFileSync(join(root, 'workspace.yaml'), 'utf8'))?.[1] ?? 'spec';
+    if (existsSync(join(root, spec))) return 'openpedd';
+  }
+  const entries = readdirSync(root).filter((n) => !CARRIED.test(n));
+  if (!entries.length) return 'new';
+  if (!existsSync(join(root, '.git'))) {
+    const repos = entries.filter((n) => { const d = join(root, n); return statSync(d).isDirectory() && existsSync(join(d, '.git')); });
+    if (repos.length >= 2) return 'split';
+  }
+  return 'running';
+}
+
+/** The packages of a workspace: pnpm-workspace.yaml, then package.json's workspaces (npm, Yarn). */
+export function componentsOf(root: string): { components: string[]; from: string[] } {
+  const from: string[] = [];
+  let globs: string[] = [];
+  const pnpm = join(root, 'pnpm-workspace.yaml');
+  if (existsSync(pnpm)) {
+    from.push('pnpm-workspace.yaml');
+    let inPackages = false;
+    for (const line of readFileSync(pnpm, 'utf8').split('\n')) {
+      if (/^packages:/.test(line)) { inPackages = true; continue; }
+      if (/^\S/.test(line)) inPackages = false;
+      const g = inPackages && /^\s+-\s+['"]?([^'"#\s]+)/.exec(line);
+      if (g) globs.push(g[1]);
+    }
+  }
+  const pkg = readJson(join(root, 'package.json'));
+  if (!globs.length && pkg?.workspaces) {
+    const ws = pkg.workspaces as string[] | { packages?: string[] };
+    globs = Array.isArray(ws) ? ws : ws.packages ?? [];
+    from.push('package.json workspaces');
+  }
+  if (existsSync(join(root, 'turbo.json'))) from.push('turbo.json');
+  const found = new Set<string>();
+  const hasPkg = (d: string) => existsSync(join(root, d, 'package.json'));
+  const deep = (d: string): string[] => (existsSync(join(root, d)) ? readdirSync(join(root, d)).filter((n) => n !== 'node_modules' && !n.startsWith('.') && statSync(join(root, d, n)).isDirectory()).flatMap((n) => [`${d}/${n}`, ...deep(`${d}/${n}`)]) : []);
+  for (const g of globs.filter((x) => !x.startsWith('!'))) {
+    const clean = g.replace(/^\.\//, '').replace(/\/$/, '');
+    const star = clean.indexOf('*');
+    if (star < 0) { if (hasPkg(clean)) found.add(clean); continue; }
+    const base = clean.slice(0, star).replace(/\/$/, '');
+    const candidates = clean.includes('**') ? deep(base) : (existsSync(join(root, base)) ? readdirSync(join(root, base)).map((n) => `${base}/${n}`) : []);
+    for (const c of candidates) if (hasPkg(c)) found.add(c);
+  }
+  if (!found.size && pkg) found.add('.');
+  return { components: [...found].sort(), from };
+}
+
+function git(root: string, args: string[]): string | null {
+  try { return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; }
+}
+function hasGit(): boolean { try { execFileSync('git', ['--version'], { stdio: 'ignore' }); return true; } catch { return false; } }
+
+// ---- what it writes --------------------------------------------------------------------------
+
+/** On a running product, the template's spec part (init.md, What it installs). */
+const SPEC_PART = (p: string, specDir: string) => p.startsWith(`${specDir}/`) || p === 'workspace.yaml' || ['scripts/check-links.mjs', 'scripts/check-size.mjs', 'scripts/lib.mjs', '.github/workflows/pedd.yml'].includes(p);
+
+/** One Glossary column per locale after en: each table whose last column is en gets the others. */
+export function glossaryColumns(text: string, locales: string[]): string {
+  const extra = locales.filter((l) => l !== 'en');
+  if (!extra.length) return text;
+  let inTable = false, row = 0;
+  return text.split('\n').map((line) => {
+    if (!line.startsWith('|')) { inTable = false; return line; }
+    if (!inTable && /\|\s*en\s*\|\s*$/.test(line)) { inTable = true; row = 0; }
+    if (!inTable) return line;
+    row++;
+    if (row === 1) return `${line} ${extra.join(' | ')} |`;
+    if (row === 2) return `${line}${extra.map(() => '---|').join('')}`;
+    return `${line}${extra.map(() => ' |').join('')}`;
+  }).join('\n');
+}
+
+interface Answers { project: string; language: string; locales: string[]; components: string[]; command: string; testUser: string; base: string }
+
+/** workspace.yaml from the template's, with the answers in place and its comments kept. */
+export function workspaceYaml(template: string, a: Answers, newProduct: boolean): string {
+  let s = template.replaceAll('<project>', a.project);
+  s = s.replace(/^language:\s*\S+/m, (m) => `language: ${a.language}`.padEnd(m.length));
+  s = s.replace(/^locales:\s*\[[^\]]*\]/m, (m) => `locales: [${a.locales.join(', ')}]`.padEnd(m.length));
+  s = s.replace(/^(\s+command:\s*)(.*?)(\s+#.*)?$/m, (_m, head: string, _old: string, comment?: string) => `${head}${a.command}${comment ?? ''}`);
+  s = s.replace(/^(\s+test_user:\s*)\S+/m, (_m, head: string) => `${head}${a.testUser}`);
+  s = s.replace(/^(branches:[\s\S]*?\n\s+base:\s*)\S+/m, (_m, head: string) => `${head}${a.base}`);
+  if (!newProduct) {
+    s = s.replace(/^(components:[^\n]*\n)((?:\s+- \{[^\n]*\n)+)/m, (_m, head: string) => head + a.components.map((c) => `  - { path: ${c}, modules: [] }\n`).join(''));
+  }
+  return s;
+}
+
+/** The text of a file the template gives, made the project's. */
+function fromTemplate(path: string, text: string, a: Answers, newProduct: boolean): string {
+  if (path === 'workspace.yaml') return workspaceYaml(text, a, newProduct);
+  if (path.endsWith('foundations/glossary.md')) return glossaryColumns(text, a.locales);
+  if (/(^|\/)(package\.json|tsconfig\.json|eslint\.config\.(js|mjs))$/.test(path)) {
+    let t = text.replaceAll('@project/', `@${a.project}/`);
+    if (path === 'package.json') t = t.replace(/("name":\s*)"project(-spec)?"/, `$1"${a.project}"`);
+    return t;
+  }
+  return text;
+}
+
+/** Lines of a change, as +/−, around what both have in common at the start and the end. */
+export function diffLines(before: string | null, after: string): string[] {
+  const a = before === null ? [] : before.split('\n'), b = after.split('\n');
+  let start = 0;
+  while (start < a.length && start < b.length && a[start] === b[start]) start++;
+  let end = 0;
+  while (end < a.length - start && end < b.length - start && a[a.length - 1 - end] === b[b.length - 1 - end]) end++;
+  return [...a.slice(start, a.length - end).map((l) => `-${l}`), ...b.slice(start, b.length - end).map((l) => `+${l}`)];
+}
+
+const slug = (s: string) => s.toLowerCase().replace(/^@[^/]+\//, '').replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '') || 'project';
+
+// ---- the command -----------------------------------------------------------------------------
+
+export async function init(opts: InitOptions, ask: Ask | null): Promise<InitReport> {
+  const root = resolve(opts.root);
+  const tpl = opts.template ?? templateDir();
+  const report: InitReport = { situation: situationOf(root), components: [], workspace: [], written: [], kept: [], gaps: [], notRun: [], branch: null, next: null, dryRun: Boolean(opts.dryRun), diff: [] };
+  const prompt: Ask = async (q, proposal) => (opts.yes || !ask ? proposal : ((await ask(q, proposal)).trim() || proposal));
+
+  if (report.situation === 'split') throw new InitError('this folder holds several repos and is not one: `split` is not supported yet. Run pedd init inside the repo that will hold the spec', 3);
+  if (report.situation === 'openpedd') {
+    report.notRun.push({ step: 'doctor', why: 'not built yet: it lists what each stage lacks against the baseline' }, { step: 'update', why: 'not built yet: it brings the framework\'s files to this CLI\'s version, from .pedd/manifest.json' });
+    return report;
+  }
+  const newProduct = report.situation === 'new';
+
+  // Uncommitted changes: warn and ask; with --yes, stop unless --allow-dirty (FR-WSP-10).
+  if (!hasGit()) report.notRun.push({ step: 'uncommitted changes', why: 'git is not installed' });
+  else if (git(root, ['rev-parse', '--is-inside-work-tree'])?.trim() !== 'true') report.notRun.push({ step: 'uncommitted changes', why: 'not a git repo' });
+  else {
+    const dirty = (git(root, ['status', '--porcelain']) ?? '').split('\n').filter(Boolean).map((l) => l.slice(3));
+    if (dirty.length && !opts.allowDirty) {
+      const list = dirty.slice(0, 10).join(', ') + (dirty.length > 10 ? ', …' : '');
+      if (opts.yes || !ask) throw new InitError(`uncommitted changes in ${list}: commit them first, so what init writes is reviewed apart, or pass --allow-dirty`);
+      if (!/^y/i.test(await ask(`There are uncommitted changes (${list}). What init writes would mix with them. Go on?`, 'no'))) throw new InitError('stopped: commit the changes first, then run pedd init again');
+    }
+  }
+
+  // The answers: flags first, then the detected values, confirmed by the person (FR-WSP-02, FR-WSP-07).
+  const pkg = readJson(join(root, 'package.json'));
+  const detected = newProduct ? { components: [], from: [] } : componentsOf(root);
+  report.workspace = detected.from;
+  const project = slug(opts.project ?? await prompt('The project\'s name, used as the repo prefix and the package scope?', slug(String(pkg?.name ?? basename(root)))));
+  const language = opts.language ?? await prompt('The language of the spec\'s prose (en, es, …)?', 'en');
+  const otherLocales = opts.locales ?? (await prompt('The product\'s other locales, after en (comma-separated)?', language === 'en' ? '' : language)).split(',').map((x) => x.trim()).filter(Boolean);
+  const locales = ['en', ...otherLocales.filter((l) => l !== 'en')];
+  let components = detected.components;
+  if (!newProduct) {
+    const said = await prompt(`The components found (${components.join(', ') || 'none'}). Right? Yes, or the paths, comma-separated`, 'yes');
+    if (!/^y(es)?$/i.test(said)) components = said.split(',').map((x) => x.trim()).filter(Boolean);
+  }
+  const lock = existsSync(join(root, 'pnpm-lock.yaml')) || existsSync(join(root, 'pnpm-workspace.yaml')) ? 'pnpm' : existsSync(join(root, 'yarn.lock')) ? 'yarn' : existsSync(join(root, 'package-lock.json')) ? 'npm run' : 'pnpm';
+  const scripts = (pkg?.scripts ?? {}) as Record<string, string>;
+  const command = await prompt('How do you run it locally?', newProduct || scripts.dev ? `${lock} dev` : scripts.start ? `${lock} start` : `${lock} dev`);
+  let testUser = await prompt('The name of the environment variable that holds the test user (the name, never its value)?', 'E2E_TEST_USER');
+  if (!/^[A-Z_][A-Z0-9_]*$/.test(testUser)) {
+    if (opts.yes || !ask) testUser = 'E2E_TEST_USER';
+    else testUser = await ask('That is not a variable\'s name. Write the name only, in capitals (E2E_TEST_USER): never the user or its password', 'E2E_TEST_USER');
+    if (!/^[A-Z_][A-Z0-9_]*$/.test(testUser)) testUser = 'E2E_TEST_USER';
+  }
+  const base = await prompt('Which is the base branch, where finished changes land?', 'dev');
+  const answers: Answers = { project, language, locales, components, command, testUser, base };
+  report.components = newProduct ? [] : components;
+  report.branch = base;
+
+  // The files: what the folder lacks, as init.md says for its situation (FR-WSP-04).
+  const specDir = 'spec';
+  const writes: Write[] = [];
+  for (const source of filesUnder(tpl)) {
+    // A packed template carries each .gitignore as gitignore: npm and pnpm never pack the dotfile.
+    const path = source.replace(/(^|\/)gitignore$/, '$1.gitignore');
+    if (['AGENTS.md', 'CLAUDE.md'].includes(path)) continue;
+    if (!newProduct && !SPEC_PART(path, specDir)) continue;
+    const target = join(root, path);
+    if (existsSync(target)) { report.kept.push(path); continue; }
+    // The template holds text only: guides, configs and scripts.
+    writes.push({ path, action: 'create', before: null, after: fromTemplate(path, readFileSync(join(tpl, source), 'utf8'), answers, newProduct) });
+  }
+
+  // OpenPEDD's block in the agents' instructions, between its markers (FR-WSP-06).
+  const tplAgents = readFileSync(join(tpl, 'AGENTS.md'), 'utf8');
+  const block = MARK.exec(tplAgents)?.[0];
+  if (!block) throw new InitError('the template\'s AGENTS.md has no <!-- pedd --> block', 3);
+  const agentsFile = ['AGENTS.md', 'CLAUDE.md'].find((f) => existsSync(join(root, f)));
+  if (!agentsFile) {
+    writes.push({ path: 'AGENTS.md', action: 'create', before: null, after: tplAgents });
+    writes.push({ path: 'CLAUDE.md', action: 'create', before: null, after: readFileSync(join(tpl, 'CLAUDE.md'), 'utf8') });
+  } else {
+    const before = readFileSync(join(root, agentsFile), 'utf8');
+    const after = MARK.test(before) ? before.replace(MARK, block) : `${before.replace(/\n*$/, '\n')}\n${block}\n`;
+    if (after !== before) writes.push({ path: agentsFile, action: 'change', before, after });
+    else report.kept.push(agentsFile);
+  }
+
+  // The tooling a running product lacks is a recommended gap, never installed here (baseline).
+  if (!newProduct) {
+    for (const [file, what] of [['pnpm-workspace.yaml', 'pnpm'], ['turbo.json', 'Turborepo']] as const) if (!existsSync(join(root, file))) report.gaps.push(`${what} (${file}): the monorepo's tooling is recommended for an adopted product (ARCH-03, The tooling)`);
+    if (!scripts.check) report.gaps.push('package.json has no "check" script: add "check": "node scripts/check-links.mjs && node scripts/check-size.mjs"');
+  }
+  report.notRun.push(
+    { step: 'repos (step 3)', why: 'a later slice: creating or connecting the repos with the GitHub CLI' },
+    { step: 'stack (step 6)', why: 'a later slice: .pedd/stack.json, shared with doctor' },
+    { step: 'tools of each stage (step 8)', why: 'a later slice' },
+    { step: 'skills, judges and MCP (step 9)', why: 'a later slice: pedd install, for skills and agents, is on its way in its own change' },
+  );
+  report.next = newProduct ? 'specify' : 'map';
+
+  // Write, or show what would be written (FR-WSP-08, FR-WSP-09, FR-WSP-12).
+  report.written = writes.map((w) => ({ path: w.path, action: w.action }));
+  if (opts.dryRun) {
+    for (const w of writes) report.diff.push(`${w.action} ${w.path}`, ...diffLines(w.before, w.after));
+    return report;
+  }
+  if (!writes.length) return report;
+  const stamp = (opts.now ?? new Date()).toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  for (const w of writes) {
+    const target = join(root, w.path);
+    if (w.action === 'change') {
+      const backup = join(root, '.pedd', 'backups', stamp, w.path);
+      mkdirSync(dirname(backup), { recursive: true });
+      copyFileSync(target, backup);
+    }
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, w.after);
+  }
+  const backups = join(root, '.pedd', 'backups');
+  if (existsSync(backups)) for (const old of readdirSync(backups).sort().slice(0, -5)) rmSync(join(backups, old), { recursive: true, force: true });
+  const manifestPath = join(root, '.pedd', 'manifest.json');
+  const manifest = (readJson(manifestPath) ?? {}) as { template?: string; files?: Record<string, string> };
+  const files = { ...(manifest.files ?? {}) };
+  for (const w of writes) files[w.path] = sha(readFileSync(join(root, w.path)));
+  mkdirSync(dirname(manifestPath), { recursive: true });
+  writeFileSync(manifestPath, JSON.stringify({ template: VERSION, files: Object.fromEntries(Object.entries(files).sort(([x], [y]) => x.localeCompare(y))) }, null, 2) + '\n');
+  return report;
+}
+
+/** The report, as a person reads it (FR-WSP-13). */
+export function reportText(r: InitReport): string[] {
+  const says = { new: 'An empty folder: a new product.', running: 'Code already here: a running product.', openpedd: 'This folder is already on OpenPEDD.', split: '' }[r.situation];
+  const out = [says];
+  if (r.situation === 'openpedd') {
+    out.push('Nothing written.', '', 'Not run:', ...r.notRun.map((n) => `  · ${n.step}: ${n.why}`));
+    return out;
+  }
+  if (r.components.length) out.push(`Components (from ${r.workspace.join(', ') || 'package.json'}): ${r.components.join(', ')}`);
+  if (r.dryRun) out.push('', 'Dry run: nothing written. It would:', ...r.diff);
+  else if (!r.written.length) out.push('', 'Nothing to write: every file is there.');
+  else {
+    // Grouped by its top folder: 36 paths on one line are read by nobody.
+    const groups = new Map<string, string[]>();
+    for (const w of r.written) { const top = w.path.includes('/') ? `${w.path.split('/')[0]}/` : w.path; groups.set(top, [...(groups.get(top) ?? []), `${w.action === 'change' ? 'changed' : 'created'} ${w.path}`]); }
+    out.push('', `Written (${r.written.length}):`, ...[...groups].map(([top, ws]) => (ws.length === 1 ? `  · ${ws[0]}` : `  · ${top}: ${ws.length} files`)));
+  }
+  if (r.kept.length) out.push(`Kept as they are (${r.kept.length}): ${r.kept.slice(0, 12).join(', ')}${r.kept.length > 12 ? ', …' : ''}`);
+  if (r.gaps.length) out.push('', 'What it lacks, to plan:', ...r.gaps.map((g) => `  · ${g}`));
+  out.push('', 'Not run:', ...r.notRun.map((n) => `  · ${n.step}: ${n.why}`));
+  out.push('', `The spec belongs on ${r.branch}: commit what init wrote there and push it (whether init does it is Q-24).`);
+  out.push(`Next step: ${r.next === 'map' ? '/map, to read the code into the spec' : '/specify, to define the product'}.`);
+  return out;
+}
