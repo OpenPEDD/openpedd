@@ -1,12 +1,12 @@
 ---
 title: Building a TypeScript library
-description: MKT-21 · How a TypeScript ESM library is compiled, run and published to npm, and which tools still keep up with TypeScript 7. Surveyed 2026-12-01
+description: MKT-28 · How a TypeScript ESM library is compiled, run and published to npm, and which tools still keep up with TypeScript 7. Surveyed 2026-12-01
 owner: Kevin
 version: "1.0"
 updated: "2026-12-01"
 ---
 
-# MKT-21 · Building a TypeScript library
+# MKT-28 · Building a TypeScript library
 
 Surveyed on 2026-12-01. Versions and dates are from `npm view` that day. Each row was checked against
 the tool's README or release notes; what was not confirmed is marked *unverified*.

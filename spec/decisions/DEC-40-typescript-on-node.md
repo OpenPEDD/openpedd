@@ -20,7 +20,7 @@ updated: "2026-12-01"
 **Why:** the Cloud imports the reader from another repository at a pinned version, and only types
 tell it, when it compiles, that a shape it reads has changed. The MCP SDK is TypeScript too. Plain
 `tsc` is the one builder that uses TypeScript 7 whole today; the bundlers wait for its compiler API
-([`MKT-21`](../foundations/market/typescript-build.md)).
+([`MKT-28`](../foundations/market/typescript-build.md)).
 
 **Discarded:** publishing `.ts` and letting Node strip it, which Node refuses under `node_modules`;
 reading the workspace's source through a `development` export condition, which every tool must be told
