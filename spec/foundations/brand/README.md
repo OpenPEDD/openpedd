@@ -2,7 +2,7 @@
 title: Brand System
 description: How a product's Brand System is written — what it declares, in which order, and the tool that checks each part
 owner: Kevin
-version: "1.0"
+version: "1.1"
 updated: "2026-11-30"
 ---
 
@@ -18,7 +18,7 @@ The tokens themselves live in code, in `packages/ui`; this folder holds what was
 | Part | Declares | Checked by |
 |---|---|---|
 | **Palette** | A ramp per hue and per theme, dark tuned apart; the job of each step (backgrounds, component states, borders, solid fill, text); the status ramps; the data-visualization palettes, if the product shows data | `token-contrast --ramps`: no step back; each role's step reads as its job |
-| **Roles** | The semantic tokens code reads (`color.text.muted` → `gray.11`), each with its "on" color, per theme | `token-contrast --fail`: every pair in every theme |
+| **Roles** | The semantic tokens code reads (`color.text.muted` → `gray.11`), each with its "on" color, per theme; **the pairs that meet on screen**, as a table of text or mark, what it sits on, and the ratio it needs | `token-contrast --pairs` on that table, `--fail`: every pair in every theme |
 | **Type** | Families, the scale (five to seven sizes), weights, line heights, tabular figures | `scan-styles` census: no size outside the scale |
 | **Space** | The scale, and its names by use: inset, squish, stretch, stack, inline | `scan-styles` census: no value outside the scale |
 | **Sizes** | One control height per size, shared by every control; icon sizes per text size; radii, nested as the outer minus the gap; focus ring width, offset and color | The sweep's targets and keyboard walk; `token-contrast` for the focus |

@@ -2,7 +2,7 @@
 title: build
 description: Stage 5 · One agent, one task, one context pack, until its tests pass
 owner: Kevin
-version: "1.16"
+version: "1.17"
 updated: "2026-11-30"
 status: draft
 ---
@@ -48,7 +48,7 @@ Wiring them keeps that, measured again:
 
 | Step | Does |
 |---|---|
-| **The seam** | The body of the one file the mockup's data goes through becomes the real calls; its interface stays. In development the menu and its URL still reach every state through it |
+| **The seam** | The body of the one file the mockup's data goes through becomes the real calls; its interface stays. In development the menu and its URL still reach every state through it: a forced state is answered before the real read, which a test of the seam proves |
 | **Every state, still** | The sweep over the task's screens, on the `Test Data` seeded in development: every state confirmed, every action of the plan passing |
 | **Against the design** | The same screenshots and accessibility trees compared with the ones the design merged, on the same machine; `scan-pieces`, `scan-styles` and `scan-copy` over the files touched, with nothing new |
 | **What differs** | A difference that is a defect is fixed. One that is not (a real value longer than the test data) is a `deviation`, with both screenshots |
@@ -91,6 +91,7 @@ is `verify`. Passes when everything is green.
 - **A flag goes at the entry points and in the contract**: route, menu, assistant tool. Hiding a screen is not enough ([`ARCH-09`](../../foundations/architecture/flags.md)).
 - **A migration works with the previous version of the code and the next** ([`ARCH-08`](../../foundations/architecture/release.md#migrations)).
 - **A technical question goes to whoever runs the stage; a product question is assumed.** The person who defines is not in the middle.
+- **Without `pedd` or its MCP installed**, the agent does by hand what each would: the branch by [`ARCH-06`](../../foundations/architecture/branches.md)'s names, cut from the base; the pack from the task's PRD and the files it names; each delta as a file in `changes/<CHG>/deltas/`; the commit's Spec section as it is. The report says which were done by hand.
 - **Only the irreversible or the costly stops the work** ([`RULE-14`](../../foundations/rules/cycle.md#rule-14)): a migration that deletes data, a charge, a real email.
 - **Integrations are tested against each provider's sandbox**, from `Integrations`.
 - **Web platform code follows the guides in the pack**, with the fallbacks the pinned browser policy asks for, and the commit's Spec section names each guide applied. The agent does not search for more guides: one that is missing is a technical question ([`DEC-36`](../../decisions/DEC-36-modern-web-guidance.md)).

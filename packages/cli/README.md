@@ -64,6 +64,19 @@ name. `--no-push` builds without pushing; `--remote <name>` picks the remote (de
 `pedd branch <issue>`, read from the tracker, waits for the tracker adapter
 ([ARCH-15](../../spec/foundations/architecture/tracker.md)).
 
+## `pedd install`
+
+```bash
+pedd install                                  # copies the skills and agents into .claude/
+pedd install --link --from ../openpedd        # links them to a checkout, to try work not merged yet
+```
+
+Every skill of `skills/` goes to `.claude/skills/<name>`, without its tests, and every agent of
+`agents/` to `.claude/agents/`, where the judge's links to the design skill resolve. A folder of the
+same name that is not OpenPEDD's is kept, unless `--force`. A linked skill follows the checkout's
+branch: switching it changes what the project reads. The permission rules, the read hook and the MCP
+of [workspace](../../spec/modules/workspace/prd.md) are not installed yet, and the command says so.
+
 ## Not built yet
 
 Every other command in [the CLI](../../spec/capabilities.md#cli) answers that it is not built, and
