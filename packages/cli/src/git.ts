@@ -38,8 +38,16 @@ export class Git {
   /** The commit a remote branch points to, or null. */
   remoteSha(branch: string): string | null { return this.run(['rev-parse', '--verify', '--quiet', `refs/remotes/${this.remote}/${branch}^{commit}`], { allowFail: true }) || null; }
 
-  /** A commit for a ref: the remote's branch first, else the ref as given. */
-  sha(ref: string): string | null { return this.remoteSha(ref) || this.run(['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], { allowFail: true }) || null; }
+  /**
+   * A commit for a ref: a branch name from the remote first, else the ref as given. `HEAD` and a
+   * commit hash are always the local ones: the remote's `HEAD` is its default branch, not the commit
+   * checked out here (the head of a PR in CI).
+   */
+  sha(ref: string): string | null {
+    const local = (): string | null => this.run(['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], { allowFail: true }) || null;
+    if (ref === 'HEAD' || /^[0-9a-f]{7,40}$/i.test(ref)) return local();
+    return this.remoteSha(ref) || local();
+  }
 
   currentBranch(): string { return this.run(['rev-parse', '--abbrev-ref', 'HEAD']); }
 

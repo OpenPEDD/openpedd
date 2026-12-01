@@ -22,7 +22,7 @@ the Cloud imports it at a pinned version.
 
 | Item | State | Client's words |
 |---|---|---|
-| The stack decided: TypeScript on Node, `tsc`, pnpm ([`DEC-40`](../../decisions/DEC-40-typescript-on-node.md), closes `Q-11`), surveyed in [`MKT-21`](../../foundations/market/typescript-build.md) | done | "usar typescript" |
+| The stack decided: TypeScript on Node, `tsc`, pnpm ([`DEC-40`](../../decisions/DEC-40-typescript-on-node.md), closes `Q-11`), surveyed in [`MKT-28`](../../foundations/market/typescript-build.md) | done | "usar typescript" |
 | `packages/reader/src` in strict TypeScript, compiled to `dist/` with its `.d.ts`; same output, byte for byte | done | — |
 | The reader's tests in TypeScript, run by Node against `dist/` | done | — |
 | `@openpedd/cli` and the MCP move next, each in its own change | open | — |
