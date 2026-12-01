@@ -19,9 +19,11 @@ components:                             # each app and package, its path, and th
   - { path: apps/help, modules: [] }      # the Help Center and the Release Notes
   - { path: packages/ui, modules: [] }    # the design system, with its Storybook
   - { path: packages/i18n, modules: [] }  # the message keys and the locales
+  - { path: packages/typescript-config, modules: [] }  # the tsconfig every package extends
+  - { path: packages/eslint-config, modules: [] }      # the lint every package extends
 
 run:                                    # how to run it locally
-  command: <command>                    # e.g. pnpm dev
+  command: pnpm dev                     # turbo runs every app's dev task (DEC-41)
   test_user: E2E_TEST_USER              # the name of the test user's variable, never its value
 
 tools: {}                               # the tool chosen for each capability a stage needs; pedd doctor lists them
