@@ -2,12 +2,12 @@
 
 What an OpenPEDD project starts with: one monorepo with the spec structure with each folder's guide, `workspace.yaml`
 with every default commented, the apps and packages as empty skeletons, OpenPEDD's block for the agents' instructions, and the checks. `pedd
-init` will install it; until the CLI exists, copy it by hand.
+init` installs it, the copy its CLI carries ([`DEC-42`](https://github.com/openpedd/openpedd/blob/main/spec/decisions/DEC-42-pedd-carries-its-template.md)); it can also be copied by hand.
 
 ## Start a project
 
 ```bash
-npx degit openpedd/openpedd/template <project>
+mkdir <project> && cd <project> && npx @openpedd/cli init     # or, by hand: npx degit openpedd/openpedd/template#cli-v<version> <project>
 ```
 
 ```bash

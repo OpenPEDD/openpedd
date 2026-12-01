@@ -2,11 +2,11 @@
 // to cut a branch and read back to check one.
 
 /** The prefix of a change branch by track (ARCH-06): `feat/` while the track is unknown. */
-export const TRACK_PREFIX = { full: 'feat', story: 'feat', fix: 'fix', chore: 'chore' };
+export const TRACK_PREFIX: Record<string, string> = { full: 'feat', story: 'feat', fix: 'fix', chore: 'chore' };
 export const PREFIXES = [...new Set(Object.values(TRACK_PREFIX))];
 
 /** What each placeholder may hold. */
-const PART = {
+const PART: Record<string, string> = {
   prefix: `(?:${PREFIXES.join('|')})`,
   slug: '[a-z0-9]+(?:-[a-z0-9]+)*',
   change: 'CHG-\\d+',
@@ -16,10 +16,10 @@ const PART = {
 /** The kinds in the order a name is read: the most specific first. */
 export const KINDS = ['edit', 'design', 'architecture', 'implementation', 'hotfix', 'change'];
 
-const escape = (s) => s.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
+const escape = (s: string): string => s.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
 
 /** The regular expression of a pattern, with one named group per placeholder. */
-export function patternRegex(pattern) {
+export function patternRegex(pattern: string): RegExp {
   const src = pattern.split(/(\{\w+\})/).map((part) => {
     const k = part.match(/^\{(\w+)\}$/)?.[1];
     if (!k) return escape(part);
@@ -30,8 +30,8 @@ export function patternRegex(pattern) {
 }
 
 /** A name from a pattern. Every placeholder must be given and valid. */
-export function formatName(pattern, values) {
-  const name = pattern.replace(/\{(\w+)\}/g, (_, k) => {
+export function formatName(pattern: string, values: Record<string, string | number | null | undefined>): string {
+  const name = pattern.replace(/\{(\w+)\}/g, (_, k: string) => {
     if (values[k] == null || values[k] === '') throw new Error(`branches: "${pattern}" needs {${k}}`);
     return String(values[k]);
   });
@@ -43,7 +43,7 @@ export function formatName(pattern, values) {
  * What a branch name is: { kind, ...placeholders }, or null when it is no work branch. A task's short
  * branch (`impl/{slug}--{task}`, ARCH-06) is no work branch: it never opens a PR.
  */
-export function parseName(name, branches) {
+export function parseName(name: string, branches: Record<string, string>): ({ kind: string } & Record<string, string>) | null {
   for (const kind of KINDS) {
     const m = name.match(patternRegex(branches[kind]));
     if (m) return { kind, ...m.groups };
@@ -52,4 +52,4 @@ export function parseName(name, branches) {
 }
 
 /** A slug from free text: `Automations for jobs` → `automations-for-jobs`. */
-export const slugify = (s) => String(s).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const slugify = (s: unknown): string => String(s).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

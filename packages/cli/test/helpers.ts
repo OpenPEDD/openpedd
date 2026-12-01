@@ -3,14 +3,14 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { Git } from '../src/git.mjs';
+import { Git } from '../dist/git.js';
 
 export const ENV = { GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.com', GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.com' };
 Object.assign(process.env, ENV);
 
-export const sh = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+export const sh = (cwd: string, ...args: string[]): string => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
-export function write(dir, files) {
+export function write(dir: string, files: Record<string, string>): void {
   for (const [p, text] of Object.entries(files)) {
     mkdirSync(dirname(join(dir, p)), { recursive: true });
     writeFileSync(join(dir, p), text);
@@ -18,7 +18,7 @@ export function write(dir, files) {
 }
 
 /** A remote with `dev` (the base) and `main` (production), and a clone; `files` go on the base. */
-export function repo(files = {}) {
+export function repo(files: Record<string, string> = {}) {
   const top = mkdtempSync(join(tmpdir(), 'pedd-test-'));
   const remote = join(top, 'remote.git'), work = join(top, 'work');
   execFileSync('git', ['init', '--quiet', '--bare', '--initial-branch=main', remote]);
@@ -33,7 +33,7 @@ export function repo(files = {}) {
 }
 
 /** A commit on a remote branch, made in the clone. */
-export function commitOn(r, branch, files, message = 'work') {
+export function commitOn(r: { work: string }, branch: string, files: Record<string, string>, message = 'work'): string {
   sh(r.work, 'fetch', '--quiet', 'origin');
   sh(r.work, 'checkout', '--quiet', '-B', `tmp-${branch.replace(/\//g, '-')}`, `origin/${branch}`);
   write(r.work, files);

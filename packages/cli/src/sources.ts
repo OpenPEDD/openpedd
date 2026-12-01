@@ -4,12 +4,19 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import type { ViewSources } from '@openpedd/reader';
+export type { ViewSources };
+import type { Workspace } from './workspace.js';
 
-const rel = (root, p) => relative(root, p).split(sep).join('/');
-const readJson = (p) => { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return null; } };
+/** What `viewData` takes beyond the model. */
+/** A change branch's `changes/` that differ from the working tree's. */
+export type BranchChanges = { name: string; files: Map<string, string>; changes: string[] };
+
+const rel = (root: string, p: string): string => relative(root, p).split(sep).join('/');
+const readJson = (p: string): any => { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return null; } };
 
 /** Every file under a folder whose name matches, as path (from `root`) → text. */
-function walk(root, dir, match, out = new Map()) {
+function walk(root: string, dir: string, match: RegExp, out: Map<string, string> = new Map()): Map<string, string> {
   if (!existsSync(dir)) return out;
   for (const name of readdirSync(dir).sort()) {
     if (name === 'node_modules' || name === '.git') continue;
@@ -21,7 +28,7 @@ function walk(root, dir, match, out = new Map()) {
 }
 
 /** git in a folder; null when it fails or there is no repository. */
-export function git(root, args, input) {
+export function git(root: string, args: string[], input?: string): string | null {
   try { return execFileSync('git', args, { cwd: root, input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 }); } catch { return null; }
 }
 
@@ -29,13 +36,13 @@ export function git(root, args, input) {
  * The text of every file under some folders at a commit, as path (from `root`) → text, read in one
  * `git cat-file --batch`. Null when the commit cannot be read.
  */
-export function filesAt(root, ref, dirs) {
+export function filesAt(root: string, ref: string, dirs: string[]): Map<string, string> | null {
   const prefix = (git(root, ['rev-parse', '--show-prefix']) ?? '').trim();
   if (git(root, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]) === null) return null;
   const listed = git(root, ['ls-tree', '-r', '--name-only', '--full-tree', ref, '--', ...dirs.map((d) => `${prefix}${d}`)]);
   if (listed === null) return null;
   const paths = listed.split('\n').filter((p) => p && /\.(md|jsonl|ya?ml)$/.test(p));
-  const out = new Map();
+  const out = new Map<string, string>();
   if (!paths.length) return out;
   const buf = execFileSync('git', ['cat-file', '--batch'], { cwd: root, input: paths.map((p) => `${ref}:${p}`).join('\n') + '\n', maxBuffer: 256 * 1024 * 1024 });
   let at = 0;
@@ -51,24 +58,24 @@ export function filesAt(root, ref, dirs) {
 }
 
 /** The changes of each remote branch that differ from the working tree's: [{ name, files, changes }]. */
-function branchesOf(root, spec, here) {
+function branchesOf(root: string, spec: string, here: Map<string, string>): BranchChanges[] {
   const refs = (git(root, ['for-each-ref', '--format=%(refname:short)', 'refs/remotes/']) ?? '').split('\n').filter((r) => r && !/\/HEAD$/.test(r) && r.includes('/'));
-  const out = [];
+  const out: BranchChanges[] = [];
   for (const ref of refs.sort()) {
     const files = filesAt(root, ref, [`${spec}/changes/`]);
     if (!files) continue;
-    const byChange = new Map();
+    const byChange = new Map<string, Map<string, string>>();
     for (const [p, text] of files) {
       const id = p.match(/\/changes\/(CHG-\d+)\//)?.[1];
       if (!id || p.includes('/changes/archive/')) continue;
-      (byChange.get(id) ?? byChange.set(id, new Map()).get(id)).set(p, text);
+      (byChange.get(id) ?? byChange.set(id, new Map()).get(id)!).set(p, text);
     }
-    const mine = new Map();
+    const mine = new Map<string, string>();
     for (const [id, fs] of byChange) {
       const same = [...fs].every(([p, t]) => here.get(p) === t) && [...here.keys()].filter((p) => p.includes(`/changes/${id}/`)).every((p) => fs.has(p));
       if (!same) for (const [p, t] of fs) mine.set(p, t);
     }
-    if (mine.size) out.push({ name: ref.replace(/^[^/]+\//, ''), files: mine, changes: [...new Set([...mine.keys()].map((p) => p.match(/\/changes\/(CHG-\d+)\//)[1]))] });
+    if (mine.size) out.push({ name: ref.replace(/^[^/]+\//, ''), files: mine, changes: [...new Set([...mine.keys()].map((p) => p.match(/\/changes\/(CHG-\d+)\//)![1]))] });
   }
   return out;
 }
@@ -79,15 +86,15 @@ function branchesOf(root, spec, here) {
  * @param files  the working tree's files, as readFiles gives them.
  * @param opts.branches  false to skip reading the change branches (the base of `pedd check`).
  */
-export function viewSources(root, ws, files, { branches = true } = {}) {
+export function viewSources(root: string, ws: Workspace, files: Map<string, string>, { branches = true }: { branches?: boolean } = {}): ViewSources {
   const data = ws.data || {};
   const wsText = existsSync(join(root, 'workspace.yaml')) ? readFileSync(join(root, 'workspace.yaml'), 'utf8') : '';
-  const workspaceLines = {};
+  const workspaceLines: Record<string, number> = {};
   for (const c of Array.isArray(data.components) ? data.components : []) {
     const i = wsText.split('\n').findIndex((l) => l.includes(`path: ${c?.path}`));
     if (c?.path && i >= 0) workspaceLines[c.path] = i + 1;
   }
-  const named = new Map();
+  const named = new Map<string, string>();
   const sec = data.views?.security || {};
   if (sec.permissions?.path) {
     const p = join(root, sec.permissions.path);
@@ -100,12 +107,12 @@ export function viewSources(root, ws, files, { branches = true } = {}) {
     if (existsSync(p) && statSync(p).isDirectory()) for (const [k, v] of walk(root, p, /\.sql$/i)) named.set(k, v);
     else if (existsSync(p)) named.set(sec.policies.path, readFileSync(p, 'utf8'));
   }
-  const packages = {};
+  const packages: Record<string, { name: string | null; dependencies: string[] }> = {};
   for (const c of Array.isArray(data.components) ? data.components : []) {
     const pkg = c?.path && readJson(join(root, c.path, 'package.json'));
     if (pkg) packages[c.path] = { name: pkg.name ?? null, dependencies: Object.keys({ ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies }).sort() };
   }
-  const traceEvents = [];
+  const traceEvents: Record<string, any>[] = [];
   for (const [p, text] of walk(root, join(root, '.pedd/trace'), /\.jsonl$/)) text.split('\n').forEach((l, i) => {
     if (!l.trim()) return;
     try { traceEvents.push({ ...JSON.parse(l), file: p, line: i + 1 }); } catch { /* a line that is not JSON is the trace's problem, not the view's */ }
@@ -119,8 +126,9 @@ export function viewSources(root, ws, files, { branches = true } = {}) {
     workspaceLines,
     files: named,
     stack: readJson(join(root, '.pedd/stack.json')),
-    packages,
-    codeIndex: codeIndex.size ? codeIndex : null,
+    // The reader types a package's name and the code index as absent rather than null; null reads the same there.
+    packages: packages as ViewSources['packages'],
+    codeIndex: (codeIndex.size ? codeIndex : null) as Map<string, string> | undefined,
     specGraph: readJson(join(root, '.pedd/spec-graph.json')),
     traceEvents,
     branches: branches ? branchesOf(root, ws.spec, files) : [],
@@ -128,7 +136,7 @@ export function viewSources(root, ws, files, { branches = true } = {}) {
 }
 
 /** Paths changed against a commit, tracked or not, from `root`; null without git. */
-export function changedPaths(root, ref) {
+export function changedPaths(root: string, ref: string): Set<string> | null {
   const diff = git(root, ['diff', '--name-only', '--relative', ref]);
   if (diff === null) return null;
   const untracked = git(root, ['ls-files', '--others', '--exclude-standard']) ?? '';

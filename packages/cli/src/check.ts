@@ -12,6 +12,27 @@
 import { existsSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { REQUIREMENT_STATUSES, leastAdvanced, markdown } from '@openpedd/reader';
+import type { Loose, Spec } from '@openpedd/reader';
+
+
+/** One thing a check found. `loose` carries the loose item it came from. */
+export interface Finding { path: string; line?: number; message: string; loose?: Loose }
+export interface CheckResult { name: string; failures: Finding[]; warnings: Finding[] }
+
+/** For `loose`: the loose items of the working tree and of the base, and the paths changed against it. */
+export interface LooseInput { now: Loose[]; base: Loose[] | null; changed?: Set<string> | null }
+
+export interface CheckOptions {
+  root?: string;
+  spec?: string;
+  budgets?: Record<string, number>;
+  before?: (path: string) => string | null | undefined;
+  only?: string[];
+  loose?: LooseInput | null;
+}
+
+/** What each check is handed. */
+interface Context { root: string; spec: string; budgets: Record<string, number>; before: (path: string) => string | null | undefined; loose: LooseInput | null }
 
 export const CHECKS = ['frontmatter', 'links', 'size', 'status', 'history', 'loose'];
 
@@ -19,17 +40,17 @@ const FIELDS = ['title', 'description', 'owner', 'version', 'updated'];
 const HISTORY_FIELDS = ['path', 'version', 'date', 'change', 'story', 'stage', 'summary'];
 
 /** English prose averages about 4 characters per token (RULE-04). */
-export const tokens = (text) => Math.ceil(text.length / 4);
+export const tokens = (text: string): number => Math.ceil(text.length / 4);
 
 /**
  * The budget of a document (RULE-04), with workspace.yaml's `budgets` over the defaults: by layer
  * (`foundations: 2000`) or by folder or file, a key with a slash (`foundations/business-map/: 8000`); the
  * longest one that holds the document wins over its layer.
  */
-export function budgetOf(path, spec, budgets = {}) {
+export function budgetOf(path: string, spec: string, budgets: Record<string, number> = {}): number | null {
   const rel = path.startsWith(`${spec}/`) ? path.slice(spec.length + 1) : null;
   if (rel === null) return null;
-  const b = { modules: 4000, foundations: 2000, glossary: 4000, decisions: 1000, open: 2000, deltas: 1000, 'foundations/business-map/': 8000, ...budgets };
+  const b: Record<string, number> = { modules: 4000, foundations: 2000, glossary: 4000, decisions: 1000, open: 2000, deltas: 1000, 'foundations/business-map/': 8000, ...budgets };
   const folder = Object.keys(b).filter((k) => k.includes('/') && (rel === k || rel.startsWith(k.endsWith('/') ? k : `${k}/`))).sort((x, y) => y.length - x.length)[0];
   if (folder) return Number(b[folder]);
   if (rel === 'foundations/glossary.md') return b.glossary;
@@ -37,10 +58,10 @@ export function budgetOf(path, spec, budgets = {}) {
   return b[rel.split('/')[0]] ?? null;
 }
 
-const isDefinition = (path, spec) => new RegExp(`^${spec}/changes/(archive/)?CHG-\\d+/definition\\.md$`).test(path);
+const isDefinition = (path: string, spec: string): boolean => new RegExp(`^${spec}/changes/(archive/)?CHG-\\d+/definition\\.md$`).test(path);
 
-function frontmatterCheck(model, { spec }) {
-  const failures = [], warnings = [];
+function frontmatterCheck(model: Spec, { spec }: Context) {
+  const failures: Finding[] = [], warnings: Finding[] = [];
   for (const p of model.problems.filter((x) => x.kind === 'frontmatter')) failures.push({ path: p.path, line: p.line, message: p.message });
   for (const d of model.documents) {
     if (!d.path.startsWith(`${spec}/`) || isDefinition(d.path, spec)) continue;
@@ -52,8 +73,8 @@ function frontmatterCheck(model, { spec }) {
   return { failures, warnings };
 }
 
-function linksCheck(model, { root }) {
-  const failures = [];
+function linksCheck(model: Spec, { root }: Context) {
+  const failures: Finding[] = [];
   const anchors = new Map(model.documents.map((d) => [d.path, new Set(d.headings.flatMap((h) => [h.anchor, markdown.slug(h.text)]))]));
   for (const d of model.documents) {
     const text = markdown.stripCode(d.text);
@@ -68,8 +89,8 @@ function linksCheck(model, { root }) {
   return { failures, warnings: [] };
 }
 
-function sizeCheck(model, { spec, budgets, before }) {
-  const failures = [], warnings = [];
+function sizeCheck(model: Spec, { spec, budgets, before }: Context) {
+  const failures: Finding[] = [], warnings: Finding[] = [];
   for (const d of model.documents) {
     const budget = budgetOf(d.path, spec, budgets);
     if (!budget) continue;
@@ -82,9 +103,9 @@ function sizeCheck(model, { spec, budgets, before }) {
   return { failures, warnings };
 }
 
-function statusCheck(model) {
-  const failures = [];
-  const known = (s) => REQUIREMENT_STATUSES.includes(s);
+function statusCheck(model: Spec) {
+  const failures: Finding[] = [];
+  const known = (s: string | null) => REQUIREMENT_STATUSES.includes(s as string);
   for (const prd of model.prds) {
     if (prd.status && !known(prd.status)) failures.push({ path: prd.path, line: 1, message: `status \`${prd.status}\` is not one of ${REQUIREMENT_STATUSES.join(', ')}` });
     const own = prd.requirements.filter((r) => r.statusFrom === 'column');
@@ -97,8 +118,8 @@ function statusCheck(model) {
   return { failures, warnings: [] };
 }
 
-function historyCheck(model, { spec }) {
-  const failures = [], warnings = [];
+function historyCheck(model: Spec, { spec }: Context) {
+  const failures: Finding[] = [], warnings: Finding[] = [];
   const path = `${spec}/history/history.jsonl`;
   model.history.forEach((h, i) => {
     if (h.error) { failures.push({ path, line: h.line, message: h.error }); return; }
@@ -111,15 +132,15 @@ function historyCheck(model, { spec }) {
 }
 
 /** The key of a loose item that stays the same when only its line moves. */
-export const looseKey = (l) => `${l.view}|${l.kind}|${l.id}|${l.at}|${l.message}`;
+export const looseKey = (l: Loose): string => `${l.view}|${l.kind}|${l.id}|${l.at}|${l.message}`;
 
 /**
  * RULE-27, F3: a loose item fails when the change adds it (it is not among the base's) or touches it
  * (its file changed); the rest is pressure, like a document over budget that did not grow.
  * Without a base to compare with, every loose item is the change's.
  */
-function looseCheck(model, { loose }) {
-  const failures = [], warnings = [];
+function looseCheck(model: Spec, { loose }: Context) {
+  const failures: Finding[] = [], warnings: Finding[] = [];
   if (!loose) return { failures, warnings };
   const old = loose.base ? new Set(loose.base.map(looseKey)) : null;
   for (const l of loose.now) {
@@ -133,7 +154,7 @@ function looseCheck(model, { loose }) {
   return { failures, warnings };
 }
 
-const RUN = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck, status: statusCheck, history: historyCheck, loose: looseCheck };
+const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; warnings: Finding[] }> = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck, status: statusCheck, history: historyCheck, loose: looseCheck };
 
 /**
  * Runs the checks on a model.
@@ -146,9 +167,9 @@ const RUN = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck,
  * @param opts.loose    for `loose`: { now, base, changed }, the loose items of the working tree and of the
  *                      base (null when there is none), and the paths changed against it.
  */
-export function runChecks(model, { root, spec = 'spec', budgets = {}, before = () => null, only = CHECKS, loose = null } = {}) {
+export function runChecks(model: Spec, { root, spec = 'spec', budgets = {}, before = () => null, only = CHECKS, loose = null }: CheckOptions = {}): CheckResult[] {
   return only.map((name) => {
     if (!RUN[name]) throw new Error(`unknown check "${name}": ${CHECKS.join(', ')}`);
-    return { name, ...RUN[name](model, { root, spec, budgets, before, loose }) };
+    return { name, ...RUN[name](model, { root: root as string, spec, budgets, before, loose }) };
   });
 }
