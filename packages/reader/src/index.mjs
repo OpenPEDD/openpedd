@@ -1,4 +1,4 @@
-// @openpedd/reader: one reading of a spec, shared by the CLI, `npm run view` and OpenPEDD Cloud (ARCH-20).
+// @openpedd/reader: one reading of a spec, shared by the CLI, `pnpm run view` and OpenPEDD Cloud (ARCH-20).
 // Every function works on the files the caller hands it, as path → text; none reads a disk except
 // `renderMap` and `renderViews`, which read the pages shipped inside this package (and ELK, its dependency).
 export { readSpec, readHistory, comparePaths, REQUIREMENT_STATUSES, leastAdvanced } from './spec.mjs';
