@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { writeDefinition } from '@openpedd/reader';
-import { cutChange, cutChild, cutEdit } from '../src/branch.mjs';
-import { checkBranch } from '../src/branch-check.mjs';
-import { readWorkspace } from '../src/workspace.mjs';
-import { commitOn, repo, sh } from './helpers.mjs';
+import { cutChange, cutChild, cutEdit } from '../dist/branch.js';
+import { checkBranch } from '../dist/branch-check.js';
+import { readWorkspace } from '../dist/workspace.js';
+import { commitOn, repo, sh } from './helpers.ts';
 
 function setup() {
   const r = repo({ 'spec/history/history.jsonl': '' });

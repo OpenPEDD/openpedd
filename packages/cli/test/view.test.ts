@@ -4,10 +4,10 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { get } from 'node:http';
-import { main } from '../src/cli.mjs';
-import { watchViews } from '../src/view.mjs';
+import { main } from '../dist/cli.js';
+import { watchViews } from '../dist/view.js';
 import { product } from '../../reader/test/views-fixture.ts';
-import { commitOn, repo, sh, write } from './helpers.mjs';
+import { commitOn, repo, sh, write } from './helpers.ts';
 
 const run = async (argv, cwd) => {
   const out = [], err = [];

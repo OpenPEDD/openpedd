@@ -2,16 +2,32 @@
 // (ARCH-11). The reader judges; this reads the task commit, the PR, the branch's history and the change's files.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { changeDeltas, checkChecklist, checkDecisions, checkImplementationPr, checkReport, checkTaskCommit } from '@openpedd/reader';
+import { changeDeltas, checkChecklist, checkDecisions, checkImplementationPr, checkReport, checkTaskCommit, readSpec } from '@openpedd/reader';
+import type { Git } from './git.js';
+import type { Workspace } from './workspace.js';
+
+type Spec = ReturnType<typeof readSpec>;
+
+/** The options `pedd records` reads, as `--flag value`. */
+export interface RecordsOptions { body?: string; report?: string; commit?: string; task?: string; checklist?: string; branch?: string; [flag: string]: string | boolean | undefined }
 
 export class RecordsError extends Error {}
 
 export const MOMENTS = ['commit', 'pr', 'tasks', 'report', 'accept'];
+export type Moment = 'commit' | 'pr' | 'tasks' | 'report' | 'accept';
 
-const readArg = (v, cwd) => (v === '-' ? readFileSync(0, 'utf8') : readFileSync(join(cwd, v), 'utf8'));
+/** What one moment's check gives: the reader's verdict, and for a commit the task it read. */
+export type RecordsResult =
+  | (ReturnType<typeof checkTaskCommit> & { task: string })
+  | ReturnType<typeof checkImplementationPr>
+  | ReturnType<typeof checkChecklist>
+  | ReturnType<typeof checkReport>
+  | ReturnType<typeof checkDecisions>;
+
+const readArg = (v: string, cwd: string): string => (v === '-' ? readFileSync(0, 'utf8') : readFileSync(join(cwd, v), 'utf8'));
 
 /** The PR's body: --body, or the pull request of the GitHub event this runs in. */
-function prBody(opts, cwd) {
+function prBody(opts: RecordsOptions, cwd: string): string {
   if (opts.body) return readArg(opts.body, cwd);
   const ev = process.env.GITHUB_EVENT_PATH;
   if (ev && existsSync(ev)) {
@@ -22,16 +38,16 @@ function prBody(opts, cwd) {
 }
 
 /** The task a task commit is for: --task, or the word that opens its subject after the type (`feat(x): 1.1 …` → `1.1`). */
-export function taskOfSubject(subject) {
+export function taskOfSubject(subject: unknown): string | null {
   const m = String(subject || '').match(/^[a-z]+(?:\([^)]*\))?!?:\s*(\S+)/i);
   return m ? m[1].replace(/[.:,]$/, '') : null;
 }
 
 /** Every commit on a branch, as full hashes. */
-export const commitsOn = (git, ref) => (git.run(['rev-list', ref], { allowFail: true }) || '').split('\n').filter(Boolean);
+export const commitsOn = (git: Git, ref: string): string[] => (git.run(['rev-list', ref], { allowFail: true }) || '').split('\n').filter(Boolean);
 
 /** The Acceptance Report: --report, or the one in changes/<CHG>/reports/ whose name says acceptance. */
-function report(opts, root, ws, change, cwd) {
+function report(opts: RecordsOptions, root: string, ws: Workspace, change: string, cwd: string): string {
   if (opts.report) return readArg(opts.report, cwd);
   const dir = join(root, ws.spec, 'changes', change, 'reports');
   const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.md')) : [];
@@ -40,7 +56,7 @@ function report(opts, root, ws, change, cwd) {
   return readFileSync(join(dir, f), 'utf8');
 }
 
-export function records({ root, cwd, ws, model, git, change, moment, opts }) {
+export function records({ root, cwd, ws, model, git, change, moment, opts }: { root: string; cwd: string; ws: Workspace; model: Spec; git: Git; change: string; moment: string; opts: RecordsOptions }): RecordsResult | undefined {
   if (!/^CHG-\d+$/.test(change || '') || !MOMENTS.includes(moment)) throw new RecordsError(`usage: pedd records CHG-nnn ${MOMENTS.join('|')}`);
   switch (moment) {
     case 'commit': {

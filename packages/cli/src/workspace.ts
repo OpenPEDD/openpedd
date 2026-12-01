@@ -3,6 +3,35 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+/** A value of the YAML subset: a scalar, a list or a block. */
+export type YamlValue = string | number | boolean | null | YamlValue[] | YamlObject;
+export interface YamlObject { [key: string]: YamlValue }
+
+/** The patterns of each kind of work branch, and the base (ARCH-06). */
+export type Branches = typeof BRANCH_DEFAULTS & Record<string, string>;
+
+/**
+ * workspace.yaml as parsed. It is input written by hand, so only the fields pedd reads are named;
+ * each is as loose as the file may write it.
+ */
+export interface WorkspaceData {
+  paths?: { spec?: string; [key: string]: any };
+  branches?: Record<string, string>;
+  environments?: any;
+  budgets?: Record<string, number>;
+  [key: string]: any;
+}
+
+/** The workspace of a repository: what `readWorkspace` gives. */
+export interface Workspace {
+  data: WorkspaceData;
+  found: boolean;
+  spec: string;
+  branches: Branches;
+  production: string;
+  budgets: Record<string, number>;
+}
+
 /** The defaults of `branches` (ARCH-06, configuration). `hotfix` is the name ARCH-06 gives a hotfix. */
 export const BRANCH_DEFAULTS = {
   base: 'dev',
@@ -15,8 +44,8 @@ export const BRANCH_DEFAULTS = {
 };
 
 /** A line without its comment: a `#` outside quotes that starts the line or follows a space. */
-function uncomment(line) {
-  let q = null;
+function uncomment(line: string): string {
+  let q: string | null = null;
   for (let i = 0; i < line.length; i++) {
     const c = line[i];
     if (q) { if (c === q) q = null; continue; }
@@ -27,9 +56,9 @@ function uncomment(line) {
 }
 
 /** Splits a flow collection's inside at its top-level commas. */
-function splitFlow(s) {
-  const out = [];
-  let depth = 0, q = null, cur = '';
+function splitFlow(s: string): string[] {
+  const out: string[] = [];
+  let depth = 0, q: string | null = null, cur = '';
   for (const c of s) {
     if (q) { cur += c; if (c === q) q = null; continue; }
     if (c === '"' || c === "'") q = c;
@@ -43,7 +72,7 @@ function splitFlow(s) {
 }
 
 /** One scalar or flow value. */
-export function value(raw) {
+export function value(raw: string): YamlValue {
   const s = raw.trim();
   if (s === '') return null;
   if (s.startsWith('{') && s.endsWith('}')) {
@@ -62,21 +91,21 @@ export function value(raw) {
 }
 
 /** The YAML subset of workspace.yaml, as plain data. */
-export function parseYaml(text) {
+export function parseYaml(text: string | null | undefined): YamlValue {
   const lines = (text || '').split('\n').map(uncomment).filter((l) => l.trim() !== '' && l.trim() !== '---');
   let i = 0;
-  const indent = (l) => l.match(/^ */)[0].length;
-  function block(level) {
+  const indent = (l: string) => l.match(/^ */)![0].length;
+  function block(level: number): YamlValue {
     const first = lines[i];
     if (first.trim().startsWith('- ')) {
-      const list = [];
+      const list: YamlValue[] = [];
       while (i < lines.length && indent(lines[i]) === level && lines[i].trim().startsWith('- ')) {
         list.push(value(lines[i].trim().slice(2)));
         i++;
       }
       return list;
     }
-    const obj = {};
+    const obj: YamlObject = {};
     while (i < lines.length && indent(lines[i]) === level) {
       const m = lines[i].trim().match(/^([^:]+):(?:\s+(.*))?$/);
       i++;
@@ -95,11 +124,11 @@ export function parseYaml(text) {
  * The workspace of a repository: workspace.yaml at its root, with the branch names filled from the
  * defaults, the spec's folder and the production branch (the environment marked `public`, ARCH-08).
  */
-export function readWorkspace(root) {
+export function readWorkspace(root: string): Workspace {
   const path = join(root, 'workspace.yaml');
-  const data = existsSync(path) ? parseYaml(readFileSync(path, 'utf8')) : {};
+  const data = (existsSync(path) ? parseYaml(readFileSync(path, 'utf8')) : {}) as WorkspaceData;
   const envs = Array.isArray(data.environments) ? data.environments : [];
-  const pub = envs.find((e) => e && e.public === true) || envs[envs.length - 1];
+  const pub = envs.find((e: any) => e && e.public === true) || envs[envs.length - 1];
   return {
     data,
     found: existsSync(path),

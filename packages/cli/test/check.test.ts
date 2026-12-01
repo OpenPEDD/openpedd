@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { readSpec } from '@openpedd/reader';
-import { budgetOf, runChecks } from '../src/check.mjs';
-import { main } from '../src/cli.mjs';
-import { repo, sh } from './helpers.mjs';
+import { budgetOf, runChecks } from '../dist/check.js';
+import { main } from '../dist/cli.js';
+import { repo, sh } from './helpers.ts';
 
 const REPO = fileURLToPath(new URL('../../..', import.meta.url));
 const fm = (extra = '') => `---\ntitle: t\ndescription: d\nowner: K\nversion: "1.0"\nupdated: "2026-11-22"\n${extra}---\n`;

@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readDefinition, writeDefinition } from '@openpedd/reader';
-import { cutChange, cutChild, cutEdit, findChange, renameChange } from '../src/branch.mjs';
-import { readWorkspace } from '../src/workspace.mjs';
-import { commitOn, repo, sh } from './helpers.mjs';
+import { cutChange, cutChild, cutEdit, findChange, renameChange } from '../dist/branch.js';
+import { readWorkspace } from '../dist/workspace.js';
+import { commitOn, repo, sh } from './helpers.ts';
 
 const base = {
   'spec/changes/CHG-003/definition.md': '---\nstatus: agreed\n---\n',

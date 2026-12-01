@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { BRANCH_DEFAULTS, parseYaml, readWorkspace } from '../src/workspace.mjs';
+import { BRANCH_DEFAULTS, parseYaml, readWorkspace } from '../dist/workspace.js';
 
 const REPO = fileURLToPath(new URL('../../..', import.meta.url));
 

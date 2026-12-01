@@ -2,7 +2,7 @@
 
 `pedd`, the OpenPEDD command line. It reads every spec through
 [`@openpedd/reader`](../reader/README.md) ([DEC-26](../../spec/decisions/DEC-26-reader-package.md)).
-Plain ESM, no build step, Node 20 or later.
+TypeScript, compiled by `tsc` to `dist/` with its types ([DEC-40](../../spec/decisions/DEC-40-typescript-on-node.md)); runs on Node 20 or later.
 
 ## `pedd check`
 
@@ -69,9 +69,13 @@ name. `--no-push` builds without pushing; `--remote <name>` picks the remote (de
 Every other command in [the CLI](../../spec/capabilities.md#cli) answers that it is not built, and
 why, with exit code 3.
 
-## Tests
+## Build and tests
+
+`pnpm install` builds `dist/`; after a change to `src/`, `pnpm build`. The tests are TypeScript, run
+by Node against `dist/` (Node 22.18 or later).
 
 ```bash
+pnpm build
 pnpm test
 ```
 

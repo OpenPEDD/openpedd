@@ -632,3 +632,4 @@
 {"path": "foundations/architecture/overview.md", "version": "1.2 → 1.3", "date": "2026-12-01", "change": "CHG-051", "story": null, "stage": "specify", "summary": "The stack, decided"}
 {"path": "foundations/architecture/reader.md", "version": "1.7 → 1.8", "date": "2026-12-01", "change": "CHG-051", "story": null, "stage": "specify", "summary": "Build: TypeScript compiled to dist/ with its types"}
 {"path": "changes/CHG-051/definition.md", "version": "0.1", "date": "2026-12-01", "change": "CHG-051", "story": null, "stage": "specify", "summary": "Definition of the reader in TypeScript"}
+{"path": "changes/CHG-052/definition.md", "version": "0.1", "date": "2026-12-01", "change": "CHG-052", "story": null, "stage": "specify", "summary": "Definition of the CLI in TypeScript"}
