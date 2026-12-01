@@ -22,7 +22,7 @@ hands it, as path → text: it never reads the spec from a disk.
 
 ## The project views
 
-`viewData` builds one view per kind, each from one kind of artifact, in `src/views/<kind>.mjs`
+`viewData` builds one view per kind, each from one kind of artifact, in `src/views/<kind>.ts`
 (`build(model, sources)`). A new file of that kind is a new node; nothing is listed by hand.
 
 | Kind | Reads |
@@ -78,11 +78,16 @@ Semantic versions. A change to the shape of the model, of the map's data or of `
 `format`) is a major. Tags are
 `reader-v<version>` in this repository.
 
-## Tests
+## Build and tests
+
+TypeScript in `src/`, compiled by `tsc` to `dist/` with its types; `dist/` is what is published.
+`pnpm install` builds it; after a change, `pnpm build`. The tests are TypeScript, run by Node
+against `dist/`, so they need Node 22.18 or later; the package itself runs on Node 20.
 
 ```bash
+pnpm build
 pnpm test
 ```
 
 One dependency, [ELK](https://github.com/kieler/elkjs) (EPL-2.0), the layout `renderViews` inlines in
-the page. Node 20 or later.
+the page.

@@ -6,6 +6,9 @@ project: <project>                      # the name, used as the repo prefix
 mode: mono                              # mono: one repo with spec/, apps/, packages/ (default, DEC-22) · split: only for the cases in ARCH-03
 language: en                            # the language of the prose; names are always in English (RULE-05)
 
+paths:
+  spec: spec                            # the spec's folder: pedd and OpenPEDD Cloud read it there, on the base branch
+
 repos:                                  # in mono, only code: the one repo
   code: [<owner>/<project>]
 #  spec: <owner>/<project>-spec         # split only: the spec and this file
