@@ -48,7 +48,7 @@ A `step` event carries, beside `at`, `actor` and `change`:
 
 | Field | Example |
 |---|---|
-| `id` | The step: `CHG-042/design/7f3a1c`, given by `start_step` |
+| `id` | The step: `CHG-055/design/7f3a1c`, given by `start_step` |
 | `to` | `started` · `delivered` · `passed` · `rejected` |
 | `stage` | `map` · `specify` · `architect` · `design` · `plan` · `build` · `verify` · `accept` · `publish` · `measure` |
 | `prd` · `flow` | The PRD and the flow the step works on, if any: `modules/orders/prd.md`, `F2` |
@@ -71,8 +71,8 @@ message, nor a word of it.** In Claude Code a `UserPromptSubmit` hook writes it,
 | The last message before a pause, or the last one | **2 minutes** |
 | That time belongs to | The message's `step`; with none, to *outside any step* |
 
-The rule is [`DEC-35`](../../decisions/DEC-35-human-time.md)'s, surveyed in
-[`MKT-19`](../market/effort-measurement.md).
+The rule is [`DEC-43`](../../decisions/DEC-43-human-time.md)'s, surveyed in
+[`MKT-29`](../market/effort-measurement.md).
 
 ## Pieces [#pieces]
 

@@ -1,12 +1,12 @@
 ---
 title: Measuring effort
-description: MKT-19 · How tools count the hours a person worked, and how the industry sizes software by its functional pieces. Surveyed 2026-11-26
+description: MKT-29 · How tools count the hours a person worked, and how the industry sizes software by its functional pieces. Surveyed 2026-11-26
 owner: Kevin
 version: "1.0"
 updated: "2026-11-26"
 ---
 
-# MKT-19 · Measuring effort
+# MKT-29 · Measuring effort
 
 Surveyed on 2026-11-26, from what each tool's documentation says. The pages were not fetched in this
 survey; each row names the page to read again ([`RULE-22`](../rules/cycle.md#rule-22)).

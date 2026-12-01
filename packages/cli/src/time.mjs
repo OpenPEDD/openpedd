@@ -1,4 +1,4 @@
-// Human time (ENT-23, DEC-35): the hours of people, from the `human` events, by stage, person, piece
+// Human time (ENT-23, DEC-43): the hours of people, from the `human` events, by stage, person, piece
 // kind and credit. Each message counts the time until the same person's next one, when under 15
 // minutes; the last before a pause counts 2. That time belongs to the message's step.
 import { stepsOf } from './steps.mjs';
@@ -102,6 +102,6 @@ export function formatTime(r) {
   out.push('', 'By person', table(['person', 'hours'], r.byPerson.map((x) => [x.person, f(x.hours)])));
   out.push('', 'By piece kind', table(['kind', 'hours', 'pieces', 'credits', 'h/credit'], r.byKind.map((x) => [x.kind, f(x.hours), x.pieces, x.credits ?? '—', f(x.hoursPerCredit)])));
   out.push('', 'By piece kind and stage', table(['kind', 'stage', 'hours'], r.byKindStage.map((x) => [x.kind, x.stage, f(x.hours)])));
-  out.push('', 'A step on several kinds splits its time evenly among them (DEC-35).');
+  out.push('', 'A step on several kinds splits its time evenly among them (DEC-43).');
   return out.join('\n');
 }

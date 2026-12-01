@@ -67,7 +67,7 @@ name. `--no-push` builds without pushing; `--remote <name>` picks the remote (de
 ## `pedd step`, `pedd time` and the human clock
 
 The step clock and human time ([ENT-23](../../spec/foundations/domain/trace-event.md#human-time),
-[DEC-35](../../spec/decisions/DEC-35-human-time.md)), all in `.pedd/trace/events.jsonl`:
+[DEC-43](../../spec/decisions/DEC-43-human-time.md)), all in `.pedd/trace/events.jsonl`:
 
 | Command | Writes |
 |---|---|

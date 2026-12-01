@@ -1,12 +1,12 @@
 ---
-title: "DEC-35 · Human time is counted from the messages a person types, by step and by piece kind"
+title: "DEC-43 · Human time is counted from the messages a person types, by step and by piece kind"
 description: Each typed message appends a human event with its time and the step open, never its text; clustered at 15 minutes plus 2, read by stage, person, piece kind and credit
 owner: Kevin
 version: "1.0"
 updated: "2026-11-26"
 ---
 
-# DEC-35 · Human time is counted from the messages a person types, by step and by piece kind
+# DEC-43 · Human time is counted from the messages a person types, by step and by piece kind
 
 **Date:** 2026-11-26
 
@@ -25,7 +25,7 @@ from the step's clock and never from what the message says**
 
 It is read by `pedd time` ([process metrics](../modules/cycle/prd.md#process-metrics)) and installed by
 `init` ([the human clock](../modules/workspace/prd.md#the-human-clock)). The tools surveyed are
-[`MKT-19`](../foundations/market/effort-measurement.md).
+[`MKT-29`](../foundations/market/effort-measurement.md).
 
 **Why:** a studio that sells by credits must set each piece's weight from the hours it really took.
 An agent's clock counts the machine; a message counts a person at the keyboard, and its text is theirs.
