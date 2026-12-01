@@ -3,7 +3,7 @@ title: Cycle
 description: The stages in order, their modes, the two kinds of 10-80-10, and where people intervene
 owner: Kevin
 version: "1.7"
-updated: "2026-11-26"
+updated: "2026-12-01"
 status: draft
 ---
 

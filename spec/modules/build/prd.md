@@ -2,8 +2,8 @@
 title: build
 description: Stage 5 · One agent, one task, one context pack, until its tests pass
 owner: Kevin
-version: "1.14"
-updated: "2026-11-25"
+version: "1.17"
+updated: "2026-11-30"
 status: draft
 ---
 
@@ -41,6 +41,20 @@ opens to work.
 6. **Commits the task, once, and pushes**: the task's ID first in the title (`feat(automations): 1.1 triggers`), and the **Spec** section in the body: IDs covered, deviations, assumptions, as `## Spec` and one line each, even if it says there are none. `pedd records <change> commit` fails if the section and the task's deltas do not match ([`ARCH-11`](../../foundations/architecture/pipeline.md#nothing-left-unrecorded)). It opens no PR: the first push opens the implementation PR as a draft, and it is marked ready when `verify` passes ([`ARCH-06`](../../foundations/architecture/branches.md)).
 7. **Ticks the task** in the implementation sub-issue's checklist when its commit is pushed, naming the commit ([`ARCH-15`](../../foundations/architecture/tracker.md#the-tasks)).
 
+## With screens [#with-screens]
+
+The design merged screens measured in every state ([`ARCH-25`](../../foundations/architecture/screen-checks.md)).
+Wiring them keeps that, measured again:
+
+| Step | Does |
+|---|---|
+| **The seam** | The body of the one file the mockup's data goes through becomes the real calls; its interface stays. In development the menu and its URL still reach every state through it: a forced state is answered before the real read, which a test of the seam proves |
+| **Every state, still** | The sweep over the task's screens, on the `Test Data` seeded in development: every state confirmed, every action of the plan passing |
+| **Against the design** | The same screenshots and accessibility trees compared with the ones the design merged, on the same machine; `scan-pieces`, `scan-styles` and `scan-copy` over the files touched, with nothing new |
+| **What differs** | A difference that is a defect is fixed. One that is not (a real value longer than the test data) is a `deviation`, with both screenshots |
+
+The commit's Spec section names the checks and their results, or each one *not run*, and why.
+
 ## When findings come back [#when-findings-come-back]
 
 `verify`'s blocking findings, and the judges' in CI, come back as tasks. `/build-findings` takes them
@@ -77,8 +91,10 @@ is `verify`. Passes when everything is green.
 - **A flag goes at the entry points and in the contract**: route, menu, assistant tool. Hiding a screen is not enough ([`ARCH-09`](../../foundations/architecture/flags.md)).
 - **A migration works with the previous version of the code and the next** ([`ARCH-08`](../../foundations/architecture/release.md#migrations)).
 - **A technical question goes to whoever runs the stage; a product question is assumed.** The person who defines is not in the middle.
+- **Without `pedd` or its MCP installed**, the agent does by hand what each would: the branch by [`ARCH-06`](../../foundations/architecture/branches.md)'s names, cut from the base; the pack from the task's PRD and the files it names; each delta as a file in `changes/<CHG>/deltas/`; the commit's Spec section as it is. The report says which were done by hand.
 - **Only the irreversible or the costly stops the work** ([`RULE-14`](../../foundations/rules/cycle.md#rule-14)): a migration that deletes data, a charge, a real email.
 - **Integrations are tested against each provider's sandbox**, from `Integrations`.
+- **Web platform code follows the guides in the pack**, with the fallbacks the pinned browser policy asks for, and the commit's Spec section names each guide applied. The agent does not search for more guides: one that is missing is a technical question ([`DEC-36`](../../decisions/DEC-36-modern-web-guidance.md)).
 
 ## Skills, agents and tools
 
@@ -86,7 +102,7 @@ is `verify`. Passes when everything is green.
 |---|---|---|---|---|
 | Skill | `/build` | One whole task | One task's context pack and its red tests | Anchored code; the tests green; the task's commit with its Spec section, pushed; `deviation` and `assumption` deltas |
 | Skill | `/build-batch` | Several tasks with no dependencies between them and no file in common, each in its own session | The tasks with no blockers between them | One session per task, each on a short branch merged locally into the implementation branch; no PR |
-| Skill | `/build-findings` | The findings that came back: fix, answer or stop ([above](#when-findings-come-back)) | The findings that came back, one at a time | A fix with its test, an answer that cites the code, or a `deviation` |
+| Skill | `/build-findings` | The findings that came back: fix, answer or stop ([above](#when-findings-come-back)) | The findings that came back, one at a time | A fix with its test, an answer that cites the code or the measurement, or a `deviation` |
 | MCP | `get_context_for` · `propose_delta` · the tracker's MCP | The pack, the deltas, and ticking the task. Statuses move from the PRs ([`ARCH-15`](../../foundations/architecture/tracker.md#what-moves-a-status)) | — | — |
 
 ## Per track
@@ -101,4 +117,5 @@ is `verify`. Passes when everything is green.
 
 TDD · ODD (contracts are not changed) · OpenSpec (`/opsx:apply`) · Spec Kit (`/implement`) · Reclee
 Spec (the Spec section, now per task commit) · Crysk (`crysk-loop`: fix, answer each thread, stop on design),
-surveyed in [`MKT-04`](../../foundations/market/agent-tooling.md).
+surveyed in [`MKT-04`](../../foundations/market/agent-tooling.md) · Google Chrome's
+`modern-web-guidance` (guides read from the pack), surveyed in [`MKT-20`](../../foundations/market/web-guidance.md).

@@ -2,7 +2,7 @@
 
 `pedd`, the OpenPEDD command line. It reads every spec through
 [`@openpedd/reader`](../reader/README.md) ([DEC-26](../../spec/decisions/DEC-26-reader-package.md)).
-Plain ESM, no build step, Node 20 or later.
+TypeScript, compiled by `tsc` to `dist/` with its types ([DEC-40](../../spec/decisions/DEC-40-typescript-on-node.md)); runs on Node 20 or later.
 
 ## `pedd check`
 
@@ -64,6 +64,40 @@ name. `--no-push` builds without pushing; `--remote <name>` picks the remote (de
 `pedd branch <issue>`, read from the tracker, waits for the tracker adapter
 ([ARCH-15](../../spec/foundations/architecture/tracker.md)).
 
+## `pedd init`
+
+```bash
+pedd init                     # asks what the code does not say, with a proposal for each
+pedd init --yes --dry-run     # every file it would write, and the difference; writes nothing
+pedd init --yes --json        # the detected values, the report as JSON
+```
+
+| The folder | Gets |
+|---|---|
+| Empty | The whole template, its package scope made the project's |
+| A running product | The spec's part: `spec/`, `workspace.yaml`, OpenPEDD's block in `AGENTS.md` or `CLAUDE.md`, the check scripts. Its own files and docs are kept |
+| Already on OpenPEDD | Nothing; `doctor` and `update` are reported as not run |
+
+It writes only what is missing. The one file it may change is the agents' instructions, inside the
+`<!-- pedd -->` markers, after a backup in `.pedd/backups/<date>/`; a second run changes nothing.
+With uncommitted changes it asks, and with `--yes` stops unless `--allow-dirty`.
+`.pedd/manifest.json` records the template's version and every file written, with its hash. The
+template is the copy this package carries ([DEC-42](../../spec/decisions/DEC-42-pedd-carries-its-template.md));
+what each folder gets is in [pedd init](../../spec/modules/workspace/init.md).
+
+## `pedd install`
+
+```bash
+pedd install                                  # copies the skills and agents into .claude/
+pedd install --link --from ../openpedd        # links them to a checkout, to try work not merged yet
+```
+
+Every skill of `skills/` goes to `.claude/skills/<name>`, without its tests, and every agent of
+`agents/` to `.claude/agents/`, where the judge's links to the design skill resolve. A folder of the
+same name that is not OpenPEDD's is kept, unless `--force`. A linked skill follows the checkout's
+branch: switching it changes what the project reads. The permission rules, the read hook and the MCP
+of [workspace](../../spec/modules/workspace/prd.md) are not installed yet, and the command says so.
+
 ## `pedd step`, `pedd time` and the human clock
 
 The step clock and human time ([ENT-23](../../spec/foundations/domain/trace-event.md#human-time),
@@ -74,9 +108,10 @@ The step clock and human time ([ENT-23](../../spec/foundations/domain/trace-even
 | `pedd step start <stage> [--change CHG-nnn] [--prd <path>] [--flow F<n>] [--piece a,b]` | A `step` event `started`, with the tool's time and git `user.email`; prints the step's ID. Its piece kinds: `--piece`, else the flow's `Piece:` line, else every one the PRD names |
 | `pedd step deliver\|pass\|reject [<step>]` | `delivered`, `passed` or `rejected`; without `<step>`, the person's open step |
 | `pedd time [--change CHG-nnn \| --prd <path>] [--since d] [--until d] [--json]` | Nothing: hours of people by stage, person, piece kind, kind × stage and credit (`workspace.yaml` `pieces`) |
-| `pedd init [--dry-run]` | For now only the human clock: [`hooks/human.mjs`](hooks/human.mjs) copied to `.pedd/hooks/`, its `UserPromptSubmit` entry in `.claude/settings.json`, and `merge=union` for the events in `.gitattributes` |
 
-The hook appends one `human` event per message the person types: time, person, session, open step.
+`pedd init` installs the human clock: [`hooks/human.mjs`](hooks/human.mjs) copied to `.pedd/hooks/`, its
+`UserPromptSubmit` entry in `.claude/settings.json` beside the hooks there, and the union merge for the
+events in `.gitattributes`. The hook appends one `human` event per message the person types: time, person, session, open step.
 It drops the prompt unread, prints nothing and always exits 0.
 
 ## Not built yet
@@ -84,10 +119,14 @@ It drops the prompt unread, prints nothing and always exits 0.
 Every other command in [the CLI](../../spec/capabilities.md#cli) answers that it is not built, and
 why, with exit code 3.
 
-## Tests
+## Build and tests
+
+`pnpm install` builds `dist/`; after a change to `src/`, `pnpm build`. The tests are TypeScript, run
+by Node against `dist/` (Node 22.18 or later).
 
 ```bash
-npm test
+pnpm build
+pnpm test
 ```
 
 The branch tests run real git against a throwaway remote.

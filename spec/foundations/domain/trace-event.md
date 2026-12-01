@@ -3,7 +3,7 @@ title: Trace Event
 description: ENT-23 · One state change of a trace link, appended and never edited
 owner: Kevin
 version: "1.4"
-updated: "2026-11-26"
+updated: "2026-12-01"
 ---
 
 # ENT-23 · Trace Event

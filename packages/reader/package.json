@@ -1,6 +1,6 @@
 {
   "name": "@openpedd/reader",
-  "version": "0.16.0",
+  "version": "0.18.0",
   "description": "Reads an OpenPEDD spec: parses it and reports what is broken, reads the Business Map, reads and writes a change's definition, numbers changes, renders the framework map, and makes and renders every project view",
   "license": "Apache-2.0",
   "type": "module",
@@ -10,20 +10,38 @@
     "directory": "packages/reader"
   },
   "exports": {
-    ".": "./src/index.mjs",
-    "./files": "./src/files.mjs",
-    "./markdown": "./src/markdown.mjs",
-    "./mount": "./src/views/mount.mjs",
-    "./diff": "./src/views/diff.mjs",
-    "./scope": "./src/views/scope.mjs",
-    "./views.css": "./src/views/views.css",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./files": {
+      "types": "./dist/files.d.ts",
+      "default": "./dist/files.js"
+    },
+    "./markdown": {
+      "types": "./dist/markdown.d.ts",
+      "default": "./dist/markdown.js"
+    },
+    "./mount": {
+      "types": "./dist/views/mount.d.ts",
+      "default": "./dist/views/mount.js"
+    },
+    "./diff": {
+      "types": "./dist/views/diff.d.ts",
+      "default": "./dist/views/diff.js"
+    },
+    "./scope": {
+      "types": "./dist/views/scope.d.ts",
+      "default": "./dist/views/scope.js"
+    },
+    "./views.css": "./dist/views/views.css",
     "./package.json": "./package.json"
   },
   "bin": {
     "openpedd-reader": "./bin/openpedd-reader.mjs"
   },
   "files": [
-    "src",
+    "dist",
     "bin",
     "README.md"
   ],
@@ -31,9 +49,15 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test test/*.test.mjs"
+    "build": "tsc -p . && node build.mjs",
+    "prepare": "pnpm build",
+    "test": "pnpm build && tsc -p test && node --test test/*.test.ts"
   },
   "dependencies": {
     "elkjs": "0.11.1"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "typescript": "7.0.2"
   }
 }

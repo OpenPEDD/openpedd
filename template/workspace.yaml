@@ -6,6 +6,9 @@ project: <project>                      # the name, used as the repo prefix
 mode: mono                              # mono: one repo with spec/, apps/, packages/ (default, DEC-22) · split: only for the cases in ARCH-03
 language: en                            # the language of the prose; names are always in English (RULE-05)
 
+paths:
+  spec: spec                            # the spec's folder: pedd and OpenPEDD Cloud read it there, on the base branch
+
 repos:                                  # in mono, only code: the one repo
   code: [<owner>/<project>]
 #  spec: <owner>/<project>-spec         # split only: the spec and this file
@@ -19,9 +22,11 @@ components:                             # each app and package, its path, and th
   - { path: apps/help, modules: [] }      # the Help Center and the Release Notes
   - { path: packages/ui, modules: [] }    # the design system, with its Storybook
   - { path: packages/i18n, modules: [] }  # the message keys and the locales
+  - { path: packages/typescript-config, modules: [] }  # the tsconfig every package extends
+  - { path: packages/eslint-config, modules: [] }      # the lint every package extends
 
 run:                                    # how to run it locally
-  command: <command>                    # e.g. pnpm dev
+  command: pnpm dev                     # turbo runs every app's dev task (DEC-41)
   test_user: E2E_TEST_USER              # the name of the test user's variable, never its value
 
 tools: {}                               # the tool chosen for each capability a stage needs; pedd doctor lists them
@@ -33,6 +38,7 @@ tools: {}                               # the tool chosen for each capability a 
 #  flags: <tool>
 #  observability: <tool>
 #  tracker: <tool>
+#  web_guidance: { tool: modern-web-guidance, version: <x.y.z>, browsers: baseline-widely-available }  # or baseline-<year>; DEC-36
 
 references: []                          # other specs this one builds on, read-only (ARCH-03, several specs)
 
@@ -57,6 +63,8 @@ branches:                               # ARCH-06
 
 models:
   profile: balanced                     # max · balanced (default) · economy (DEC-07)
+  overrides:
+    design: { judge: sonnet }           # the design judge reads screenshots (DEC-37)
 
 stages:
   architect: { mode: guided }           # guided (default) · delegated (DEC-08)
@@ -80,6 +88,7 @@ views: {}                               # files in the code a view reads instead
 #  security:
 #    permissions: { path: <path>, format: toml }   # role → action → yes · own · no
 #    policies: { path: <migrations dir>, format: sql }  # each CREATE POLICY … ON <table>
+#  data-model: { path: supabase/schemas, format: sql, schemas: [public] }  # or database.types.ts, format: supabase-ts (DEC-39)
 
 budgets:                                # tokens per document, by layer or by folder (RULE-04); a folder wins over its layer
 #  foundations/business-map/: 8000     # the default: a business map with every process's steps

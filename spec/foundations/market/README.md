@@ -2,8 +2,8 @@
 title: Market
 description: How market documents are written — outside facts that expire
 owner: Kevin
-version: "1.16"
-updated: "2026-11-26"
+version: "1.21"
+updated: "2026-12-01"
 ---
 
 **Market holds what we measured outside**: competitors, tools, market size, studies, prices others
@@ -30,6 +30,16 @@ a market document carries the date it was surveyed and is reviewed when it goes 
 | [How a business is analyzed](analysis-order.md) | `MKT-16` | The order and the levels of analyzing a business, and the kinds of business use case |
 | [Domain labels per language](domain-labels.md) | `MKT-17` | How frameworks keep one name in code and show it in each language |
 | [How the industry writes qualities and risks](quality-and-risk.md) | `MKT-18` | ISO/IEC 25010's product quality, and the risk register or RAID log |
+| [How agents audit a codebase's security](security-audit.md) | `MKT-19` | Security review by agents, of a diff or a whole repository, the static analysis they call, and the OWASP standards |
+| [Web platform guidance for agents](web-guidance.md) | `MKT-20` | How an agent is given current web practice and browser support |
+| [How agents design and audit interfaces](interface-design.md) | `MKT-21` | The skills that give an agent design, UX and frontend instructions, the standards they read, and the tools that measure a rendered screen |
+| [How agents drive a browser](agent-browsers.md) | `MKT-22` | The libraries, CLIs and MCP servers an agent opens, looks at and measures a running screen with |
+| [How interface copy is written and checked](interface-copy.md) | `MKT-23` | What the content guides ask of buttons, links, errors and capitalization, the skills for UX writing, the copy linters, and the i18n rules strings follow |
+| [How design systems build their foundations](design-foundations.md) | `MKT-24` | How the large systems build palettes and data-visualization colors, space and size their controls, set widths, and govern their components' lifecycle |
+| [How product teams research with people](ux-research.md) | `MKT-25` | Which method answers which question, sample sizes, usability metrics, repositories, consent, AI in research, and the tools |
+| [Conventions of a pnpm and Turborepo monorepo](monorepo-conventions.md) | `MKT-26` | Tasks, internal packages, shared configs, TypeScript, versions and lint, as the tools' own docs and examples do them |
+| [How scaffolding tools get their template](template-delivery.md) | `MKT-27` | Bundled or fetched, tied to the tool's version or not, and what a project records for a later update |
+| [Building a TypeScript library](typescript-build.md) | `MKT-28` | How a TypeScript library is compiled, run and published, and which tools keep up with TypeScript 7 |
 | [Measuring effort](effort-measurement.md) | `MKT-29` | How tools count a person's hours, and how the industry sizes software by its functional pieces |
 
 ## How a market document is written

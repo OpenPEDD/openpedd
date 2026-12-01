@@ -4,7 +4,7 @@ description: Every artifact of an OpenPEDD project — what it defines, where it
 owner: <owner>
 version: "1.2"
 updated: "2026-11-25"
-source: spec/foundations/artifacts.md@1.9
+source: spec/foundations/artifacts.md@1.10
 ---
 
 Every kind of artifact a project has, in one table. **Each one defines one thing, and only that.**
@@ -41,6 +41,7 @@ How each is written in detail lives in the guide of its folder (*How* column).
 | Change | One unit of work through the cycle | `changes/<CHG>/` | `CHG-nnn` | `specify` | [`ENT-06`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/change.md) |
 | Delta | A proposed change to one ID | `changes/<CHG>/deltas/` | `DLT-nnnn` | Every stage but `specify` | [`ENT-07`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/delta.md) |
 | Delta Report · Acceptance Report | What a person reads to decide | `changes/<CHG>/reports/` | — | `architect` · `design` · `verify` | [`ENT-08`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/report.md) |
+| Research study | One study with people: its question, method, participants by ID, tasks, metrics and findings with their evidence; recordings and consent stay outside | `changes/<CHG>/research/` | — | `design` | [`ARCH-26`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/research.md) |
 | History entry | One version of one document | `history/` | — | `publish` | [`ENT-17`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/history-entry.md) |
 | Code index | Where each module and package lives in the code: paths, entry points, IDs, symbols, components, tests | `.pedd/code-index/` | — | The CLI, on every merge to the base | [`ARCH-19`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/code-index.md) |
 | Detected stack | The technologies in the code, each with the file that proves it | `.pedd/stack.json` | — | The CLI | [`DEC-12`](https://github.com/openpedd/openpedd/blob/main/spec/decisions/DEC-12-stack-derived.md) |

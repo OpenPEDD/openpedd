@@ -1,0 +1,7 @@
+# Written in the spec's own style, or copied from OpenPEDD and kept identical to it.
+spec/
+scripts/
+*.md
+workspace.yaml
+.github/
+pnpm-lock.yaml
