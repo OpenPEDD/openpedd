@@ -2,8 +2,8 @@
 title: Market
 description: How market documents are written — outside facts that expire
 owner: Kevin
-version: "1.17"
-updated: "2026-11-29"
+version: "1.18"
+updated: "2026-12-01"
 ---
 
 **Market holds what we measured outside**: competitors, tools, market size, studies, prices others
@@ -32,6 +32,7 @@ a market document carries the date it was surveyed and is reviewed when it goes 
 | [How the industry writes qualities and risks](quality-and-risk.md) | `MKT-18` | ISO/IEC 25010's product quality, and the risk register or RAID log |
 | [How agents audit a codebase's security](security-audit.md) | `MKT-19` | Security review by agents, of a diff or a whole repository, the static analysis they call, and the OWASP standards |
 | [Web platform guidance for agents](web-guidance.md) | `MKT-20` | How an agent is given current web practice and browser support |
+| [Conventions of a pnpm and Turborepo monorepo](monorepo-conventions.md) | `MKT-26` | Tasks, internal packages, shared configs, TypeScript, versions and lint, as the tools' own docs and examples do them |
 
 ## How a market document is written
 

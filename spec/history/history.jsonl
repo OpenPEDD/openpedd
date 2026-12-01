@@ -625,3 +625,10 @@
 {"path": "foundations/architecture/reader.md", "version": "1.6 → 1.7", "date": "2026-12-01", "change": "CHG-050", "story": null, "stage": "specify", "summary": "The framework map runs as `pnpm run view`"}
 {"path": "capabilities.md", "version": "1.18 → 1.19", "date": "2026-12-01", "change": "CHG-050", "story": null, "stage": "specify", "summary": "The checks run as `pnpm check`"}
 {"path": "changes/CHG-050/definition.md", "version": "0.1", "date": "2026-12-01", "change": "CHG-050", "story": null, "stage": "specify", "summary": "Definition of moving this repo to pnpm"}
+{"path": "foundations/market/monorepo-conventions.md", "version": "1.0", "date": "2026-12-01", "change": "CHG-053", "story": null, "stage": "specify", "summary": "Conventions of a pnpm and Turborepo monorepo, surveyed and measured"}
+{"path": "foundations/market/README.md", "version": "1.17 → 1.18", "date": "2026-12-01", "change": "CHG-053", "story": null, "stage": "specify", "summary": "Lists MKT-26"}
+{"path": "decisions/DEC-41-pnpm-turborepo.md", "version": "1.0", "date": "2026-12-01", "change": "CHG-053", "story": null, "stage": "specify", "summary": "Every product is a pnpm and Turborepo monorepo"}
+{"path": "foundations/architecture/workspace.md", "version": "1.2 → 1.3", "date": "2026-12-01", "change": "CHG-053", "story": null, "stage": "specify", "summary": "The tooling: tasks, internal packages, configs, versions"}
+{"path": "modules/workspace/baseline.md", "version": "1.1 → 1.2", "date": "2026-12-01", "change": "CHG-053", "story": null, "stage": "specify", "summary": "Tooling row; the workspace check"}
+{"path": "open/ideas.md", "version": "1.1 → 1.2", "date": "2026-12-01", "change": "CHG-053", "story": null, "stage": "specify", "summary": "The template on TypeScript 7; turbo boundaries"}
+{"path": "changes/CHG-053/summary.md", "version": "1.0", "date": "2026-12-01", "change": "CHG-053", "story": null, "stage": "specify", "summary": "Summary of CHG-053"}

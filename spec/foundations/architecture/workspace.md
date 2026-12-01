@@ -2,8 +2,8 @@
 title: Workspace repos
 description: ARCH-03 · One monorepo by default, split repos when a part must be apart, several specs, and hosting
 owner: Kevin
-version: "1.2"
-updated: "2026-11-20"
+version: "1.3"
+updated: "2026-12-01"
 ---
 
 # ARCH-03 · Workspace repos
@@ -28,11 +28,26 @@ packages they share.
 |---|---|
 | **Every app deploys on its own**: its own project on the host, its own root directory, built only when it or a package it imports changed | A typo in the help does not redeploy the product |
 | The apps import components only from `packages/ui` and text only from `packages/i18n` | The app, the landing and the help look and speak the same, and change together |
-| CI runs only what a change affects, through the workspace manager (Turborepo, Nx); everything runs where [`ARCH-11`](pipeline.md) says | The pipeline does not grow with the number of apps |
+| CI runs only what a change affects, through Turborepo (`--affected`); everything runs where [`ARCH-11`](pipeline.md) says | The pipeline does not grow with the number of apps |
 | Help and docs hold **standard content** (Markdown, MDX, OpenAPI) | They publish anywhere, without depending on OpenPEDD |
 
 Each app and package is a `component` in `workspace.yaml`, mapped to the modules it implements; that
 mapping is what the [code index](code-index.md) is built on.
+
+## The tooling [#tooling]
+
+Every product is a **pnpm and Turborepo** monorepo ([`DEC-41`](../../decisions/DEC-41-pnpm-turborepo.md)).
+`check-workspace`, a script the template ships, holds each rule and runs with `pnpm check`:
+
+| Rule | Why |
+|---|---|
+| The root is `private`, pins pnpm in `packageManager`, has only devDependencies, and its scripts run `turbo run <task>` or the spec checks | What an app needs is declared where it is used |
+| Every package has the tasks it can run, named the same: `dev`, `build`, `lint`, `check-types`, `test`; `turbo.json` orders them (`build` after `^build`; `check-types` and `lint` through a transit node, in parallel) | One command runs the same thing in every package, and turbo caches it |
+| A package is `@<project>/<folder>`, `private`, and is imported by its subpath `exports`; never by a `../` path into it, never through a barrel | A package changes inside without breaking who imports it |
+| An internal package is read from its source: its `exports` point at `.ts(x)`, and it has no `build`. Only a published one compiles to `dist/` | Nothing waits on a build no consumer needs |
+| A workspace dependency is `workspace:*`; an outside one used by two packages or more is `catalog:`, its version in `pnpm-workspace.yaml` | One version per dependency, changed in one line |
+| Every `tsconfig.json` extends `@<project>/typescript-config` (`base`, `nextjs`, `react-library`); every ESLint config, `@<project>/eslint-config`. No root `tsconfig`, no project references | The rules are written once |
+| An app's Tailwind stylesheet registers the `ui` package's source with `@source` | The classes of a package read from its source are generated |
 
 ## Split repos (`split`) [#split]
 

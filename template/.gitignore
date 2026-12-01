@@ -1,2 +1,10 @@
 node_modules/
 .pedd/view/
+.turbo/
+.next/
+dist/
+coverage/
+storybook-static/
+.playwright-cli/
+.env*
+!.env.example
