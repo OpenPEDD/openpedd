@@ -19,6 +19,9 @@ import { InitError, init, reportText } from './init.js';
 import { InstallError, install } from './install.js';
 import type { Ask } from './init.js';
 import { readWorkspace } from './workspace.js';
+import { ClockError, installClock } from './clock.js';
+import { StepError, closeStep, readEvents, startStep } from './steps.js';
+import { formatTime, humanTime } from './time.js';
 import { VERSION } from './version.js';
 import type { Workspace } from './workspace.js';
 
@@ -78,6 +81,8 @@ const HELP = `pedd ${VERSION}
       gets the whole template, a running product only the spec's part, its own files kept. Writes only
       what is missing, the agents' block between its markers after a backup, and .pedd/manifest.json.
       --dry-run prints each file and its difference; --yes takes the proposals; --json prints the report.
+      It installs the human clock too: the UserPromptSubmit hook in .claude/settings.json,
+      .pedd/hooks/human.mjs and the union merge for .pedd/trace/events.jsonl.
 
   pedd branch change <slug> [--track full|story|fix|chore|hotfix]    (also: pedd branch request <slug>)
       A change's branch, from the base (a hotfix: from production), numbered CHG-nnn, holding only
@@ -121,6 +126,16 @@ const HELP = `pedd ${VERSION}
       The weight of each assumption and deviation of a change, high, medium or low, with the factors
       that set it, heaviest first, those with the same target and reason grouped (ARCH-23).
       --fan-out: how many tasks build on each, while the plan's dependencies are not read.
+
+  pedd step start <stage> [--change CHG-nnn] [--prd <path in the spec>] [--flow F<n>] [--piece a,b]
+      start_step: a step's clock, stamped by the tool, with the person's git user.email; prints the step's
+      ID. Its piece kinds: --piece, else the flow's Piece: line, else every one the PRD names.
+  pedd step deliver|pass|reject [<step>]
+      deliver_step, and the judge's verdict. Without <step>: the person's open step. A rejected step opens again.
+
+  pedd time [--change CHG-nnn | --prd <path in the spec>] [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--json]
+      Hours of people, from the messages each person typed (never their words), by stage, person,
+      piece kind and credit (workspace.yaml pieces). 15 minutes between messages, 2 for the last.
 
   pedd install [--from <OpenPEDD checkout>] [--link] [--force] [--root <dir>]
       The skills and agents into .claude/skills and .claude/agents: from the OpenPEDD checkout this pedd
@@ -343,6 +358,39 @@ function branch(args: string[], { cwd, out }: Io): number {
   }
 }
 
+/** The project's root: --root, else the git top level of cwd, else cwd. */
+function projectRoot(cwd: string, opts: Options): string {
+  if (opts.root) return resolve(cwd, opts.root);
+  try { return execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return cwd; }
+}
+
+function stepCmd(args: string[], { cwd, out }: Io): number {
+  const { opts, rest } = options(args, ['json']);
+  const [sub, arg] = rest as (string | undefined)[];
+  const root = projectRoot(cwd, opts);
+  const ws = readWorkspace(root);
+  let e;
+  if (sub === 'start') {
+    e = startStep(root, { stage: arg ?? '', change: opts.change || null, prd: opts.prd || null, flow: opts.flow || null, pieces: opts.piece ? String(opts.piece).split(',').map((p) => p.trim()).filter(Boolean) : null, spec: ws.spec, as: opts.as || null });
+  } else if (sub === 'deliver' || sub === 'pass' || sub === 'reject') {
+    e = closeStep(root, { to: ({ deliver: 'delivered', pass: 'passed', reject: 'rejected' } as const)[sub], step: arg || null, as: opts.as || null });
+  } else throw new StepError('pedd step start|deliver|pass|reject … (pedd help)');
+  if (opts.json) { out(JSON.stringify(e)); return 0; }
+  out(e.id);
+  out(`  ${e.to} · ${e.stage}${e.prd ? ` · ${e.prd}${e.flow ? ` ${e.flow}` : ''}` : ''}${e.pieces.length ? ` · ${e.pieces.join(', ')}` : ''} · ${e.actor} · ${e.at}`);
+  return 0;
+}
+
+function timeCmd(args: string[], { cwd, out }: Io): number {
+  const { opts } = options(args, ['json']);
+  const root = projectRoot(cwd, opts);
+  const ws = readWorkspace(root);
+  const catalog: Record<string, unknown> = ws.data.pieces && typeof ws.data.pieces === 'object' ? ws.data.pieces : {};
+  const r = humanTime(readEvents(root), { change: opts.change || null, prd: opts.prd || null, since: opts.since || null, until: opts.until || null, catalog });
+  out(opts.json ? JSON.stringify(r, null, 2) : formatTime(r));
+  return 0;
+}
+
 function need(v: string | undefined, usage: string): string {
   if (!v) throw new BranchError(`usage: ${usage}`);
   return v;
@@ -370,8 +418,13 @@ async function initCmd(args: string[], io: Io): Promise<number> {
       root: resolve(io.cwd, opts.root || '.'), yes: opts.yes || opts.json, dryRun: opts['dry-run'], allowDirty: opts['allow-dirty'],
       project: opts.project, language: opts.language, locales: opts.locales ? String(opts.locales).split(',').map((x) => x.trim()).filter(Boolean) : undefined,
     }, io.ask ?? null);
-    if (opts.json) io.out(JSON.stringify(report, null, 2));
-    else for (const line of reportText(report)) io.out(line);
+    // The human clock (modules/workspace, the human clock): in every project, on OpenPEDD already too.
+    const clock = installClock(resolve(io.cwd, opts.root || '.'), { dryRun: Boolean(opts['dry-run']) });
+    if (opts.json) { io.out(JSON.stringify({ ...report, clock }, null, 2)); return 0; }
+    for (const line of reportText(report)) io.out(line);
+    io.out(`\nThe human clock${opts['dry-run'] ? ' (dry run: nothing written)' : ''}:`);
+    for (const d of clock) io.out(`  ${d.what === 'already there' ? green('✓') : yellow(opts['dry-run'] ? '~' : '+')} ${d.path}: ${d.what}${d.backup ? ` · backup in ${d.backup}` : ''}`);
+    io.out('  Each message a person types appends its time, never its words, to .pedd/trace/events.jsonl. Commit these files.');
     return 0;
   } catch (e) {
     if (e instanceof InitError) { io.err(red(`✗ ${e.message}`)); return e.code; }
@@ -389,6 +442,8 @@ export async function main(argv: string[], io: Io): Promise<number> {
       case 'weigh': return weighCmd(args, io);
       case 'records': return recordsCmd(args, io);
       case 'sweep': return await sweepCmd(args, io);
+      case 'step': return stepCmd(args, io);
+      case 'time': return timeCmd(args, io);
       case 'install': return installCmd(args, io);
       case 'init': return await initCmd(args, io);
       case 'version': case '--version': io.out(VERSION); return 0;
@@ -399,7 +454,7 @@ export async function main(argv: string[], io: Io): Promise<number> {
         return 2;
     }
   } catch (e) {
-    if (e instanceof BranchError || e instanceof SweepError || e instanceof RecordsError) { io.err(red(`✗ ${e.message}`)); return 1; }
+    if (e instanceof BranchError || e instanceof SweepError || e instanceof RecordsError || e instanceof StepError || e instanceof ClockError) { io.err(red(`✗ ${e.message}`)); return 1; }
     if (e instanceof ViewError) { io.err(red(`✗ ${e.message}`)); return 2; }
     throw e;
   }

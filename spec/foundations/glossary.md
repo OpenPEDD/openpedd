@@ -2,8 +2,8 @@
 title: Glossary
 description: What each thing is called, and the names no longer used
 owner: Kevin
-version: "1.28"
-updated: "2026-11-30"
+version: "1.29"
+updated: "2026-12-01"
 ---
 
 Every name used in the framework, with the one way to write it. Definitions live in the domain;
@@ -61,6 +61,7 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 |---|---|---|
 | Stage: `map` · `specify` · `architect` · `design` · `plan` · `build` · `verify` · `accept` · `publish` · `measure` | One step of the cycle | [`ENT-10`](domain/stage.md) |
 | Mode: `interactive` · `delegated` · `human` | How a stage runs | [`ENT-10`](domain/stage.md) |
+| Step · human time · piece kind | The step clock | [`ENT-23`](domain/trace-event.md#steps) |
 | `architect.mode`: `guided` · `delegated` | How architecture runs | [`DEC-08`](../decisions/DEC-08-architect-mode.md) |
 | Track: `full` · `story` · `fix` · `hotfix` · `cover` · `chore` | The path of a change | [`ENT-11`](domain/track.md) |
 | Change branch · design branch · architecture branch · implementation branch · base | The branches of a change; a task is a commit on the implementation branch | [`ARCH-06`](architecture/branches.md) |

@@ -1,7 +1,7 @@
 {
   "name": "@openpedd/cli",
-  "version": "0.17.0",
-  "description": "pedd, the OpenPEDD command line: the spec checks, the project views, onboarding a project, installing the skills, and the one way a work branch is cut",
+  "version": "0.18.0",
+  "description": "pedd, the OpenPEDD command line: the spec checks, the project views, onboarding a project, installing the skills, the one way a work branch is cut, and the step and human clocks",
   "license": "Apache-2.0",
   "type": "module",
   "repository": {
@@ -22,6 +22,7 @@
   "files": [
     "dist",
     "bin",
+    "hooks",
     "prompts",
     "template",
     "README.md"
