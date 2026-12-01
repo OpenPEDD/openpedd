@@ -2,8 +2,8 @@
 title: views
 description: pedd view — every project's spec drawn as maps, generated on every change, and the check that fails on what is loose
 owner: Kevin
-version: "1.12"
-updated: "2026-11-28"
+version: "1.13"
+updated: "2026-11-30"
 status: draft
 ---
 
@@ -43,7 +43,7 @@ no other edit. What each source table holds is defined where its artifact is.
 | `kind` | Shows | Fed by | Its table is defined in |
 |---|---|---|---|
 | `decisions` | Every `DEC` and `ADR`: its status, what supersedes what, the IDs it cites and the modules they belong to | The decision files | [Decisions](../../decisions/README.md#a-decision) |
-| `entities` | Each entity with its fields; a field that names another entity is a relation; the modules whose PRDs cite it | The entity files | [Domain](../../foundations/domain/index.md#how-an-entity-is-written) |
+| `entities` · [`data-model`](data-model.md) | Each entity, its fields, relations, the modules whose PRDs cite it; its table | Entity files; schema | [Domain](../../foundations/domain/index.md#how-an-entity-is-written) |
 | `states` | One state machine per entity | The entity's `States` and `Transitions` | [Domain](../../foundations/domain/index.md#how-an-entity-is-written) |
 | `security` | Who does what, what guards each table; a short column is its legend's role | `Roles & Permissions`, `Security Policy`, or files `workspace.yaml` names | [`ENT-02`](../../foundations/domain/foundation.md#tables-the-views-read) |
 | `context` | The architecture, C4 levels 1 and 2: the system, who uses it, its parts, the services each talks to | `workspace.yaml` components, `.pedd/stack.json`, `Integrations` | [`ENT-02`](../../foundations/domain/foundation.md#tables-the-views-read), [`ENT-16`](../../foundations/domain/workspace.md) |
@@ -84,7 +84,7 @@ its view and listed by `pedd check`. **A module listed `unmapped` in the modules
 |---|---|---|
 | 1 | Team | Runs `pedd view` |
 | 2 | — | The reader builds every view from the files at the working tree ([`ARCH-22`](../../foundations/architecture/views.md)) |
-| 3 | — | Writes `.pedd/view/views.json` and `.pedd/view/index.html`, and opens it on the first view with loose items, or on `context` |
+| 3 | — | Writes `views.json` and `index.html` to `.pedd/view/`, and opens it on the first view with loose items, or on `context` |
 
 ### F2 · One view, scoped
 
@@ -142,7 +142,7 @@ its view and listed by `pedd check`. **A module listed `unmapped` in the modules
 
 | ID | Given | When | Then |
 |---|---|---|---|
-| `FR-VEW-01.AC1` | The template's spec with one entity, one PRD and one decision | `pedd view` runs | `views.json` holds the eighteen kinds, and the page opens on `context` |
+| `FR-VEW-01.AC1` | The template's spec with one entity, one PRD and one decision | `pedd view` runs | `views.json` holds the nineteen kinds, and the page opens on `context` |
 | `FR-VEW-01.AC2` | A decision citing an ID defined nowhere | `pedd view` runs | The page opens on `decisions`, the decision marked loose |
 | `FR-VEW-02.AC1` | A PRD with flows `F1` and `F2` | `pedd view prd <its path>` | Only that PRD's use cases, flowcharts and transitions are shown |
 | `FR-VEW-03.AC1` | A spec and its `views.json` | Every node and edge is looked up | Each names the file and line it came from |

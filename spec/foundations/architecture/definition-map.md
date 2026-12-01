@@ -2,8 +2,8 @@
 title: The map of a definition
 description: ARCH-24 · Every level of a product's definition, from the business to the data model, in order — what each is, the question it answers, where it lives and who writes it
 owner: Kevin
-version: "1.6"
-updated: "2026-11-26"
+version: "1.7"
+updated: "2026-11-30"
 ---
 
 # ARCH-24 · The map of a definition
@@ -29,7 +29,7 @@ organization to change starts at level 8.
 | 11 | **Requirements**: what the system shall do, in EARS | What exactly it must do | PRD, `FR-<MOD>-nn` · `NFR-<MOD>-nn` | `specify` | Tests, traceability |
 | 12 | **Acceptance criteria**: Given · When · Then | How we know it works | PRD, `FR-…-nn.ACn` | Proposed, confirmed by the client · `specify`, `plan` | Tests written red |
 | 13 | **The rest of a PRD**: permissions, states touched, contracts, screens and copy, test data, variations | Who may, what it returns, what it shows | PRD sections ([modules](../../modules/README.md)) | `specify`, `design` | Build |
-| 14 | **Data model**: tables, keys, policies | How it is stored | `foundations/architecture/`, `ADR-nn` | `architect` | Build |
+| 14 | **Data model**: tables, keys, policies | How it is stored | The schema in the code, named by `views.data-model` and drawn by the `data-model` view ([`DEC-39`](../../decisions/DEC-39-data-model-read-from-schema.md)); its decisions in `ADR-nn` | `architect` | Build |
 
 ## What is what
 
