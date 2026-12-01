@@ -2,8 +2,8 @@
 title: Project views
 description: ARCH-22 · How the reader turns a project's spec into the data of every view, and how pedd view and the Cloud render it
 owner: Kevin
-version: "1.6"
-updated: "2026-11-24"
+version: "1.7"
+updated: "2026-11-30"
 ---
 
 # ARCH-22 · Project views
@@ -73,6 +73,7 @@ format has its own `format` number; a change to its shape is a major of the read
 |---|---|---|
 | `decisions` | The header of each file in `decisions/`: `Status`, `Supersedes` | `Supersedes` → `supersedes`; every other ID the body cites → `cites`, grouped by the module that owns it |
 | `entities` · `states` | Each entity's `Fields`, `States`, `Transitions` | A field that names an entity → relation; a PRD that cites the entity → `used by` |
+| `data-model` | The schema `views.data-model` names, never the migrations in order ([`DEC-39`](../../decisions/DEC-39-data-model-read-from-schema.md)) | Foreign key → `references`; table → `is` → [its entity](../../modules/views/data-model.md#how-a-table-meets-its-entity) |
 | `security` | The matrix and tables of `Roles & Permissions` and `Security Policy`, or the files `workspace.yaml` names under `views.security` | Role → action; policy → table; `SEC-nn` → what it cites |
 | `context` | `workspace.yaml` components, `.pedd/stack.json`, `Integrations` | Component → component from the workspace graph; component → provider from `Used by` |
 | `code` | `.pedd/code-index/` | Module → package from `components`; file → requirement from the anchors |
@@ -91,7 +92,7 @@ are built.
 
 ## Rendering
 
-The page is the same for `pedd view` and the Cloud: a sidebar of the eighteen kinds with their loose count,
+The page is the same for `pedd view` and the Cloud: a sidebar of the nineteen kinds with their loose count,
 the view in the middle, and the item as written on the right. **Layout is ELK** (layered for graphs and
 flows), bundled into the page; a graph over 150 nodes opens grouped by module, a group expanding on
 click. `renderViews` inlines `mountViews` into one file; the Cloud mounts it with its own links, live

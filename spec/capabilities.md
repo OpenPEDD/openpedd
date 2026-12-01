@@ -2,14 +2,14 @@
 title: What OpenPEDD can do
 description: Every capability, procedure and tool of the framework in one place, for whoever wants to use it
 owner: Kevin
-version: "1.20"
-updated: "2026-11-30"
+version: "1.21"
+updated: "2026-12-01"
 ---
 
 # What OpenPEDD can do
 
 **Pre-release:** all of this is specified. What runs today are the link and size checks
-(`npm run check`). Each row points to where it is defined; this page defines nothing.
+(`pnpm check`). Each row points to where it is defined; this page defines nothing.
 
 ## Capabilities
 
