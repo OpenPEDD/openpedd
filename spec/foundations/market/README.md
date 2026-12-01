@@ -38,6 +38,8 @@ a market document carries the date it was surveyed and is reviewed when it goes 
 | [How design systems build their foundations](design-foundations.md) | `MKT-24` | How the large systems build palettes and data-visualization colors, space and size their controls, set widths, and govern their components' lifecycle |
 | [How product teams research with people](ux-research.md) | `MKT-25` | Which method answers which question, sample sizes, usability metrics, repositories, consent, AI in research, and the tools |
 | [Conventions of a pnpm and Turborepo monorepo](monorepo-conventions.md) | `MKT-26` | Tasks, internal packages, shared configs, TypeScript, versions and lint, as the tools' own docs and examples do them |
+| [How scaffolding tools get their template](template-delivery.md) | `MKT-27` | Bundled or fetched, tied to the tool's version or not, and what a project records for a later update |
+| [Building a TypeScript library](typescript-build.md) | `MKT-28` | How a TypeScript library is compiled, run and published, and which tools keep up with TypeScript 7 |
 
 ## How a market document is written
 

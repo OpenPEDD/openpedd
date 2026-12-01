@@ -1,7 +1,7 @@
 {
   "name": "@openpedd/cli",
-  "version": "0.14.0",
-  "description": "pedd, the OpenPEDD command line: the spec checks, the project views, and the one way a work branch is cut",
+  "version": "0.17.0",
+  "description": "pedd, the OpenPEDD command line: the spec checks, the project views, onboarding a project, installing the skills, and the one way a work branch is cut",
   "license": "Apache-2.0",
   "type": "module",
   "repository": {
@@ -13,13 +13,17 @@
     "pedd": "./bin/pedd.mjs"
   },
   "exports": {
-    ".": "./src/cli.mjs",
+    ".": {
+      "types": "./dist/cli.d.ts",
+      "default": "./dist/cli.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
-    "src",
+    "dist",
     "bin",
     "prompts",
+    "template",
     "README.md"
   ],
   "engines": {
@@ -29,6 +33,13 @@
     "@openpedd/reader": "workspace:*"
   },
   "scripts": {
-    "test": "node --test test/*.test.mjs"
+    "build": "tsc -p .",
+    "prepare": "pnpm build",
+    "prepack": "node bin/pack-template.mjs",
+    "test": "pnpm build && tsc -p test && node --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "typescript": "7.0.2"
   }
 }
