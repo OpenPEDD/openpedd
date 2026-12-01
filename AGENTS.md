@@ -71,6 +71,7 @@ changed, not why: the why lives in the document.
 ## Checks
 
 ```bash
+pnpm build             # compiles the TypeScript packages to dist/ (pnpm install does it too)
 pnpm check             # every check: pedd check, then the template's
 pnpm pedd check        # the spec checks of pedd (packages/cli): frontmatter, links, size, status, history, loose items
 pnpm pedd view         # every view of the spec as a map, in .pedd/view/ (pnpm run view: the framework map, in .pedd/map/)

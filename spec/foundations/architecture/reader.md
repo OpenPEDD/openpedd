@@ -2,7 +2,7 @@
 title: Spec reader
 description: ARCH-20 · The package that parses a spec, reads and writes a change's definition, numbers changes, renders the map and makes the data of a project's views, shared by the CLI and the Cloud
 owner: Kevin
-version: "1.7"
+version: "1.8"
 updated: "2026-12-01"
 ---
 
@@ -50,6 +50,15 @@ is written by hand.
 
 A skill follows the `RULE`, `ARCH` and `ENT` documents its own row links, then those its stage's PRD
 links. OpenPEDD Cloud's public map, at `openpedd.com/framework`, shows the same page.
+
+## Build [#build]
+
+| Rule | Why |
+|---|---|
+| The source is TypeScript, strict, in `src/`; `tsc` compiles it to `dist/` with its `.d.ts`, and copies beside it the pages and styles it reads at run time | The Cloud reads the model's shape from the types ([`DEC-40`](../../decisions/DEC-40-typescript-on-node.md)) |
+| `dist/` is what is published and what the CLI and `pnpm run view` import; `pnpm install` builds it, `pnpm build` after a change to `src/` | Node runs no `.ts` under `node_modules` ([`MKT-21`](../market/typescript-build.md)) |
+| The tests are TypeScript, run by Node against `dist/` | What is tested is what is published |
+| The page's renderer (`views/mount.ts`, `views/names.ts`) is inlined from its compiled JS: one import per line, `export function` at the start of a line | `renderViews` drops those lines as text to make one page with no modules |
 
 ## Versions
 

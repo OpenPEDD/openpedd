@@ -2,8 +2,8 @@
 title: Overview
 description: ARCH-01 · The pieces of OpenPEDD and OpenPEDD Cloud, and how they connect
 owner: Kevin
-version: "1.2"
-updated: "2026-11-20"
+version: "1.3"
+updated: "2026-12-01"
 ---
 
 # ARCH-01 · Overview
@@ -38,5 +38,5 @@ updated: "2026-11-20"
 | Reader | The package that parses a spec and renders the map people read it in, shared by the CLI and the Cloud | [`ARCH-20`](reader.md) |
 | Adapters | Connectors to external systems: Linear first | — |
 
-The stack is an open question (`Q-11`); the proposal is TypeScript on Node, the same as the reader,
-the MCP SDK and the npm distribution.
+The code is TypeScript on Node, compiled by `tsc` and published to npm, in a pnpm workspace
+([`DEC-40`](../../decisions/DEC-40-typescript-on-node.md)): the reader, the CLI and the MCP in one language, the MCP SDK's.
