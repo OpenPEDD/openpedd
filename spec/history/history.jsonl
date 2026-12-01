@@ -625,8 +625,15 @@
 {"path": "foundations/architecture/reader.md", "version": "1.6 → 1.7", "date": "2026-12-01", "change": "CHG-050", "story": null, "stage": "specify", "summary": "The framework map runs as `pnpm run view`"}
 {"path": "capabilities.md", "version": "1.18 → 1.19", "date": "2026-12-01", "change": "CHG-050", "story": null, "stage": "specify", "summary": "The checks run as `pnpm check`"}
 {"path": "changes/CHG-050/definition.md", "version": "0.1", "date": "2026-12-01", "change": "CHG-050", "story": null, "stage": "specify", "summary": "Definition of moving this repo to pnpm"}
+{"path": "foundations/market/monorepo-conventions.md", "version": "1.0", "date": "2026-12-01", "change": "CHG-053", "story": null, "stage": "specify", "summary": "Conventions of a pnpm and Turborepo monorepo, surveyed and measured"}
+{"path": "foundations/market/README.md", "version": "1.17 → 1.18", "date": "2026-12-01", "change": "CHG-053", "story": null, "stage": "specify", "summary": "Lists MKT-26"}
+{"path": "decisions/DEC-41-pnpm-turborepo.md", "version": "1.0", "date": "2026-12-01", "change": "CHG-053", "story": null, "stage": "specify", "summary": "Every product is a pnpm and Turborepo monorepo"}
+{"path": "foundations/architecture/workspace.md", "version": "1.2 → 1.3", "date": "2026-12-01", "change": "CHG-053", "story": null, "stage": "specify", "summary": "The tooling: tasks, internal packages, configs, versions"}
+{"path": "modules/workspace/baseline.md", "version": "1.1 → 1.2", "date": "2026-12-01", "change": "CHG-053", "story": null, "stage": "specify", "summary": "Tooling row; the workspace check"}
+{"path": "open/ideas.md", "version": "1.1 → 1.2", "date": "2026-12-01", "change": "CHG-053", "story": null, "stage": "specify", "summary": "The template on TypeScript 7; turbo boundaries"}
+{"path": "changes/CHG-053/summary.md", "version": "1.0", "date": "2026-12-01", "change": "CHG-053", "story": null, "stage": "specify", "summary": "Summary of CHG-053"}
 {"path": "foundations/market/interface-design.md", "version": "1.0", "date": "2026-11-28", "change": "CHG-044", "story": null, "stage": "specify", "summary": "How agents design and audit interfaces, surveyed"}
-{"path": "foundations/market/README.md", "version": "1.17 → 1.18", "date": "2026-11-30", "change": "CHG-044", "story": null, "stage": "specify", "summary": "Lists MKT-21, MKT-22 and MKT-23"}
+{"path": "foundations/market/README.md", "version": "1.18 → 1.19", "date": "2026-11-30", "change": "CHG-044", "story": null, "stage": "specify", "summary": "Lists MKT-21, MKT-22 and MKT-23"}
 {"path": "foundations/market/agent-browsers.md", "version": "1.0", "date": "2026-11-28", "change": "CHG-044", "story": null, "stage": "specify", "summary": "How agents drive a browser, surveyed and run; a11y tree, modes"}
 {"path": "foundations/market/interface-copy.md", "version": "1.0", "date": "2026-11-28", "change": "CHG-044", "story": null, "stage": "specify", "summary": "How interface copy is written and checked, surveyed"}
 {"path": "foundations/architecture/screen-checks.md", "version": "1.0", "date": "2026-11-28", "change": "CHG-044", "story": null, "stage": "specify", "summary": "ARCH-25: URL contract, sweep, modes, base and a11y tree, checklist"}
@@ -643,6 +650,6 @@
 {"path": "modules/workspace/prd.md", "version": "1.15 → 1.16", "date": "2026-11-30", "change": "CHG-044", "story": null, "stage": "specify", "summary": "adopt offers /design-audit; doctor names Playwright and jscpd"}
 {"path": "capabilities.md", "version": "1.19 → 1.20", "date": "2026-11-28", "change": "CHG-044", "story": null, "stage": "specify", "summary": "Design system and screen audit capabilities"}
 {"path": "foundations/glossary.md", "version": "1.25 → 1.26", "date": "2026-11-28", "change": "CHG-044", "story": null, "stage": "specify", "summary": "Screen states, interface finding, audit, token tiers"}
-{"path": "open/ideas.md", "version": "1.1 → 1.2", "date": "2026-11-28", "change": "CHG-044", "story": null, "stage": "specify", "summary": "Judge bench, pedd design check, lint per stack, speed in verify"}
+{"path": "open/ideas.md", "version": "1.2 → 1.3", "date": "2026-11-28", "change": "CHG-044", "story": null, "stage": "specify", "summary": "Judge bench, pedd design check, lint per stack, speed in verify"}
 {"path": "changes/CHG-044/summary.md", "version": "1.0", "date": "2026-11-28", "change": "CHG-044", "story": null, "stage": "specify", "summary": "Summary of CHG-044"}
 {"path": "foundations/market/component-catalogs.md", "version": "1.0 → 1.1", "date": "2026-11-29", "change": "CHG-044", "story": null, "stage": "specify", "summary": "react-scanner, and what a scan against the catalog finds"}
