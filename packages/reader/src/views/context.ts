@@ -42,7 +42,7 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
     edges.push({ from: `role:${r}`, to: `system:${system}`, type: 'uses', at: perms!.path, line: perms!.line });
   }
   const pkgs = c.sources.packages || {};
-  const byName = new Map(components.map((x): [string | undefined, string] => [pkgs[x.path]?.name, x.path]).filter(([n]) => n));
+  const byName = new Map(components.map((x): [string | null | undefined, string] => [pkgs[x.path]?.name, x.path]).filter(([n]) => n));
   components.forEach((x, i) => {
     const id = `component:${x.path}`;
     nodes.push({ id, type: x.path.startsWith('apps/') ? 'app' : 'package', label: x.path, group: x.path.split('/')[0], at: 'workspace.yaml', line: (c.sources.workspaceLines?.[x.path]) ?? 1, modules: (x.modules || []).map(String), stack: stack.filter((t) => t.component === x.path).map((t) => (t.kind ? `${t.kind}: ${t.name}` : t.name)) });

@@ -19,7 +19,7 @@ function part(doc: Doc, name: string): { lines: string[]; start: number } {
 export function build(model: Spec, sources: ViewSources): { view: View; loose: Loose[] } {
   const c = prep(model, sources);
   // The caller hands the code index as a `Map` of path → text.
-  const index = c.sources.codeIndex as Map<string, string> | undefined;
+  const index = c.sources.codeIndex;
   const dir = '.pedd/code-index/';
   const entries = index ? [...index].filter(([p]) => p.endsWith('.md') && !/(^|\/)README\.md$/.test(p)).sort(([a], [b]) => (a < b ? -1 : 1)) : [];
   if (!entries.length) return { view: view({ sources: [dir], empty: { artifact: 'Code index', fill: '`pedd index` writes it, one file per module and per package' } }), loose: [] };
