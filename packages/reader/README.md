@@ -1,6 +1,6 @@
 # @openpedd/reader
 
-One reading of an OpenPEDD spec, shared by the CLI, `npm run view` and OpenPEDD Cloud
+One reading of an OpenPEDD spec, shared by the CLI, `pnpm run view` and OpenPEDD Cloud
 ([ARCH-20](../../spec/foundations/architecture/reader.md)). It works only on the files the caller
 hands it, as path → text: it never reads the spec from a disk.
 
@@ -11,7 +11,7 @@ hands it, as path → text: it never reads the spec from a disk.
 | `leastAdvanced(statuses)` | Requirement statuses | The least advanced, the one their PRD carries ([DEC-28](../../spec/decisions/DEC-28-requirement-status-column.md)); `REQUIREMENT_STATUSES` is the order |
 | `readDefinition(text)` · `writeDefinition(def)` | A change's `definition.md` | `status`, `agreed` (`by`, `at`), `prds`, `items` (`item`, `state`, `words`), `summary`; written back in the same format |
 | `nextChangeId(...sources)` | Files maps, `history.jsonl` text, lists of paths or IDs: the base and every change branch | The next `CHG-nnn` |
-| `mapData(model, { built })` | The model of the framework's repository | The framework map's data: what `npm run view` writes to `.pedd/map/map.json` |
+| `mapData(model, { built })` | The model of the framework's repository | The framework map's data: what `pnpm run view` writes to `.pedd/map/map.json` |
 | `renderMap(model, { built, data })` | The model | The map's HTML page |
 | `viewData(model, sources)` | The model of any project's spec, and what the caller has beyond it (below) | `views.json`: the ten project views and every loose item ([ARCH-22](../../spec/foundations/architecture/views.md)) |
 | `renderViews(data, { open, sourceBase, live })` | `views.json` | One HTML page, no network: the renderer and ELK, the layout, inlined. `open` is `{ kind, id, depth }`; `sourceBase` is what a node's file is joined to for its link (`../../` from `.pedd/view/`, or a URL) |
@@ -81,7 +81,7 @@ Semantic versions. A change to the shape of the model, of the map's data or of `
 ## Tests
 
 ```bash
-npm test
+pnpm test
 ```
 
 One dependency, [ELK](https://github.com/kieler/elkjs) (EPL-2.0), the layout `renderViews` inlines in

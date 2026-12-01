@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The OpenPEDD loop</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1600px;min-height:100vh;background:#FAF9F5;font-family:"Segoe UI",Arial,sans-serif;color:#2C2C2A;padding:56px 64px}
+h1{font-size:40px;font-weight:600;letter-spacing:-0.5px}
+.sub{font-size:20px;color:#5F5E5A;margin-top:6px}
+.row{display:flex;gap:28px;margin-top:56px;position:relative}
+.c{flex:1;border-radius:20px;padding:28px 24px;background:#fff;border:2px solid var(--k);position:relative}
+.c:not(:last-child)::after{content:"";position:absolute;right:-26px;top:64px;border:12px solid transparent;border-left:14px solid #B4B2A9}
+.n{width:44px;height:44px;border-radius:50%;background:var(--k);color:#fff;font-size:22px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.t{font-size:30px;font-weight:600;margin-top:16px}
+.q{font-size:19px;color:#5F5E5A;margin-top:4px;min-height:52px}
+.tag{display:inline-block;margin-top:18px;padding:8px 14px;border-radius:999px;background:var(--b);color:var(--d);font-size:18px;font-weight:600}
+.se{margin-top:20px;font-size:16px;color:#444441;line-height:1.5}
+.se b{color:var(--d)}
+.loop{margin-top:30px;display:flex;align-items:center;gap:14px;font-size:19px;color:#993C1D}
+.bar{flex:1;height:3px;background:#D85A30;border-radius:2px;position:relative}
+.bar::before{content:"";position:absolute;left:-4px;top:-9px;border:10px solid transparent;border-right:14px solid #D85A30;transform:translateX(-14px)}
+.tt{margin-top:40px;font-size:22px;font-weight:600}
+.tb{display:flex;gap:28px;margin-top:16px}
+.col{flex:1;background:#fff;border-radius:0 0 14px 14px;border-top:5px solid var(--k);padding:18px 20px 20px}
+.col h3{font-size:17px;font-weight:600;color:var(--d);margin-bottom:10px}
+.col ul{list-style:none}
+.col li{font-size:15.5px;line-height:1.35;color:#444441;padding:6px 0 6px 18px;position:relative;border-bottom:1px solid #F1EFE8}
+.col li:last-child{border-bottom:none}
+.col li::before{content:"";position:absolute;left:2px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--k)}
+.legend{margin-top:26px;display:flex;gap:28px;font-size:16px;color:#5F5E5A}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:middle}
+</style></head><body>
+<h1>The OpenPEDD loop</h1>
+<div class="sub">From what hurts the customer to the metric that confirms the fix</div>
+<div class="row">
+ <div class="c" style="--k:#534AB7;--b:#EEEDFE;--d:#3C3489"><div class="n">1</div><div class="t">Discover</div><div class="q">What hurts the customer?</div><span class="tag">Integrations</span><div class="se"><b>Starts:</b> evidence arrives<br><b>Ends:</b> opportunities, each citing it</div></div>
+ <div class="c" style="--k:#534AB7;--b:#EEEDFE;--d:#3C3489"><div class="n">2</div><div class="t">Decide</div><div class="q">Which one now, and why?</div><span class="tag">A person decides</span><div class="se"><b>Starts:</b> ranked opportunities<br><b>Ends:</b> a change is opened</div></div>
+ <div class="c" style="--k:#0F6E56;--b:#E1F5EE;--d:#085041"><div class="n">3</div><div class="t">Define</div><div class="q">What, how it looks, how it is built?</div><span class="tag">Framework and skills</span><div class="se"><b>Starts:</b> a requested change<br><b>Ends:</b> spec approved, plan ready</div></div>
+ <div class="c" style="--k:#0F6E56;--b:#E1F5EE;--d:#085041"><div class="n">4</div><div class="t">Build</div><div class="q">Is it built as defined?</div><span class="tag">The AI builds</span><div class="se"><b>Starts:</b> the plan's tasks<br><b>Ends:</b> a person accepts</div></div>
+ <div class="c" style="--k:#993C1D;--b:#FAECE7;--d:#712B13"><div class="n">5</div><div class="t">Maintain</div><div class="q">Did the bet pay off?</div><span class="tag">Launch and measure</span><div class="se"><b>Starts:</b> it is published<br><b>Ends:</b> the metric answers</div></div>
+</div>
+<div class="loop"><span style="padding-left:90px"></span><div class="bar"></div><span>The metric comes back as evidence and the loop starts again</span></div>
+<div class="tt">What each stage holds</div>
+<div class="tb">
+ <div class="col" style="--k:#534AB7;--d:#3C3489"><h3>Connects to</h3><ul><li>Feedback boards and public roadmaps</li><li>Call recordings</li><li>Support: tickets and chat</li><li>Product analytics</li><li>Surveys and NPS</li><li>The team's ideas</li></ul></div>
+ <div class="col" style="--k:#534AB7;--d:#3C3489"><h3>Weighs and ranks</h3><ul><li>A ranking with visible factors</li><li>Frequency and severity</li><li>The business's north-star metric</li><li>Estimated effort</li><li>Other product tools, through MCP</li></ul></div>
+ <div class="col" style="--k:#0F6E56;--d:#085041"><h3>Where the framework lives</h3><ul><li>The spec: PRDs, entities, rules</li><li>Skills: specify, architect, design, plan</li><li>Mockups with the real components</li><li>Approvals by people (merge gates)</li><li>A context pack per task</li></ul></div>
+ <div class="col" style="--k:#0F6E56;--d:#085041"><h3>Builds and reviews</h3><ul><li>Coding agents</li><li>Judges that review each step</li><li>Each provider's sandbox</li><li>The project's tests and checks</li><li>Final acceptance by a person</li></ul></div>
+ <div class="col" style="--k:#993C1D;--d:#712B13"><h3>Launches and learns</h3><ul><li>Deploy</li><li>Feature flags and rollout</li><li>Analytics: baseline → target</li><li>Spec and code kept in step</li><li>Each metric charted over time</li></ul></div>
+</div>
+<div class="legend"><span><span class="dot" style="background:#534AB7"></span>Understand and choose</span><span><span class="dot" style="background:#0F6E56"></span>Define and build</span><span><span class="dot" style="background:#993C1D"></span>Launch and learn</span></div>
+</body></html>

@@ -31,10 +31,13 @@ jobs:
           repository: openpedd/openpedd
           ref: ${{ env.PEDD_VERSION }}
           path: .pedd/openpedd
+      - uses: pnpm/action-setup@v4     # the version OpenPEDD's package.json names
+        with:
+          package_json_file: .pedd/openpedd/package.json
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - run: npm ci --prefix .pedd/openpedd
+          node-version: 22            # pnpm 11 needs 22.13 or later
+      - run: pnpm install --frozen-lockfile --dir .pedd/openpedd
       - name: pedd branch check
         run: $PEDD branch check --head "$HEAD_REF" --target "$BASE_REF"
         env:
@@ -55,10 +58,13 @@ jobs:
           repository: openpedd/openpedd
           ref: ${{ env.PEDD_VERSION }}
           path: .pedd/openpedd
+      - uses: pnpm/action-setup@v4     # the version OpenPEDD's package.json names
+        with:
+          package_json_file: .pedd/openpedd/package.json
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - run: npm ci --prefix .pedd/openpedd
+          node-version: 22            # pnpm 11 needs 22.13 or later
+      - run: pnpm install --frozen-lockfile --dir .pedd/openpedd
       - name: pedd check
         run: $PEDD check --against "origin/$BASE_REF"   # a document over budget fails if it grew, a loose item if the PR adds or touches it
         env:
