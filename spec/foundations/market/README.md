@@ -2,7 +2,7 @@
 title: Market
 description: How market documents are written — outside facts that expire
 owner: Kevin
-version: "1.24"
+version: "1.25"
 updated: "2026-12-02"
 ---
 
@@ -44,6 +44,8 @@ a market document carries the date it was surveyed and is reviewed when it goes 
 | [Team roles](team-roles.md) | `MKT-30` | How GOV.UK, the UK's digital roles framework, NN/g and practitioners define a product team's roles, from research to frontend, and who signs off what |
 | [Editing, saving, the URL, forms, focus and conflicts](interaction-patterns.md) | `MKT-32` | How Atlassian, Primer, GOV.UK, the WAI-ARIA patterns, NN/g, Baymard, MDN, TanStack Router and Confluence handle edit in place, autosave, the URL, validation, focus and conflicts |
 | [Writes and motion](writes-and-motion.md) | `MKT-31` | How React, TanStack Query, Apollo, SWR and NN/g handle optimistic updates, failure, undo and confirmation; how Material, Carbon, Atlassian, Polaris and Apple time and limit motion |
+| [Brand guidelines and rebranding](brand-guidelines.md) | `MKT-33` | What real brand books hold, how brand strategy reaches a product, how Atlassian, Polaris, GOV.UK, Linear and Slack rebranded, and the legal and asset deliverables |
+| [A brand an agent can read](brand-tools.md) | `MKT-34` | Agent skills and formats for brand (`DESIGN.md`, Anthropic's skills, Impeccable), Brandfetch and Frontify, color from a brand color, type licenses, the assets a brand ships and their checks |
 
 ## How a market document is written
 

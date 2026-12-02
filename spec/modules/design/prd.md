@@ -2,7 +2,7 @@
 title: design
 description: Stage 3 · Turns the spec into screens; another implementation of the spec, with its own judge and its closing passes
 owner: Kevin
-version: "1.12"
+version: "1.13"
 updated: "2026-12-02"
 status: draft
 ---
@@ -82,7 +82,8 @@ passes deliver the closing checklist, one row per screen, each cell with what th
 
 ## The design system
 
-The branding change, the catalog and auditing what exists are in [The design system](system.md).
+The branding change, the catalog and auditing what exists are in [The design system](system.md); the
+brand itself, and a rebrand, in [The brand](brand.md).
 
 ## Outputs
 

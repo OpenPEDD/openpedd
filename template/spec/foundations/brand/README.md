@@ -2,14 +2,14 @@
 title: Brand System
 description: What the product's screens are made of — its palette, scales, tokens, catalog and patterns
 owner: <owner>
-version: "1.2"
+version: "1.3"
 updated: "2026-12-02"
-source: spec/foundations/brand/README.md@1.2
+source: spec/foundations/brand/README.md@1.3
 ---
 
 **The Brand System holds what a product's screens are made of** ([`ENT-02`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/foundation.md)):
 its palette, its scales, its tokens, its catalog of components and its patterns. It is filled by the
-branding change, before a product's first screens, from what the code and the brand already use
+branding change, before a product's first screens, from the `Brand Guidelines` ([guidelines.md](guidelines.md)) and what the code already uses
 ([design](https://github.com/openpedd/openpedd/blob/main/spec/modules/design/system.md#when-each-runs)). **The values are the
 product's; how each part is built and checked is the framework's** ([`DEC-38`](https://github.com/openpedd/openpedd/blob/main/spec/decisions/DEC-38-design-foundations.md)).
 The tokens themselves live in code, in `packages/ui`; this folder holds what was decided and why.

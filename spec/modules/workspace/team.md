@@ -2,14 +2,14 @@
 title: The team
 description: Stage 0 · The roles a product needs, who holds each in workspace.yaml, how init recommends and asks them, the check that keeps it right, who approves each gate, and human time by role
 owner: Kevin
-version: "1.0"
+version: "1.1"
 updated: "2026-12-02"
 status: draft
 ---
 
 # The team
 
-What a role is, and the twelve a team has, is [`ENT-24`](../../foundations/domain/team-role.md); why,
+What a role is, and the thirteen a team has, is [`ENT-24`](../../foundations/domain/team-role.md); why,
 [`DEC-44`](../../decisions/DEC-44-team-roles.md). This document is where a project says who holds each
 one, and what reads it.
 
@@ -41,6 +41,7 @@ login and the email are what the tools already record.
 | Anything: every product | `product-manager` · `engineer` |
 | Screens: a component on a web or mobile framework (Next, React, Vue, Svelte, Angular, Astro, React Native, Expo), or a new product | `product-designer` · `frontend-engineer` · `design-engineer` · `user-researcher` · `accessibility-specialist` · `qa-engineer` |
 | Words in more than one locale, or a help center (`apps/help`) | `content-designer` |
+| A public site (`apps/landing`, or a new product) | `brand-designer` |
 | A component catalog: Storybook, or a `ui` package | `design-systems-engineer` |
 | Product analytics (PostHog, Vercel Analytics, Mixpanel, Amplitude, Segment, GA4, Plausible) | `performance-analyst` |
 

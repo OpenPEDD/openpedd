@@ -2,13 +2,13 @@
 title: Brand System
 description: How a product's Brand System is written — what it declares, in which order, and the tool that checks each part
 owner: Kevin
-version: "1.2"
+version: "1.3"
 updated: "2026-12-02"
 ---
 
 **The Brand System holds what a product's screens are made of** ([`ENT-02`](../domain/foundation.md)):
 its palette, its scales, its tokens, its catalog of components and its patterns. It is filled by the
-branding change, before a product's first screens, from what the code and the brand already use
+branding change, before a product's first screens, from the `Brand Guidelines` ([guidelines.md](guidelines.md)) and what the code already uses
 ([design](../../modules/design/system.md#when-each-runs)). **The values are the
 product's; how each part is built and checked is the framework's** ([`DEC-38`](../../decisions/DEC-38-design-foundations.md)).
 The tokens themselves live in code, in `packages/ui`; this folder holds what was decided and why.
