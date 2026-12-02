@@ -2,8 +2,8 @@
 title: Domain
 description: Every concept OpenPEDD is made of, each defined once
 owner: Kevin
-version: "1.5"
-updated: "2026-11-30"
+version: "1.6"
+updated: "2026-12-02"
 ---
 
 The domain names every concept the framework works with. A PRD that needs one of these references
@@ -34,6 +34,7 @@ it; it never redefines it ([`RULE-01`](../rules/writing.md#rule-01)).
 | `ENT-21` | [Module](module.md) | A part of the product that stands on its own, with its PRDs |
 | `ENT-22` | [Trace Link](trace-link.md) | One link in a requirement's chain, with its current state |
 | `ENT-23` | [Trace Event](trace-event.md) | One state change of a trace link, appended and never edited |
+| `ENT-24` | [Team Role](team-role.md) | A kind of work a person does in the team that builds the product |
 
 ## What is an entity [#what-is-an-entity]
 

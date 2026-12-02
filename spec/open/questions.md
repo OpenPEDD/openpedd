@@ -2,8 +2,8 @@
 title: Open questions
 description: What is still to be decided. Each closes only with a DEC
 owner: Kevin
-version: "1.5"
-updated: "2026-12-01"
+version: "1.6"
+updated: "2026-12-02"
 ---
 
 Each question closes only with a new `DEC` that names it ([`RULE-08`](../foundations/rules/writing.md#rule-08)).
@@ -22,4 +22,5 @@ Closed so far: `Q-01` to `Q-06`, `Q-10`, `Q-11` and `Q-20` (`DEC-01` to `DEC-06`
 | Q-21 | OpenPEDD's north-star metric | Products whose spec stays `fresh` week over week, or bugs found at acceptance that the spec already covered | `BIZ-05` |
 | Q-22 | How `pedd init` detects the stack: Specfy's Stack Analyser or its own rules | Stack Analyser, tried on Reclee first (`MKT-02`) | `pedd init` |
 | Q-24 | Whether `pedd init` commits what it writes and creates the base branch (`branches.base`) on the remote, or leaves both to the person | Leave both: print the commands, so what it wrote is reviewed first ([Writing safely](../modules/workspace/prd.md#writing-safely)) | The Cloud reading the spec of a project started with `init` |
+| Q-25 | Whether a change with screens also needs the approval of the `accessibility-specialist` or the `content-designer`, when the team has one, besides `design-merge` | No: their findings reach the gate through the judges and the `Delta Report` ([`DEC-44`](../decisions/DEC-44-team-roles.md)) | Counting `/approve` per role (`FR-WSP-16`) |
 | Q-23 | The cells of the weight table and the fan-out threshold (`ARCH-23`) | The first cut as written; reviewed after ten changes, from the decisions per weight | Trusting the `low` to one reply |

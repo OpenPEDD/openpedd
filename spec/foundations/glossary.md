@@ -2,8 +2,8 @@
 title: Glossary
 description: What each thing is called, and the names no longer used
 owner: Kevin
-version: "1.29"
-updated: "2026-12-01"
+version: "1.30"
+updated: "2026-12-02"
 ---
 
 Every name used in the framework, with the one way to write it. Definitions live in the domain;
@@ -73,7 +73,7 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 | Edit branch · `edit/` | One edit to an agreed request, merged into its branch by the builder | [`ARCH-21`](architecture/requests.md#edit-branch) |
 | `@openpedd/reader` | The package that reads a spec, shared by the CLI and the Cloud | [`ARCH-20`](architecture/reader.md) |
 | Business Map · as-is · to-be · business mode · product engineer | How a client's organization works today and with the system; `map`'s mode that draws it; the person who runs it | [map](../modules/map/prd.md#business-mode) |
-| Business use case (`BUC`) · business actor · business worker · `core` · `supporting` · `management` | What the business does that yields a result of value to a business actor, outside it; `core` for an outside actor, `supporting` and `management` for itself; a business worker is a role inside that realizes it; `Includes` and `Extends` relate two of them | [`MKT-16`](market/analysis-order.md#a-business-use-case), [map](../modules/map/prd.md#business-mode) |
+| Business use case (`BUC`) · business actor · business worker · `core` · `supporting` · `management` | What the business does for a result of value to an actor outside it: `core` for that actor, `supporting` and `management` for itself; a business worker is a role inside that realizes it; `Includes` and `Extends` relate two of them | [`MKT-16`](market/analysis-order.md#a-business-use-case), [map](../modules/map/prd.md#business-mode) |
 | Discovery · industry glossary | The pieces every client answers, in order, before any PRD; the words of an industry, researched once in `industries/` and linked by each project | [`DEC-30`](../decisions/DEC-30-discovery-before-prds.md) |
 | Client stage | One of the five stages of the work with a client: industry, diagnosis, project, specification, construction; each read from the spec, its approvals in `foundations/business/stages.md` | [`DEC-31`](../decisions/DEC-31-client-stages.md) |
 | Map of a definition | Every level of a definition, from the business to the data model, in order | [`ARCH-24`](architecture/definition-map.md) |
@@ -87,7 +87,7 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 | Seam | The one file a mockup's data goes through; `plan` leaves its real version empty and `build` fills it | [design](../modules/design/prd.md) |
 | Closing passes · closing checklist | Mobile, skeletons and inline states, writes, refactor, copy, improvements, in that order; what they deliver, one row per screen, each cell with its evidence | [design](../modules/design/prd.md#closing-passes) |
 | Screen state: `initial` · `loading` · `empty` · `partial` · `populated` · `error` · `success` · `busy` · `disabled` · `no-permission` · `no-quota` · `offline` | Each condition a screen can reach, designed and checked one by one | [`RULE-32`](rules/interface.md#rule-32) |
-| Development menu · URL contract · design sweep | The menu that opens every state in development; its parameters (`pedd-state`, `pedd-role`, `pedd-theme`, `pedd-delay`, `pedd-fail-writes`); the script that opens every screen in every state, role, width and theme with them, walks the keyboard, runs each action, and compares with the base; its plan, `design-sweep.json`, with every screen of the product | [design](../modules/design/prd.md) |
+| Development menu · URL contract · design sweep | The menu that opens every state in development; its URL parameters (`pedd-state`…); the script that opens every screen in every state, role, width and theme and compares it with the base, planned in `design-sweep.json` | [design](../modules/design/prd.md) · [`ARCH-25`](architecture/screen-checks.md) |
 | Ramp · step job · `experimental` · `stable` · `deprecated` | A hue's steps by lightness, each with one use; a catalog piece's status | [`DEC-38`](../decisions/DEC-38-design-foundations.md) |
 | Research study · `discovery` · `benchmark` · `/design-research` | A study with the people who use the product, run by people; it finds problems or measures | [`ARCH-26`](architecture/research.md) |
 | Interface finding | What a review or an audit of screens reports: where, the source it breaks, who it stops | [`ARCH-14`](architecture/review-lenses.md#interface-findings) |
@@ -99,6 +99,7 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 | Decision on a delta: `keep` · `change` · `reject` | What `accept` decides | [`modules/accept`](../modules/accept/prd.md) |
 | `Delta Report` · `Acceptance Report` | What a person reads | [`ENT-08`](domain/report.md) |
 | `Judge` | The reviewer of a stage | [`ENT-12`](domain/judge.md) |
+| Team role: `product-designer`… | Work done in a team; one holds several | [`ENT-24`](domain/team-role.md) |
 | Lens · hunter · refuter | What one judge session looks at · a judge session on one lens · `confirm-judge`, trying to prove a finding wrong | [`ARCH-13`](architecture/review.md) |
 | Review signals · `/approve` · `/pedd recheck` · `/pedd override` | What a person reads first on a PR · a person's approval · rerun the judges · let one commit through | [`ARCH-13`](architecture/review.md) |
 | Blocking · advisory | Whether a finding stops the change, decided by `pedd`, never by the judge | [`ARCH-13`](architecture/review.md) |

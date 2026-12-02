@@ -2,8 +2,8 @@
 title: Audience
 description: BIZ-05 · Who OpenPEDD is for, who uses each part, and how success is measured
 owner: Kevin
-version: "1.0"
-updated: "2026-11-08"
+version: "1.1"
+updated: "2026-12-02"
 ---
 
 # BIZ-05 · Audience
@@ -15,9 +15,13 @@ people and agents who build from that definition.
 |---|---|---|---|
 | **Product engineer** | Defines and builds; the primary user | Write the spec, run the cycle, decide at the gates | Every stage |
 | **Product owner / PM** | Defines, does not build | Write the spec, approve, accept | `specify` · the merge gates · `accept` |
-| **Designer** | Turns the spec into screens | Design against the spec and return what it finds | `design` |
-| **Engineer** | Builds | Plan, build and verify against the spec, with agents | `plan` · `build` · `verify` |
+| **Research and design**: user researcher, product designer, content designer | Learn from the people who use the product; turn the spec into screens and words | Study with people, design against the spec, return what it lacked | `map` to `design` |
+| **Engineering**: design engineer, design systems, frontend, engineer | Builds | Build the mockup in code, then plan, build and verify against the spec, with agents | `design` to `publish` |
+| **Quality**: accessibility specialist, QA engineer | Tries to break it | Audit and test every screen and every role | `design` · `verify` · `accept` |
 | **Coding agent** | Builds, under the rules | Read its context pack through the MCP | Every delegated stage |
+
+Each role, the stages it works in and the gate it approves: [`ENT-24`](../domain/team-role.md#the-roles).
+One person holds several ([`DEC-44`](../../decisions/DEC-44-team-roles.md)).
 
 ## Where it fits best
 
