@@ -67,3 +67,63 @@ export function rolesFor(held: string[] | undefined, stage: string | null): stri
   const working = stage ? held.filter((r) => ROLES[r]?.stages.includes(stage)) : [];
   return working.length ? working : held;
 }
+
+// ---- What init recommends (FR-WSP-17) ---------------------------------------------------------
+
+/** What the folder says about the product, read by `init`. */
+export interface ProductSignals {
+  /** A component on a web or mobile framework, or a new product (the template's apps are web apps). */
+  screens: string | null;
+  /** Storybook, or a `ui` package. */
+  catalog: string | null;
+  /** More than one locale, or a help center. */
+  words: string | null;
+  /** A product analytics library. */
+  analytics: string | null;
+}
+
+export const SCREEN_DEPS = ['next', 'react', 'react-dom', 'vue', 'nuxt', 'svelte', '@sveltejs/kit', '@angular/core', 'astro', 'solid-js', 'react-native', 'expo'];
+export const ANALYTICS_DEPS = ['posthog-js', '@vercel/analytics', 'mixpanel-browser', '@amplitude/analytics-browser', '@segment/analytics-next', 'react-ga4', '@plausible/tracker'];
+
+export interface Recommended { role: string; why: string }
+
+/** The roles the product needs, each with what in the folder asked for it (team.md, the roles a product needs). */
+export function recommendRoles(s: ProductSignals): Recommended[] {
+  const out: Recommended[] = [
+    { role: 'product-manager', why: 'every product: someone decides what to build and accepts it' },
+    { role: 'engineer', why: 'every product: someone builds what is behind it' },
+  ];
+  if (s.screens) {
+    for (const role of ['product-designer', 'frontend-engineer', 'design-engineer', 'user-researcher', 'accessibility-specialist', 'qa-engineer']) out.push({ role, why: `screens: ${s.screens}` });
+  }
+  if (s.words) out.push({ role: 'content-designer', why: s.words });
+  if (s.catalog) out.push({ role: 'design-systems-engineer', why: `a component catalog: ${s.catalog}` });
+  if (s.analytics) out.push({ role: 'performance-analyst', why: `product analytics: ${s.analytics}` });
+  return out;
+}
+
+/** A GitHub login guessed from a git email: GitHub's noreply address names it; otherwise its local part. */
+export function guessLogin(email: string): string {
+  const noreply = email.match(/^(?:\d+\+)?([^@]+)@users\.noreply\.github\.com$/i);
+  return (noreply ? noreply[1] : email.split('@')[0]).replace(/[^A-Za-z0-9-]/g, '-').replace(/^-+|-+$/g, '') || 'someone';
+}
+
+/**
+ * The roles proposed to one person: alone, `product-engineer`, who holds every gate; the first of
+ * several, `product-engineer` too; each other, `engineer`. The person changes them.
+ */
+export function proposeRoles(index: number, people: number): string[] {
+  return index === 0 || people === 1 ? ['product-engineer'] : ['engineer'];
+}
+
+/** The recommended roles nobody on the team holds by name; a `product-engineer` covers them meanwhile. */
+export function uncovered(recommended: Recommended[], members: Member[]): Recommended[] {
+  const held = new Set(members.flatMap((m) => m.roles));
+  return recommended.filter((r) => !held.has(r.role));
+}
+
+/** `team:` of workspace.yaml for these members, one line each. */
+export function teamYaml(members: Member[]): string {
+  if (!members.length) return 'team: {}';
+  return ['team:', ...members.map((m) => `  ${m.login}: { ${m.email ? `email: ${m.email}, ` : ''}roles: [${m.roles.join(', ')}] }`)].join('\n');
+}

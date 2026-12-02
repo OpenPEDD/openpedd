@@ -16,6 +16,7 @@ The spec checks, on the working tree. Fails (exit 1) on any failure; a warning d
 | `status` | A PRD's `status` is not that of its least advanced requirement, or a status is not one of [ENT-03](../../spec/foundations/domain/requirement.md#lifecycle) ([DEC-28](../../spec/decisions/DEC-28-requirement-status-column.md)) |
 | `history` | A line of `history.jsonl` is not JSON or lacks a field |
 | `loose` | A loose item ([RULE-27](../../spec/foundations/rules/writing.md#rule-27), [the list](../../spec/modules/views/prd.md#loose-items)) the change adds (it is not among the loose items of `--against`) or touches (its file changed since). The rest is listed as pressure. One on another change branch is that change's. Without git, every one fails |
+| `team` | `workspace.yaml` `team`: a person with no role, a role [ENT-24](../../spec/foundations/domain/team-role.md) does not list, or an email two people share |
 
 ```bash
 pedd check [--only frontmatter,links,size,status,history,loose,team] [--against origin/dev] [--root <dir>] [--json]
@@ -81,6 +82,8 @@ pedd init --yes --json        # the detected values, the report as JSON
 It writes only what is missing. The one file it may change is the agents' instructions, inside the
 `<!-- pedd -->` markers, after a backup in `.pedd/backups/<date>/`; a second run changes nothing.
 With uncommitted changes it asks, and with `--yes` stops unless `--allow-dirty`.
+It recommends the team roles the product needs, from what the folder has, and asks who holds each,
+starting from who committed; `--yes` names nobody ([the team](../../spec/modules/workspace/team.md)).
 `.pedd/manifest.json` records the template's version and every file written, with its hash. The
 template is the copy this package carries ([DEC-42](../../spec/decisions/DEC-42-pedd-carries-its-template.md));
 what each folder gets is in [pedd init](../../spec/modules/workspace/init.md).
