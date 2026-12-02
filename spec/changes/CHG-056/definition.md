@@ -28,7 +28,7 @@ needs for frontend engineering to be well covered.
 | The frontend roles: design engineer, design systems, frontend engineer, accessibility specialist, QA | done | "que el frontend engineering este bien contemplado" |
 | `workspace.yaml` `team` and its check (`FR-WSP-14`), `pedd time` by role (`FR-WSP-15`) | done | — |
 | Each gate decided by its roles (`FR-WSP-16`), counted by the pipeline | open | — |
-| `init` asking who holds each role | open | — |
+| `init` recommends the roles the product needs from what its folder has, and asks who holds each, starting from who committed (`FR-WSP-17`, `FR-WSP-18`) | done | "que init pregunte los roles del equipo, o mejor que los recomiende tambien" |
 | Whether accessibility or content also approve a change with screens (`Q-25`) | open | — |
 
 ## Keep in mind
@@ -40,4 +40,4 @@ needs for frontend engineering to be well covered.
 
 ## Summary
 
-A team is described by twelve roles named as the industry names them; `workspace.yaml` `team` says who holds which, `pedd check` keeps it right, and `pedd time` reads hours by role.
+A team is described by twelve roles named as the industry names them; `init` recommends the ones the product needs and asks who holds each, `workspace.yaml` `team` keeps it, `pedd check` keeps it right, and `pedd time` reads hours by role.

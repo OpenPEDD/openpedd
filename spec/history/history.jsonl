@@ -719,7 +719,7 @@
 {"path": "changes/CHG-055/deltas/DLT-0013.md", "version": "1.0", "date": "2026-12-01", "change": "CHG-055", "story": null, "stage": "build", "summary": "The open step and a step's pieces"}
 {"path": "foundations/market/team-roles.md", "version": "1.0", "date": "2026-12-02", "change": "CHG-056", "story": null, "stage": "specify", "summary": "How GOV.UK, DDaT, NN/g and practitioners define a product team's roles, surveyed"}
 {"path": "foundations/market/README.md", "version": "1.21 → 1.22", "date": "2026-12-02", "change": "CHG-056", "story": null, "stage": "specify", "summary": "Lists MKT-30"}
-{"path": "decisions/DEC-44-team-roles.md", "version": "1.0", "date": "2026-12-02", "change": "CHG-056", "story": null, "stage": "specify", "summary": "A team's roles named as the industry names them, held by people, asked for at the gates"}
+{"path": "decisions/DEC-44-team-roles.md", "version": "1.0", "date": "2026-12-02", "change": "CHG-056", "story": null, "stage": "specify", "summary": "A team's roles named as the industry names them, held by people, recommended and asked by init, asked for at the gates"}
 {"path": "foundations/domain/team-role.md", "version": "1.0", "date": "2026-12-02", "change": "CHG-056", "story": null, "stage": "specify", "summary": "ENT-24: twelve roles, their stages, the gates they approve, what each owns"}
 {"path": "foundations/domain/index.md", "version": "1.5 → 1.6", "date": "2026-12-02", "change": "CHG-056", "story": null, "stage": "specify", "summary": "Lists ENT-24"}
 {"path": "foundations/domain/workspace.md", "version": "1.13 → 1.14", "date": "2026-12-02", "change": "CHG-056", "story": null, "stage": "specify", "summary": "team"}
@@ -727,10 +727,11 @@
 {"path": "foundations/architecture/review.md", "version": "1.1 → 1.2", "date": "2026-12-02", "change": "CHG-056", "story": null, "stage": "specify", "summary": "/approve from a team member holding the gate's role"}
 {"path": "foundations/business/audience.md", "version": "1.0 → 1.1", "date": "2026-12-02", "change": "CHG-056", "story": null, "stage": "specify", "summary": "Research and design, engineering, quality; the roles are ENT-24"}
 {"path": "foundations/glossary.md", "version": "1.29 → 1.30", "date": "2026-12-02", "change": "CHG-056", "story": null, "stage": "specify", "summary": "Team role; the business use case and development menu rows shortened"}
-{"path": "modules/workspace/team.md", "version": "1.0", "date": "2026-12-02", "change": "CHG-056", "story": null, "stage": "specify", "summary": "Who holds each role; FR-WSP-14 to FR-WSP-16"}
-{"path": "modules/workspace/init.md", "version": "1.0 → 1.1", "date": "2026-12-02", "change": "CHG-056", "story": null, "stage": "specify", "summary": "Asking who holds each role, a later slice"}
+{"path": "modules/workspace/team.md", "version": "1.0", "date": "2026-12-02", "change": "CHG-056", "story": null, "stage": "specify", "summary": "The roles a product needs, what init asks; FR-WSP-14 to FR-WSP-18"}
+{"path": "modules/workspace/init.md", "version": "1.0 → 1.1", "date": "2026-12-02", "change": "CHG-056", "story": null, "stage": "specify", "summary": "Points to the team for the roles it recommends and asks"}
 {"path": "modules/README.md", "version": "1.9 → 1.10", "date": "2026-12-02", "change": "CHG-056", "story": null, "stage": "specify", "summary": "Links the team"}
 {"path": "modules/cycle/prd.md", "version": "1.7 → 1.8", "date": "2026-12-02", "change": "CHG-056", "story": null, "stage": "specify", "summary": "Human time per role"}
 {"path": "capabilities.md", "version": "1.23 → 1.24", "date": "2026-12-02", "change": "CHG-056", "story": null, "stage": "specify", "summary": "The team's roles; pedd time by role"}
 {"path": "open/questions.md", "version": "1.5 → 1.6", "date": "2026-12-02", "change": "CHG-056", "story": null, "stage": "specify", "summary": "Q-25: accessibility and content approval besides design-merge"}
 {"path": "changes/CHG-056/definition.md", "version": "0.1", "date": "2026-12-02", "change": "CHG-056", "story": null, "stage": "specify", "summary": "Definition of CHG-056"}
+{"path": "modules/workspace/prd.md", "version": "1.18 → 1.19", "date": "2026-12-02", "change": "CHG-056", "story": null, "stage": "specify", "summary": "Step 7 asks who holds each role, after recommending them"}
