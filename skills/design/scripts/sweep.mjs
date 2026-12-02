@@ -15,6 +15,7 @@
 //
 // It reaches each state through the development menu's URL contract (ARCH-25):
 //   ?pedd-state=<state>&pedd-role=<role>&pedd-theme=<light|dark>&pedd-delay=<ms>&pedd-fail-writes=1
+//   &pedd-conflict-writes=1 (every write answers that someone changed the record since it was read)
 // and the page confirms it by setting <html data-pedd-state="<state>">. A state the page does not
 // confirm is measured anyway and reported as not confirmed: it may be showing another state. The plan's
 // "paramPrefix" (default "pedd-") changes the parameters' prefix and the attribute with them
@@ -50,10 +51,15 @@
 //                 { "name": "send fails", "state": "populated", "params": { "fail-writes": 1 },
 //                   "steps": [{ "fill": ["#subject", "March"] }, { "click": "text=Send" }],
 //                   "expect": ["[role=alert]", { "value": ["#subject", "March"] }] }] }
-// Steps: click, hover, focus, fill [selector, text], press <key>, wait <ms>, waitFor <selector>.
+// Steps: click, hover, focus, blur <selector>, fill [selector, text], select [selector, value],
+// press <key>, wait <ms>,
+// waitFor <selector>, reload, back (the browser's Back).
 // Expect: a selector that must be visible, or { "visible" | "hidden": selector }, { "text": [selector,
-// text] }, { "value": [selector, text] } (a field that kept what was typed), or a list of them.
-// Source: OpenPEDD design skill, design PRD v1.10, RULE-32 v1.0, WCAG 2.2 (1.4.4, 1.4.12, 2.1.1, 2.1.2, 2.4.7, 2.4.11), MKT-22 v1.0, ARCH-25 v1.3.
+// text] }, { "value": [selector, text] } (a field that kept what was typed), { "focus": selector } (where
+// focus is), { "url": text } (in the address, decoded: a filter kept in the URL), { "beforeunload":
+// true | false } (leaving asked first, or not), or a list of them.
+// After every action, focus left on <body> in the same document is reported as focus lost (RULE-40).
+// Source: OpenPEDD design skill, design PRD v1.11, RULE-32 v1.0, RULE-36 to RULE-41, WCAG 2.2 (1.4.4, 1.4.12, 2.1.1, 2.1.2, 2.4.7, 2.4.11), MKT-22 v1.0, ARCH-25 v1.3.
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -174,7 +180,9 @@ async function keyboardWalk(page) {
   return { focusable: reachable.length, reached: reachable.filter((r) => reached.has(r.id)).length, unreachable: reachable.filter((r) => !reached.has(r.id)).map((r) => r.key).slice(0, 25), order: seen.map((s) => s.name || s.key).slice(0, 60), ...problems };
 }
 
-async function runSteps(page, steps = []) {
+async function runSteps(page, steps = [], run = {}) {
+  // A navigation a beforeunload guard stopped does not finish; that is what the guard is for.
+  const go = (p) => p.catch((e) => { if (!run.beforeUnload) throw e; });
   for (const s of steps) {
     if (s.click) await page.click(s.click, { timeout: 5000 });
     else if (s.hover) await page.hover(s.hover, { timeout: 5000 });
@@ -183,17 +191,32 @@ async function runSteps(page, steps = []) {
     else if (s.press) await page.keyboard.press(s.press);
     else if (s.wait) await page.waitForTimeout(s.wait);
     else if (s.waitFor) await page.waitForSelector(s.waitFor, { timeout: 5000 });
+    else if (s.select) await page.selectOption(s.select[0], env(s.select[1]) ?? '', { timeout: 5000 });
+    else if (s.blur) await page.locator(s.blur).first().blur({ timeout: 5000 });
+    else if (s.reload) { await go(page.reload({ waitUntil: 'load', timeout: 5000 })); await settle(page); }
+    else if (s.back) { await go(page.goBack({ waitUntil: 'load', timeout: 5000 })); await settle(page); }
   }
 }
 
 // What an action must show: each expectation passes or says why not.
-async function expectAll(page, expect) {
+async function expectAll(page, expect, run = {}) {
   const failed = [];
   for (const e of [expect].flat().filter(Boolean)) {
     const [kind, arg] = typeof e === 'string' ? ['visible', e] : Object.entries(e)[0];
     const sel = Array.isArray(arg) ? arg[0] : arg, want = Array.isArray(arg) ? env(arg[1]) : null;
-    const loc = page.locator(sel).first();
     let ok;
+    if (kind === 'beforeunload') { if (Boolean(run.beforeUnload) !== Boolean(arg)) failed.push(`beforeunload ${arg ? 'not asked' : 'asked'}`); continue; }
+    if (kind === 'url') {
+      ok = await page.waitForURL((u) => decodeURIComponent(u.href).includes(String(env(arg))), { timeout: 3000 }).then(() => true, () => false);
+      if (!ok) failed.push(`url has ${arg}: ${decodeURIComponent(page.url())}`);
+      continue;
+    }
+    if (kind === 'focus') {
+      ok = await page.waitForFunction((q) => document.activeElement?.matches(q), sel, { timeout: 3000 }).then(() => true, () => false);
+      if (!ok) failed.push(`focus ${sel}: on ${await page.evaluate(() => { const a = document.activeElement; return a ? a.tagName.toLowerCase() + (a.id ? `#${a.id}` : '') : 'nothing'; })}`);
+      continue;
+    }
+    const loc = page.locator(sel).first();
     if (kind === 'visible') ok = await loc.waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false);
     else if (kind === 'hidden') ok = await loc.waitFor({ state: 'hidden', timeout: 3000 }).then(() => true, () => false);
     else if (kind === 'value') ok = await loc.inputValue({ timeout: 3000 }).then((v) => v === want, () => false);
@@ -249,10 +272,13 @@ async function measure({ screen, kind, state, role, width, theme, params = {}, a
   catch (e) { results.push({ screen: screen.name, kind, state, width, theme, mode, error: `not run: ${mode} is not supported by this Playwright (${e.message.split('\n')[0]})`, consoleErrors: [] }); return; }
   const page = await context.newPage();
   const errors = [];
+  const run = {};
+  // Without a listener Playwright dismisses every dialog; with one, this does the same, counting beforeunload.
+  page.on('dialog', (d) => { if (d.type() === 'beforeunload') run.beforeUnload = (run.beforeUnload ?? 0) + 1; d.dismiss().catch(() => {}); });
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
   page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
   const url = urlFor(routeFor(screen, role), { state, role, theme, ...params });
-  const run = { screen: screen.name, kind, state, role: role ?? null, width, theme, url, ...(mode ? { mode } : {}), ...(action ? { action: action.name } : {}), ...(loginErrors.has(role) ? { signIn: loginErrors.get(role) } : {}) };
+  Object.assign(run, { screen: screen.name, kind, state, role: role ?? null, width, theme, url, ...(mode ? { mode } : {}), ...(action ? { action: action.name } : {}), ...(loginErrors.has(role) ? { signIn: loginErrors.get(role) } : {}) });
   try {
     const res = await page.goto(url, { waitUntil: 'load', timeout: 30000 });
     run.status = res?.status() ?? null;
@@ -264,9 +290,14 @@ async function measure({ screen, kind, state, role, width, theme, params = {}, a
     await page.waitForTimeout(150);
     if (kind === 'keyboard') run.keyboard = await keyboardWalk(page);
     if (kind === 'action') {
-      try { await runSteps(page, action.steps); run.stepsOk = true; } catch (e) { run.stepsOk = false; run.stepError = e.message.split('\n')[0]; }
-      if (action.expect) { const failed = await expectAll(page, action.expect); run.expectOk = !failed.length; if (failed.length) run.expectFailed = failed; }
+      await page.evaluate(() => { window.__peddSameDocument = true; });
+      try { await runSteps(page, action.steps, run); run.stepsOk = true; } catch (e) { run.stepsOk = false; run.stepError = e.message.split('\n')[0]; }
+      if (action.expect) { const failed = await expectAll(page, action.expect, run); run.expectOk = !failed.length; if (failed.length) run.expectFailed = failed; }
       await page.waitForTimeout(150);
+      // Focus that fell to <body> while the page stayed: a removed row, a closed panel, a route change (RULE-40).
+      if ((action.steps ?? []).some((st) => st.click || st.press)) {
+        run.focusLost = await page.evaluate(() => Boolean(window.__peddSameDocument) && (!document.activeElement || document.activeElement === document.body)).catch(() => false);
+      }
     }
     if (kind !== 'keyboard' && !SHOTS_ONLY) {
       const check = JSON.parse(await page.evaluate(PAGE_CHECK));
@@ -385,7 +416,7 @@ for (const screen of screens) {
   const axe = AxeBuilder ? cut([...new Set(ok.flatMap((r) => (r.axe ?? []).map((v) => v.id)))]) : 'not run: @axe-core/playwright not installed';
   const moved = shifts.filter((r) => r.check?.layoutShift?.moved?.length);
   const kb = walks.length ? walks.map((w) => `${w.width}: ${w.keyboard.reached} of ${w.keyboard.focusable}${w.keyboard.unreachable.length ? ` · unreachable ${w.keyboard.unreachable.length}` : ''}${w.keyboard.hidden.length ? ` · hidden ${w.keyboard.hidden.length}` : ''}${w.keyboard.noIndicator.length ? ` · no indicator ${w.keyboard.noIndicator.length}` : ''}${w.keyboard.trap ? ' · trap' : ''}${w.keyboard.backwards.length ? ` · jumps back ${w.keyboard.backwards.length}` : ''}`).join(' / ') : screen.keyboard === false ? 'off in plan' : measured('not run');
-  const actions = acts.length ? `${acts.filter((a) => a.stepsOk && a.expectOk !== false).length} of ${acts.length}${acts.some((a) => !(a.stepsOk && a.expectOk !== false)) ? `: failed ${[...new Set(acts.filter((a) => !(a.stepsOk && a.expectOk !== false)).map((a) => `${a.action}@${a.width}`))].join(', ')}` : ''}` : '—';
+  const actions = acts.length ? `${acts.filter((a) => a.stepsOk && a.expectOk !== false).length} of ${acts.length}${acts.some((a) => !(a.stepsOk && a.expectOk !== false)) ? `: failed ${[...new Set(acts.filter((a) => !(a.stepsOk && a.expectOk !== false)).map((a) => `${a.action}@${a.width}`))].join(', ')}` : ''}${acts.some((a) => a.focusLost) ? ` · focus lost: ${[...new Set(acts.filter((a) => a.focusLost).map((a) => `${a.action}@${a.width}`))].join(', ')}` : ''}` : '—';
   const confirmedCell = DEFAULT_ONLY ? 'default state only (--default-only)' : CONTRACT ? `${states.length - unconfirmed.length} of ${states.length}${unconfirmed.length ? ` · not confirmed: ${unconfirmed.join(', ')}` : ''}` : `not confirmable: no contract in the plan (${states.length} measured as loaded)`;
   rows.push(`| ${screen.name} | ${confirmedCell}${failed.length ? ` · ${failed.length} loads failed` : ''}${unsettled.length ? ` · ${unsettled.length} loads never showed ${SETTLE}` : ''} | ${measured(cut(at((r) => r.check.summary.pageScrollsSideways)))} | ${measured(cut(at((r) => r.check.summary.clippedUnreachable > 0)))} | ${measured(cut(at((r) => r.check.summary.smallTargets > 0)))} | ${measured(cut(at((r) => r.check.summary.unnamed + r.check.summary.unlabelled > 0)))} | ${measured(`${contrast.size}${unverified ? ` · ${unverified} unverified` : ''}`)} | ${SHOTS_ONLY ? 'not run: --shots-only' : axe} | ${shifts.length ? (moved.length ? `moves at ${moved.map((r) => r.width).join(', ')}: ${moved[0].check.layoutShift.moved.slice(0, 2).map((m) => `${m.el} ${m.maxDy ? `${m.maxDy}px down` : m.maxDx ? `${m.maxDx}px across` : 'resized'}`).join(', ')}` : '0 moved') : measured('not run')} | ${kb} | ${actions} | ${new Set(mine.flatMap((r) => r.consoleErrors)).size} |`);
 }

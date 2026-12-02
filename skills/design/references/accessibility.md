@@ -30,7 +30,8 @@ is where checking starts, not where it ends: the keyboard walk and the checks be
 | `prefers-reduced-motion` is respected | 2.3.3 (good practice at AA) |
 
 **A dialog:** focus moves into it, stays inside, Escape closes it, and focus goes back to what opened
-it.
+it. **Focus is never lost** ([RULE-40](../../../spec/foundations/rules/interaction.md#rule-40)): after a removal it goes to the next item, after a
+route change to the heading; the sweep reports any action that leaves it on the page.
 
 ## Check it
 
