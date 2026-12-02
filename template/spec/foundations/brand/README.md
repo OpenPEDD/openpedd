@@ -2,9 +2,9 @@
 title: Brand System
 description: What the product's screens are made of — its palette, scales, tokens, catalog and patterns
 owner: <owner>
-version: "1.1"
-updated: "2026-11-30"
-source: spec/foundations/brand/README.md@1.1
+version: "1.2"
+updated: "2026-12-02"
+source: spec/foundations/brand/README.md@1.2
 ---
 
 **The Brand System holds what a product's screens are made of** ([`ENT-02`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/foundation.md)):
@@ -25,7 +25,7 @@ The tokens themselves live in code, in `packages/ui`; this folder holds what was
 | **Type** | Families, the scale (five to seven sizes), weights, line heights, tabular figures | `scan-styles` census: no size outside the scale |
 | **Space** | The scale, and its names by use: inset, squish, stretch, stack, inline | `scan-styles` census: no value outside the scale |
 | **Sizes** | One control height per size, shared by every control; icon sizes per text size; radii, nested as the outer minus the gap; focus ring width, offset and color | The sweep's targets and keyboard walk; `token-contrast` for the focus |
-| **Surfaces and motion** | Elevations, the border color, durations and easings, layers | `scan-styles`: no raw shadow or z-index |
+| **Surfaces and motion** | Elevations, the border color, durations and easings, layers | `scan-styles`: no raw shadow, z-index or duration; nothing animates a layout property or `all`; a reduced-motion guard ([`RULE-35`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/interface.md#rule-35)) |
 | **Widths** | The breakpoints a screen is checked at; the reading line; how wide each kind of input is | The sweep, at each width |
 | **Themes and density** | Light and dark, comfortable and compact, as modes of the same tokens | The sweep, in each theme |
 | **Catalog** | Every reusable piece: a story per state, when to use it and when not, its status (`experimental`, `stable`, `deprecated` with its replacement) | `scan-pieces --list`; the stories' tests with axe |

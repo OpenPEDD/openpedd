@@ -2,7 +2,7 @@
 title: Market
 description: How market documents are written — outside facts that expire
 owner: Kevin
-version: "1.22"
+version: "1.23"
 updated: "2026-12-02"
 ---
 
@@ -42,6 +42,7 @@ a market document carries the date it was surveyed and is reviewed when it goes 
 | [Building a TypeScript library](typescript-build.md) | `MKT-28` | How a TypeScript library is compiled, run and published, and which tools keep up with TypeScript 7 |
 | [Measuring effort](effort-measurement.md) | `MKT-29` | How tools count a person's hours, and how the industry sizes software by its functional pieces |
 | [Team roles](team-roles.md) | `MKT-30` | How GOV.UK, the UK's digital roles framework, NN/g and practitioners define a product team's roles, from research to frontend, and who signs off what |
+| [Writes and motion](writes-and-motion.md) | `MKT-31` | How React, TanStack Query, Apollo, SWR and NN/g handle optimistic updates, failure, undo and confirmation; how Material, Carbon, Atlassian, Polaris and Apple time and limit motion |
 
 ## How a market document is written
 

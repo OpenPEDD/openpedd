@@ -2,8 +2,8 @@
 title: design
 description: Stage 3 · Turns the spec into screens; another implementation of the spec, with its own judge and its closing passes
 owner: Kevin
-version: "1.10"
-updated: "2026-11-30"
+version: "1.11"
+updated: "2026-12-02"
 status: draft
 ---
 
@@ -67,13 +67,14 @@ refactor comes late so it is not redone.
 |---|---|---|---|
 | 1 | **Mobile** | Each screen at the `Brand System` widths: what overflows, headers that do not fit, tables, side panels, floating controls, touch areas. Again on a pseudo-locale, for long text | No horizontal scroll, and every action can be reached |
 | 2 | **Skeletons and inline states** | The loading state draws what the real screen draws: columns, header, tabs, cards. Each part that loads, saves or fails alone does so in its place ([`RULE-32`](../../foundations/rules/interface.md#rule-32)) | Measured on a slow load: **nothing moves when the data arrives**, and each inline state leaves the rest usable |
-| 3 | **Writes** | **First lists every write**, then compares each with the contract in `Quality Standards` | With the switch on, every write goes back and says so |
+| 3 | **Writes and motion** | **First lists every write**, then compares each with the contract in `Quality Standards` ([`RULE-34`](../../foundations/rules/interface.md#rule-34)); then every animation with [`RULE-35`](../../foundations/rules/interface.md#rule-35), on the screen and under reduced motion | With the switch on, every write goes back and says so, keeping what was typed; `scan-styles` reports no motion finding |
 | 4 | **Refactor** | In order: copies of something shared, the same thing written twice **anywhere in the product** (the duplicate check reads the whole code, not the change, with a copy detector), reads that skip the seam, dead code and copy keys, inline types in sample data. Extracts only what has **two real uses**, without changing behavior; each extracted piece gets its story | Nothing left on the list, and the duplicate check has nothing new |
 | 5 | **Copy** | Every word on screen, in every state: each button names its action, each error says how to fix it, each empty state offers its action, the `Glossary`'s names; one whole message per key, plurals and choices in ICU MessageFormat, so it translates without touching code ([`DEC-21`](../../decisions/DEC-21-i18n-from-day-one.md)) | No message leaves the person guessing, and none is built by joining pieces |
 | 6 | **Improvements** | Only the small and safe. Anything larger is a suggestion in the design sub-issue | — |
 
 The contract for writes says when the change applies, what happens when it fails and who announces
-success. A product that does not have it yet proposes it as a delta to `Quality Standards`.
+success. A product that does not have it yet proposes it as a delta to `Quality Standards`, starting from
+[`RULE-34`](../../foundations/rules/interface.md#rule-34)'s default.
 
 **Every pass is measured, and after the refactor the whole product is compared with the base.** The
 passes deliver the closing checklist, one row per screen, each cell with what the tool printed or
