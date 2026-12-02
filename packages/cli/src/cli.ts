@@ -22,6 +22,7 @@ import { readWorkspace } from './workspace.js';
 import { ClockError, installClock } from './clock.js';
 import { StepError, closeStep, readEvents, startStep } from './steps.js';
 import { formatTime, humanTime } from './time.js';
+import { rolesByEmail, teamOf } from './team.js';
 import { VERSION } from './version.js';
 import type { Workspace } from './workspace.js';
 
@@ -183,7 +184,7 @@ async function check(args: string[], { cwd, out }: Io): Promise<number> {
   };
   const only = opts.only ? opts.only.split(',') : CHECKS;
   const loose = only.includes('loose') ? looseState(root, ws, files, model, against) : null;
-  const results = runChecks(model, { root, spec: ws.spec, budgets: ws.budgets, before, only, loose });
+  const results = runChecks(model, { root, spec: ws.spec, budgets: ws.budgets, before, only, loose, team: ws.data.team });
   if (opts.json) {
     out(JSON.stringify({ against, checks: results }, null, 2));
     return results.some((r) => r.failures.length) ? 1 : 0;
@@ -386,7 +387,8 @@ function timeCmd(args: string[], { cwd, out }: Io): number {
   const root = projectRoot(cwd, opts);
   const ws = readWorkspace(root);
   const catalog: Record<string, unknown> = ws.data.pieces && typeof ws.data.pieces === 'object' ? ws.data.pieces : {};
-  const r = humanTime(readEvents(root), { change: opts.change || null, prd: opts.prd || null, since: opts.since || null, until: opts.until || null, catalog });
+  const roles = rolesByEmail(teamOf(ws.data.team));
+  const r = humanTime(readEvents(root), { change: opts.change || null, prd: opts.prd || null, since: opts.since || null, until: opts.until || null, catalog, roles });
   out(opts.json ? JSON.stringify(r, null, 2) : formatTime(r));
   return 0;
 }

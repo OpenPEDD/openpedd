@@ -2,8 +2,8 @@
 title: Cycle
 description: The stages in order, their modes, the two kinds of 10-80-10, and where people intervene
 owner: Kevin
-version: "1.7"
-updated: "2026-12-01"
+version: "1.8"
+updated: "2026-12-02"
 status: draft
 ---
 
@@ -87,7 +87,7 @@ stage, to improve the process: `pedd status --time`, `pedd time` and the Cloud d
 |---|---|
 | Lead time | From the approved spec to production |
 | Work and wait | Of each stage's time, how much was work and how much waiting |
-| Human time | Hours of people per stage, per person, per piece kind and per credit, from the messages they typed ([`DEC-43`](../../decisions/DEC-43-human-time.md)): `pedd time`. It calibrates the weights of the sizing catalog |
+| Human time | Hours of people per stage, per person, per [role](../../foundations/domain/team-role.md), per piece kind and per credit, from the messages they typed ([`DEC-43`](../../decisions/DEC-43-human-time.md), [`DEC-44`](../../decisions/DEC-44-team-roles.md)): `pedd time`. It calibrates the weights of the sizing catalog |
 | Rounds | How many times each judge rejected, and how many findings went back to `build` |
 | Judge precision | Per judge, the findings it raised that `confirm-judge` or `accept` dismissed, and its score on the bench ([`ARCH-04`](../../foundations/architecture/agents.md#measuring-judges)) |
 | Overrides | How many blocking findings a person let through in CI, and which judge raised them |

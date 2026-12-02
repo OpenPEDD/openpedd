@@ -2,8 +2,8 @@
 title: Measuring screens
 description: ARCH-25 · How every screen is opened in every state, role, width and theme, measured, compared with the base, and reported as the closing checklist
 owner: Kevin
-version: "1.3"
-updated: "2026-11-30"
+version: "1.4"
+updated: "2026-12-02"
 ---
 
 # ARCH-25 · Measuring screens
@@ -25,6 +25,7 @@ In development only, the app opens every state of the inventory from a menu, and
 | `pedd-theme=light\|dark` | Forces the theme |
 | `pedd-delay=<ms>` | Every read waits that long |
 | `pedd-fail-writes=1` | Every write fails |
+| `pedd-conflict-writes=1` | Every write is refused as stale: someone changed the record since it was read ([`RULE-41`](../rules/interaction.md#rule-41)) |
 
 Once the state is on screen, the page sets `<html data-pedd-state="<state>">`. **A state the page does
 not confirm is reported as not confirmed**: the screen may be showing another one.

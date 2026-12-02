@@ -2,8 +2,8 @@
 title: pedd init
 description: Stage 0 · What pedd init installs in each kind of folder, and its requirements with their criteria, slice by slice
 owner: Kevin
-version: "1.0"
-updated: "2026-12-01"
+version: "1.1"
+updated: "2026-12-02"
 status: draft
 ---
 
@@ -21,7 +21,8 @@ This document is what `init` installs in each kind of folder, and its requiremen
 | **A running product**: code, maybe its own docs and agents' instructions | **The spec's part**: `spec/`, `workspace.yaml`, OpenPEDD's block in the agents' instructions, `scripts/check-links.mjs`, `check-size.mjs` and `lib.mjs`, `.github/workflows/pedd.yml` | Its root `package.json`, lockfile, workspace config, apps and packages, and its own docs (`docs/`, `openspec/`), unconverted. The monorepo's tooling is a recommended gap ([baseline](baseline.md#what-a-project-starts-with)): the report lists it, with the scripts to add to `package.json` |
 | **Already on OpenPEDD**: `workspace.yaml` and its spec there | Nothing | Everything. `doctor` and `update` are what it runs ([main flow](prd.md#main-flow), step 1) |
 
-Where the template comes from, and how its version is recorded, is [`DEC-42`](../../decisions/DEC-42-pedd-carries-its-template.md).
+Which roles it recommends and who it asks for them: [the team](team.md#what-init-asks). Where the
+template comes from, and how its version is recorded, is [`DEC-42`](../../decisions/DEC-42-pedd-carries-its-template.md).
 
 ## Requirements
 

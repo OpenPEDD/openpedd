@@ -2,8 +2,8 @@
 title: Interface rules
 description: What every stage that designs, builds or reviews a screen follows
 owner: Kevin
-version: "1.0"
-updated: "2026-11-28"
+version: "1.1"
+updated: "2026-12-02"
 ---
 
 These rules apply to every stage that touches a screen: `design` draws it, `build` wires it, `verify`
@@ -48,3 +48,38 @@ enters only as a `proposal` delta to the `Brand System` that says why none of it
 ([`ARCH-14`](../architecture/review-lenses.md#interface-findings)). **An arbitrary value is the first
 copy of a second system: each of the 21 class sets Reclee found written by hand across files started
 as one** ([`MKT-06`](../market/component-catalogs.md)).
+
+## RULE-34 · A write answers at once, and a failed one goes back and says so [#rule-34]
+
+What the person did shows on screen before the server answers, when the result can be predicted.
+Otherwise the control shows it is working, in its own place. Each write's case comes from the
+`Quality Standards` write contract; this is its default ([`MKT-31`](../market/writes-and-motion.md)).
+
+| The write | The screen |
+|---|---|
+| Its result is known from what was sent, and it usually succeeds: a toggle, a rename, a reorder, a status, a like | **Optimistic**: the new value at once; the previous one kept until the server confirms |
+| A payment, an email or anything sent outside; a record whose ID or values the server makes; a URL that changes | **Waits**: the control is `busy` at once, keeping its size; past 1 s, the region says so; past 10 s, progress and a way to stop |
+| It fails | Back to what the server holds, **what the person typed kept**, and the error next to the action, with Retry. A critical error never dismisses itself |
+| Several in flight on the same data | Reads in flight are cancelled before writing; the screen reads again when the last one settles |
+| A retry | Carries the same idempotency key, so it never happens twice |
+| Routine, and it can go back (archive, remove from a list, move) | Done at once, with **Undo** in the message it leaves |
+| Serious and it cannot go back (delete for good, pay, send) | A confirmation that names the action and its object, its button the verb ([`copy`](../../../skills/design/references/copy.md)) |
+
+**Where OpenPEDD departs**: a failed value reverts, but what was typed is never lost.
+
+## RULE-35 · Motion shows what changed or where it went, from tokens, briefly [#rule-35]
+
+| Rule | Value |
+|---|---|
+| It has a job: something entered, left, moved, or changed state. Otherwise it goes | Never the only carrier of information |
+| Durations and easings come from the `Brand System`'s tokens | Feedback 100 ms · enter 200 · large surfaces 300; **at most 500** |
+| Enter with ease-out; leave with ease-in, shorter than the entrance | `cubic-bezier(0.2, 0, 0, 1)` · `cubic-bezier(0.3, 0, 1, 1)` |
+| What repeats dozens of times a day, or comes from the keyboard, does not animate | A list's hover, a shortcut, typing |
+| Only `transform` and `opacity` move; never `transition: all`, never a layout property | No width, height, top or margin |
+| Interruptible: a state change is a transition, not a keyframe that must finish | A scale starts at 0.95, never 0 |
+| `prefers-reduced-motion` turns movement into a fade or nothing | WCAG 2.3.3 |
+| Nothing loops but what shows work in progress; anything that moves alone over 5 s can be paused | WCAG 2.2.2 |
+
+[`scan-styles`](../../../skills/design/scripts/scan-styles.mjs) reports `transition: all`, a layout
+property, a raw or long duration, and animations with no reduced-motion guard.
+

@@ -1,0 +1,60 @@
+---
+title: Team Role
+description: ENT-24 · A role of the team that builds the product, named as the industry names it, with the stages it works in and the gates it approves
+owner: Kevin
+version: "1.0"
+updated: "2026-12-02"
+---
+
+# ENT-24 · Team Role
+
+A team role is **a kind of work a person does in the team that builds the product**, named as the
+industry names it ([`MKT-30`](../market/team-roles.md), [`RULE-29`](../rules/writing.md#rule-29)). It
+says which stages that work happens in and which gates it approves, so a gate asks the right person and
+time is read by the work done. **A role is not a person**: one person holds one or more roles, and a
+small team holds them all between two people ([`DEC-44`](../../decisions/DEC-44-team-roles.md)). The
+roles of the product's own users are another thing: they live in `Roles & Permissions`
+([`ENT-02`](foundation.md)).
+
+**Kind:** strong · **Key:** `key`
+
+## Fields
+
+| Field | Type | What it holds |
+|---|---|---|
+| `key` | text | Its name in the code: `product-designer` |
+| `name` | text | Its name as the industry writes it, and the names it also goes by |
+| `stages` | `ENT-10[]` | The stages its work happens in |
+| `approves` | `ENT-09[]` | The gates it approves; none for a role that reviews or owns without deciding |
+
+Who holds each role is the workspace's `team` ([`ENT-16`](workspace.md)), by the person's GitHub
+login and git email; a person is not an entity of OpenPEDD, only the `actor` of their events
+([`ENT-23`](trace-event.md)).
+
+## The roles [#the-roles]
+
+| `key` | Name, also called | Does here | Stages | Approves | Owns |
+|---|---|---|---|---|---|
+| `product-engineer` | Product engineer | Defines and builds; the one person a small team can be | Every stage | Every gate | — |
+| `product-manager` | Product manager, product owner | Decides what to build and why, and accepts it | `map` · `specify` · `accept` · `measure` | `spec-approval` · `acceptance-merge` | The `PRD`'s problem and scope; the metric |
+| `user-researcher` | User researcher, UX researcher | Learns what the people who use the product do, with them, never from the client's word | `map` · `specify` · `design` · `measure` | — | Studies ([`ARCH-26`](../architecture/research.md)), `/design-research` |
+| `product-designer` | Product designer; UX, interaction and UI designer are parts of it | Turns flows into screens in every state, and returns what the spec lacked as deltas | `specify` · `design` · `accept` | `design-merge` | The design stage ([design](../../modules/design/prd.md)), its inventory and variants |
+| `content-designer` | Content designer, UX writer | Writes every word on screen and in the help, from the `Glossary` | `specify` · `design` · `publish` | — | The copy pass, `Voice & Tone`, the `Glossary`'s names |
+| `design-engineer` | Design engineer, UX engineer, design technologist | Builds the mockup in code with the real components: every state reachable, the seam, the development menu, the writes, the motion and the interaction ([`RULE-34`](../rules/interface.md#rule-34) to [`RULE-41`](../rules/interaction.md#rule-41)) | `design` · `build` | — | The design branch's code ([design](../../modules/design/prd.md#procedure)) |
+| `design-systems-engineer` | Design systems designer or engineer | Keeps the tokens, the components and their catalog, one of each | `design` · `build` · `verify` | — | `Brand System`, the catalog, `/design-brand`, `/design-catalog` |
+| `frontend-engineer` | Frontend engineer, frontend developer | Plugs the screens into the backend through the seam, tests them, and keeps them within the speed budgets | `plan` · `build` · `verify` | — | The screens' code, their `e2e` tests, the web-speed budgets of `Quality Standards` |
+| `engineer` | Software engineer: backend, full stack, technical architect | Designs and builds the system behind the screens | `architect` · `plan` · `build` · `verify` · `publish` | `architecture-merge` | The `ARCH` documents and the code |
+| `accessibility-specialist` | Accessibility specialist | Checks every screen against WCAG, by tool and by hand with a screen reader | `design` · `verify` · `accept` | — | The accessibility findings and their severity ([`ARCH-25`](../architecture/screen-checks.md)) |
+| `qa-engineer` | QA engineer, test engineer | Tries to break the change: the sweep, the role × action matrix, what no test covers | `plan` · `verify` · `accept` | — | `verify`'s findings, the `Test Data` |
+| `performance-analyst` | Performance analyst | Says what to measure and reads it after release: the service's numbers, not page speed | `specify` · `measure` | — | The metric of a change and its dashboard |
+
+**Where OpenPEDD departs from the sources**: they give a formal sign-off only to the product manager,
+who accepts stories. Here `product-designer` approves `design-merge` and `engineer`
+`architecture-merge` too, because each of those gates merges that role's work into the spec
+([`ENT-09`](merge-gate.md)). `product-engineer` approves every gate, so a small team always has a
+decider. A role that approves nothing still owns what its row says, and its findings reach the gate
+through the judges and the `Delta Report`.
+
+A title with no row is held as the nearest role: a service, visual or motion designer as
+`product-designer`; a delivery manager as `product-manager`; a content strategist or a translator as
+`content-designer`; a test analyst as `qa-engineer`.

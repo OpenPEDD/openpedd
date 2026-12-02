@@ -2,8 +2,8 @@
 title: Market
 description: How market documents are written — outside facts that expire
 owner: Kevin
-version: "1.21"
-updated: "2026-12-01"
+version: "1.24"
+updated: "2026-12-02"
 ---
 
 **Market holds what we measured outside**: competitors, tools, market size, studies, prices others
@@ -41,6 +41,9 @@ a market document carries the date it was surveyed and is reviewed when it goes 
 | [How scaffolding tools get their template](template-delivery.md) | `MKT-27` | Bundled or fetched, tied to the tool's version or not, and what a project records for a later update |
 | [Building a TypeScript library](typescript-build.md) | `MKT-28` | How a TypeScript library is compiled, run and published, and which tools keep up with TypeScript 7 |
 | [Measuring effort](effort-measurement.md) | `MKT-29` | How tools count a person's hours, and how the industry sizes software by its functional pieces |
+| [Team roles](team-roles.md) | `MKT-30` | How GOV.UK, the UK's digital roles framework, NN/g and practitioners define a product team's roles, from research to frontend, and who signs off what |
+| [Editing, saving, the URL, forms, focus and conflicts](interaction-patterns.md) | `MKT-32` | How Atlassian, Primer, GOV.UK, the WAI-ARIA patterns, NN/g, Baymard, MDN, TanStack Router and Confluence handle edit in place, autosave, the URL, validation, focus and conflicts |
+| [Writes and motion](writes-and-motion.md) | `MKT-31` | How React, TanStack Query, Apollo, SWR and NN/g handle optimistic updates, failure, undo and confirmation; how Material, Carbon, Atlassian, Polaris and Apple time and limit motion |
 
 ## How a market document is written
 

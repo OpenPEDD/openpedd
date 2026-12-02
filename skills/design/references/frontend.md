@@ -44,7 +44,8 @@ Choose in this order; the first that fits wins.
 |---|---|
 | One schema validates on the client and on the server, as `Architecture Rules` names it | Two validations disagree |
 | The server's errors come back per field, and go where [states.md](states.md) says | — |
-| Submit is disabled only while submitting, never to signal that the form is invalid | A disabled button does not say what is wrong |
+| Submit stays enabled; a second click is guarded by the server and by ignoring it while one is in flight | A disabled button does not say what is wrong (RULE-39) |
+| Checked when the person leaves the field or submits, never while first typing it; a field in error clears as soon as it is right. With errors, focus to the summary at the top, each error a link to its field; the error in text with `aria-invalid` and `aria-describedby` | [RULE-39](../../../spec/foundations/rules/interaction.md#rule-39) |
 | The input stays when a write fails | — |
 
 ## Loading, errors and writes
@@ -54,6 +55,21 @@ Choose in this order; the first that fits wins.
 | Each region that loads on its own has its own loading and error boundary; the skeleton draws that region | One slow card does not blank the page |
 | A write follows the contract in `Quality Standards`: when it applies, what happens when it fails, who announces success | Closing pass 3 checks each write against it |
 | An optimistic update keeps the previous value, and on failure reverts it and says so | ARCH-14 State lens |
+| Optimistic only when the result is predictable and usually succeeds; a payment, an email, a record whose ID the server makes, waits with the control `busy` | [RULE-34](../../../spec/foundations/rules/interface.md#rule-34) |
+| A failed write keeps what was typed, puts the error next to the action, and offers Retry; a retry sends the same idempotency key | RULE-34 |
+| Several writes on the same data: cancel the reads in flight before writing, read again when the last settles (TanStack: `cancelQueries`, then invalidate when `isMutating` is 1) | RULE-34 |
+| Undo in the message for what can go back; a confirmation only for what cannot | RULE-34 |
+
+## Editing, the URL and focus [#editing-the-url-and-focus]
+
+| Rule | How |
+|---|---|
+| An edit in place: the edit control shows on focus as on hover; Enter or a click opens it, focus inside; Enter saves one line, a valid change saves on blur, Escape restores and returns focus; a failed save stays open | [RULE-36](../../../spec/foundations/rules/interaction.md#rule-36). Enter that saves calls `preventDefault`, or the button that regains focus opens it again |
+| One form, one explicit Save; a toggle saves at once. A long text shows *Saving… · Saved* beside its title and keeps a draft on the device | [RULE-37](../../../spec/foundations/rules/interaction.md#rule-37) |
+| Leaving with unsaved changes asks: the router's guard for in-app navigation (React Router `useBlocker`), `beforeunload` added only while dirty and removed after saving | RULE-37 |
+| Filters, sort, page, tab, search and the open item in the URL, parsed and validated with defaults (TanStack Router `validateSearch`, `nuqs`); a new view pushes, typing replaces, debounced | [RULE-38](../../../spec/foundations/rules/interaction.md#rule-38) |
+| Focus after a close goes to the trigger; after a removal, the next item, the previous, or the list; after a route change, the heading (`tabindex="-1"`), with a unique `document.title` | [RULE-40](../../../spec/foundations/rules/interaction.md#rule-40) |
+| Each write sends the version it read (`If-Match`, or a `version` column checked in the update); a `409` or `412` shows what changed and lets the person choose, keeping what they typed | [RULE-41](../../../spec/foundations/rules/interaction.md#rule-41); `pedd-conflict-writes=1` |
 
 ## Performance
 

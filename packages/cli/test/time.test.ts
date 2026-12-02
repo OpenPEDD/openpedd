@@ -181,3 +181,41 @@ test('pedd time: a specify and a design step by two people, by stage, person, pi
   assert.equal(text.code, 0, text.err);
   for (const s of ['By stage', 'By person', 'By piece kind', 'nacho@studio.test', 'form.compound', 'h/credit']) assert.ok(text.out.includes(s), s);
 });
+
+test('pedd time by role: a person\'s time goes to their roles that work in the step\'s stage, split evenly; outside a step, to all of theirs (DEC-44)', async () => {
+  const dir = project('kevin@studio.test');
+  const spec = JSON.parse((await run(dir, 'step', 'start', 'specify', '--change', 'CHG-007', '--prd', 'modules/orders/prd.md', '--json')).out);
+  sh(dir, 'config', 'user.email', 'nacho@studio.test');
+  const design = JSON.parse((await run(dir, 'step', 'start', 'design', '--change', 'CHG-007', '--prd', 'modules/orders/prd.md', '--flow', 'F1', '--json')).out);
+  const events = [
+    human('2026-11-26T10:00:00Z', 'kevin@studio.test', spec.id),   // 10
+    human('2026-11-26T10:10:00Z', 'kevin@studio.test', spec.id),   // 10
+    human('2026-11-26T10:20:00Z', 'kevin@studio.test', spec.id),   // 2
+    human('2026-11-26T11:00:00Z', 'nacho@studio.test', design.id), // 14
+    human('2026-11-26T11:14:00Z', 'nacho@studio.test', design.id), // 2
+    human('2026-11-26T18:00:00Z', 'kevin@studio.test', null),      // 2
+    human('2026-11-26T19:00:00Z', 'ana@studio.test', null),        // 2, not in the team
+  ];
+  write(dir, {
+    [EVENTS]: readFileSync(join(dir, EVENTS), 'utf8') + events.map((e) => JSON.stringify(e)).join('\n') + '\n',
+    'workspace.yaml': [
+      'project: t',
+      'team:',
+      '  kevinchenar: { email: kevin@studio.test, roles: [product-engineer, product-manager] }',
+      '  figueroaignacio: { email: nacho@studio.test, roles: [product-designer, engineer] }',
+      '',
+    ].join('\n'),
+  });
+  const res = await run(dir, 'time', '--json');
+  assert.equal(res.code, 0, res.err);
+  const r = JSON.parse(res.out);
+  const min = (h: number): number => Math.round(h * 60);
+  assert.deepEqual(r.byRole.map((x: { role: string; hours: number }) => [x.role, min(x.hours)]), [
+    ['product-designer', 16],   // Nacho designs: of his roles, only product-designer works in design
+    ['product-engineer', 12],   // Kevin specifies: both his roles work in specify, 11 each, plus 1 outside
+    ['product-manager', 12],
+    ['no role', 2],
+  ]);
+  const text = await run(dir, 'time');
+  assert.ok(text.out.includes('By role'), text.out);
+});

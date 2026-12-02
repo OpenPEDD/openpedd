@@ -28,6 +28,7 @@ the person and `build` can open each one without inventing data.
    | `pedd-theme=light\|dark` | Forces the theme |
    | `pedd-delay=<ms>` | Every read waits that long: the slow network |
    | `pedd-fail-writes=1` | Every write fails |
+   | `pedd-conflict-writes=1` | Every write is refused as stale, as if someone changed the record first |
 
    - **Who confirms**: the view that draws the screen's main content sets `data-pedd-state`, once that content is drawn in the state asked for. A read inside it (a list's rows, a panel that loads later, a count) does not.
    - **On live data too**: the seam answers a forced state before it reads, so the menu keeps working after `build` wires it.
@@ -56,7 +57,7 @@ the person and `build` can open each one without inventing data.
            "steps": [{ "click": "[data-guide=send]" }], "expect": "[data-guide=send-error]" }] }] }
    ```
 
-   Steps are `click`, `hover`, `focus`, `fill` (`[selector, text]`), `press`, `wait` (ms) and `waitFor`. Select by the `data-guide` the Walkthroughs use, or by role. `expect` is a selector that must show, or `{ "text": [selector, text] }`, `{ "value": [selector, text] }` (a failed write kept what was typed), `{ "hidden": selector }`, or a list of them. A screen whose route differs per role gives `"routes": { "<role>": "<route>" }`. `ignore` keeps the development menu's own button out of the keyboard walk, `page-check` and axe. `"settle"` is the selector every screen shows once drawn, when the data arrives late. With no change number, `out` is `design-runs/<YYYY-MM-DD>-<name>/`.
+   Steps are `click`, `hover`, `focus`, `blur`, `fill` (`[selector, text]`), `select` (`[selector, value]`), `press`, `wait` (ms), `waitFor`, `reload` and `back`. Select by the `data-guide` the Walkthroughs use, or by role. `expect` is a selector that must show, or `{ "text": [selector, text] }`, `{ "value": [selector, text] }` (a failed write kept what was typed), `{ "hidden": selector }`, `{ "focus": selector }` (where focus is), `{ "url": text }` (a filter kept in the address), `{ "beforeunload": true }` (leaving asked first), or a list of them. An action that leaves focus on the page itself is reported as focus lost. A screen whose route differs per role gives `"routes": { "<role>": "<route>" }`. `ignore` keeps the development menu's own button out of the keyboard walk, `page-check` and axe. `"settle"` is the selector every screen shows once drawn, when the data arrives late. With no change number, `out` is `design-runs/<YYYY-MM-DD>-<name>/`.
 4. **Each state, row by row of the inventory**, as `states.md` designs it, with the catalog's own pieces (its empty state, its error, its skeleton). Order: the main flow's states first, then the exception flows'.
 5. **Each write** shows `busy`, refuses a double submit, and on failure goes back and says so, next to the action, keeping the input.
 6. **Each role** that reaches the screen: switch to it (a test user per role) and check every `no-permission` cell.

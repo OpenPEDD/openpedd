@@ -4,7 +4,7 @@ description: Every concept the product is made of, each defined once
 owner: <owner>
 version: "1.4"
 updated: "2026-11-30"
-source: spec/foundations/domain/index.md@1.5
+source: spec/foundations/domain/index.md@1.6
 ---
 
 The domain names every concept the product works with. A PRD that needs one of these references
