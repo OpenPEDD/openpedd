@@ -32,3 +32,12 @@ test('the sheet: every concept with its audit, sizes, values, forms, contexts, i
   const html = readFileSync(join(root, 'sheet.html'), 'utf8');
   for (const s of ['<h2>Sello</h2>', 'A seal of origin', '16 px, real pixels', 'reversed, white', 'on color.brand.paper', 'background:#f7f3ea', 'on #e8e2d4', 'squint', 'rotated 180°', 'round avatar', 'Beside the competitors, same height, greyscale', 'audit: nothing to fix']) assert.ok(html.includes(s), s);
 });
+
+test('--trace: a logo redrawn from an image, over it at half opacity and side by side', () => {
+  const root = tree({ 'a.svg': clean, 'original.png': Buffer.from('89504e470d0a1a0a', 'hex') });
+  execFileSync('node', [SCRIPT, 'a.svg', '--trace', 'original.png', '-o', 'sheet.html'], { cwd: root });
+  const html = readFileSync(join(root, 'sheet.html'), 'utf8');
+  assert.ok(html.includes('Over the image it was redrawn from'));
+  assert.ok(html.includes('data:image/png;base64,iVBORw0KGgo'));
+  assert.ok(html.includes('the SVG over it, half opacity'));
+});

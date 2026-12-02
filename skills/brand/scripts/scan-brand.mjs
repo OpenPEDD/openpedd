@@ -9,7 +9,7 @@
 //                       [--color <hex>]... [--json]
 //
 // --brand reads its tokens/ for the brand's colors; --color adds one (an old brand's, in a rebrand).
-// Source: OpenPEDD spec The brand v1.1 (a rebrand), Brand Guidelines v1.1, DEC-45 v1.0, MKT-33 v1.0.
+// Source: OpenPEDD spec The brand v1.2 (a rebrand), Brand Guidelines v1.1, DEC-45 v1.0, MKT-33 v1.0.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, relative, sep } from 'node:path';
 

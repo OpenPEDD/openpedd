@@ -7,10 +7,12 @@
 //
 //   node logo-sheet.mjs <concept.svg>... [--names "A,B,C"] [--notes "idea A|idea B|idea C"]
 //                       [--on <color>]... [--brand <packages/brand>] [--refs <svg or folder>]...
-//                       [--grey] [-o sheet.html]
+//                       [--trace <image>]... [--grey] [-o sheet.html]
 //
-// --grey shows every concept in greyscale, as concepts are first shown. Open the page in a browser and
-// look; a screenshot of it is the evidence. Source: OpenPEDD spec The brand v1.1 (step 3), Brand
+// --grey shows every concept in greyscale, as concepts are first shown. --trace puts each concept over
+// the image it was redrawn from (one per concept, in order), at half opacity and side by side.
+// Open the page in a browser and
+// look; a screenshot of it is the evidence. Source: OpenPEDD spec The brand v1.2 (step 3), Brand
 // Guidelines v1.1 (Logo), MKT-34 v1.1.
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
@@ -19,7 +21,7 @@ import { auditSvg, paints } from './svg.mjs';
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const many = (name) => args.flatMap((a, i) => (a === name ? [args[i + 1]] : []));
-const VALUED = new Set(['--names', '--notes', '--on', '--brand', '--refs', '-o']);
+const VALUED = new Set(['--names', '--notes', '--on', '--brand', '--refs', '--trace', '-o']);
 const files = args.filter((a, i) => !a.startsWith('-') && !VALUED.has(args[i - 1]));
 if (!files.length) { console.error('usage: node logo-sheet.mjs <concept.svg>... [--names "A,B"] [--notes "a|b"] [--on <color>]... [--brand <packages/brand>] [--refs <svg or folder>]... [--grey] [-o sheet.html]'); process.exit(2); }
 const missing = files.filter((f) => !existsSync(f));
@@ -30,6 +32,8 @@ const uri = (svg) => `data:image/svg+xml;base64,${Buffer.from(svg).toString('bas
 const names = (opt('--names') ?? '').split(',').map((s) => s.trim());
 const notes = (opt('--notes') ?? '').split('|').map((s) => s.trim());
 const grey = args.includes('--grey');
+const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml' };
+const traces = many('--trace').map((f) => (existsSync(f) ? `data:${MIME[f.split('.').pop().toLowerCase()] ?? 'image/png'};base64,${readFileSync(f).toString('base64')}` : null));
 
 // Backgrounds: white and near-black always; those given; those logo.json allows, resolved from the tokens.
 const backgrounds = new Map([['#ffffff', 'white'], ['#111111', 'near-black']]);
@@ -54,7 +58,7 @@ const refs = many('--refs').flatMap((p) => (existsSync(p) ? (statSync(p).isDirec
 
 const concepts = files.map((f, i) => {
   const svg = readFileSync(f, 'utf8');
-  return { file: f, name: names[i] || basename(f, '.svg'), note: notes[i] || '', svg, src: uri(svg), audit: auditSvg(svg), colors: paints(svg) };
+  return { file: f, name: names[i] || basename(f, '.svg'), note: notes[i] || '', svg, src: uri(svg), audit: auditSvg(svg), colors: paints(svg), trace: traces[i] ?? null };
 });
 
 const img = (src, h, style = '') => `<img src="${src}" style="height:${h}px;${style}" alt="">`;
@@ -82,8 +86,9 @@ function section(c) {
     cell('header', `<div class="header">${img(c.src, 28)}<span>Home · Orders · Settings</span></div>`),
   ].join('');
   const shelf = refs.length ? `<h3>Beside the competitors, same height${grey ? ', greyscale' : ''}</h3><div class="shelf">${[c.src, ...refs.map((r) => uri(readFileSync(r, 'utf8')))].map((s, i) => `<div class="${i ? '' : 'mine'}">${img(s, 48)}</div>`).join('')}</div>` : '';
+  const trace = c.trace ? `<h3>Over the image it was redrawn from</h3><div class="row">${cell('the image', img(c.trace, 200))}${cell('the SVG', img(c.src, 200))}${cell('the SVG over it, half opacity', `<div class="over">${img(c.trace, 200)}${img(c.src, 200, 'position:absolute;left:0;top:0;opacity:.5')}</div>`)}</div>` : '';
   return `<section><h2>${esc(c.name)}</h2>${c.note ? `<p class="idea">${esc(c.note)}</p>` : ''}<p class="meta">${esc(c.file)} · ${c.colors.length} color${c.colors.length === 1 ? '' : 's'}${c.colors.length ? `: ${c.colors.map(esc).join(', ')}` : ''}</p>${a}
-<h3>Sizes</h3><div class="row">${ladder}</div><div class="row">${pixels}</div>
+${trace}<h3>Sizes</h3><div class="row">${ladder}</div><div class="row">${pixels}</div>
 <h3>Color and value</h3><div class="row">${values}</div>
 <h3>Form</h3><div class="row">${form}</div>
 <h3>In use</h3><div class="row">${contexts}</div>${shelf}</section>`;
@@ -103,7 +108,7 @@ canvas{image-rendering:pixelated;border:1px dashed #ccc}
 .tile{width:112px;height:112px;border-radius:24px;background:#f1f1f3;display:flex;align-items:center;justify-content:center}
 .avatar{width:96px;height:96px;border-radius:50%;background:#f1f1f3;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .header{display:flex;gap:16px;align-items:center;border-bottom:1px solid #ddd;padding:8px 12px;width:360px;font-size:13px;color:#555}
-.shelf{display:flex;gap:28px;align-items:center;padding:16px;border:1px solid #eee;border-radius:6px}.shelf .mine{outline:2px solid #4b6bfb;outline-offset:8px}
+.over{position:relative;display:inline-block}.shelf{display:flex;gap:28px;align-items:center;padding:16px;border:1px solid #eee;border-radius:6px}.shelf .mine{outline:2px solid #4b6bfb;outline-offset:8px}
 </style></head><body><h1>Logo sheet</h1><p>Look at each row: the idea survives 16 px, one color and reversed; nothing reads as another letter or shape when squinted, mirrored or rotated; it stands apart on the shelf. The audit is measured; the rest is judged by eye, and said so.</p>
 ${concepts.map(section).join('\n')}
 <script>for (const c of document.querySelectorAll('canvas[data-src]')) { const i = new Image(); i.onload = () => { const n = +c.dataset.size, r = i.naturalWidth / i.naturalHeight || 1, w = r >= 1 ? n : n * r, h = r >= 1 ? n / r : n; c.getContext('2d').drawImage(i, (n - w) / 2, (n - h) / 2, w, h); }; i.src = c.dataset.src; }</script>

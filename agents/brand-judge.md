@@ -5,7 +5,7 @@ model: sonnet # it reads images and the logo set; the workspace may override it 
 tools: Read, Grep, Glob, Bash
 ---
 
-<!-- Source: OpenPEDD spec Brand Guidelines v1.1, The brand v1.1, DEC-45 v1.0, MKT-33 v1.0, MKT-34 v1.1, RULE-22, RULE-35 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec Brand Guidelines v1.1, The brand v1.2, DEC-45 v1.0, MKT-33 v1.0, MKT-34 v1.1, RULE-22, RULE-35 v1.0. Change those first, then this file. -->
 
 # brand-judge
 

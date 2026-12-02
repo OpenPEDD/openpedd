@@ -68,6 +68,16 @@ spacing, build the missing versions (symbol, reversed, small cut). Show before a
 sizes. Replace it only for a reason the `Business` gives (a new audience, a new offering, a mark that
 fails small or in one color).
 
+## A logo that exists only as an image
+
+On `--extract`, a logo the client has only as a photo, a PNG or a PDF is **redrawn, not redesigned**:
+the same shapes, proportions and letters, as clean vectors. Crop the cleanest image, trace it in SVG
+over it, and compare with `logo-sheet <logo>.svg --trace <image>`: the SVG over the image at half
+opacity, and side by side. A difference is a defect of the drawing, unless the person asks for it.
+Letters set in a typeface are matched to that typeface (its name and license in `fonts.json`) and
+outlined. What could not be read from the image (a hidden part, an exact curve) is listed for the
+person, with the client's original file asked for.
+
 ## Never
 
 - Draw the product literally (a tooth for a dentist), or a cliché with no twist.
