@@ -92,9 +92,22 @@ boundary. The radius comes from its scale and grows with the size of the element
 
 ## Motion
 
-From 100 to 300 ms; ease out when something enters, ease in when it leaves. It shows that something
-changed or where it went, never decorates. `prefers-reduced-motion` turns movement into a fade or
-nothing.
+The rule is [RULE-35](../../../spec/foundations/rules/interface.md#rule-35); how to apply it:
+
+| Moment | Moves | Duration · easing |
+|---|---|---|
+| A control answers (press, toggle, check) | Color, or `scale(0.97)` on press | 100 ms · ease-out |
+| A popover, menu or tooltip opens | `opacity` and `scale` from 0.95, from the trigger (`transform-origin`) | 200 ms · ease-out; closes in 150 · ease-in |
+| A dialog or sheet enters | `opacity`, and `translate` from its edge | 300 ms · ease-out; leaves in 200 · ease-in |
+| A row is added, removed or reordered | `opacity`, and `translate` for the reorder | 200 ms; the space it leaves closes without animating height |
+| A toast arrives | `translate` from its edge, `opacity` | 200 ms · ease-out |
+| A list's hover, a keyboard shortcut, typing, a tab switch done many times | Nothing | — |
+| Reduced motion | Every `translate` and `scale` becomes `opacity`, or nothing | — |
+
+A tooltip next to one already open shows at once. Page transitions (View Transitions) are used only
+inside one document until they are Baseline across documents ([MKT-31](../../../spec/foundations/market/writes-and-motion.md)).
+[scripts/scan-styles.mjs](../scripts/scan-styles.mjs) reports `transition: all`, a layout property,
+a raw or long duration, and animations with no reduced-motion guard.
 
 ## What a screen is measured on
 

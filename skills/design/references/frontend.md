@@ -54,6 +54,10 @@ Choose in this order; the first that fits wins.
 | Each region that loads on its own has its own loading and error boundary; the skeleton draws that region | One slow card does not blank the page |
 | A write follows the contract in `Quality Standards`: when it applies, what happens when it fails, who announces success | Closing pass 3 checks each write against it |
 | An optimistic update keeps the previous value, and on failure reverts it and says so | ARCH-14 State lens |
+| Optimistic only when the result is predictable and usually succeeds; a payment, an email, a record whose ID the server makes, waits with the control `busy` | [RULE-34](../../../spec/foundations/rules/interface.md#rule-34) |
+| A failed write keeps what was typed, puts the error next to the action, and offers Retry; a retry sends the same idempotency key | RULE-34 |
+| Several writes on the same data: cancel the reads in flight before writing, read again when the last settles (TanStack: `cancelQueries`, then invalidate when `isMutating` is 1) | RULE-34 |
+| Undo in the message for what can go back; a confirmation only for what cannot | RULE-34 |
 
 ## Performance
 

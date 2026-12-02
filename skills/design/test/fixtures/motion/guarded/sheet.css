@@ -1,0 +1,2 @@
+.sheet { transition: transform var(--motion-duration-base) var(--motion-ease-out), opacity var(--motion-duration-base); }
+@media (prefers-reduced-motion: reduce) { .sheet { transition: opacity var(--motion-duration-base); } }
