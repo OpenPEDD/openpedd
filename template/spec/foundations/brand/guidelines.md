@@ -2,9 +2,9 @@
 title: Brand Guidelines
 description: How a product's Brand Guidelines are written — what the brand is and how it is used anywhere, part by part, where each value lives and the tool that checks it
 owner: <owner>
-version: "1.0"
+version: "1.1"
 updated: "2026-12-02"
-source: spec/foundations/brand/guidelines.md@1.0
+source: spec/foundations/brand/guidelines.md@1.1
 ---
 
 # Brand Guidelines
@@ -24,7 +24,7 @@ from the product**: its promise and traits come from the `Business`, never inven
 |---|---|---|---|
 | **Promise and traits** | The promise in one sentence; three to five traits, each with what it means and does not, and the visual, content and interaction decision it leads to; the tone on NN/g's four dimensions, handed to `Voice & Tone`; anti-references. Each cites the `Business` it comes from | This folder | `brand-judge` |
 | **Name** | Its spelling, how it is used in a sentence, what may not be built from it; the registers searched and what was found | This folder; the `Glossary` | `scan-brand`: the name's other spellings |
-| **Logo** | Its versions (primary, symbol, wordmark; for light, dark, one color), the unit its clear space is measured in, its minimum size in px and mm, the backgrounds each version may sit on, its misuse | `packages/brand/logo/`, `logo.json` | `brand-check`: files, contrast on each background, minimum size |
+| **Logo** | Its idea in one sentence and the trait it serves; its versions (primary, symbol, wordmark; for light, dark, one color; a cut for 16 px when the mark needs one), the unit its clear space is measured in, its minimum size in px and mm, the backgrounds each version may sit on, its misuse | `packages/brand/logo/`, `logo.json` | `brand-check`: a vector master (no live text, image or filter), files, contrast on each background, minimum size; `logo-sheet`: 16 px, one color, reversed, beside the competitors, looked at |
 | **Color** | The brand palette, each color with its role and how much of a surface it takes; the exact values, and CMYK or Pantone when the product prints; **for each brand color, the UI step that holds it, and the ratio when it fails as a UI color** | `packages/brand/tokens/` | `brand-check`: each brand color is a step of a UI ramp; `token-contrast` |
 | **Type** | The brand's and the interface's families, their roles (display, text, mono), each one's license, source and whether it is self-hosted | `packages/brand/fonts.json` | `brand-check`: every font file listed, its license read from the file |
 | **Imagery** | Photography, illustration, icon style, graphic devices: what each shows, how it is made, examples and counter-examples | This folder, examples in `packages/brand/examples/` | `brand-judge` |

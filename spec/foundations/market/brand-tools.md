@@ -1,8 +1,8 @@
 ---
 title: A brand an agent can read, and the tools that build it
-description: MKT-34 · Agent skills and formats for brand (Anthropic's skills, Google's DESIGN.md, Impeccable, Lovable, v0, Figma and Canva), brand platforms (Brandfetch, Frontify), color from a brand color (Radix, Material, Leonardo), type and its licenses, and the assets a brand ships and how each is checked. Surveyed 2026-12-02
+description: MKT-34 · Agent skills and formats for brand (Anthropic's skills, Google's DESIGN.md, Impeccable, Lovable, v0, Figma and Canva), brand platforms (Brandfetch, Frontify), color from a brand color (Radix, Material, Leonardo), type and its licenses, and the assets a brand ships and how each is checked; making a logo (logo-design). Surveyed 2026-12-02
 owner: Kevin
-version: "1.0"
+version: "1.1"
 updated: "2026-12-02"
 ---
 
@@ -52,12 +52,18 @@ zeroheight.
 | [Gmail BIMI](https://knowledge.workspace.google.com/admin/security/set-up-bimi) | The inbox logo: SVG Tiny PS, square, 32 KB at most, DMARC enforced, a mark certificate |
 | [webhint](https://webhint.io/docs/user-guide/hints/) | The manifest, the touch icon and `theme-color`, checked |
 
+## Making a logo
+
+| Source | What it does |
+|---|---|
+| [logo-design](https://github.com/kaankiziltug/logo-design-skill) (MIT, read at `e9eaddc`) | An agent skill: a brief with 3 to 5 adjectives, the category's clichés listed as off-limits, a word map, a mark type chosen; 8 to 12 one-line concepts, three built. **Black first, then color**; concepts shown **in greyscale** at a checkpoint, the kit built only for the one picked. Each SVG **rendered and looked at**; an audit (live text, rasters, filters, more than three colors, near-miss angles, details under 1/48); a test sheet (16 to 256 px, one color, reversed, squint, mirror, rotated, an app tile, a round avatar, beside competitors); a craft pass (each letter still reads, every junction clean, beside resolved marks). Its library of 1,432 logos belongs to their owners: study, never trace |
+
 ## What is missing everywhere
 
 | Gap | Seen in |
 |---|---|
 | **No format for how the logo is used**: clear space, minimum size, the backgrounds it may sit on | `DESIGN.md` has no logo; Brandfetch lists files only |
-| No check of a logo's contrast on every background it is allowed on, nor of its clear space | Brand checks are a model's review |
+| No check of a logo's contrast on every background it is **allowed** on, nor of its clear space | logo-design tests the backgrounds it is given; the rest is a model's review |
 | No view of everything a brand change touches: tokens, icons, share images, email, print | `design.md diff` compares tokens only |
 | The choice between a brand color and a UI color is nowhere recorded | Radix and Material handle it in code, silently |
 

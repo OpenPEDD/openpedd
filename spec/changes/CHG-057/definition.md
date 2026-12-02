@@ -30,6 +30,7 @@ engineering.
 | `Brand Guidelines`: every part, where it lives, what checks it; `logo.json` ([guidelines](../../foundations/brand/guidelines.md)) | done | "un manual de estilo, tener en cuenta todos los colores" |
 | Making a brand and a rebrand, step by step ([the brand](../../modules/design/brand.md)) | done | "creacion de branding o rebranding" |
 | `/brand`, `scan-brand`, `brand-check`, `brand-judge` | done | "las skills y agentes" |
+| The mark made and tested as the logo-design skill does: concepts in black, shown in greyscale, `logo-sheet` ([`MKT-34`](../../foundations/market/brand-tools.md)) | done | "quiero que veas esta skill" |
 | `brand-designer`, the thirteenth role; `init` recommends it for a public site ([`ENT-24`](../../foundations/domain/team-role.md)) | done | — |
 | Whether the branding change also needs the brand designer's approval (`Q-25`) | open | — |
 
