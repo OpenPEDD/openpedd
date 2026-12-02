@@ -152,3 +152,17 @@ test('pedd records: a task commit against its deltas, the implementation PR agai
   assert.equal(await main(['records', 'CHG-001', 'report'], io), 1, 'no report yet is an error, named');
   assert.equal(await main(['records', 'CHG-001', 'nope'], io), 1);
 });
+
+test('team: each person holds one or more roles of ENT-24, and one email is one person', () => {
+  const team = (t: unknown) => runChecks(readSpec({}), { root: '/nonexistent', only: ['team'], team: t })[0].failures.map((f) => f.message);
+  assert.deepEqual(team(null), [], 'no team is a team of nobody');
+  assert.deepEqual(team({ kevinchenar: { email: 'kevin@studio.test', roles: ['product-engineer', 'product-designer'] } }), []);
+  const bad = team({
+    kevinchenar: { email: 'kevin@studio.test', roles: ['ux-ninja'] },
+    figueroaignacio: { email: 'kevin@studio.test', roles: [] },
+  });
+  assert.equal(bad.length, 3, bad.join('\n'));
+  assert.match(bad[0], /"ux-ninja" is not a role/);
+  assert.match(bad[1], /holds no role/);
+  assert.match(bad[2], /one email is one person/);
+});
