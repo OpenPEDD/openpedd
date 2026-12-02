@@ -2,7 +2,7 @@
 title: The brand
 description: Stage 3 · How a product's brand is created from its business, written as Brand Guidelines and packages/brand, applied by the design system, and changed by a rebrand
 owner: Kevin
-version: "1.1"
+version: "1.2"
 updated: "2026-12-02"
 status: draft
 ---
@@ -18,7 +18,7 @@ This is how `/brand` makes them, and where they meet [the design system](system.
 | Case | Runs | Then |
 |---|---|---|
 | A new product, or one with no brand | `/brand`, inside the branding change ([open](../../open/README.md#the-roadmap)), after the `Business` is approved | `/design-brand` builds the `Brand System` from `packages/brand` |
-| A product with a brand nobody wrote down | `/brand --extract`: the guidelines from what the code, the site and the client's files already use | The same |
+| A product with a brand nobody wrote down | `/brand --extract`: the guidelines from what the code, the site and the client's files already use; the colors measured from the client's images; a logo that exists only as an image redrawn as vectors over it, never redesigned | The same |
 | A rebrand | A change of its own, track `full` ([below](#a-rebrand)) | — |
 | A piece the guidelines lack (an email template, a slide) | `/brand` on that part only, as a `proposal` delta | — |
 
