@@ -12,13 +12,14 @@ prds: [modules/workspace/team.md]
 
 **Scope:** who builds the product, by role: the domain, the gates, the workspace, `pedd check` and
 `pedd time`; and two things the frontend roles own that the interface rules lacked: writes that
-answer at once, and motion. **Track:** `full`.
+answer at once, motion, and the interaction that keeps the person's work. **Track:** `full`.
 
 ## What was asked
 
 Ignacio, 2026-12-02: add UX researcher, UX designer and product designer, and the other roles a team
 needs for frontend engineering to be well covered. Then: optimistic UI, and simple but professional
-motion.
+motion. Then: edit in place, autosave and unsaved changes, state in the URL, form validation, focus,
+and edit conflicts.
 
 ## Items
 
@@ -35,6 +36,8 @@ motion.
 | How optimistic updates, failure, undo and motion are done, surveyed ([`MKT-31`](../../foundations/market/writes-and-motion.md)) | done | "optimistic ui, motions simples pero profesionales" |
 | A write answers at once, and a failed one goes back and says so ([`RULE-34`](../../foundations/rules/interface.md#rule-34)) | done | "optimistic ui" |
 | Motion shows what changed, from tokens, briefly ([`RULE-35`](../../foundations/rules/interface.md#rule-35)); `scan-styles` measures it | done | "motions simples pero profesionales" |
+| How edit in place, saving, the URL, validation, focus and conflicts are done, surveyed ([`MKT-32`](../../foundations/market/interaction-patterns.md)) | done | "edicion inline? etc" |
+| Six interaction rules ([`RULE-36`](../../foundations/rules/interaction.md#rule-36) to [`RULE-41`](../../foundations/rules/interaction.md#rule-41)); the sweep measures focus lost, the URL, leaving and focus targets; `pedd-conflict-writes` | done | "hace las 6" |
 
 ## Keep in mind
 
@@ -45,4 +48,4 @@ motion.
 
 ## Summary
 
-A team is described by twelve roles named as the industry names them; `init` recommends the ones the product needs and asks who holds each, `workspace.yaml` `team` keeps it, `pedd check` keeps it right, and `pedd time` reads hours by role. A write answers at once and a failed one goes back keeping what was typed; motion explains a change, from tokens, and `scan-styles` measures it.
+A team is described by twelve roles named as the industry names them; `init` recommends the ones the product needs and asks who holds each, `workspace.yaml` `team` keeps it, `pedd check` keeps it right, and `pedd time` reads hours by role. A write answers at once and a failed one goes back keeping what was typed; motion explains a change, from tokens, and `scan-styles` measures it. An edit in place gives back what was there, the save state shows, the view lives in the URL, a form keeps what was typed, focus is never lost, and a stale write is never applied in silence.

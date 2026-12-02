@@ -2,7 +2,7 @@
 title: Review lenses
 description: ARCH-14 · What each hunter looks at, the default checklist of each lens, and how a project adds its own
 owner: Kevin
-version: "1.5"
+version: "1.6"
 updated: "2026-12-02"
 ---
 
@@ -19,7 +19,7 @@ foundations of its lens, and nothing else. The defaults come from the correction
 | State and lifecycle | The `Domain Model` states; the write contract in `Quality Standards` | No writes in the diff |
 | Data and contracts | The contracts, the schema, `Privacy` | No contract or schema touched |
 | Security | `Security Policy`, `Privacy`; the OWASP ASVS 5.0 chapters of the surfaces the area touches, and OWASP's Top 10 for LLM Applications where it calls a model ([below](#security-findings)) | Never |
-| Interface | `Brand System`, `Voice & Tone`, `Quality Standards`; the interface rules ([`RULE-32`](../rules/interface.md#rule-32) to [`RULE-35`](../rules/interface.md#rule-35)), and what an interface finding names ([below](#interface-findings)) | No screen touched |
+| Interface | `Brand System`, `Voice & Tone`, `Quality Standards`; the interface and interaction rules ([`RULE-32`](../rules/interface.md#rule-32) to [`RULE-41`](../rules/interaction.md#rule-41)), and what an interface finding names ([below](#interface-findings)) | No screen touched |
 | Performance | `Quality Standards` budgets | Never |
 | Change | `Architecture Rules`, `Delivery Pipeline` | Never |
 
@@ -33,6 +33,7 @@ foundations of its lens, and nothing else. The defaults come from the correction
 | State | A write says whether it landed; success is shown only after it did |
 | State | An optimistic update keeps the previous value, and on failure reverts it and says so, keeping what was typed; a write whose result cannot be predicted waits ([`RULE-34`](../rules/interface.md#rule-34)) |
 | State | A dialog closes only once its write is confirmed |
+| State | A stale write is refused, never applied in silence ([`RULE-41`](../rules/interaction.md#rule-41)) |
 | State | Loading, empty and error are three states; an error never reads as empty |
 | State | No empty value seeded before reading, and no invented default on screen (a year `0`) |
 | State | No mock or simulated data reaches the product; what reads after a write is refreshed |
@@ -47,6 +48,7 @@ foundations of its lens, and nothing else. The defaults come from the correction
 | Interface | Every branch of the screen opened, not only the happy path: empty, error, the one never mounted |
 | Interface | No text written in code, every key in every locale, no dead keys, one tone; third-party components get the copy too |
 | Interface | Operable by keyboard; icon-only buttons have a label; what changes on its own is announced; no layout shift while loading |
+| Interface | Focus never falls to the page; the view lives in the URL; a failed form keeps what was typed ([`RULE-38`](../rules/interaction.md#rule-38) to [`RULE-40`](../rules/interaction.md#rule-40)) |
 | Interface | Motion from tokens, only `transform` and `opacity`, none on what repeats, a fade under reduced motion ([`RULE-35`](../rules/interface.md#rule-35)) |
 | Performance | The reads a screen needs at mount go in one; no request twice; large lists paginated in the database, never truncated in silence |
 | Change | Searched before writing: nothing duplicated; nothing dead, commented out, or `TODO` without an issue |

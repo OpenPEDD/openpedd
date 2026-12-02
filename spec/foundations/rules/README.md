@@ -2,7 +2,7 @@
 title: Rules
 description: How rules are written
 owner: Kevin
-version: "1.11"
+version: "1.12"
 updated: "2026-12-02"
 ---
 
@@ -15,6 +15,7 @@ its PRD; a rule about an entity's states lives in the entity.
 | [cycle.md](cycle.md) | `RULE-10` to `RULE-26`, `RULE-28` | How every stage works, how agents talk to people, and how they back a claim |
 | [definition.md](definition.md) | `RULE-30` | In what order a product is defined |
 | [interface.md](interface.md) | `RULE-32` to `RULE-35` | What every stage that designs, builds or reviews a screen follows: states, the system, writes, motion |
+| [interaction.md](interaction.md) | `RULE-36` to `RULE-41` | How a screen edits in place, saves, keeps its state in the URL, validates a form, moves focus, and handles a conflict |
 
 In a product's spec, this is also where its cross-module **business rules** go: *"a trial falls to
 the free plan, it does not switch off"* applies to billing, the app and the emails at once.
