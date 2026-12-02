@@ -10,10 +10,11 @@
 //   node brand-check.mjs <packages/brand> [--ui <UI token file or folder>]... [--fonts-in <folder>]...
 //                        [--max-delta 2] [--json] [--fail]
 //
-// Source: OpenPEDD spec Brand Guidelines v1.0 (logo.json), DEC-45 v1.0, MKT-34 v1.0.
+// Source: OpenPEDD spec Brand Guidelines v1.1 (logo.json), DEC-45 v1.0, MKT-34 v1.1.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
 import { inflateSync } from 'node:zlib';
+import { auditSvg } from './svg.mjs';
 
 const args = process.argv.slice(2);
 const many = (name) => args.flatMap((a, i) => (a === `--${name}` ? [args[i + 1]] : []));
@@ -194,7 +195,7 @@ const hex = ({ r, g, b }) => '#' + [r, g, b].map((u) => Math.round(u * 255).toSt
 const logoFile = join(BRAND, 'logo.json');
 if (!existsSync(logoFile)) check('logo', 'failed', ['logo.json is missing: the logo\'s versions, clear space, minimum size and backgrounds (Brand Guidelines, logo.json)']);
 else {
-  const f = [];
+  const f = [], warns = [];
   let logo;
   try { logo = JSON.parse(readFileSync(logoFile, 'utf8')); } catch (e) { logo = null; f.push(`logo.json does not read: ${e.message}`); }
   if (logo) {
@@ -205,9 +206,7 @@ else {
       const file = join(BRAND, v.file ?? '');
       if (!v.file || !existsSync(file)) { f.push(`${v.name}: ${v.file ?? 'no file'} not found`); continue; }
       const svg = readFileSync(file, 'utf8');
-      if (!/viewBox=/.test(svg)) f.push(`${v.name}: no viewBox, so it cannot scale`);
-      if (!/<title[\s>]/.test(svg)) f.push(`${v.name}: no <title>, so a screen reader gets nothing`);
-      if (/<script|xlink:href="http|href="http/.test(svg)) f.push(`${v.name}: a script or an outside reference`);
+      for (const x of auditSvg(svg)) (x.level === 'fail' ? f : warns).push(`${v.name}: ${x.msg}`);
       const fills = [...new Set([...svg.matchAll(/(?:fill|stroke|stop-color)\s*[:=]\s*["']?(#[0-9a-fA-F]{3,8}|rgba?\([^)]*\))/g)].map((m) => m[1].toLowerCase()))].map((c) => ({ c, color: parseColor(c) })).filter((x) => x.color);
       if (!fills.length && /currentColor/.test(svg)) { f.push(`${v.name}: drawn in currentColor; its contrast is the text's (not measured)`); continue; }
       if (!fills.length) fills.push({ c: '#000000 (default fill)', color: { r: 0, g: 0, b: 0 } });
@@ -223,7 +222,7 @@ else {
     }
     if (!(logo.versions ?? []).length) f.push('logo.json: no versions');
   }
-  check('logo', f.length ? 'failed' : 'passed', f);
+  check('logo', f.length ? 'failed' : 'passed', f, warns.join('; ') || undefined);
 }
 
 // 2. Brand colors in the UI ramps.

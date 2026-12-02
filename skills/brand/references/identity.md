@@ -4,12 +4,30 @@ Each choice names the trait it serves. The values go to `packages/brand` ([asset
 
 ## A direction
 
-Two or three, each complete enough to judge: a logo sketch, a palette (brand colors and the neutral
-they sit on), a type pair (display and text), an image style (one photo or illustration and one
-icon). **Drawn on the product's own screens and site**, never on an empty board: a brand is judged in
-use. Side by side, in Claude Design first; in code without it, saying so.
+Two or three, built around the mark the person picked ([logo.md](logo.md)), each complete enough to
+judge: a palette (brand colors and the neutral they sit on), a type pair (display and text), an image
+style (one photo or illustration and one icon). **Drawn on the product's own screens and site**, never
+on an empty board: a brand is judged in use. Side by side, in Claude Design first; in code without
+it, saying so.
+
+## Color from the client's images
+
+When the client brings images (a photo of the place, its packaging, a sign, a reference they like),
+the palette's candidates are **measured** from them before anything is proposed:
+
+| Step | How |
+|---|---|
+| Describe | What each image shows, and which parts are the brand (the sign, the label) and which are only scene (sky, skin, a wall) |
+| Measure | Draw each image in a browser canvas, sample its pixels, group them in OKLab (k-means, 6 to 10 groups); each color with its hex and **its share of the surface**, the scene left out |
+| Choose | From the measured colors: the one most the brand's (not the most frequent), a dark ink and a light paper among them or near them, at most one accent. Each with the trait it serves and the image it came from |
+| Check | Each against white and near-black; the one that will be the brand color, as a UI step (below) |
+
+A photograph's colors are softened by light: the brand color may be the measured one made a little
+cleaner, never another hue. Say which were taken as measured and which adjusted, and by how much.
 
 ## The logo
+
+How it is made: [logo.md](logo.md). What the guidelines declare of it:
 
 | Part | Rule |
 |---|---|

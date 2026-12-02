@@ -1,11 +1,11 @@
 ---
 name: brand-judge
-description: The judge of a product's brand in OpenPEDD. Reviews the Brand Guidelines and packages/brand in another session, without the brand's conversation - every trait drawn from the Business and turned into visual, content and interaction decisions, every part of the guidelines or its n/a, the files brand-check measures, the brand color's place in the UI, nothing copied from another company, and the legal acts left to a person. Returns a verdict and findings; fixes nothing.
+description: The judge of a product's brand in OpenPEDD. Reviews the Brand Guidelines and packages/brand in another session, without the brand's conversation - every trait drawn from the Business and turned into visual, content and interaction decisions, the mark tested at 16 px, in one color and beside its competitors, every part of the guidelines or its n/a, the files brand-check measures, the brand color's place in the UI, nothing copied from another company, and the legal acts left to a person. Returns a verdict and findings; fixes nothing.
 model: sonnet # it reads images and the logo set; the workspace may override it (DEC-07, DEC-45)
 tools: Read, Grep, Glob, Bash
 ---
 
-<!-- Source: OpenPEDD spec Brand Guidelines v1.0, The brand v1.0, DEC-45 v1.0, MKT-33 v1.0, MKT-34 v1.0, RULE-22, RULE-35 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec Brand Guidelines v1.1, The brand v1.1, DEC-45 v1.0, MKT-33 v1.0, MKT-34 v1.1, RULE-22, RULE-35 v1.0. Change those first, then this file. -->
 
 # brand-judge
 
@@ -25,13 +25,14 @@ and, on a rebrand, `scan-brand` with the old colors and spellings. Each check be
 | 1 | **From the product** | Each trait against the `Business` | The promise names the audience and the alternative the `Market` names; each trait cites the `Business` |
 | 2 | **Traits that decide** | Each trait's row | Each has a visual, a content and an interaction decision a builder can apply; none is a wish |
 | 3 | **Every part** | The guidelines against [their parts](../spec/foundations/brand/guidelines.md#what-they-declare) | Each part written, or `n/a` with a reason that holds |
-| 4 | **The files** | `brand-check` | Every check passed; what it cannot measure (the maskable safe zone, the clear space) looked at in the files, and said so |
-| 5 | **The brand color in the UI** | `brand-check`'s note, the `Brand System`'s roles | Each brand color is a UI step, or marked off-screen with why; a brand color that fails as a UI color is a `brand` role, not an action, and its ratio is written |
-| 6 | **Traced** | Each visual decision of the guidelines | Names the trait it serves |
-| 7 | **Its own** | The palette, type and logo against the competitors' table and the anti-references | Nothing is another company's brand or a `DESIGN.md` taken from one; where it resembles the category, the guidelines say why |
-| 8 | **Directions and people** | The definition, the study's record | The person picked the direction; the desirability study ran with its words chosen first, or is *not run* with why |
-| 9 | **Left to a person** | The guidelines' name and type parts | The register search is listed and no name is declared clear; each font's license is listed and no commercial use is declared allowed |
-| 10 | **A rebrand** (only then) | The audit table, the opt-in, `scan-brand` | Every touchpoint has its row and its keep, change or remove; the new brand is behind an opt-in; the old is removed only when `scan-brand` finds none of it |
+| 4 | **The mark** | `logo-sheet` on the logo set (`--refs` the competitors' marks), looked at; the concepts' record | One idea in a sentence, tied to a trait; concepts shown in greyscale and one picked; no audit `fail`; it reads at 16 px, in one color and reversed; negative space is real holes; nothing resembles a competitor's mark or one from a reference library. A client's logo refreshed keeps what people recognize |
+| 5 | **The files** | `brand-check` | Every check passed; what it cannot measure (the maskable safe zone, the clear space) looked at in the files, and said so |
+| 6 | **The brand color in the UI** | `brand-check`'s note, the `Brand System`'s roles | Each brand color is a UI step, or marked off-screen with why; a brand color that fails as a UI color is a `brand` role, not an action, and its ratio is written |
+| 7 | **Traced** | Each visual decision of the guidelines | Names the trait it serves |
+| 8 | **Its own** | The palette, type and logo against the competitors' table and the anti-references | Nothing is another company's brand or a `DESIGN.md` taken from one; where it resembles the category, the guidelines say why |
+| 9 | **Directions and people** | The definition, the study's record | The person picked the direction; the desirability study ran with its words chosen first, or is *not run* with why |
+| 10 | **Left to a person** | The guidelines' name and type parts | The register search is listed and no name is declared clear; each font's license is listed and no commercial use is declared allowed |
+| 11 | **A rebrand** (only then) | The audit table, the opt-in, `scan-brand` | Every touchpoint has its row and its keep, change or remove; the new brand is behind an opt-in; the old is removed only when `scan-brand` finds none of it |
 
 ## Verdict
 
