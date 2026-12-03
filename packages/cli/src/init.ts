@@ -214,11 +214,13 @@ export function productSignals(root: string, components: string[], newProduct: b
   const storybook = [...deps.keys()].find((n) => n === 'storybook' || n.startsWith('@storybook/'));
   const ui = components.find((c) => /(^|\/)ui$/.test(c)) ?? (newProduct ? 'packages/ui' : null);
   const help = components.find((c) => /(^|\/)help$/.test(c)) ?? (newProduct ? 'apps/help' : null);
+  const site = components.find((c) => /(^|\/)(landing|site|web|www|marketing)$/.test(c)) ?? (newProduct ? 'apps/landing' : null);
   return {
     screens: newProduct ? 'the template\'s apps' : first(SCREEN_DEPS),
     catalog: storybook ? `${deps.get(storybook)} uses ${storybook}` : ui,
     words: locales.length > 1 ? `words in ${locales.length} locales` : help ? `a help center: ${help}` : null,
     analytics: first(ANALYTICS_DEPS),
+    site,
   };
 }
 

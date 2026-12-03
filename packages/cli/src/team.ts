@@ -14,6 +14,7 @@ export const ROLES: Record<string, Role> = {
   'product-engineer': { stages: ['map', 'specify', 'architect', 'design', 'plan', 'build', 'verify', 'accept', 'publish', 'measure'], approves: ['spec-approval', 'architecture-merge', 'design-merge', 'acceptance-merge'] },
   'product-manager': { stages: ['map', 'specify', 'accept', 'measure'], approves: ['spec-approval', 'acceptance-merge'] },
   'user-researcher': { stages: ['map', 'specify', 'design', 'measure'], approves: [] },
+  'brand-designer': { stages: ['specify', 'design', 'publish'], approves: [] },
   'product-designer': { stages: ['specify', 'design', 'accept'], approves: ['design-merge'] },
   'content-designer': { stages: ['specify', 'design', 'publish'], approves: [] },
   'design-engineer': { stages: ['design', 'build'], approves: [] },
@@ -80,6 +81,8 @@ export interface ProductSignals {
   words: string | null;
   /** A product analytics library. */
   analytics: string | null;
+  /** A public site: a landing component, or a new product (the template has one). */
+  site?: string | null;
 }
 
 export const SCREEN_DEPS = ['next', 'react', 'react-dom', 'vue', 'nuxt', 'svelte', '@sveltejs/kit', '@angular/core', 'astro', 'solid-js', 'react-native', 'expo'];
@@ -97,6 +100,7 @@ export function recommendRoles(s: ProductSignals): Recommended[] {
     for (const role of ['product-designer', 'frontend-engineer', 'design-engineer', 'user-researcher', 'accessibility-specialist', 'qa-engineer']) out.push({ role, why: `screens: ${s.screens}` });
   }
   if (s.words) out.push({ role: 'content-designer', why: s.words });
+  if (s.site) out.push({ role: 'brand-designer', why: `a public site: ${s.site}` });
   if (s.catalog) out.push({ role: 'design-systems-engineer', why: `a component catalog: ${s.catalog}` });
   if (s.analytics) out.push({ role: 'performance-analyst', why: `product analytics: ${s.analytics}` });
   return out;

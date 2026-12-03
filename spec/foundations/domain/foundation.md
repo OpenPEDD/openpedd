@@ -2,8 +2,8 @@
 title: Foundation
 description: ENT-02 · A document every stage reads before working
 owner: Kevin
-version: "1.13"
-updated: "2026-11-30"
+version: "1.14"
+updated: "2026-12-02"
 ---
 
 # ENT-02 · Foundation
@@ -20,6 +20,7 @@ includes.
 | `Domain Model` | Each entity (`ENT`), once: fields, states, transitions | All |
 | `Glossary` | What each thing is called in code (`Name`) and on screen, one column per locale headed by its code (`en`, `es`); names no longer used ([`DEC-33`](../../decisions/DEC-33-names-per-locale.md)) | All |
 | `Roles & Permissions` | Which role performs which action | `specify` · `design` · `verify` |
+| `Brand Guidelines` | What the brand is and how it is used anywhere: the promise and traits drawn from the `Business`, the name, the logo and how it is used, the brand palette and type with their licenses, imagery, the digital identity (icons, the share image), applications, partners; the values in `packages/brand` ([how they are written](../brand/guidelines.md), [`DEC-45`](../../decisions/DEC-45-brand-identity.md)) | `specify` · `design` · `build` · `publish` |
 | `Brand System` | Its palette (a ramp per hue and theme, each step with its role; status and data-visualization palettes), type, the space scale named by use, the heights of its controls, radii, focus, widths, tokens in three tiers (primitive, semantic, component) with a mode per theme, in the W3C DTCG format unless the code keeps them another way ([`MKT-21`](../market/interface-design.md)), components, UI libraries and preferences; the pattern each recurring piece follows (filters, badges, toasts, settings, paywalls); the widths a screen is checked at; and its **component catalog**: every reusable piece with a story per state, when to use it and its status (`experimental`, `stable`, `deprecated` with its replacement), versioned with a changelog, served to agents through an MCP ([`MKT-06`](../market/component-catalogs.md), [`DEC-38`](../../decisions/DEC-38-design-foundations.md)) | `design` · `build` |
 | `Voice & Tone` | How the product speaks to its users, inside the product | `design` · `publish` |
 | `Marketing` (optional) | How the product speaks to people who do not know it yet: messages, channels and the rules of each format | `specify` · `publish` |

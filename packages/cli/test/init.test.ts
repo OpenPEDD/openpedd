@@ -292,6 +292,12 @@ test('the roles a product needs, from what the folder has, each with why (FR-WSP
   await accepted(dir);
 });
 
+test('a public site asks for a brand designer: a landing component, or a new product (FR-WSP-17.AC1, DEC-45)', async () => {
+  assert.doesNotMatch((await init(teamApp(), ['--yes', '--language', 'es'])).out, /brand-designer/, 'no site, no brand designer');
+  const fresh = await init(folder(), ['--yes', '--language', 'es', '--project', 'acme']);
+  assert.match(fresh.out, /brand-designer: a public site: apps\/landing/);
+});
+
 test('who holds each role: the people who committed, their login guessed, their roles proposed, anyone else added (FR-WSP-18.AC1)', async () => {
   const dir = teamApp();
   const r = await init(dir, [], {

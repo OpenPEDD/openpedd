@@ -2,7 +2,7 @@
 title: Team Role
 description: ENT-24 · A role of the team that builds the product, named as the industry names it, with the stages it works in and the gates it approves
 owner: Kevin
-version: "1.0"
+version: "1.1"
 updated: "2026-12-02"
 ---
 
@@ -11,7 +11,7 @@ updated: "2026-12-02"
 A team role is **a kind of work a person does in the team that builds the product**, named as the
 industry names it ([`MKT-30`](../market/team-roles.md), [`RULE-29`](../rules/writing.md#rule-29)). It
 says which stages that work happens in and which gates it approves, so a gate asks the right person and
-time is read by the work done. **A role is not a person**: one person holds one or more roles, and a
+time is read by the work done. Without a `brand-designer`, the `product-designer` holds the brand. **A role is not a person**: one person holds one or more roles, and a
 small team holds them all between two people ([`DEC-44`](../../decisions/DEC-44-team-roles.md)). The
 roles of the product's own users are another thing: they live in `Roles & Permissions`
 ([`ENT-02`](foundation.md)).
@@ -38,6 +38,7 @@ login and git email; a person is not an entity of OpenPEDD, only the `actor` of 
 | `product-engineer` | Product engineer | Defines and builds; the one person a small team can be | Every stage | Every gate | — |
 | `product-manager` | Product manager, product owner | Decides what to build and why, and accepts it | `map` · `specify` · `accept` · `measure` | `spec-approval` · `acceptance-merge` | The `PRD`'s problem and scope; the metric |
 | `user-researcher` | User researcher, UX researcher | Learns what the people who use the product do, with them, never from the client's word | `map` · `specify` · `design` · `measure` | — | Studies ([`ARCH-26`](../architecture/research.md)), `/design-research` |
+| `brand-designer` | Brand designer; graphic designer, visual designer, art director, brand strategist | Makes the brand from the product's promise: its traits, logo, color, type and imagery, and the guidelines that say how each is used | `specify` · `design` · `publish` | — | The `Brand Guidelines`, `packages/brand`, `/brand` ([the brand](../../modules/design/brand.md)) |
 | `product-designer` | Product designer; UX, interaction and UI designer are parts of it | Turns flows into screens in every state, and returns what the spec lacked as deltas | `specify` · `design` · `accept` | `design-merge` | The design stage ([design](../../modules/design/prd.md)), its inventory and variants |
 | `content-designer` | Content designer, UX writer | Writes every word on screen and in the help, from the `Glossary` | `specify` · `design` · `publish` | — | The copy pass, `Voice & Tone`, the `Glossary`'s names |
 | `design-engineer` | Design engineer, UX engineer, design technologist | Builds the mockup in code with the real components: every state reachable, the seam, the development menu, the writes, the motion and the interaction ([`RULE-34`](../rules/interface.md#rule-34) to [`RULE-41`](../rules/interaction.md#rule-41)) | `design` · `build` | — | The design branch's code ([design](../../modules/design/prd.md#procedure)) |
@@ -55,6 +56,5 @@ who accepts stories. Here `product-designer` approves `design-merge` and `engine
 decider. A role that approves nothing still owns what its row says, and its findings reach the gate
 through the judges and the `Delta Report`.
 
-A title with no row is held as the nearest role: a service, visual or motion designer as
-`product-designer`; a delivery manager as `product-manager`; a content strategist or a translator as
+A title with no row is held as the nearest role: a service or motion designer as `product-designer`; a delivery manager as `product-manager`; a content strategist or a translator as
 `content-designer`; a test analyst as `qa-engineer`.

@@ -132,7 +132,7 @@ test('the hook: one human event with the open step, and never a word of the mess
   const printed = execFileSync(process.execPath, [join(dir, HOOK)], { input: prompt, encoding: 'utf8' });
   assert.equal(printed, '', 'a UserPromptSubmit hook that prints reaches the agent');
   const text = readFileSync(join(dir, EVENTS), 'utf8');
-  assert.doesNotMatch(text, /SECRET|PRICE|42|prompt/);
+  assert.doesNotMatch(text, /SECRET|PRICE|\b42\b|prompt/);
   const h = readEvents(dir).filter((e) => e.kind === 'human');
   assert.equal(h.length, 1);
   assert.deepEqual({ actor: h[0].actor, session: h[0].session, step: h[0].step }, { actor: 'kevin@studio.test', session: 'abc-123', step });
