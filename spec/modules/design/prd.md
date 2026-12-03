@@ -2,23 +2,28 @@
 title: design
 description: Stage 3 · Turns the spec into screens; another implementation of the spec, with its own judge and its closing passes
 owner: Kevin
-version: "1.10"
-updated: "2026-11-30"
+version: "1.11"
+updated: "2026-12-03"
 status: draft
 ---
 
 # Stage 3 · `design`
 
-**Mode:** interactive · **Gate:** `design-merge`
+**Mode:** interactive · **Decides:** the person, picking the mockup in the session
 
 ## What it is
 
 Where the spec becomes screens. **Design is another implementation of the spec**, and it comes
 before code because fixing a mockup takes minutes and fixing code takes days. It is the stage with
 the most human involvement: **it is adjusted with small prompts until it looks right**, and seeing it
-reveals what was missing or could be different. That returns to the spec as deltas.
+reveals what was missing or could be different. That returns to the spec on the same branch, each edit
+listed in the pull request's `Spec` section ([`RULE-10`](../../foundations/rules/cycle.md#rule-10)).
 
-**The mockup is built in code**, on the change's design branch, with the product's real components
+**It needs the brand.** With the `Brand System` marked `pending`, the screens are built on the UI
+library's default theme and each one says so; with none and no answer, `design` asks it first
+([`DEC-52`](../../decisions/DEC-52-brand-before-prds.md)).
+
+**The mockup is built in code**, on the change's branch, with the product's real components
 and the test data ([`ARCH-06`](../../foundations/architecture/branches.md)). It respects the brand
 because it is made of it, and `build` starts from those screens instead of redrawing them.
 
@@ -53,10 +58,9 @@ reference images aside.
 7. **Converge.** The winner is completed in every state of the inventory, each reachable from a **development menu**, which includes a switch that makes every write fail. The menu renders only in development, and **opens every state from its URL too**, so the sweep reaches every screen in every state, role, width and theme without clicking; the change adds its screens to the product's sweep plan ([`ARCH-25`](../../foundations/architecture/screen-checks.md)). What a Walkthrough would point at gets its `data-guide`.
 8. **Reads `architect`'s decisions before each round**, so a screen is not built against a model that already changed.
 9. **Closing passes**, in order ([below](#closing-passes)).
-10. **Record deltas.** Everything the design changes in the PRD (a step too many, a missing field, a state that was not there, copy that does not work) is a `proposal` delta with its reason. **A color change is not a delta; a change to what a `FR` says is.**
-11. **Build the `Delta Report`.**
-12. **Merge.** At `design-merge`, the person decides the deltas and the design branch merges into the change branch, with the base merged in first.
-13. **Leaves the next step written.** The design sub-issue closes saying what is done, what is missing and what stays open, and which checks ran and which did not.
+10. **Edits the spec.** Everything the design changes in the PRD (a step too many, a missing field, a state that was not there, copy that does not work) is edited on the branch and listed in the `Spec` section with its reason. **A color change is not a spec edit; a change to what a `FR` says is.**
+11. **The person picks** the mockup in the session; the rest is decided at the merge.
+12. **Leaves the next step written.** The design sub-issue closes saying what is done, what is missing and what stays open, and which checks ran and which did not.
 
 ## Closing passes
 
@@ -73,7 +77,7 @@ refactor comes late so it is not redone.
 | 6 | **Improvements** | Only the small and safe. Anything larger is a suggestion in the design sub-issue | — |
 
 The contract for writes says when the change applies, what happens when it fails and who announces
-success. A product that does not have it yet proposes it as a delta to `Quality Standards`.
+success. A product that does not have it yet adds it to `Quality Standards`, listed in the `Spec` section.
 
 **Every pass is measured, and after the refactor the whole product is compared with the base.** The
 passes deliver the closing checklist, one row per screen, each cell with what the tool printed or
@@ -91,8 +95,7 @@ The branding change, the catalog and auditing what exists are in [The design sys
 | The seam: the one file the data goes through | Its `FR`s |
 | A story for each new reusable piece: one per state, with a docblock that says **when to use it and when not**, which is what an agent reads to pick it | The piece |
 | The discarded options | Screenshots, archived in the change, no anchor |
-| `proposal` deltas | `changes/<CHG>/deltas/` |
-| `Delta Report` | `changes/<CHG>/reports/` |
+| Edits to the spec | Listed in the pull request's `Spec` section |
 
 ## Judge
 
@@ -105,9 +108,9 @@ Then **`design-merge`**: the person reads the `Delta Report` and decides what en
 ## Keep in mind
 
 - **The same test data as the tests.** If the mockup shows invented data, the test and the mockup tell different stories.
-- **Copy comes from the glossary.** A new word on screen is a delta to the glossary. **How each piece is written** (buttons, links, errors, empty states, confirmations) is the copy pass's, and the words are read on the screen, not only in the file.
+- **Copy comes from the glossary.** A new word on screen is a row added to the glossary. **How each piece is written** (buttons, links, errors, empty states, confirmations) is the copy pass's, and the words are read on the screen, not only in the file.
 - **Every state is designed**, not only the one with data ([`RULE-32`](../../foundations/rules/interface.md#rule-32)): empty and error are where it fails most.
-- **A new component** not in the brand system is a delta to the brand system.
+- **A new component** not in the brand system is added to it, saying why none of the existing fits ([`RULE-33`](../../foundations/rules/interface.md#rule-33)), and listed in the `Spec` section.
 - **A piece the catalog does not show does not exist for an agent.** Its story's docblock is what makes it findable; one without it is a name and props.
 - **Contrast fails in the theme, not the component.** When axe flags the same colour in many stories, the token is fixed once.
 - **The mockup has no backend.** It runs on the test data through the seam; wiring it is `build`'s work, on the same files.
@@ -128,7 +131,7 @@ Then **`design-merge`**: the person reads the `Delta Report` and decides what en
 | Skill | `/design-close` | The closing passes | The complete screens; `Brand System`; `Quality Standards` | The closing passes done; each extracted piece with its story; suggestions in the design sub-issue |
 | Skill | `/design-research` | A study with people: interviews, tree test, usability test, benchmark | The question; the flows and criteria in scope; the winner | The study's record, findings with evidence, `proposal` deltas and `fix` changes |
 | Agent | `design-judge` | The judge | — | — |
-| MCP | `get_context_for` · `propose_delta` | The pack and the deltas | — | — |
+| MCP | `get_context_for` | The pack | — | — |
 | Tool | The product's code and components | Where the mockup is built | — | — |
 | Tool | The component catalog and its MCP (Storybook, or equivalent) | Finding the piece before drawing one; its stories run as tests with axe | — | — |
 | Tool | The measuring scripts, the sweep and Playwright ([`ARCH-25`](../../foundations/architecture/screen-checks.md#the-tools)) | Measuring and seeing the screens instead of judging by eye | — | — |

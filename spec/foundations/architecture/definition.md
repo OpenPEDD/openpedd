@@ -2,7 +2,7 @@
 title: Guided definition
 description: ARCH-18 · The minimum each scope needs to be defined, who answers each item, and the conversation that fills it until it is complete
 owner: Kevin
-version: "1.6"
+version: "1.7"
 updated: "2026-12-03"
 ---
 
@@ -31,12 +31,12 @@ dropped, citing it:
 | Goal, audience, the job the product is hired for, and what is left out | Client | `Business Context` ([`ENT-02`](../domain/foundation.md)) |
 | How it is paid for | Client | `Business Context` |
 | The north-star metric | Proposed, from the goal | `Business Context` |
+| The brand: *I have one* (a link, files), *make one*, or *later* | Client; *make one* starts with a brief and ends in a direction the client picks ([`DEC-52`](../../decisions/DEC-52-brand-before-prds.md)) | `Brand System` and `Voice & Tone`, if there are screens; *later* marks it `pending` |
 | The modules, one line each | Client, read back as a list | [`ENT-21`](../domain/module.md) |
 | The things it handles, and the states they go through | Client, in words; the agent names them | `Domain Model` |
 | The roles, and what each one can do | Client | `Roles & Permissions` |
 | Personal data: which, why, for how long | Client; how long is proposed | `Privacy`, if there is personal data |
 | Outside services: payments, email, sign-in | Client names the need; the provider is proposed | `Integrations`, if there are any |
-| The brand | Client: a link, files, or none yet | `Brand System`, if there are screens |
 | Languages besides English | Client | `locales` ([`DEC-21`](../../decisions/DEC-21-i18n-from-day-one.md)) |
 | `Architecture Rules`, `Security Policy`, `Quality Standards`, `Delivery Pipeline` | Team | `ENT-02` |
 
