@@ -3,7 +3,7 @@ name: specify-interview
 description: Interview a client, usually not technical, until what they want built is defined. Use when someone wants to define a new product, a new module or a request in a conversation ("I want an app that…", "we need a module for…", "quiero pedir…"), or asks to resume a definition in progress. Asks only what is missing, a few questions per turn, counts how complete the definition is, and ends with a short summary the client confirms. Leaves the notes that /specify writes the PRD from; it never writes the spec itself.
 ---
 
-<!-- Source: OpenPEDD spec ARCH-18 (guided definition) v1.5, DEC-30 v1.0, DEC-31 v1.0, DEC-20 v1.0 and DEC-21 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec ARCH-18 (guided definition) v1.7, DEC-52 v1.0, DEC-30 v1.0, DEC-31 v1.0, DEC-20 v1.0 and DEC-21 v1.0. Change those first, then this file. -->
 
 # Guided definition interview
 
@@ -57,12 +57,12 @@ the client accept it in the summary. **Team**: never ask the client; list it for
 | Goal, who it is for, the job they hire it for, and what is left out | Client |
 | How it is paid for | Client |
 | The one number that says it works (north-star metric) | Proposed, from the goal |
+| The brand, only if there are screens: *I have one* (a link, files), *make one* (the branding change: a brief, then two or three directions to pick from), or *later* (the UI library's default theme, `Brand System` marked `pending`) | Client. Right after the business context, before any module (DEC-52) |
 | Its parts (modules), one line each | Client; read the list back |
 | The things it handles and the states they go through | Client, in words; you name them |
 | The roles, and what each can do | Client |
 | Personal data: which, why, for how long | Client; how long is proposed. Only if there is personal data |
 | Outside services: payments, email, sign-in | Client names the need; the provider is proposed. Only if there are any |
-| The brand | Client: a link, files, or none yet. Only if there are screens |
 | Languages besides English (the product always starts in English) | Client |
 | Architecture rules, security policy, quality standards, delivery pipeline | Team |
 

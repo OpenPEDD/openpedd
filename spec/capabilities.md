@@ -2,7 +2,7 @@
 title: What OpenPEDD can do
 description: Every capability, procedure and tool of the framework in one place, for whoever wants to use it
 owner: Kevin
-version: "2.2"
+version: "2.3"
 updated: "2026-12-03"
 ---
 
@@ -39,7 +39,8 @@ this page defines nothing. **The core keeps what someone reads to decide or a ch
 | Have the AI reviewed by something other than itself | Three judges, each in another session and model | [Judge](foundations/domain/judge.md) |
 | Review by lens, with few false alarms | Hunters in parallel, one per lens; each serious finding must survive a refuter | [Reviewing a change](foundations/architecture/review.md) |
 | Design with the real brand | A mockup in code, with real components and every state | [design](modules/design/prd.md) |
-| Build or extend the design system | `/design-brand`: tokens, scales, themes with every contrast pair tested, the first components | [design](modules/design/system.md#when-each-runs) |
+| Define the brand before any PRD | Asked right after the business context: extracted from what the client has, made (a brief, two or three directions to pick from, a wordmark when there is no logo), or `pending` on purpose | [`DEC-52`](decisions/DEC-52-brand-before-prds.md) |
+| Build or extend the design system | `/design-brand`: tokens, scales, themes with every contrast pair tested, the first components, `DESIGN.md` and the voice | [design](modules/design/system.md#when-each-runs) |
 | Research with the people who use the product | `/design-research`: interviews, tree tests, usability tests | [Research with people](foundations/architecture/research.md) |
 | Measure every screen | Every screen in every state, role, width and theme, with axe and the keyboard | [Measuring screens](foundations/architecture/screen-checks.md) |
 | Document and audit the components a product has | `/design-catalog` · `/design-audit` | [The design system](modules/design/system.md#the-catalog) |
