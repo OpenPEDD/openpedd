@@ -38,7 +38,7 @@ lives. How the spec is laid out is in [spec/README.md](spec/README.md).
 | Say what it does; negatives only in `Out of scope` and security | [`RULE-07`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/writing.md#rule-07) |
 | A `Q` closes only with a new `DEC` | [`RULE-08`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/writing.md#rule-08) |
 | A contradiction is resolved on the spot | [`RULE-09`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/writing.md#rule-09) |
-| Only `specify` writes the spec; everything else proposes deltas | [`RULE-10`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/cycle.md#rule-10) |
+| The spec changes only where a person sees each edit: listed in the PR's `Spec` section | [`RULE-10`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/cycle.md#rule-10) |
 | **To a person, say what an item says, not its ID**: the ID only in parentheses | [`RULE-20`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/cycle.md#rule-20) |
 | A claim about the current system cites the code that proves it | [`RULE-21`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/cycle.md#rule-21) |
 | A check that did not run is reported as not run | [`RULE-22`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/cycle.md#rule-22) |
@@ -67,10 +67,9 @@ status: draft                 # spec/modules/ only; the states are in ENT-03
 
 ### History
 
-Every version of a document gets one line in `spec/history/history.jsonl`
-([`ENT-17`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/history-entry.md)):
-`{"path", "version", "date", "change", "story", "stage", "summary"}`. The summary says what
-changed, not why: the why lives in the document.
+A document's `version` goes up with each change to it; its history is git
+([`DEC-49`](https://github.com/openpedd/openpedd/blob/main/spec/decisions/DEC-49-lean-records.md)). The commit says what
+changed; the why lives in the document.
 
 ### The monorepo
 
@@ -93,5 +92,5 @@ pnpm lint && pnpm check-types && pnpm test   # the code, through turbo
 pedd view              # every view of the spec as a map, once the CLI is installed
 ```
 
-Run them before committing. `check:size` fails only when a document over budget grows.
+Run them before committing. `check:size` only warns: a budget is a guide, never a gate (DEC-49).
 <!-- /pedd -->

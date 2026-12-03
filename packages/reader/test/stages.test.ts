@@ -120,7 +120,7 @@ test('FR-VEW-25.AC2: a whole diagnosis approved in stages.md is approved; stage 
   const s = stagesOf(approve(mapped(), ['| 1 · Diagnosis | Ana, the owner | 2026-11-20 | In the call |']));
   assert.equal(s.stages[0].state, 'done');
   assert.ok(s.stages[0].complete);
-  assert.deepEqual(pieces(s.stages[1]), { people: 'done', 'business-use-cases': 'done', processes: 'done', confirmed: 'done', tools: 'done', documents: 'done', rules: 'done', pains: 'done', glossary: 'done', linked: 'done' });
+  assert.deepEqual(pieces(s.stages[1]), { processes: 'done', confirmed: 'done', tools: 'done', documents: 'done', rules: 'done', pains: 'done', glossary: 'done', linked: 'done' });
   assert.equal(s.stages[1].state, 'approved');
   assert.deepEqual(s.stages[1].approval, { by: 'Ana, the owner', on: '2026-11-20', notes: 'In the call', line: 11, earlier: [] });
   assert.equal(s.stages[2].state, 'done');
@@ -175,15 +175,10 @@ test('FR-VEW-25.AC6: an approval of a stage that does not exist is loose; the vi
   assert.match(toMermaid(d.views.stages, 'stages'), /\*\*The stages\*\*/);
 });
 
-test('FR-VEW-30.AC1: the risks of a project, each with its kind, score, owner and response', () => {
+test('FR-VEW-30.AC1: the risks of a project are read and nothing about them is loose; their view is gone (DEC-47)', () => {
   const d = viewData(readSpec(mapped()));
-  const v = d.views.risks;
-  const one = v.nodes.find((n) => n.id === 'RSK-01')!;
-  assert.equal(one.group, 'dependency');
-  assert.equal(one.score, 6);
-  assert.equal(one.owner, 'Ana');
-  assert.equal(v.nodes.find((n) => n.id === 'RSK-02')!.status, 'watching');
-  assert.ok(!d.loose.some((l) => /RSK-0/.test(l.message ?? '')));
+  assert.equal(d.views.risks, undefined);
+  assert.ok(!d.loose.some((l) => /RSK-0/.test(l.message ?? '') || l.view === 'risks'));
 });
 
 test('FR-VEW-31.AC1: the context view carries the system\'s qualities as a table; the project needs them and its risks', () => {

@@ -1,9 +1,9 @@
----
+---undefined`deprecated` |
 title: The project's views
 description: pedd view — a project's risks and assumptions, the system's qualities beside its architecture, and each approval in force with its history
 owner: Kevin
-version: "1.0"
-updated: "2026-11-26"
+version: "1.1"
+updated: "2026-12-03"
 status: draft
 ---
 

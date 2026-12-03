@@ -1,30 +1,26 @@
 ---
 title: Trace Event
-description: ENT-23 · One state change of a trace link, appended and never edited
+description: ENT-23 · One step of a change, or one message a person typed, stamped by the tool and never edited
 owner: Kevin
-version: "1.4"
-updated: "2026-12-01"
+version: "1.6"
+updated: "2026-12-03"
 ---
 
 # ENT-23 · Trace Event
 
-A trace event records **one state change of one [trace link](trace-link.md)**. Links say where
-things are now; events say how they got there. Events are only appended, never edited: they are the
-traceability over time.
+A trace event records **one step of a change, or one message a person typed**, stamped by the tool.
+Events are only appended, never edited: they are what human time is priced from
+([`DEC-43`](../../decisions/DEC-43-human-time.md)). Everything else about a change (who changed what,
+when and why) is git and its pull request ([`DEC-49`](../../decisions/DEC-49-lean-records.md)).
 
 | Field | Example |
 |---|---|
 | `at` | `2026-11-08T14:02:11Z` |
-| `id` | `FR-VEW-01` |
-| `kind` | `code` |
-| `ref` | `OpenPEDD/openpedd#42` |
-| `from` · `to` | `open` → `merged` |
-| `actor` | Who or what caused it: a person, an agent, a webhook |
-| `source` | Where it was observed: `github`, `linear`, `vercel`, `cli` |
+| `actor` | The person, their git `user.email` |
 | `change` | `CHG-031`, if it belongs to one |
 
 The format is an **open standard**, part of the framework: any tool can write events, and any tool
-can read them. One event per line, in JSON Lines.
+can read them. One event per line, in JSON Lines, in `.pedd/trace/`.
 
 ## Stages and steps [#steps]
 
@@ -40,21 +36,21 @@ time, never the agent**, and appends one `step` event each time:
 
 Between `started` and `delivered` is the work; between `delivered` and `passed`, the review;
 between one step's `passed` and the next one's `started`, the wait. Steps that run in parallel each
-keep their own clock. git, the tracker and the deploy provider add PRs, reviews and deploys, and the start and end of each stage's sub-issue; agent
+keep their own clock. Agent
 telemetry adds tokens and cost, joined by change and step ([`ARCH-11`](../architecture/pipeline.md#cost-per-change)).
 Work done outside the tool is reported by the agent, and recorded as **reported, not measured**.
 
-A `step` event carries, beside `at`, `actor` and `change`:
+A `step` event carries, beside the fields above:
 
 | Field | Example |
 |---|---|
 | `id` | The step: `CHG-055/design/7f3a1c`, given by `start_step` |
 | `to` | `started` · `delivered` · `passed` · `rejected` |
-| `stage` | `map` · `specify` · `architect` · `design` · `plan` · `build` · `verify` · `accept` · `publish` · `measure` |
+| `stage` | `specify` · `architect` · `design` · `build-tests` · `build` · `verify` · `publish` · `measure` |
 | `prd` · `flow` | The PRD and the flow the step works on, if any: `modules/orders/prd.md`, `F2` |
 | `pieces` | The [piece kinds](#pieces) it builds: `["form.compound"]` |
 
-`actor` is the person, their git `user.email`. A rejected step is open again, for its next round.
+A rejected step is open again, for its next round.
 
 ## Human time [#human-time]
 
@@ -81,16 +77,22 @@ A **piece kind** is what a flow or a screen is, as the project's sizing catalog 
 screen in its row ([PRD format](../../modules/README.md#the-sections-of-a-prd-in-order)); `start_step` copies it onto
 the step. With a weight per kind in `workspace.yaml` `pieces`, time reads per credit too.
 
+## Views and drills [#views-and-drills]
+
+Two more events feed [Reviewing the framework](../architecture/framework-review.md#data):
+
+| Event | Carries | Appended by |
+|---|---|---|
+| `view` | `view`, the view opened, and `target`, the ID it opened on; never what it shows | `pedd view` |
+| `drill` | `piece`, `result` (`caught` · `missed`) and `note`, the defect planted | `pedd pieces drill` |
+
 ## What the events answer
 
 What the events answer, among others:
 
 | Question | From |
 |---|---|
-| How long did this requirement take from `specified` to `live`? | The first and last `spec` events |
-| Which stories touched this module in the last month? | `origin` events, by module |
-| Where do changes get stuck? | The time between events, per kind |
 | How long did each stage take, and how much of it was waiting? | `step` events: work, review and wait |
 | How many rounds did each judge need? | `rejected` events per step |
 | How many hours of people did a stage, a person or a piece kind take? | `human` events, by their step: `pedd time` |
-| What happened to this PRD since it went live? | Every event of its requirements since then |
+| Which piece of the framework to keep, improve or remove? | `step`, `view` and `drill` events: `pedd pieces` |

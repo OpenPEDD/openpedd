@@ -9,7 +9,7 @@ source: spec/foundations/business/README.md@1.0
 
 **Business holds what we decided** about the product as a business: why it exists, who it is for,
 what is free and what is paid, how success is measured. What we measured outside goes in
-[Market](../market/README.md).
+`foundations/market/`, when the project keeps one.
 
 **Empty.** No business document is written yet ([`ENT-02`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/foundation.md)).
 
@@ -24,7 +24,7 @@ what is free and what is paid, how success is measured. What we measured outside
 | Audience | Who it is sold to (ICP), the personas who use it |
 | Pricing and plans | What is charged, how, and for what. Private if the spec is public |
 | North-star metric | The one number every module metric hangs from |
-| Positioning | Why it is chosen over the alternatives in Market |
+| Positioning | Why it is chosen over the alternatives |
 | [Stages](stages.md) | Who approved each stage of the work with the client, and when |
 
 ## How a business document is written
@@ -32,6 +32,6 @@ what is free and what is paid, how success is measured. What we measured outside
 | Rule | Why |
 |---|---|
 | It states the decision and its reason, in the present | [`RULE-02`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/writing.md#rule-02) |
-| A figure from outside is cited from Market, not copied | One thing, one place |
+| A figure from outside is cited from its source, not copied | One thing, one place |
 | A number that governs (a price, a limit) is written once, here | Modules reference it |
 | Budget: 2,000 tokens | [`RULE-04`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/writing.md#rule-04) |

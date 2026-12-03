@@ -31,11 +31,11 @@ Then:
 
 | Path | Is | Comes from |
 |---|---|---|
-| `spec/` | Foundations marked empty, `modules/`, `decisions/`, `open/`, `changes/`, `history/` | Each guide names its source in OpenPEDD's spec (`source` in its frontmatter) |
+| `spec/` | Foundations marked empty, `modules/`, `decisions/`, `open/`, `changes/` | Each guide names its source in OpenPEDD's spec (`source` in its frontmatter) |
 | `apps/` · `packages/` | `app`, `landing`, `docs`, `help`: empty, each deployed on its own once it has code; `ui` and `i18n`, read by the apps from their source; `typescript-config` and `eslint-config`, which every package extends | [`ARCH-03`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/workspace.md) |
 | `pnpm-workspace.yaml` · `turbo.json` · `.nvmrc` | The packages, the catalog with one version per outside dependency, the tasks (`dev`, `build`, `lint`, `check-types`, `test`) and the Node version | [`ARCH-03`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/workspace.md#tooling) · [`DEC-41`](https://github.com/openpedd/openpedd/blob/main/spec/decisions/DEC-41-pnpm-turborepo.md) |
 | `workspace.yaml` | Every field of the workspace, at its default | [`ENT-16`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/workspace.md) |
-| `AGENTS.md` · `CLAUDE.md` | Where each artifact goes, the rules never negotiated, frontmatter, history, checks | OpenPEDD's own `AGENTS.md` |
+| `AGENTS.md` · `CLAUDE.md` | Where each artifact goes, the rules never negotiated, frontmatter, versions, checks | OpenPEDD's own `AGENTS.md` |
 | `scripts/` · `package.json` | `pnpm check`: broken links and token budgets, the same scripts OpenPEDD runs on its own spec; and `check-workspace`, the monorepo's conventions. The root's other scripts run `turbo run <task>` | OpenPEDD's `scripts/`; [`ARCH-03`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/workspace.md#tooling) |
 | `.github/workflows/pedd.yml` | On every pull request: the branch check (a branch cut from the wrong base or misnamed fails, with the `pedd branch` command that fixes it), then `pedd check`. `pedd` runs from OpenPEDD's repository at the tag in `PEDD_VERSION` | [`ARCH-06`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/branches.md#creating-a-branch) · [`ARCH-13`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/review.md#the-judges-in-ci) |
 

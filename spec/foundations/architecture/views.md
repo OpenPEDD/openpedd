@@ -2,8 +2,8 @@
 title: Project views
 description: ARCH-22 · How the reader turns a project's spec into the data of every view, and how pedd view and the Cloud render it
 owner: Kevin
-version: "1.7"
-updated: "2026-11-30"
+version: "1.8"
+updated: "2026-12-03"
 ---
 
 # ARCH-22 · Project views
@@ -14,16 +14,16 @@ here, how its data is made. Answers [`NFR-VEW-01`](../../modules/views/prd.md#re
 
 ```
  spec files ─┐
- code index ─┼─▶ @openpedd/reader ─▶ viewData ─▶ views.json ──┬──▶ pedd view → .pedd/view/index.html
- trace ──────┤      (readSpec)        one function             ├──▶ pedd view --format mermaid
- changes/ ───┘                        per kind                 └──▶ OpenPEDD Cloud (pinned reader)
+ workspace ──┼─▶ @openpedd/reader ─▶ viewData ─▶ views.json ──┬──▶ pedd view → .pedd/view/index.html
+ stack ──────┤      (readSpec)        one function             ├──▶ pedd view --format mermaid
+ schema ─────┘                        per kind                 └──▶ OpenPEDD Cloud (pinned reader)
 ```
 
 ## What the reader adds
 
 | Function | Takes | Gives |
 |---|---|---|
-| `viewData` | The model, plus the code index, the trace and the change branches' `changes/` when the caller has them | `views.json`: every view and every loose item |
+| `viewData` | The model, plus `workspace.yaml`, the detected stack and the schema when the caller has them | `views.json`: every view and every loose item |
 | `renderViews` | `views.json` | One HTML file, no network, with the renderer and its layout inlined |
 | `toMermaid` | One view | Its Mermaid text: `flowchart`, `stateDiagram-v2`, `erDiagram`, or a table for a matrix |
 | `diffViews` | Two `views.json` of one `format` | Per kind, the nodes added, removed or changed (label, status, group) and the edges added or removed, with their counts |
@@ -71,30 +71,28 @@ format has its own `format` number; a change to its shape is a major of the read
 
 | Kind | Reads | Edges from |
 |---|---|---|
-| `decisions` | The header of each file in `decisions/`: `Status`, `Supersedes` | `Supersedes` → `supersedes`; every other ID the body cites → `cites`, grouped by the module that owns it |
+| `decisions` (check only) | The header of each file in `decisions/`: `Status`, `Supersedes` | `Supersedes` → `supersedes`; every other ID the body cites → `cites`, grouped by the module that owns it |
 | `entities` · `states` | Each entity's `Fields`, `States`, `Transitions` | A field that names an entity → relation; a PRD that cites the entity → `used by` |
 | `data-model` | The schema `views.data-model` names, never the migrations in order ([`DEC-39`](../../decisions/DEC-39-data-model-read-from-schema.md)) | Foreign key → `references`; table → `is` → [its entity](../../modules/views/data-model.md#how-a-table-meets-its-entity) |
 | `security` | The matrix and tables of `Roles & Permissions` and `Security Policy`, or the files `workspace.yaml` names under `views.security` | Role → action; policy → table; `SEC-nn` → what it cites |
 | `context` | `workspace.yaml` components, `.pedd/stack.json`, `Integrations` | Component → component from the workspace graph; component → provider from `Used by` |
-| `code` | `.pedd/code-index/` | Module → package from `components`; file → requirement from the anchors |
-| `business` | `as-is.md` and `to-be.md` of the `Business Map` | Role → process; process → module |
+| `business` (check only) | `as-is.md` and `to-be.md` of the `Business Map` | Role → process; process → module |
 | `prd` | The module folders; then one PRD's `Permissions`, flows, `States`, requirements and criteria | Module → PRD; inside a PRD: step → next step; alternate flow → the step it leaves from; requirement → its flows and criteria |
 | `glossary` | The `Glossary`'s tables | Name → where it is defined; old name → new name |
-| `org` | `People` of `as-is.md` and `to-be.md` | Role → the role it reports to |
-| `activity` | Each `### PRC-nn` steps table | Step → next step, each in its role's lane |
-| `use-cases` | Every PRD's `### F<n>` steps | Role → flow, inside its module |
+| `activity` | Each `### PRC-nn` steps table and its alternates (`If`, `Ends in`) | Step → next step in its role's lane; decision → alternate with its guard, `[else]` on the main path; alternate → the step it returns to; `3a` · `3b` between a fork and a join |
+| `sequence` | Each `#### Sequence` block of a PRD's flow or an ADR, in Mermaid | Participant → participant per message, in order, with its kind and fragment |
+| `use-cases` (check only) | Every PRD's `### F<n>` steps | Role → flow, inside its module |
 | `stages` | The `Glossary`, the `Business Map`, the entities, `foundations/business/` with `stages.md`, `Roles & Permissions`, the modules index and statuses, the roadmap | Stage → next stage; stage → each piece it needs; a piece not written names where it goes ([`DEC-31`](../../decisions/DEC-31-client-stages.md)) |
-| `trace` | `spec-graph.json` and the events in `.pedd/trace/` | One chain per requirement, each link with its state ([`ENT-22`](../domain/trace-link.md)) |
-| `changes` | `changes/` on the base and each change branch, through the same listing `nextChangeId` uses | Change → each ID its deltas target; two changes on one ID → `overlaps` |
 
-A file a view needs that is not given (no code index, no branches) leaves that view `empty`; the rest
-are built.
+A file a view needs that is not given leaves that view `empty`; the rest are built. **A kind marked
+_check only_ is built for its loose items, never shown** ([`DEC-47`](../../decisions/DEC-47-lean-views.md)); `rules`,
+`stories` and `risks` are too.
 
 ## Rendering
 
-The page is the same for `pedd view` and the Cloud: a sidebar of the nineteen kinds with their loose count,
-the view in the middle, and the item as written on the right. **Layout is ELK** (layered for graphs and
-flows), bundled into the page; a graph over 150 nodes opens grouped by module, a group expanding on
+The page is the same for `pedd view` and the Cloud: a sidebar of the nine kinds with their loose count,
+the view in the middle, and the item as written on the right. **Layout is ELK** (layered for graphs), bundled into the page; **`activity` and `sequence` are
+drawn as UML draws them**: swimlanes with UML nodes, lifelines with messages in order; a graph over 150 nodes opens grouped by module, a group expanding on
 click. `renderViews` inlines `mountViews` into one file; the Cloud mounts it with its own links, live
 data by ID and a diff, and specifies its own screen ([`DEC-29`](../../decisions/DEC-29-views-free-cloud-live.md)).
 
@@ -106,3 +104,4 @@ data by ID and a diff, and specifies its own screen ([`DEC-29`](../../decisions/
 | 2 | Layout computed on each render, with ELK | A saved layout: drifts, conflicts in git. dagre and Graphviz: ELK lays out big layered graphs better, and Mermaid moved to it | accepted | 2026-11-22 |
 | 3 | A decision's edges are the IDs it cites | A new `Affects` field: a second list of what the body already cites | accepted | 2026-11-22 |
 | 4 | Mermaid as an export, not the renderer | Mermaid's C4 is experimental, and it cannot expand groups | accepted | 2026-11-22 |
+| 5 | Activity and sequence laid out by their own UML layout, not ELK's layered graph | A layered graph: no lanes, every node a box, a loop indistinguishable from a step | accepted | 2026-12-03 |

@@ -11,12 +11,8 @@ import * as entities from './entities.js';
 import * as states from './states.js';
 import * as security from './security.js';
 import * as context from './context.js';
-import * as code from './code.js';
 import * as business from './business.js';
 import * as prd from './prd.js';
-import * as trace from './trace.js';
-import * as changes from './changes.js';
-import * as org from './org.js';
 import * as activity from './activity.js';
 import * as useCases from './use-cases.js';
 import * as glossary from './glossary.js';
@@ -24,9 +20,12 @@ import * as stages from './stages.js';
 import * as rules from './rules.js';
 import * as stories from './stories.js';
 import * as risks from './risks.js';
+import * as sequence from './sequence.js';
 
-/** The kinds, in the order the page lists them ([views](spec/modules/views/prd.md#the-views)). */
-export const KINDS = ['stages', 'decisions', 'entities', 'states', 'security', 'context', 'code', 'business', 'org', 'activity', 'prd', 'use-cases', 'glossary', 'rules', 'stories', 'risks', 'trace', 'changes'];
+/** The kinds, in the order the page lists them ([views](spec/modules/views/prd.md#the-views), DEC-47). */
+export const KINDS = ['stages', 'entities', 'states', 'activity', 'sequence', 'security', 'context', 'prd', 'glossary'];
+/** Kinds built only for their loose items: their checks stay in `pedd check`, their views are gone (DEC-47). */
+export const CHECK_ONLY = ['decisions', 'business', 'use-cases', 'rules', 'stories', 'risks'];
 /** What each view module gives: its view and the loose items it found. */
 interface Builder { build(model: Spec, sources: ViewSources): { view: View; loose: Loose[] } }
 
@@ -42,7 +41,7 @@ export interface ViewsData {
   names?: Names;
 }
 
-const BUILDERS: Record<string, Builder> = { stages, decisions, entities, states, security, context, code, business, org, activity, prd, 'use-cases': useCases, glossary, rules, stories, risks, trace, changes } as unknown as Record<string, Builder>;
+const BUILDERS: Record<string, Builder> = { stages, decisions, entities, states, security, context, business, activity, sequence, prd, 'use-cases': useCases, glossary, rules, stories, risks } as unknown as Record<string, Builder>;
 
 /** The format of `views.json`; a change to its shape is a major of the reader (ARCH-20). */
 export const VIEWS_FORMAT = 1;
@@ -56,8 +55,7 @@ function viewOfPath(c: Prep, path: string): string {
   if (rel === 'foundations/business-map/stories.md') return 'stories';
   if (rel.startsWith('foundations/business-map/')) return 'business';
   if (rel.startsWith('modules/')) return 'prd';
-  if (rel.startsWith('changes/')) return 'changes';
-  if (rel === 'foundations/glossary.md') return 'glossary';
+    if (rel === 'foundations/glossary.md') return 'glossary';
   if (rel === 'open/risks.md') return 'risks';
   if (rel.startsWith('foundations/rules/')) return 'rules';
   if ([c.foundation('Roles & Permissions'), c.foundation('Security Policy')].some((d) => d?.path === path)) return 'security';
@@ -87,9 +85,9 @@ export function viewData(model: Spec, sources: ViewSources = {}): ViewsData {
   const c = prep(model, sources);
   const views: Record<string, View> = {};
   const all: Loose[] = [];
-  for (const kind of KINDS) {
+  for (const kind of [...KINDS, ...CHECK_ONLY]) {
     const { view, loose: found } = BUILDERS[kind].build(model, sources);
-    views[kind] = view;
+    if (KINDS.includes(kind)) views[kind] = view;
     all.push(...found);
   }
   // An ID cited and defined nowhere, once per item that cites it.
@@ -102,7 +100,7 @@ export function viewData(model: Spec, sources: ViewSources = {}): ViewsData {
     seen.add(key);
     all.push(loose(viewOfPath(c, x.path), 'undefined-id', { id: item.id, says: item.says, path: x.path, line: x.line, message: `cites \`${x.id}\`, defined nowhere` }));
   }
-  all.sort((a, b) => cmp(KINDS.indexOf(a.view), KINDS.indexOf(b.view)) || cmp(a.at, b.at) || a.line - b.line || cmp(a.kind, b.kind) || cmp(a.id, b.id) || cmp(a.message, b.message));
+  all.sort((a, b) => cmp([...KINDS, ...CHECK_ONLY].indexOf(a.view), [...KINDS, ...CHECK_ONLY].indexOf(b.view)) || cmp(a.at, b.at) || a.line - b.line || cmp(a.kind, b.kind) || cmp(a.id, b.id) || cmp(a.message, b.message));
   // Each name's label per locale, from the Glossary (DEC-33); left out when there is none, so a spec without
   // labels gives the same views.json as before.
   const labels = glossary.names(model, sources) as Names;

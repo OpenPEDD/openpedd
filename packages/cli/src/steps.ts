@@ -6,7 +6,8 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 export const EVENTS = '.pedd/trace/events.jsonl';
-export const STAGES = ['map', 'specify', 'architect', 'design', 'plan', 'build', 'verify', 'accept', 'publish', 'measure'];
+/** The stages and steps a clock starts on (DEC-48, DEC-50): build runs in two sessions, build-tests and build. */
+export const STAGES = ['specify', 'architect', 'design', 'build-tests', 'build', 'verify', 'publish', 'measure'];
 
 export class StepError extends Error {}
 

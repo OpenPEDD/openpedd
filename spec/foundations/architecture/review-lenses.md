@@ -2,8 +2,8 @@
 title: Review lenses
 description: ARCH-14 · What each hunter looks at, the default checklist of each lens, and how a project adds its own
 owner: Kevin
-version: "1.4"
-updated: "2026-11-30"
+version: "1.5"
+updated: "2026-12-03"
 ---
 
 # ARCH-14 · Review lenses
@@ -27,6 +27,7 @@ foundations of its lens, and nothing else. The defaults come from the correction
 
 | Lens | Item |
 |---|---|
+| Spec | Each test named with a criterion proves it: it fails when the behavior the criterion describes breaks, not only when the code throws; no test answers the exact data of an example instead of the rule ([`DEC-50`](../../decisions/DEC-50-architect-and-locked-tests.md)) |
 | Permissions | Every new table or resource has its access rule and its cells in the permission matrix ([`ARCH-10`](testing.md#permissions)) |
 | Permissions | Access requires an active membership, not an invitation |
 | Permissions | A count with a person's session counts only what they see: it never decides a global action |

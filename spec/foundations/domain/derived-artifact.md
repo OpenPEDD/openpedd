@@ -2,25 +2,25 @@
 title: Derived Artifact
 description: ENT-15 · Anything produced from the spec
 owner: Kevin
-version: "1.4"
-updated: "2026-11-20"
+version: "1.5"
+updated: "2026-12-03"
 ---
 
 # ENT-15 · Derived Artifact
 
 A derived artifact is anything produced **from** the spec. It never governs: when it disagrees with
-the spec, the spec wins, and the disagreement is a delta or a bug.
+the spec, the spec wins, and the disagreement is either an edit to the spec, listed in the pull request's `Spec` section ([`RULE-10`](../rules/cycle.md#rule-10)), or a bug.
 
-| Artifact | Produced by | Anchored to | Lives in |
+| Artifact | Produced by | Comes from | Lives in |
 |---|---|---|---|
-| Mockup | `design` | `FR` | The code repo, built on the design branch with the real components |
-| Test | `plan` | `AC` · contract | The code repo |
-| Code | `build` | `FR` · `NFR` | The code repo, with `spec.lock` |
-| Task | `plan` | `FR` · `NFR` | The tracker, an item of the implementation sub-issue's checklist |
-| API Reference | `publish` | Contracts | `apps/docs` ([`ARCH-03`](../architecture/workspace.md)) |
-| Help Center article | `publish` | `FR` | `apps/help` |
+| Mockup | `design` | `FR` | The code repo, built on the change branch with the real components |
+| Test | `build`, red before the code | `AC` · contract | The code repo, named with the criterion's ID |
+| Code | `build` | `FR` · `NFR` | The code repo |
+| Task | `build`, at its start | `FR` · `NFR` | The tracker, an item of the change issue's checklist |
+| API Reference | `publish` (optional) | Contracts | `apps/docs` ([`ARCH-03`](../architecture/workspace.md)) |
+| Help Center article | `publish` (optional) | `FR` | `apps/help` |
 | Walkthrough (optional) | `verify` drafts it, `publish` publishes it | `FR` | `apps/help` |
-| Release Notes entry | `publish` | The change | `apps/help`, or an adapter |
+| Release Notes entry | `publish` (optional) | The change | `apps/help`, or an adapter |
 
-Every derived artifact is in one [freshness](anchor.md#freshness) state: `fresh`, `stale` or
-`uncovered`.
+**Each criterion has a test named with its ID**, and `pedd check` fails on one with none: the test is
+what fails when the definition and the code part ([`DEC-49`](../../decisions/DEC-49-lean-records.md)).

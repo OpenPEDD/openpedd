@@ -1,11 +1,11 @@
 // RULE-04: token budget per document.
 //
-// A document over budget fails only if it grew against the last commit: what was already large
-// shows as visible pressure and shrinks when someone touches it.
+// A document over budget is a warning, never a failure (DEC-49): a budget is a guide for short
+// documents, not a gate.
 //
 //   node scripts/check-size.mjs
 import { execFileSync } from 'node:child_process';
-import { ROOT, green, read, red, specFiles, tokens, yellow } from './lib.mjs';
+import { ROOT, green, read, specFiles, tokens, yellow } from './lib.mjs';
 
 /** The first rule whose prefix matches wins. */
 const BUDGETS = [
@@ -27,21 +27,15 @@ function committedTokens(path) {
   }
 }
 
-let failed = 0;
+let over = 0;
 for (const path of specFiles()) {
   const budget = budgetOf(path);
   if (!budget) continue;
   const now = tokens(read(path));
   if (now <= budget) continue;
   const before = committedTokens(path);
-  const grew = before === undefined || now > before;
-  if (grew) {
-    failed++;
-    console.log(red(`✗ ${path}: ${now} tokens, budget ${budget}`));
-  } else {
-    console.log(yellow(`! ${path}: ${now} tokens, budget ${budget} (did not grow)`));
-  }
+  over++;
+  console.log(yellow(`! ${path}: ${now} tokens, budget ${budget}${before !== undefined && now <= before ? ' (did not grow)' : ''}`));
 }
 
-console.log(failed ? red(`${failed} document(s) over budget.`) : green('✓ Every document within budget, or not growing.'));
-process.exit(failed ? 1 : 0);
+console.log(over ? yellow(`${over} document(s) over budget: a warning only.`) : green('✓ Every document within budget.'));

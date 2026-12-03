@@ -99,7 +99,7 @@ test('pedd step: start carries change, stage, PRD, flow, pieces and person; deli
   assert.equal(openStep(readEvents(dir), 'kevin@studio.test')?.id, e.id, 'a rejected step opens again');
   const bad = await run(dir, 'step', 'start', 'designing');
   assert.equal(bad.code, 1);
-  assert.match(bad.err, /one of map, specify/);
+  assert.match(bad.err, /one of specify, architect/);
 });
 
 test('pedd init: installs the human clock beside the hooks already there, once, with a backup; --dry-run writes nothing', async () => {

@@ -1,9 +1,9 @@
 ---
 title: The map of a definition
-description: ARCH-24 · Every level of a product's definition, from the business to the data model, in order — what each is, the question it answers, where it lives and who writes it
+description: ARCH-24 · Every level of a product's definition, from the business to the data model, in order — what each is, the question it answers, where it lives and who writes it; and when a process or a flow gets a diagram
 owner: Kevin
-version: "1.7"
-updated: "2026-11-30"
+version: "2.1"
+updated: "2026-12-03"
 ---
 
 # ARCH-24 · The map of a definition
@@ -12,30 +12,43 @@ A product is defined from the business down to the code, each level as the indus
 ([`MKT-16`](../market/analysis-order.md), [`RULE-29`](../rules/writing.md#rule-29)). **When** each is
 written is [`RULE-30`](../rules/definition.md#rule-30); **who answers** each item,
 [`ARCH-18`](definition.md). The order is the common one; it is iterative, and a product with no
-organization to change starts at level 8.
+organization to change starts at level 6. **A level stays when someone reads it to decide or a check
+uses it** ([`DEC-46`](../../decisions/DEC-46-lean-definition.md)).
 
 | # | Level: what it is | Answers | Lives in | Written by · stage | Feeds |
 |---|---|---|---|---|---|
-| 1 | **Business context**: the goal, the audience, the north star, and what is left out | Why it exists, for whom, and how far it goes | `foundations/business/`, `BIZ-nn` | Client, with the product engineer · `map`, `specify` | Everything below |
-| 2 | **Organization**: roles, how many, who reports to whom | Who works there | `Business Map`, `People` | Product engineer, confirmed by the client · `map` | Roles & Permissions |
-| 3 | **Business use cases**: what the business does that yields a result of value to a business actor; `core` (for an outside actor), `supporting`, `management` (for itself); `«include»` what one always runs, `«extend»` what one adds on a condition | What the business does, and for whom | `Business Map`, `Business use cases`, `BUC-nn` | Same | The processes that realize each |
-| 4 | **Business processes**: the work that realizes a business use case, start to end | How it is done | `Business Map`, `Processes`, `PRC-nn` | Same; each confirmed by the role that runs it | Activities, the to-be |
-| 5 | **Activities**: the steps of a process, by role and tool, and the entity each leaves in a state; drawn as RUP draws a business use case: an overview of its processes, then one diagram per process with a partition per role ([`MKT-14`](../market/modeling-standards.md#activity-diagram-uml)) | Who does each step, with what, and what it changes | `### PRC-nn`, `Step` · `Role` · `Does` · `Tool` · `Object` | Same | The `activity` view; system use cases |
-| 6 | **Business entities**: the things processes handle, with their states | What it works with | `Domain Model`, `ENT-nn` | Derived from the map · `map`, `specify` | Every PRD, the data model |
-| 7 | **Business rules and glossary**: what always holds, from a law, a regulator, a contract or a policy; one name per thing, the industry's first | What must be true; what each word means | `Business Map`, `Rules and regulations`, then `rules/` (`RULE-nn`), `DEC-nn`; `Glossary`, linking the [industry glossary](../../../industries/README.md) | Product engineer from the sources and the web; client decides, `specify` writes | PRDs, screens |
-| 8 | **To-be and modules**: each process marked `kept` · `changed` · `taken`, the module that takes it, the later modules too. The modules are proposed, not asked: each process crossed with the entities it creates, reads, updates or deletes, a module being the steps that create and keep the same entities, as information engineering's affinity analysis and domain-driven design's bounded contexts cut them; first the module that creates what the others use, then what hurts most | What the system will change, in what order | `Business Map` to-be, `Modules` with the entities each owns, and `Order`; its user stories per module, `stories.md` (`US-nn`); modules index (`unmapped`) | Product engineer, approved by the client · `map` | The roadmap; one PRD per module |
-| 9 | **System architecture**: the system in context and its containers, as C4 draws them (front end, back end and API, database, sign-in, outside services, environments), how roles and permissions are stored and enforced (a roles table, its permissions, the database filtering what each role sees), how the running system is migrated to, and the qualities it must have (`Quality Standards`, `NFR-SYS-nn`); one `ADR` per decision | How it is built, and how each piece of data is protected | `foundations/architecture/`, `ADR-nn`; the `context` view | Product engineer, approved by the client · `architect` | Every PRD; the data model |
-| 10 | **System use cases**: a PRD's flows, `F<n>`, with `«include»` and `«extend»` | What a user does with the system, step by step | `modules/<m>/prd.md`, `Flows` | Client and `specify`, one module at a time | Requirements, criteria |
-| 11 | **Requirements**: what the system shall do, in EARS | What exactly it must do | PRD, `FR-<MOD>-nn` · `NFR-<MOD>-nn` | `specify` | Tests, traceability |
-| 12 | **Acceptance criteria**: Given · When · Then | How we know it works | PRD, `FR-…-nn.ACn` | Proposed, confirmed by the client · `specify`, `plan` | Tests written red |
-| 13 | **The rest of a PRD**: permissions, states touched, contracts, screens and copy, test data, variations | Who may, what it returns, what it shows | PRD sections ([modules](../../modules/README.md)) | `specify`, `design` | Build |
-| 14 | **Data model**: tables, keys, policies | How it is stored | The schema in the code, named by `views.data-model` and drawn by the `data-model` view ([`DEC-39`](../../decisions/DEC-39-data-model-read-from-schema.md)); its decisions in `ADR-nn` | `architect` | Build |
+| 1 | **Business context**: the goal, the audience, the north star, and what is left out | Why it exists, for whom, and how far it goes | `foundations/business/`, `BIZ-nn` | Client, with the product engineer · `specify` | Everything below |
+| 2 | **Business processes**: the work the business does, start to end, and the roles that run it | How it is done, and by whom | `Business Map`, `Processes`, `PRC-nn` | Product engineer; each confirmed by the role that runs it · `specify --business` | Activities, the to-be, `Roles & Permissions` |
+| 3 | **Activities**: the steps of a process, by role and tool, the entity each leaves in a state, and the alternates that branch, loop back or run in parallel; **drawn only when** [below](#when-a-diagram-is-drawn) says so ([`MKT-14`](../market/modeling-standards.md#activity-diagram-uml)) | Who does each step, with what, and what it changes | `### PRC-nn`, `Step` · `Role` · `Does` · `Tool` · `Object`; alternates `Flow` · `From` · `If` · `What changes` · `Ends in` | Same | The `activity` view; the flows |
+| 4 | **Business entities**: the things processes handle, with their states and transitions | What it works with, and how each thing moves | `Domain Model`, `ENT-nn` | Derived from the map · `specify` | Every PRD, the data model |
+| 5 | **Business rules and glossary**: what always holds, from a law, a regulator, a contract or a policy; one name per thing, the industry's first | What must be true; what each word means | `Business Map`, `Rules and regulations`, then `rules/` (`RULE-nn`), `DEC-nn`; `Glossary`, linking the [industry glossary](../../../industries/README.md) | Product engineer from the sources and the web; client decides, `specify` writes | PRDs, screens |
+| 6 | **To-be and modules**: each process marked `kept` · `changed` · `taken`, the module that takes it. Modules are proposed, not asked: a module is the steps that create and keep the same entities, as affinity analysis and bounded contexts cut them; first the module that creates what the others use, then what hurts most | What the system will change, in what order | `Business Map` to-be, `Modules` with the entities each owns, and `Order`; `stories.md` (`US-nn`); modules index (`unmapped`) | Product engineer, approved by the client · `specify` | The roadmap; one PRD per module |
+| 7 | **System architecture**: the system in context and its containers, as C4 draws them, how roles and permissions are stored and enforced, how the running system is migrated to, and the qualities it must have (`Quality Standards`, `NFR-SYS-nn`); one `ADR` per choice with real options | How it is built, and how each piece of data is protected | `foundations/architecture/`, `ADR-nn`; the `context` view | Product engineer, approved by the team · `architect` | Every PRD; the data model |
+| 8 | **Flows**: a PRD's system use cases, `F<n>`, as steps tables; a **sequence diagram** in the flows [below](#when-a-diagram-is-drawn) says | What a user does with the system, and in what order the parts talk | `modules/<m>/prd.md`, `Flows`; `#### Sequence` | Client and `specify`, one module at a time | Requirements, criteria |
+| 9 | **Functional requirements**: what the system shall do | What exactly it must do | PRD, `FR-<MOD>-nn` | `specify` | Criteria, tests |
+| 10 | **Non-functional requirements**: a quality of this module, with its number and its check | How fast, how safe, how available, how audited | PRD, `NFR-<MOD>-nn`; system-wide ones in `Quality Standards`, `NFR-SYS-nn` | `specify` | Tests, monitors, fitness functions |
+| 11 | **Acceptance criteria**: Given · When · Then | How we know it works | PRD, `FR-…-nn.ACn` · `NFR-…-nn.ACn` | Proposed, confirmed by the client · `specify` | Tests written red in `build` |
+| 12 | **The rest of a PRD**: permissions; contracts when there is an API; variations when there is a flag or plan | Who may, what it returns, where it differs | PRD sections ([modules](../../modules/README.md)) | `specify` | Build |
+| 13 | **Data model**: tables, keys, policies | How it is stored | The schema in the code, drawn by the `data-model` view ([`DEC-39`](../../decisions/DEC-39-data-model-read-from-schema.md)); its decisions in `ADR-nn` | `architect`, `build` | Build |
+
+## When a diagram is drawn [#when-a-diagram-is-drawn]
+
+A diagram is drawn where it shows what a table hides. **Any one test is enough.**
+
+| Diagram | Drawn for a… | Tests | Otherwise |
+|---|---|---|---|
+| Activity | Process (`PRC-nn`) | Two roles or more, with work handed from one to another · a decision, a loop back or a parallel path · two entities or more changing state · money, or regulated work · the people who run it disagree on how | The steps table alone |
+| Sequence | Flow (`F<n>`) | Three technical parties or more (front end, back end, an outside service) · anything asynchronous: a callback, a queue, a scheduled job, a retry · a failure halfway that must be undone or retried · auth or a signature between systems | The steps table alone; a flow against the product's own database never needs one |
+
+The activity is generated from the steps table; a sequence is written by hand, in Mermaid, under the
+flow (`#### Sequence`) or in the `ADR` of the integration. `architect` proposes it when a flow meets a
+test and draws it with the person; `pedd check` warns on a flow that names an outside service or something
+asynchronous and has none ([`DEC-50`](../../decisions/DEC-50-architect-and-locked-tests.md)).
 
 ## What is what
 
 | Question | Answer |
 |---|---|
-| Is a PRD a system use case? | **A PRD's flows are its system use cases.** A PRD holds more: frame, metric, appetite and out of scope, requirements, permissions, states, contracts, screens and copy, criteria, test data, variations |
-| Is internal work a business use case? | When it is a whole thing the business does for itself, yes: a `supporting` one (*keep the stock and the catalog*) or a `management` one (*know how much was earned*) |
-| And a smaller piece of internal work? | A step of a process when it is part of one (*adjust a count*); a system use case when the system does it (*see the day's result*) |
-| Where does a business use case become software? | Each step the to-be gives to a module becomes part of a flow of that module's PRD |
+| Is a PRD a system use case? | **A PRD's flows are its system use cases.** A PRD holds more: frame, requirements, criteria, permissions, contracts, variations |
+| Where does a process become software? | Each step the to-be gives to a module becomes part of a flow of that module's PRD |
+| Where do the roles come from? | From the processes' `Roles`, into `Roles & Permissions`; no organization chart |

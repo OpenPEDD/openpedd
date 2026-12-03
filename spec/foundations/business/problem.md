@@ -2,8 +2,8 @@
 title: The problem
 description: BIZ-01 · What problem OpenPEDD solves, how, and what it does not solve
 owner: Kevin
-version: "1.0"
-updated: "2026-11-04"
+version: "1.1"
+updated: "2026-12-03"
 ---
 
 # BIZ-01 · The problem
@@ -34,17 +34,17 @@ idea to maintenance, in one place.
 
 | # | With |
 |---|---|
-| P-01 | One spec, in its own repo or folder, read through the MCP; `map` builds it when the product already exists |
-| P-02 | Only `specify` writes the spec; everything else proposes deltas through a gate ([`RULE-10`](../rules/cycle.md#rule-10)) |
-| P-03 | Anchors with the hash of each ID ([`ENT-14`](../domain/anchor.md)); `publish` generates docs from the accepted spec |
-| P-04 | Every gap becomes an `assumption` that reaches the `Acceptance Report` |
-| P-05 | The judge is another session and another model, and tests are written first, in `plan` |
+| P-01 | One spec, in its own repo or folder, read through the MCP; `specify --map` builds it when the product already exists |
+| P-02 | The spec changes only where a person sees each edit, listed in the pull request ([`RULE-10`](../rules/cycle.md#rule-10)) |
+| P-03 | Each criterion has a test named with its ID, and `pedd check` fails on one with none; the optional `publish` generates docs from the merged spec |
+| P-04 | Every gap becomes an `assumption`, an edit to the spec listed in the pull request's `Spec` section, which a person approves at the merge |
+| P-05 | The judge is another session and another model, and tests are written first, red, at the start of `build` |
 | P-06 | A `Context Pack` per task, 12,000 tokens target, and budgets per document |
-| P-07 | Zero to four gates per change, by track, and one review of the whole delegated block |
-| P-08 | A `Delta Report` and a merge gate at the close of each |
+| P-07 | A person decides at most three times per change, by track: the definition, the mockup, the merge after `verify` ([`DEC-48`](../../decisions/DEC-48-lean-cycle.md)) |
+| P-08 | What design or build finds is edited in the spec on the same branch and listed in the pull request |
 | P-09 | Tracks: the same cycle, with the stages that have nothing to do skipped by impact |
-| P-10 | `measure` checks the metric on its date; a `fix` the spec did not cover becomes a `story` |
-| P-11 | Every history entry carries ID, version, date, change, story and stage |
+| P-10 | The optional `measure` checks the metric on its date; a `fix` the spec did not cover becomes a `full` |
+| P-11 | Git and the pull request: each edit to the spec listed with its reason, its author and date in the log ([`DEC-49`](../../decisions/DEC-49-lean-records.md)) |
 | P-12 | One thing, one place, with IDs never reused ([`RULE-01`](../rules/writing.md#rule-01)) |
 
 ## What it does not solve

@@ -338,6 +338,6 @@ export function reportText(r: InitReport): string[] {
   if (r.gaps.length) out.push('', 'What it lacks, to plan:', ...r.gaps.map((g) => `  · ${g}`));
   out.push('', 'Not run:', ...r.notRun.map((n) => `  · ${n.step}: ${n.why}`));
   out.push('', `The spec belongs on ${r.branch}: commit what init wrote there and push it (whether init does it is Q-24).`);
-  out.push(`Next step: ${r.next === 'map' ? '/map, to read the code into the spec' : '/specify, to define the product'}.`);
+  out.push(`Next step: ${r.next === 'map' ? '/specify --map, to read the code into the spec' : '/specify, to define the product'}.`);
   return out;
 }

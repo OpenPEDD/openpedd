@@ -197,6 +197,7 @@ const table=(rows,head)=>rows.length?`<div class="tbl"><table>${head?`<tr>${head
 $("#built").textContent="Built from the spec on "+D.built;
 
 const sub=(key,opts,cur)=>`<div class="sub" role="group">${opts.map(([k,l])=>`<button data-sub="${key}:${k}" aria-pressed="${cur===k}">${l}</button>`).join("")}</div>`;
+const num=s=>s.n==null?"—":String(s.n).padStart(2,"0");
 const stageIdx=Object.fromEntries(D.stages.map((s,i)=>[s.id,i]));
 
 /* ---------------- Process ---------------- */
@@ -242,7 +243,7 @@ function lanes(){
   const row=(head,fn)=>`<div class="lh">${head}</div>`+S.map(s=>`<div class="${cls(s)}">${fn(s)}</div>`).join("");
   $("#pview").innerHTML=`<div class="lanes">
     <div class="corner"></div>${S.map(s=>{const r=runOf(s.id);return `<div class="colh ${cls(s)} ${s.id===st.sel?"sel":""}" data-s="${s.id}" role="button" tabindex="0">
-      <span class="mono muted" style="font-size:.7rem">${String(s.n).padStart(2,"0")}</span><b>${s.id}</b><span class="mode ${isHuman(s.mode)?"h":""}">${md(s.mode)}</span>
+      <span class="mono muted" style="font-size:.7rem">${num(s)}</span><b>${s.id}</b><span class="mode ${isHuman(s.mode)?"h":""}">${md(s.mode)}</span>
       ${r.txt?`<span class="runs ${r.cls==="partial"?"partial":""}">${md(r.txt)}</span>`:""}</div>`;}).join("")}
     ${row("Person",s=>personOf(s).map(t=>`<span class="chip p" style="font-family:var(--display)">${t}</span>`).join(""))}
     ${row("Agent<br><small>skills it runs</small>",s=>s.tools.filter(t=>t[0]==="Skill").flatMap(t=>codes(t[1])).map(k=>`<span class="chip">${esc(k)}</span>`).join(""))}
@@ -281,7 +282,7 @@ function panel(){
   const s=D.stages.find(x=>x.id===st.sel), r=runOf(s.id);
   const feeds=D.flows.filter(f=>f.from===s.id);
   p.innerHTML=`<div class="col">
-      <div><span class="label">Stage ${s.n} · ${md(s.mode)}</span><h2 class="mono">${s.id}</h2></div>
+      <div><span class="label">Stage ${s.n??"—"} · ${md(s.mode)}</span><h2 class="mono">${s.id}</h2></div>
       <p>${md(s.what||s.does)}</p>
       ${r.txt?`<p><span class="label">In this change</span><br>${md(r.txt)}</p>`:""}
       <div><span class="label">Inputs</span>${table(s.inputs,["What","From"])}</div>
@@ -388,7 +389,7 @@ function artifactsView(){
 function byStage(){
   const li=(arr,fn)=>arr.length?`<ul>${arr.map(fn).join("")}</ul>`:`<span class="none">—</span>`;
   $("#aview").innerHTML=`<table class="big"><thead><tr><th>Stage</th><th>What it does</th><th>Skills: what each one does</th><th>Takes in · from</th><th>Leaves</th><th>Judged by</th></tr></thead>
-  ${D.stages.map(s=>`<tr><td class="stg">${String(s.n).padStart(2,"0")} ${s.id}<br><span class="mode ${isHuman(s.mode)?"h":""}" style="font-family:var(--display)">${md(s.mode)}</span></td>
+  ${D.stages.map(s=>`<tr><td class="stg">${num(s)} ${s.id}<br><span class="mode ${isHuman(s.mode)?"h":""}" style="font-family:var(--display)">${md(s.mode)}</span></td>
     <td class="w">${md(s.does)}</td>
     <td class="w">${li(s.tools.filter(t=>t[0]==="Skill"),t=>`<li>${md(t[1])}: ${md(t[2])}${t[3]&&t[3]!=="—"?`<br><span class="from">reads ${md(t[3])} · leaves ${md(t[4])}</span>`:""}</li>`)}</td>
     <td class="w">${li(s.inputs,r=>`<li>${md(r[0])}<br><span class="from">from ${md(r[1])}</span></li>`)}</td>
@@ -428,7 +429,7 @@ function skillCard(){
   const s=D.stages.find(y=>y.id===x.stage), isJ=x.kind==="judge", whole=/whole stage/i.test(x.purpose);
   const box=(h,v)=>`<div><h3>${h}</h3><div>${v||`<span class="miss">Not said</span>`}</div></div>`;
   el.innerHTML=`<article class="card" aria-label="${esc(x.name)}">
-    <div><span class="label">${String(s.n).padStart(2,"0")} ${esc(s.id)} · ${isJ?"judge":"skill"}</span><h2>${esc(x.name)}</h2></div>
+    <div><span class="label">${num(s)} ${esc(s.id)} · ${isJ?"judge":"skill"}</span><h2>${esc(x.name)}</h2></div>
     <p style="margin:0">${md(isJ?x.checks:x.purpose)}</p>
     <div class="grid2">${isJ?box("Passes when",md(x.passes))+box("Takes in",md(D.judgeInput)):box("Takes in",md(x.reads))+box("Leaves",md(x.leaves))+box("Checked by",x.checkedBy.length?x.checkedBy.map(j=>`<span class="sc chk">${esc(j)}</span>`).join(""):md(x.checkedByText))}
       ${box("Prompt",x.prompt?`<code>${esc(x.prompt)}</code>`:`<span class="miss">Not written</span> <span class="from mono">${esc(x.promptPath)}</span>`)}</div>
@@ -458,7 +459,7 @@ function skillsView(){
   <section class="toolbar">${sub("k",[["all","All"],["skill","Skills"],["judge","Judges"]],ks.kind)}</section>
   <div class="scroll"><table class="big"><thead><tr><th>Name</th><th>What it does</th><th>Takes in</th><th>Leaves</th><th>Checked by · passes when</th><th>Prompt</th></tr></thead>
   ${rows.map(x=>{const s=D.stages.find(y=>y.id===x.stage);
-    const g=x.stage!==stg?`<tr class="grp"><td colspan="6">${String(s.n).padStart(2,"0")} ${(stg=x.stage)} · ${s.mode.replace(/`/g,"")}</td></tr>`:"";
+    const g=x.stage!==stg?`<tr class="grp"><td colspan="6">${num(s)} ${(stg=x.stage)} · ${s.mode.replace(/`/g,"")}</td></tr>`:"";
     const isJ=x.kind==="judge";
     return g+`<tr><td class="stg"><button class="skn" data-sk="${esc(x.name+"|"+x.stage)}">${esc(x.name)}</button><br><span class="sc ${isJ?"chk":""}" style="font-family:var(--display)">${isJ?"judge":"skill"}</span></td>
       <td class="w">${md(isJ?x.checks:x.purpose)}</td>

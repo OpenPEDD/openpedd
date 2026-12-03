@@ -2,8 +2,8 @@
 title: Architecture
 description: How architecture documents are written
 owner: Kevin
-version: "1.16"
-updated: "2026-11-30"
+version: "1.18"
+updated: "2026-12-03"
 ---
 
 Architecture says **how the product is built and run**. What it is and what it must do live in the
@@ -12,11 +12,9 @@ domain and the modules; a technical choice with options is an `ADR` in `decision
 | Document | ID | Holds |
 |---|---|---|
 | [Overview](overview.md) | `ARCH-01` | The pieces and how they connect |
-| [Freshness](freshness.md) | `ARCH-02` | The index, the hash and the anchors |
 | [Workspace repos](workspace.md) | `ARCH-03` | One monorepo by default, split repos when a part must be apart, several specs |
 | [Skills, agents and tools](agents.md) | `ARCH-04` | What each stage runs with, and the MCP tools |
-| [Traceability](traceability.md) | `ARCH-05` | How the chain of each requirement is built and kept |
-| [Branches and tasks](branches.md) | `ARCH-06` | The branch of each change, its design, architecture and implementation branches, one PR per stage |
+| [Branches and tasks](branches.md) | `ARCH-06` | The branch of each change and its one pull request |
 | [Walkthroughs](walkthroughs.md) | `ARCH-07` | The levels of help inside the product, and how a Walkthrough stays fresh |
 | [Release](release.md) | `ARCH-08` | Environments, deploying and launching, hotfix, rollback, retiring |
 | [Feature flags](flags.md) | `ARCH-09` | OpenFeature, the flags table, and launching with one change |
@@ -26,17 +24,16 @@ domain and the modules; a technical choice with options is an `ADR` in `decision
 | [Reviewing a change](review.md) | `ARCH-13` | The layers of review, what blocks, the judges in CI, the person's approval |
 | [Review lenses](review-lenses.md) | `ARCH-14` | What each hunter looks at, and the default checklist |
 | [The tracker](tracker.md) | `ARCH-15` | The issues of a change, its tasks, what moves their status, keeping it clean |
-| [Sweep](sweep.md) | `ARCH-16` | Every open question of a change, from every stage ahead, asked at once |
-| [Landing parallel changes](landing.md) | `ARCH-17` | The overlap of changes in flight, syncing them, and the order they land in |
 | [Guided definition](definition.md) | `ARCH-18` | The minimum each scope needs, who answers each item, and the conversation that fills it |
-| [Code index](code-index.md) | `ARCH-19` | The generated map of the code per module and package, read first by every agent |
 | [Spec reader](reader.md) | `ARCH-20` | The package that reads a spec, shared by the CLI and the Cloud |
 | [A request's branch](requests.md) | `ARCH-21` | Numbering a change, the definition's status, editing once agreed, renaming at approval |
 | [Project views](views.md) | `ARCH-22` | How the reader makes the data of every view of a project, and how it is rendered |
-| [Weight](weight.md) | `ARCH-23` | How each decision the AI takes alone is weighed, so the heavy ones are asked and read first |
 | [The map of a definition](definition-map.md) | `ARCH-24` | Every level of a definition, from the business to the data model, in order, and where each lives |
 | [Measuring screens](screen-checks.md) | `ARCH-25` | How every screen is opened in every state, role, width and theme, measured, compared with the base, and reported as the closing checklist |
+| [Reviewing the framework](framework-review.md) | `ARCH-27` | Which piece to keep, improve or remove: the kinds of piece, the rule of each, drills and where the data comes from |
 | [Research with people](research.md) | `ARCH-26` | When a change researches with the people who use the product, the method for each question, the size of a study, its record, and what an agent may do in it |
+
+Retired, their IDs never reused ([`RULE-03`](../rules/writing.md#rule-03)): Freshness, Traceability, Sweep, Landing, Code index and Weight ([`DEC-49`](../../decisions/DEC-49-lean-records.md)).
 
 ## How an architecture document is written
 
@@ -44,7 +41,7 @@ domain and the modules; a technical choice with options is an `ADR` in `decision
 |---|---|
 | One subject per document, titled by what it explains | Two subjects in one file is what goes over budget |
 | A diagram at the C4 level that fits: context, container or component | The reader knows how deep it goes |
-| Every `NFR` it answers is cited by ID | It is how freshness reaches it |
+| Every `NFR` it answers is cited by ID | A search by the ID finds it |
 | The area's document ends with its **decisions table**: one row per local decision, with what was discarded, status and date ([decisions](../../decisions/README.md#where-an-architecture-decision-goes)) | The implementing session starts with every decision, and nobody reopens what is closed |
 | The reason for a choice is in its `ADR` or its row; the document states what holds | [`RULE-02`](../rules/writing.md#rule-02) |
 | Budget: 2,000 tokens | [`RULE-04`](../rules/writing.md#rule-04) |

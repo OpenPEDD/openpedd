@@ -13,7 +13,7 @@ export interface Block { level: number; heading: string; anchor: string; pieces:
 
 /** A stage of the cycle, read from its PRD. */
 export interface MapStage {
-  id: string; n: number; mode: string; does: string; path: string; gate: string | null; what: string; steps: string[];
+  id: string; n: number | null; mode: string; does: string; path: string; gate: string | null; what: string; steps: string[];
   inputs: string[][]; outputs: string[][]; judges: string[][]; judgeText: string; tools: string[][]; perTrack: string[][] | null;
 }
 /** A document of the spec, with its links. */
@@ -119,7 +119,8 @@ export function mapData(model: Spec, { built = new Date().toISOString().slice(0,
     const judge = section(text, 'Judge');
     const skills = tableWith(section(text, 'Skills, agents and tools'), 'Kind', 'Name');
     return {
-      id, n: Number(n), mode, does, path,
+      // An optional stage (`publish`, `measure`) has `—` for its number.
+      id, n: /^\d+$/.test(n) ? Number(n) : null, mode, does, path,
       // The PRD's header line: **Gate:** `spec-approval` (or none).
       gate: text.match(/\*\*Gate:\*\* `([\w-]+)`/)?.[1] ?? null,
       what: prose(section(text, 'What it is')),
@@ -144,12 +145,14 @@ export function mapData(model: Spec, { built = new Date().toISOString().slice(0,
   // ---------- Tracks ----------
 
   const tracksText = read('spec/modules/tracks/prd.md');
-  const tt = tableWith(tracksText, 'If the change touches');
-  const trackCols = tt!.header.slice(1).map((h) => code(h).join(' → '));
-  const changes = tt!.rows.map(([touches, ...cells]) => ({
-    touches,
-    track: code(touches.match(/\(`[^)]*`\)/)?.[0] || '')[0] || null,
-    cells: Object.fromEntries(trackCols.map((c, i) => [c, cells[i]])),
+  // One row per track; one column per stage it may run, `build` → `verify` being one column (DEC-48).
+  const tt = tableWith(tracksText, 'Track', 'For');
+  const stageCols = tt!.header.map((h, i) => [code(h).join(' → '), i] as const).filter(([c, i]) => i > 1 && c);
+  const trackCols = stageCols.map(([c]) => c);
+  const changes = tt!.rows.map((row) => ({
+    touches: row[1],
+    track: code(row[0])[0] || null,
+    cells: Object.fromEntries(stageCols.map(([c, i]) => [c, row[i]])),
   }));
 
   // ---------- Review lenses ----------
