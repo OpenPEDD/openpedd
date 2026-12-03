@@ -1,4 +1,4 @@
----undefined`deprecated` |
+---
 title: The project's views
 description: pedd view — a project's risks and assumptions, the system's qualities beside its architecture, and each approval in force with its history
 owner: Kevin
@@ -27,7 +27,7 @@ approval of a stage with the ones before it. The rest of the views are [the view
 
 | ID | Requirement | Reason | Roles | Criteria | Flows | Status |
 |---|---|---|---|---|---|---|
-| `FR-VEW-30` | The system shall build the `risks` view from `open/risks.md`: each row with its kind, probability, impact, their score, owner, response and status | What may stop the project is read with it, the worst first | Team · Client | `AC1` | F4 | `draft` |
+| `FR-VEW-30` | The system shall build the `risks` view from `open/risks.md`: each row with its kind, probability, impact, their score, owner, response and status | What may stop the project is read with it, the worst first | Team · Client | `AC1` | F4 | `deprecated` |
 | `FR-VEW-31` | The system shall carry in the `context` view the `NFR-SYS` table of `Quality Standards`, and count it and the risks as pieces of the project in `stages` | The system's qualities sit beside the architecture that meets them | Team · Client | `AC1` | F4 · F5 | `draft` |
 | `FR-VEW-32` | When `stages.md` approves a stage more than once, the system shall take its last row as in force and keep the earlier ones as its history | A product grows by projects: each one approved on its date | Team · Client | `AC1` | F5 | `draft` |
 
