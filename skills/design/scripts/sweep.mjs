@@ -59,7 +59,18 @@
 // focus is), { "url": text } (in the address, decoded: a filter kept in the URL), { "beforeunload":
 // true | false } (leaving asked first, or not), or a list of them.
 // After every action, focus left on <body> in the same document is reported as focus lost (RULE-40).
-// Source: OpenPEDD design skill, design PRD v1.11, RULE-32 v1.0, RULE-36 to RULE-41, WCAG 2.2 (1.4.4, 1.4.12, 2.1.1, 2.1.2, 2.4.7, 2.4.11), MKT-22 v1.0, ARCH-25 v1.3.
+//
+// Touch (ARCH-27): touch steps run with real touch events (CDP Input.dispatchTouchEvent) in a phone
+// context (hasTouch, isMobile, the plan's "touchWidth", 390 by default): tap <selector>;
+// swipe { "on": selector, "to": "left" | "right" | "up" | "down", "by": a share of the element (0.6) or px,
+// "ms": how long the finger moves, 300 by default (60 is a fling) }; pull { "on", "by": px } (down from
+// the top); longpress { "on", "ms": 1500 }; and drag, the same as swipe with the mouse (it must do
+// nothing where only a finger drags, RULE-42). Expect { "scrolled": "page" | selector } (it scrolled
+// since the action began) or { "still": "page" | selector } (it did not). An action with a touch step,
+// or "touch": true, runs at touchWidth only, twice: with motion, and with prefers-reduced-motion
+// emulated (gestures keep working). With "touch": true on the plan, or any touch action, every screen is
+// also loaded in the phone context in each theme: overflow, targets under 44 px, and axe (RULE-46).
+// Source: OpenPEDD design skill, design PRD v1.14, RULE-32 v1.0, RULE-36 to RULE-47, WCAG 2.2 (1.4.4, 1.4.12, 2.1.1, 2.1.2, 2.4.7, 2.4.11, 2.5.1, 2.5.7), MKT-22 v1.0, MKT-35 v1.0, ARCH-25 v1.5, ARCH-27 v1.0.
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -104,6 +115,11 @@ const MODES = { 'forced-colors': { forcedColors: 'active' }, 'more-contrast': { 
 // WCAG 1.4.12: the text spacing a person may set, injected; nothing should be cut or overlap.
 const TEXT_SPACING = '*, *::before, *::after { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }';
 const PLAN_MODES = (plan.modes ?? []).filter((m) => MODES[m]);
+// Touch: the phone context, its width, and which actions need it.
+const TOUCH_STEPS = ['tap', 'swipe', 'pull', 'longpress'];
+const isTouch = (a) => a.touch === true || (a.steps ?? []).some((st) => TOUCH_STEPS.some((k) => k in st));
+const TOUCH_WIDTH = plan.touchWidth ?? 390;
+const TOUCH = plan.touch === true || screens.some((sc) => (sc.actions ?? []).some(isTouch));
 
 // Playwright and axe come from the project first; a copy installed next to this script also works.
 const requires = [createRequire(join(process.cwd(), 'noop.js')), createRequire(import.meta.url)];
@@ -195,8 +211,40 @@ async function runSteps(page, steps = [], run = {}) {
     else if (s.blur) await page.locator(s.blur).first().blur({ timeout: 5000 });
     else if (s.reload) { await go(page.reload({ waitUntil: 'load', timeout: 5000 })); await settle(page); }
     else if (s.back) { await go(page.goBack({ waitUntil: 'load', timeout: 5000 })); await settle(page); }
+    else if (s.tap) await page.tap(s.tap, { timeout: 5000 });
+    else if (s.swipe) await gesture(page, s.swipe, 'touch');
+    else if (s.drag) await gesture(page, s.drag, 'mouse');
+    else if (s.pull) await gesture(page, { to: 'down', ms: 400, ...s.pull }, 'touch');
+    else if (s.longpress) await longpress(page, s.longpress);
   }
 }
+
+// A finger moving over the page, as the phone sends it: touchStart, a touchMove every frame, touchEnd.
+const cdpOf = async (page) => (page.__peddCdp ??= await page.context().newCDPSession(page));
+async function gesture(page, { on, to = 'left', by = 0.6, ms = 300 }, pointer) {
+  const box = await page.locator(on).first().boundingBox({ timeout: 5000 });
+  if (!box) throw new Error(`${on}: not on screen`);
+  const across = to === 'left' || to === 'right';
+  const dist = by <= 1 ? (across ? box.width : box.height) * by : by;
+  const x = box.x + box.width * (to === 'left' ? 0.85 : to === 'right' ? 0.15 : 0.5), y = box.y + box.height * (to === 'up' ? 0.85 : to === 'down' ? 0.15 : 0.5);
+  const dx = to === 'left' ? -dist : to === 'right' ? dist : 0, dy = to === 'up' ? -dist : to === 'down' ? dist : 0;
+  const frames = Math.max(4, Math.round(ms / 16));
+  if (pointer === 'mouse') { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx, y + dy, { steps: frames }); await page.mouse.up(); return; }
+  const cdp = await cdpOf(page), touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+  await touch('touchStart', [{ x, y }]);
+  for (let i = 1; i <= frames; i++) { await touch('touchMove', [{ x: x + (dx * i) / frames, y: y + (dy * i) / frames }]); await page.waitForTimeout(ms / frames); }
+  await touch('touchEnd', []);
+  await page.waitForTimeout(500); // the release completes (RULE-43)
+}
+async function longpress(page, { on, ms = 1500 }) {
+  const box = await page.locator(on).first().boundingBox({ timeout: 5000 });
+  if (!box) throw new Error(`${on}: not on screen`);
+  const cdp = await cdpOf(page), p = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [p] });
+  await page.waitForTimeout(ms);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+const scrollOf = (page, sel) => page.evaluate((q) => { const el = q === 'page' ? document.scrollingElement : document.querySelector(q); return el ? [el.scrollTop, el.scrollLeft] : null; }, sel);
 
 // What an action must show: each expectation passes or says why not.
 async function expectAll(page, expect, run = {}) {
@@ -205,6 +253,13 @@ async function expectAll(page, expect, run = {}) {
     const [kind, arg] = typeof e === 'string' ? ['visible', e] : Object.entries(e)[0];
     const sel = Array.isArray(arg) ? arg[0] : arg, want = Array.isArray(arg) ? env(arg[1]) : null;
     let ok;
+    if (kind === 'scrolled' || kind === 'still') {
+      const now = await scrollOf(page, arg), was = run.scroll0?.[arg];
+      if (!now || !was) { failed.push(`${kind} ${arg}: not found`); continue; }
+      const moved = now[0] !== was[0] || now[1] !== was[1];
+      if (moved !== (kind === 'scrolled')) failed.push(`${kind} ${arg}: ${moved ? 'it scrolled' : 'it did not scroll'}`);
+      continue;
+    }
     if (kind === 'beforeunload') { if (Boolean(run.beforeUnload) !== Boolean(arg)) failed.push(`beforeunload ${arg ? 'not asked' : 'asked'}`); continue; }
     if (kind === 'url') {
       ok = await page.waitForURL((u) => decodeURIComponent(u.href).includes(String(env(arg))), { timeout: 3000 }).then(() => true, () => false);
@@ -264,11 +319,11 @@ async function sessionFor(role) {
 }
 
 const results = [];
-async function measure({ screen, kind, state, role, width, theme, params = {}, action, mode }) {
+async function measure({ screen, kind, state, role, width, theme, params = {}, action, mode, touch = false, motion = 'reduce' }) {
   let context;
   const storageState = await sessionFor(role);
   const zoom = mode === 'zoom-200';
-  try { context = await browser.newContext({ viewport: { width: zoom ? Math.round(width / 2) : width, height: zoom ? 450 : 900 }, deviceScaleFactor: zoom ? 2 : 1, colorScheme: theme, reducedMotion: 'reduce', ...(storageState ? { storageState } : {}), ...(mode ? MODES[mode] : {}) }); }
+  try { context = await browser.newContext({ viewport: { width: zoom ? Math.round(width / 2) : width, height: zoom ? 450 : touch ? 844 : 900 }, deviceScaleFactor: zoom ? 2 : 1, colorScheme: theme, reducedMotion: motion, ...(touch ? { hasTouch: true, isMobile: true } : {}), ...(storageState ? { storageState } : {}), ...(mode ? MODES[mode] : {}) }); }
   catch (e) { results.push({ screen: screen.name, kind, state, width, theme, mode, error: `not run: ${mode} is not supported by this Playwright (${e.message.split('\n')[0]})`, consoleErrors: [] }); return; }
   const page = await context.newPage();
   const errors = [];
@@ -278,7 +333,7 @@ async function measure({ screen, kind, state, role, width, theme, params = {}, a
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
   page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
   const url = urlFor(routeFor(screen, role), { state, role, theme, ...params });
-  Object.assign(run, { screen: screen.name, kind, state, role: role ?? null, width, theme, url, ...(mode ? { mode } : {}), ...(action ? { action: action.name } : {}), ...(loginErrors.has(role) ? { signIn: loginErrors.get(role) } : {}) });
+  Object.assign(run, { screen: screen.name, kind, state, role: role ?? null, width, theme, url, ...(mode ? { mode } : {}), ...(touch ? { touch: true, motion } : {}), ...(action ? { action: action.name } : {}), ...(loginErrors.has(role) ? { signIn: loginErrors.get(role) } : {}) });
   try {
     const res = await page.goto(url, { waitUntil: 'load', timeout: 30000 });
     run.status = res?.status() ?? null;
@@ -291,11 +346,13 @@ async function measure({ screen, kind, state, role, width, theme, params = {}, a
     if (kind === 'keyboard') run.keyboard = await keyboardWalk(page);
     if (kind === 'action') {
       await page.evaluate(() => { window.__peddSameDocument = true; });
+      run.scroll0 = {};
+      for (const e of [action.expect].flat().filter((x) => x && typeof x === 'object' && ('scrolled' in x || 'still' in x))) { const q = e.scrolled ?? e.still; run.scroll0[q] = await scrollOf(page, q); }
       try { await runSteps(page, action.steps, run); run.stepsOk = true; } catch (e) { run.stepsOk = false; run.stepError = e.message.split('\n')[0]; }
       if (action.expect) { const failed = await expectAll(page, action.expect, run); run.expectOk = !failed.length; if (failed.length) run.expectFailed = failed; }
       await page.waitForTimeout(150);
       // Focus that fell to <body> while the page stayed: a removed row, a closed panel, a route change (RULE-40).
-      if ((action.steps ?? []).some((st) => st.click || st.press)) {
+      if ((action.steps ?? []).some((st) => st.click || st.press || st.tap)) {
         run.focusLost = await page.evaluate(() => Boolean(window.__peddSameDocument) && (!document.activeElement || document.activeElement === document.body)).catch(() => false);
       }
     }
@@ -309,10 +366,10 @@ async function measure({ screen, kind, state, role, width, theme, params = {}, a
         run.axe = axe.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, help: v.help }));
       }
     }
-    if ((kind === 'state' || kind === 'action') && SHOTS) {
+    if ((kind === 'state' || kind === 'action' || kind === 'touch') && SHOTS) {
       const dir = join(OUT, slug(screen.name));
       mkdirSync(dir, { recursive: true });
-      run.shot = join(dir, `${[kind === 'action' ? `action-${action.name}` : null, state, role, width, theme, mode].filter(Boolean).map(slug).join('-')}.png`);
+      run.shot = join(dir, `${[kind === 'action' ? `action-${action.name}` : null, state, role, width, theme, mode, touch ? 'touch' : null, touch && motion === 'reduce' ? 'reduced' : null].filter(Boolean).map(slug).join('-')}.png`);
       await page.screenshot({ path: run.shot, fullPage: kind !== 'action', animations: 'disabled' });
       // The accessibility tree beside the picture: roles, names and levels a screen reader gets.
       try { writeFileSync(run.shot.replace(/\.png$/, '.aria.yml'), await page.locator('body').ariaSnapshot({ timeout: 5000 })); run.aria = true; }
@@ -333,9 +390,17 @@ for (const screen of screens) {
   for (const state of screen.states) for (const role of roles) for (const width of WIDTHS) for (const theme of THEMES) await measure({ screen, kind: 'state', state, role, width, theme });
   for (const mode of PLAN_MODES) for (const state of screen.states) for (const width of mode === 'zoom-200' ? [WIDE] : [...new Set([NARROW, WIDE])]) await measure({ screen, kind: 'state', state, role: roles[0], width, theme: THEMES[0], mode });
   for (const action of screen.actions ?? []) {
+    if (isTouch(action)) {
+      for (const motion of ['no-preference', 'reduce']) await measure({ screen, kind: 'action', action, state: action.state ?? screen.states[0], role: action.role ?? roles[0], width: TOUCH_WIDTH, theme: THEMES[0], params: action.params ?? {}, touch: true, motion });
+      continue;
+    }
     for (const width of action.widths ?? [...new Set([NARROW, WIDE])]) {
       await measure({ screen, kind: 'action', action, state: action.state ?? screen.states[0], role: action.role ?? roles[0], width, theme: THEMES[0], params: action.params ?? {} });
     }
+  }
+  if (TOUCH && !SHOTS_ONLY) {
+    const first = screen.states.includes('populated') ? 'populated' : screen.states.find((x) => x !== 'loading') ?? screen.states[0];
+    for (const theme of THEMES) await measure({ screen, kind: 'touch', state: first, role: roles[0], width: TOUCH_WIDTH, theme, touch: true });
   }
   if (SHOTS_ONLY || DEFAULT_ONLY) continue;
   const loaded = screen.states.includes('populated') ? 'populated' : screen.states.find((s) => s !== 'loading');
@@ -416,14 +481,16 @@ for (const screen of screens) {
   const axe = AxeBuilder ? cut([...new Set(ok.flatMap((r) => (r.axe ?? []).map((v) => v.id)))]) : 'not run: @axe-core/playwright not installed';
   const moved = shifts.filter((r) => r.check?.layoutShift?.moved?.length);
   const kb = walks.length ? walks.map((w) => `${w.width}: ${w.keyboard.reached} of ${w.keyboard.focusable}${w.keyboard.unreachable.length ? ` · unreachable ${w.keyboard.unreachable.length}` : ''}${w.keyboard.hidden.length ? ` · hidden ${w.keyboard.hidden.length}` : ''}${w.keyboard.noIndicator.length ? ` · no indicator ${w.keyboard.noIndicator.length}` : ''}${w.keyboard.trap ? ' · trap' : ''}${w.keyboard.backwards.length ? ` · jumps back ${w.keyboard.backwards.length}` : ''}`).join(' / ') : screen.keyboard === false ? 'off in plan' : measured('not run');
-  const actions = acts.length ? `${acts.filter((a) => a.stepsOk && a.expectOk !== false).length} of ${acts.length}${acts.some((a) => !(a.stepsOk && a.expectOk !== false)) ? `: failed ${[...new Set(acts.filter((a) => !(a.stepsOk && a.expectOk !== false)).map((a) => `${a.action}@${a.width}`))].join(', ')}` : ''}${acts.some((a) => a.focusLost) ? ` · focus lost: ${[...new Set(acts.filter((a) => a.focusLost).map((a) => `${a.action}@${a.width}`))].join(', ')}` : ''}` : '—';
+  const actions = acts.length ? `${acts.filter((a) => a.stepsOk && a.expectOk !== false).length} of ${acts.length}${acts.some((a) => !(a.stepsOk && a.expectOk !== false)) ? `: failed ${[...new Set(acts.filter((a) => !(a.stepsOk && a.expectOk !== false)).map((a) => `${a.action}@${a.width}${a.touch ? (a.motion === 'reduce' ? ' touch reduced' : ' touch') : ''}`))].join(', ')}` : ''}${acts.some((a) => a.focusLost) ? ` · focus lost: ${[...new Set(acts.filter((a) => a.focusLost).map((a) => `${a.action}@${a.width}${a.touch ? (a.motion === 'reduce' ? ' touch reduced' : ' touch') : ''}`))].join(', ')}` : ''}` : '—';
+  const touches = mine.filter((r) => r.kind === 'touch' && r.check?.summary);
+  const touchCell = !TOUCH ? '—' : SHOTS_ONLY ? 'not run: --shots-only' : touches.length ? touches.map((r) => `${r.theme}: sideways ${r.check.summary.pageScrollsSideways ? 'yes' : 'no'} · under 44 px ${r.check.summary.smallTouchTargets ?? 'not measured'} · axe ${AxeBuilder ? (r.axe ?? []).length : 'not run'}`).join('; ') : 'not run: no load succeeded';
   const confirmedCell = DEFAULT_ONLY ? 'default state only (--default-only)' : CONTRACT ? `${states.length - unconfirmed.length} of ${states.length}${unconfirmed.length ? ` · not confirmed: ${unconfirmed.join(', ')}` : ''}` : `not confirmable: no contract in the plan (${states.length} measured as loaded)`;
-  rows.push(`| ${screen.name} | ${confirmedCell}${failed.length ? ` · ${failed.length} loads failed` : ''}${unsettled.length ? ` · ${unsettled.length} loads never showed ${SETTLE}` : ''} | ${measured(cut(at((r) => r.check.summary.pageScrollsSideways)))} | ${measured(cut(at((r) => r.check.summary.clippedUnreachable > 0)))} | ${measured(cut(at((r) => r.check.summary.smallTargets > 0)))} | ${measured(cut(at((r) => r.check.summary.unnamed + r.check.summary.unlabelled > 0)))} | ${measured(`${contrast.size}${unverified ? ` · ${unverified} unverified` : ''}`)} | ${SHOTS_ONLY ? 'not run: --shots-only' : axe} | ${shifts.length ? (moved.length ? `moves at ${moved.map((r) => r.width).join(', ')}: ${moved[0].check.layoutShift.moved.slice(0, 2).map((m) => `${m.el} ${m.maxDy ? `${m.maxDy}px down` : m.maxDx ? `${m.maxDx}px across` : 'resized'}`).join(', ')}` : '0 moved') : measured('not run')} | ${kb} | ${actions} | ${new Set(mine.flatMap((r) => r.consoleErrors)).size} |`);
+  rows.push(`| ${screen.name} | ${confirmedCell}${failed.length ? ` · ${failed.length} loads failed` : ''}${unsettled.length ? ` · ${unsettled.length} loads never showed ${SETTLE}` : ''} | ${measured(cut(at((r) => r.check.summary.pageScrollsSideways)))} | ${measured(cut(at((r) => r.check.summary.clippedUnreachable > 0)))} | ${measured(cut(at((r) => r.check.summary.smallTargets > 0)))} | ${measured(cut(at((r) => r.check.summary.unnamed + r.check.summary.unlabelled > 0)))} | ${measured(`${contrast.size}${unverified ? ` · ${unverified} unverified` : ''}`)} | ${SHOTS_ONLY ? 'not run: --shots-only' : axe} | ${shifts.length ? (moved.length ? `moves at ${moved.map((r) => r.width).join(', ')}: ${moved[0].check.layoutShift.moved.slice(0, 2).map((m) => `${m.el} ${m.maxDy ? `${m.maxDy}px down` : m.maxDx ? `${m.maxDx}px across` : 'resized'}`).join(', ')}` : '0 moved') : measured('not run')} | ${kb} | ${actions} | ${touchCell} | ${new Set(mine.flatMap((r) => r.consoleErrors)).size} |`);
 }
 const changed = regression.filter((r) => r.status === 'changed');
 const ariaChanged = regression.filter((r) => r.aria);
 const md = `# Design sweep\n\n${new Date().toISOString().slice(0, 16)}${loginErrors.size ? ` · **${[...loginErrors.values()].join('; ')}**` : ''} · ${screens.length} screens · widths ${WIDTHS.join(', ')} · themes ${THEMES.join(', ')}${PLAN_MODES.length ? ` · modes ${PLAN_MODES.join(', ')}` : ''} · ${results.length} loads · screenshots ${SHOTS ? `in ${OUT}` : 'off'}\n\n` +
-  '| Screen | States confirmed | Page scrolls sideways | Clipped, unreachable | Targets < 24 px | Unnamed or unlabelled | Contrast pairs failing | axe rules failing | Layout shift on slow load | Keyboard (width: reached of focusable) | Actions | Console errors |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n' +
+  '| Screen | States confirmed | Page scrolls sideways | Clipped, unreachable | Targets < 24 px | Unnamed or unlabelled | Contrast pairs failing | axe rules failing | Layout shift on slow load | Keyboard (width: reached of focusable) | Actions | Touch at ' + TOUCH_WIDTH + ' | Console errors |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n' +
   rows.join('\n') + '\n\nEach cell counts the state@width where it happened; the details are in results.json.\n' +
   (BASELINE ? `\n## Against the baseline\n\n${regression.length} screenshots · ${changed.length} changed · ${regression.filter((r) => r.status === 'new').length} new · ${regression.filter((r) => r.status === 'same').length} the same\n\n${changed.length ? '| Screenshot | Pixels changed | Rows | Size | Diff |\n|---|---|---|---|---|\n' + changed.sort((a, b) => b.ratio - a.ratio).map((r) => `| ${r.shot} | ${(r.ratio * 100).toFixed(2)} % | ${r.rows ? r.rows.join('–') : '—'} | ${r.sizeChanged ? `${r.before} → ${r.after}` : 'same'} | ${r.diff ? r.diff.slice(OUT.length + 1) : '—'} |`).join('\n') + '\n' : ''}\nScreenshots compare only when both were taken on the same OS and browser.\n${ariaChanged.length ? `\n## The accessibility tree against the baseline\n\n${ariaChanged.length} screens changed what a screen reader gets.\n\n| Screenshot | Lines gone · new | Gone | New |\n|---|---|---|---|\n${ariaChanged.map((r) => `| ${r.shot} | ${r.aria.counts.join(' · ')} | ${r.aria.removed.slice(0, 3).map((l) => `\`${l.replace(/[|`]/g, ' ')}\``).join('<br>') || '—'} | ${r.aria.added.slice(0, 3).map((l) => `\`${l.replace(/[|`]/g, ' ')}\``).join('<br>') || '—'} |`).join('\n')}\n` : ''}` : '');
 writeFileSync(join(OUT, 'checklist.md'), md);

@@ -2,8 +2,8 @@
 title: Review lenses
 description: ARCH-14 · What each hunter looks at, the default checklist of each lens, and how a project adds its own
 owner: Kevin
-version: "1.6"
-updated: "2026-12-02"
+version: "1.7"
+updated: "2026-12-03"
 ---
 
 # ARCH-14 · Review lenses
@@ -19,7 +19,7 @@ foundations of its lens, and nothing else. The defaults come from the correction
 | State and lifecycle | The `Domain Model` states; the write contract in `Quality Standards` | No writes in the diff |
 | Data and contracts | The contracts, the schema, `Privacy` | No contract or schema touched |
 | Security | `Security Policy`, `Privacy`; the OWASP ASVS 5.0 chapters of the surfaces the area touches, and OWASP's Top 10 for LLM Applications where it calls a model ([below](#security-findings)) | Never |
-| Interface | `Brand System`, `Voice & Tone`, `Quality Standards`; the interface and interaction rules ([`RULE-32`](../rules/interface.md#rule-32) to [`RULE-41`](../rules/interaction.md#rule-41)), and what an interface finding names ([below](#interface-findings)) | No screen touched |
+| Interface | `Brand System`, `Voice & Tone`, `Quality Standards`; the interface and interaction rules ([`RULE-32`](../rules/interface.md#rule-32) to [`RULE-47`](../rules/mobile.md#rule-47)), and what an interface finding names ([below](#interface-findings)) | No screen touched |
 | Performance | `Quality Standards` budgets | Never |
 | Change | `Architecture Rules`, `Delivery Pipeline` | Never |
 

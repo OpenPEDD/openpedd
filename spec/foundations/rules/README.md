@@ -2,8 +2,8 @@
 title: Rules
 description: How rules are written
 owner: Kevin
-version: "1.12"
-updated: "2026-12-02"
+version: "1.13"
+updated: "2026-12-03"
 ---
 
 A rule is something **every module, stage or document follows**. A rule of a single module lives in
@@ -16,6 +16,8 @@ its PRD; a rule about an entity's states lives in the entity.
 | [definition.md](definition.md) | `RULE-30` | In what order a product is defined |
 | [interface.md](interface.md) | `RULE-32` to `RULE-35` | What every stage that designs, builds or reviews a screen follows: states, the system, writes, motion |
 | [interaction.md](interaction.md) | `RULE-36` to `RULE-41` | How a screen edits in place, saves, keeps its state in the URL, validates a form, moves focus, and handles a conflict |
+| [gestures.md](gestures.md) | `RULE-42` to `RULE-45` | How a gesture repeats a visible control, follows the finger, commits or springs back, undoes, and which gestures a product may use |
+| [mobile.md](mobile.md) | `RULE-46`, `RULE-47` | How a phone screen puts what is done under the thumb, and fits the phone's frame: safe areas, heights, the keyboard, the installed app |
 
 In a product's spec, this is also where its cross-module **business rules** go: *"a trial falls to
 the free plan, it does not switch off"* applies to billing, the app and the emails at once.

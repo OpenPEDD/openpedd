@@ -2,8 +2,8 @@
 title: Interface rules
 description: What every stage that designs, builds or reviews a screen follows
 owner: Kevin
-version: "1.1"
-updated: "2026-12-02"
+version: "1.2"
+updated: "2026-12-03"
 ---
 
 These rules apply to every stage that touches a screen: `design` draws it, `build` wires it, `verify`
@@ -63,6 +63,7 @@ Otherwise the control shows it is working, in its own place. Each write's case c
 | Several in flight on the same data | Reads in flight are cancelled before writing; the screen reads again when the last one settles |
 | A retry | Carries the same idempotency key, so it never happens twice |
 | Routine, and it can go back (archive, remove from a list, move) | Done at once, with **Undo** in the message it leaves |
+| Routine, and the server cannot take it back (a message, a removal for good offered with Undo) | **Deferred**: shown done at once, sent when the message leaves; Undo cancels it before; leaving the screen or the page sends what is pending |
 | Serious and it cannot go back (delete for good, pay, send) | A confirmation that names the action and its object, its button the verb ([`copy`](../../../skills/design/references/copy.md)) |
 
 **Where OpenPEDD departs**: a failed value reverts, but what was typed is never lost.
@@ -72,7 +73,9 @@ Otherwise the control shows it is working, in its own place. Each write's case c
 | Rule | Value |
 |---|---|
 | It has a job: something entered, left, moved, or changed state. Otherwise it goes | Never the only carrier of information |
-| Durations and easings come from the `Brand System`'s tokens | Feedback 100 ms · enter 200 · large surfaces 300; **at most 500** |
+| Durations and easings come from the `Brand System`'s tokens | Feedback 100 ms · enter 200 · large surfaces 300 · a sheet 400, leaving in 300; **at most 500** |
+| A gesture: the surface follows the finger with no transition; on release it completes or springs back with the enter easing ([`RULE-43`](gestures.md#rule-43)) | The surface's duration, from where the finger left it |
+| Something rendered already open enters one frame after it mounts, so its transition runs | Otherwise it appears without moving |
 | Enter with ease-out; leave with ease-in, shorter than the entrance | `cubic-bezier(0.2, 0, 0, 1)` · `cubic-bezier(0.3, 0, 1, 1)` |
 | What repeats dozens of times a day, or comes from the keyboard, does not animate | A list's hover, a shortcut, typing |
 | Only `transform` and `opacity` move; never `transition: all`, never a layout property | No width, height, top or margin |

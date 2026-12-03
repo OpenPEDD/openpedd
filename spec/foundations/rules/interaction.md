@@ -2,8 +2,8 @@
 title: Interaction rules
 description: How a screen edits in place, saves, keeps its state in the URL, validates a form, moves focus, and handles a write someone else changed first
 owner: Kevin
-version: "1.0"
-updated: "2026-12-02"
+version: "1.1"
+updated: "2026-12-03"
 ---
 
 # Interaction rules
@@ -33,6 +33,7 @@ An edit in place is never inside a form: a form has one Save.
 | A long text or a document | Saves as it goes, its state beside the title: *Saving…*, *Saved*, *Not saved: offline* |
 | Unsaved changes, and the person leaves | An in-app navigation asks, with Save, Discard and Stay; a reload or a closed tab gets the browser's question, listened for only while something is unsaved |
 | A long text not yet saved | Kept on the device and offered back when the person returns |
+| A write shown at once that the server has not confirmed, deferred, or waiting for a signal | Marked as sending where it shows, until the server confirms it ([`RULE-34`](interface.md#rule-34)) |
 
 ## RULE-38 · What the person chose to see lives in the URL [#rule-38]
 

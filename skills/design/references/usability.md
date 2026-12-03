@@ -42,7 +42,7 @@ Only the well-founded ones, each turned into a decision.
 
 | Law | Decision |
 |---|---|
-| **Fitts** | A target's size and distance set how fast it is reached. Targets at least 24 × 24 px (WCAG 2.5.8), 44 px for the primary ones on touch. The action sits next to what it acts on |
+| **Fitts** | A target's size and distance set how fast it is reached. Targets 44 × 44 px wherever the pointer is a finger (RULE-46), 24 × 24 at least with a mouse (WCAG 2.5.8). The action sits next to what it acts on |
 | **Hick-Hyman** | Choosing slows as choices grow, most of all in an unordered list. Show fewer options at once, give a default, order lists in a way the person can predict (alphabetical, by frequency). It holds weakly for menus a person scans |
 | **Jakob** | People expect a product to work like the others they use. Reuse the product's own patterns first, then the platform's; a novel pattern needs a reason |
 | **Response time** (Doherty; Nielsen's 0.1, 1 and 10 s) | Feedback under 400 ms keeps the person in flow. Under 0.1 s, nothing extra is needed. Past 1 s, show progress. Past 10 s, show the percentage and let them leave |
