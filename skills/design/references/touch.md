@@ -6,7 +6,7 @@ how to build them, and how the sweep measures them ([ARCH-27](../../../spec/foun
 
 ## A gesture, in code
 
-**Use the catalog's piece first** (RULE-33): a sheet that closes by dragging is the catalog's drawer
+**Use the catalog's piece first** (RULE-33): a drawer that closes by dragging is the catalog's
 (shadcn's `Drawer` is Vaul); a list row with actions, the catalog's row. Build one only when the catalog
 has none, as a `proposal` delta.
 
@@ -29,11 +29,11 @@ has none, as a `proposal` delta.
 | Part | How |
 |---|---|
 | Edge to edge | `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`; the keyboard's default stays (it resizes the visual viewport only, as on iOS) |
-| Safe areas | `padding-bottom: max(<the bar's padding>, env(safe-area-inset-bottom))` on a bottom bar and a sheet; the same with `top`, `left` and `right` where a bar touches them |
+| Safe areas | `padding-bottom: max(<the bar's padding>, env(safe-area-inset-bottom))` on a bottom bar and a drawer; the same with `top`, `left` and `right` where a bar touches them |
 | Heights | `min-height: 100svh` for a screen; `100dvh` only for something that must follow the browser's bars; never `100vh` alone |
 | The keyboard | `type`, `inputmode`, `enterkeyhint` and `autocomplete` on every field (tables below); on `focus` and on `visualViewport`'s `resize`, the field scrolls into view, with `scroll-margin-bottom` as tall as the fixed bar |
 | The bottom bar | Fixed, its destinations as links with `aria-current="page"`, an icon and a label each |
-| Sheets | The catalog's drawer from the bottom under the `Brand System`'s tablet breakpoint, its side sheet above it: one piece, two placements |
+| Drawers | The catalog's drawer from the bottom under the `Brand System`'s tablet breakpoint, from the side above it: one piece, two placements |
 | Installed | `@media (display-mode: standalone)` shows the app's own back where a screen has a parent, and pull to refresh on the lists that refresh |
 
 | The field | `type` · `inputmode` | `autocomplete` |

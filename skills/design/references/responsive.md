@@ -11,8 +11,8 @@ fits at 320 px is what the screen is really about.
 | Main navigation | On a phone, a bottom bar of four or five destinations and a "More" for the rest (RULE-46); a drawer only for what does not fit there, with the current place still named in the header | Squeezed to icons nobody can read; a menu button as the only way around |
 | Table | The columns that matter most stay; past that, each row becomes a card with the same fields in the same order. When the table must stay a table, it scrolls inside its own container with the first column fixed | The whole page scrolls sideways |
 | Form | One column, fields full width, the right keyboard (`type="email"`, `inputmode="numeric"`) | Two fields side by side that crush their labels |
-| Dialog | A sheet from the bottom, its actions within the thumb's reach and reachable without scrolling past the content (RULE-46) | A centered box wider than the screen |
-| Side panel | A sheet from the bottom on a phone, from the side on a tablet or a desktop: one piece, two placements (RULE-46) | A panel that covers the content it relates to, with no way back |
+| Dialog | A drawer from the bottom, its actions within the thumb's reach and reachable without scrolling past the content (RULE-46) | A centered box wider than the screen |
+| Side panel | A drawer from the bottom on a phone, from the side on a tablet or a desktop: one piece, two placements (RULE-46) | A panel that covers the content it relates to, with no way back |
 | Toolbar or row of actions | The primary action stays; the rest go into a "More" menu | Wrapping onto three lines |
 | Fixed bar or floating button | Leaves the safe area clear (`env(safe-area-inset-bottom)`, RULE-47), does not cover the last item of a list, and never hides the focused element (WCAG 2.4.11) | Covering the "Save" button of the form under it |
 | Images and media | Keep their aspect ratio (`aspect-ratio`, width and height set); sizes by `srcset` | Stretching, or shifting the layout as they load |

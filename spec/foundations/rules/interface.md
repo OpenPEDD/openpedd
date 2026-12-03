@@ -2,7 +2,7 @@
 title: Interface rules
 description: What every stage that designs, builds or reviews a screen follows
 owner: Kevin
-version: "1.2"
+version: "1.4"
 updated: "2026-12-03"
 ---
 
@@ -17,7 +17,7 @@ A screen is done only in every state below that it can reach. A state it cannot 
 | State | Reached when |
 |---|---|
 | `initial` | Nothing was asked or done yet: a search before typing, a form untouched |
-| `loading` | The first read is in flight: drawn as the skeleton of the final layout |
+| `loading` | The first read is in flight: drawn as the skeleton of the final layout, at its size ([`RULE-48`](stability.md#rule-48)) |
 | `empty` | The read returned nothing: on first use, or with no results for a query or filter. Two different states |
 | `partial` | Part of it arrived: a field missing, one of several reads failed, more pages to load |
 | `populated` | With data: one item, a typical count, and the most the `Test Data` holds |
@@ -73,7 +73,7 @@ Otherwise the control shows it is working, in its own place. Each write's case c
 | Rule | Value |
 |---|---|
 | It has a job: something entered, left, moved, or changed state. Otherwise it goes | Never the only carrier of information |
-| Durations and easings come from the `Brand System`'s tokens | Feedback 100 ms · enter 200 · large surfaces 300 · a sheet 400, leaving in 300; **at most 500** |
+| Durations and easings come from the `Brand System`'s tokens | Feedback 100 ms · enter 200 · large surfaces 300 · a drawer 400, leaving in 300; **at most 500** |
 | A gesture: the surface follows the finger with no transition; on release it completes or springs back with the enter easing ([`RULE-43`](gestures.md#rule-43)) | The surface's duration, from where the finger left it |
 | Something rendered already open enters one frame after it mounts, so its transition runs | Otherwise it appears without moving |
 | Enter with ease-out; leave with ease-in, shorter than the entrance | `cubic-bezier(0.2, 0, 0, 1)` · `cubic-bezier(0.3, 0, 1, 1)` |
