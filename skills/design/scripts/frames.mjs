@@ -1,0 +1,131 @@
+// Every frame of a load or a navigation, region by region, and what moved (RULE-48, RULE-49, ARCH-28).
+// RECORDER runs in the page from the document's start (addInitScript): on each animation frame it keeps
+// the box of every region, whether it is fixed, the URL, and whether the screen is blank. judge() reads
+// those frames once the page settled. CLS does not see a shift within 500 ms of a tap; this does.
+//
+// A region is an element with data-pedd-region="<name>": header, summary, actions, filters, list, dock,
+// nav, or any name the product's screen anatomy uses. With none on the page, the landmarks stand in
+// (header, nav, footer, search, toolbar, tablist) with main's first four blocks and its first list.
+// data-pedd-may-move="<why>" declares one that may still move: reported, never failed.
+// Source: OpenPEDD spec RULE-48 v1.0, RULE-49 v1.0, ARCH-28 v1.0. Change those first, then this file.
+
+export const RECORDER = `(() => {
+  if (window.__peddFrames) return;
+  const frames = window.__peddFrames = [];
+  window.__peddRec = true;
+  const LANDMARKS = 'header, nav, footer, [role=banner], [role=navigation], [role=search], [role=toolbar], [role=tablist], [role=contentinfo]';
+  const LIST = '[role=list], ul, ol, table, [role=grid], [role=table], [role=feed]';
+  const shown = (el, r) => r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden' && Number(getComputedStyle(el).opacity) > 0;
+  const snap = () => {
+    const root = document.querySelector('main') || document.body;
+    if (!root) return null;
+    let els = [...document.querySelectorAll('[data-pedd-region]')].map((el) => [el.getAttribute('data-pedd-region') || 'region', el]);
+    if (!els.length) {
+      els = [...document.querySelectorAll(LANDMARKS)].filter((el) => !el.parentElement?.closest(LANDMARKS)).map((el) => [el.getAttribute('role') || el.tagName.toLowerCase(), el]);
+      const main = document.querySelector('main');
+      if (main) {
+        [...main.children].slice(0, 4).forEach((el, i) => els.push(['main>' + (i + 1), el]));
+        const list = main.querySelector(LIST); if (list) els.push(['list', list]);
+      }
+    }
+    const seen = {}, r = {};
+    for (const [name, el] of els) {
+      const rect = el.getBoundingClientRect();
+      if (!shown(el, rect)) continue;
+      seen[name] = (seen[name] || 0) + 1;
+      const key = seen[name] > 1 ? name + '#' + seen[name] : name;
+      const pos = getComputedStyle(el).position;
+      r[key] = [Math.round(rect.x), Math.round(rect.y), Math.round(rect.width), Math.round(rect.height), pos === 'fixed' || pos === 'sticky' ? 1 : 0, el.getAttribute('data-pedd-may-move') || 0];
+    }
+    const text = (root.innerText || '').trim().length;
+    const media = root.querySelector('img, svg, canvas, video, [aria-busy=true], [data-pedd-region]');
+    return { t: Math.round(performance.now()), u: location.pathname + location.search, vw: innerWidth, vh: innerHeight, r, blank: !text && !media };
+  };
+  const loop = () => { if (window.__peddRec) { const f = snap(); if (f) frames.push(f); } if (frames.length < 6000) requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+})();`;
+
+const box = (a) => ({ x: a[0], y: a[1], w: a[2], h: a[3] });
+const same = (a, b, tol) => Math.abs(a[0] - b[0]) <= tol && Math.abs(a[1] - b[1]) <= tol && Math.abs(a[2] - b[2]) <= tol && Math.abs(a[3] - b[3]) <= tol;
+
+/**
+ * What moved in frames from `since` (ms, the action's start; 0 for a load), once the URL is the final one
+ * and the screen first shows. The list may grow down; what is above it or fixed holds its place.
+ * lateMs: a region above the list or fixed that first shows later than this after the screen did had no
+ * place held for it.
+ */
+export function judge(frames, { since = 0, tol = 1, lateMs = 50 } = {}) {
+  const all = frames.filter((f) => f.t >= since);
+  if (!all.length) return { frames: 0, unverified: 'no frame was recorded' };
+  const last = all[all.length - 1];
+  const at = all.findIndex((f) => f.u === last.u && Object.keys(f.r).length);
+  const win = at < 0 ? [] : all.slice(at);
+  const out = { frames: win.length, ms: win.length ? last.t - win[0].t : 0, moved: [], removed: [], late: [], blank: [], mayMove: [] };
+  if (!win.length) return out;
+  const t0 = win[0].t;
+  const list = last.r.list;
+  const listTop = list ? list[1] : Infinity;
+  const keys = new Set(win.flatMap((f) => Object.keys(f.r)));
+  for (const key of keys) {
+    const seq = win.map((f) => f.r[key] ?? null);
+    const first = seq.findIndex(Boolean);
+    const a = seq[first];
+    const fin = last.r[key] ?? null;
+    const ref = fin ?? a;
+    if (ref[5]) { out.mayMove.push({ region: key, why: ref[5] }); continue; }
+    const isList = key === 'list' || key.startsWith('list#');
+    const fixed = Boolean(ref[4]);
+    const below = !fixed && !isList && list && ref[1] >= list[1] + list[3] - tol;
+    if (below) continue;
+    if (!isList && (fixed || ref[1] + ref[3] <= listTop + tol || !list) && win[first].t - t0 > lateMs) {
+      out.late.push({ region: key, at: win[first].t - t0, box: box(a) });
+    }
+    if (!fin) { const gone = seq.findLastIndex(Boolean) + 1; out.removed.push({ region: key, at: win[gone].t - t0, box: box(a) }); continue; }
+    for (let i = first + 1; i < seq.length; i++) {
+      const b = seq[i];
+      if (!b) continue;
+      const moved = isList ? Math.abs(b[0] - a[0]) > tol || Math.abs(b[1] - a[1]) > tol || Math.abs(b[2] - a[2]) > tol : !same(a, b, tol);
+      if (moved) { out.moved.push({ region: key, at: win[i].t - t0, from: box(a), to: box(b) }); break; }
+    }
+  }
+  // A blank frame counts from the action's start: the screen it left was showing.
+  let shownOnce = false;
+  for (const f of all) {
+    if (!f.blank) shownOnce = true;
+    else if (shownOnce) { out.blank.push({ at: f.t - all[0].t }); }
+  }
+  if (out.blank.length > 3) out.blank = [...out.blank.slice(0, 3), { more: out.blank.length - 3 }];
+  out.ok = !out.moved.length && !out.removed.length && !out.late.length && !out.blank.length;
+  return out;
+}
+
+/** The frame nearest `ms` after the screen first showed: what the loading state draws. */
+export function frameAt(frames, ms) {
+  const first = frames.find((f) => Object.keys(f.r).length);
+  if (!first) return null;
+  return frames.reduce((best, f) => (Math.abs(f.t - first.t - ms) < Math.abs(best.t - first.t - ms) ? f : best), first);
+}
+
+/**
+ * The app against the design's board, at one width and theme: regions missing or extra, in another
+ * order, edge to edge in one and not the other, or placed or sized apart past `px` (RULE-50).
+ */
+export function compare(app, ref, { px = 8, ratio = 0.25 } = {}) {
+  if (!app || !ref) return { unverified: !app ? 'the app recorded no frame' : 'the design recorded no frame' };
+  const A = app.r, R = ref.r;
+  const order = (r) => Object.keys(r).filter((k) => !r[k][4]).sort((a, b) => r[a][1] - r[b][1] || r[a][0] - r[b][0]);
+  const out = { missing: Object.keys(R).filter((k) => !A[k]), extra: Object.keys(A).filter((k) => !R[k]), order: null, differs: [] };
+  const common = (r) => order(r).filter((k) => A[k] && R[k]);
+  if (common(A).join() !== common(R).join()) out.order = { app: common(A), design: common(R) };
+  const edge = (b, vw) => b[0] <= 1 && b[0] + b[2] >= vw - 1;
+  for (const k of Object.keys(R).filter((k) => A[k])) {
+    const a = A[k], r = R[k], why = [];
+    if (edge(r, ref.vw) !== edge(a, app.vw)) why.push(edge(r, ref.vw) ? 'edge to edge in the design, inset in the app' : 'inset in the design, edge to edge in the app');
+    else if (Math.abs(a[0] - r[0]) > px || Math.abs(a[2] - r[2]) > px) why.push(`x ${a[0]} w ${a[2]} in the app, x ${r[0]} w ${r[2]} in the design`);
+    if (Boolean(a[4]) !== Boolean(r[4])) why.push(r[4] ? 'fixed in the design, scrolls in the app' : 'scrolls in the design, fixed in the app');
+    if (Math.abs(a[3] - r[3]) > Math.max(px, r[3] * ratio)) why.push(`${a[3]} px tall in the app, ${r[3]} in the design`);
+    if (why.length) out.differs.push({ region: k, why });
+  }
+  out.ok = !out.missing.length && !out.extra.length && !out.order && !out.differs.length;
+  return out;
+}

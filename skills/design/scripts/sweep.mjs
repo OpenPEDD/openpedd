@@ -70,17 +70,29 @@
 // or "touch": true, runs at touchWidth only, twice: with motion, and with prefers-reduced-motion
 // emulated (gestures keep working). With "touch": true on the plan, or any touch action, every screen is
 // also loaded in the phone context in each theme: overflow, targets under 44 px, and axe (RULE-46).
-// Source: OpenPEDD design skill, design PRD v1.14, RULE-32 v1.0, RULE-36 to RULE-47, WCAG 2.2 (1.4.4, 1.4.12, 2.1.1, 2.1.2, 2.4.7, 2.4.11, 2.5.1, 2.5.7), MKT-22 v1.0, MKT-35 v1.0, ARCH-25 v1.5, ARCH-27 v1.0.
+// Holding still (RULE-48, RULE-49, ARCH-28): every page records each region's box on every frame
+// (frames.mjs). The slow load fails when anything above the list, or fixed, moves, shows late, or
+// shows and goes; the list may only grow down. It saves the loading and the loaded screen side by side.
+// An action with "watch": true (until 1 s passes still, at most 5 s) or <ms> is judged the same from its first step, on the screen it
+// lands on: tap a tab, open a detail from its list, go back, in the phone context with touch steps.
+// Against the design (RULE-50): a screen with "reference": a board of the design, an HTML page with
+// the same data-pedd-region names ({width}, {theme} and {screen} replaced; relative to the plan), is
+// compared with the app at the plan's "fidelityWidths" (390 and 1280 by default) in each theme: regions
+// missing, extra, in another order, edge to edge in one only, placed or sized apart. The two side by side.
+// --content <file> writes what each screen shows, region by region, in its loaded state: the data the
+// design's boards are drawn from.
+// Source: OpenPEDD design skill, design PRD v1.15, RULE-48 to RULE-50 v1.0, ARCH-28 v1.0, RULE-32 v1.0, RULE-36 to RULE-47, WCAG 2.2 (1.4.4, 1.4.12, 2.1.1, 2.1.2, 2.4.7, 2.4.11, 2.5.1, 2.5.7), MKT-22 v1.0, MKT-35 v1.0, ARCH-25 v1.5, ARCH-27 v1.0.
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { RECORDER, judge, frameAt, compare } from './frames.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
 const flag = (name) => args.includes(`--${name}`);
-const VALUED = new Set(['--only', '--widths', '--themes', '--out', '--base-url', '--baseline', '--chromium', '--settle', '--storage-state']);
+const VALUED = new Set(['--content', '--only', '--widths', '--themes', '--out', '--base-url', '--baseline', '--chromium', '--settle', '--storage-state']);
 const planPath = args.find((a, i) => !a.startsWith('--') && !VALUED.has(args[i - 1]));
 if (!planPath) { console.error('usage: node sweep.mjs <plan.json> [--only a,b] [--widths 375,1280] [--themes light] [--base-url <url>] [--out <dir>] [--no-shots] [--shots-only] [--baseline <dir>] [--default-only] [--settle <selector|ms>] [--storage-state <file>]'); process.exit(2); }
 
@@ -101,6 +113,57 @@ const IGNORE = plan.ignore ?? [];
 const CHROMIUM = opt('chromium') ?? process.env.PEDD_CHROMIUM;
 const SHOTS_ONLY = flag('shots-only');
 const SHOTS = !flag('no-shots') || SHOTS_ONLY;
+const CONTENT = opt('content') ? resolve(opt('content')) : null;
+const content = {};
+const FIDELITY_WIDTHS = plan.fidelityWidths ?? [390, 1280];
+const LOADING_AT = plan.loadingAt ?? 450;
+const watchMs = (a) => (a.watch === true ? 5000 : Number(a.watch) || 0);
+// After a watched action: until 1 s passes with no region changing, at most 5 s (CLS's session window);
+// "watch": <ms> waits that long instead.
+async function watchUntilStill(page, action) {
+  if (action.watch !== true) return page.waitForTimeout(watchMs(action));
+  const start = Date.now();
+  while (Date.now() - start < 5000) {
+    await page.waitForTimeout(200);
+    const quiet = await page.evaluate(() => {
+      const fr = window.__peddFrames ?? [], last = fr[fr.length - 1];
+      if (!last) return 0;
+      const key = (f) => JSON.stringify([f.u, f.blank, f.r]);
+      let i = fr.length - 1; while (i > 0 && key(fr[i - 1]) === key(last)) i--;
+      return last.t - fr[i].t;
+    }).catch(() => 0);
+    if (quiet >= 1000) return;
+  }
+}
+const loadedState = (screen) => (screen.states.includes('populated') ? 'populated' : screen.states.find((s) => s !== 'loading'));
+// What a screen shows, region by region: its lines of text, its actions, and its list's first rows.
+const CONTENT_PROBE = `(() => {
+  const lines = (el) => (el.innerText || '').split('\\n').map((x) => x.trim()).filter(Boolean);
+  const name = (el) => (el.getAttribute('aria-label') || el.innerText || '').trim();
+  let els = [...document.querySelectorAll('[data-pedd-region]')].map((el) => [el.getAttribute('data-pedd-region'), el]);
+  if (!els.length) els = [...document.querySelectorAll('header, nav, main, footer')].map((el) => [el.tagName.toLowerCase(), el]);
+  const out = {};
+  for (const [k, el] of els) {
+    const list = k === 'list' || k.startsWith('list');
+    out[out[k] ? k + '#2' : k] = { lines: lines(el).slice(0, 12), actions: [...el.querySelectorAll('button, a[href], [role=button], [role=tab]')].map(name).filter(Boolean).slice(0, 12),
+      ...(list ? { rows: [...el.children].slice(0, 5).map(lines), count: el.children.length } : {}) };
+  }
+  return JSON.stringify({ title: document.title, regions: out });
+})()`;
+const boardUrl = (tpl, screen, width, theme) => {
+  const t = tpl.replaceAll('{width}', width).replaceAll('{theme}', theme).replaceAll('{screen}', encodeURIComponent(slug(screen.name)));
+  return /^[a-z]+:/i.test(t) ? t : new URL(t, `file://${dirname(resolve(planPath))}/`).href;
+};
+const framesOf = (page) => page.evaluate(() => { window.__peddRec = false; return window.__peddFrames ?? []; });
+// Two screenshots side by side, labelled, in one picture.
+async function sideBySide(file, items) {
+  const imgs = items.map(([label, png]) => `<figure><figcaption>${label}</figcaption><img src="data:image/png;base64,${readFileSync(png).toString('base64')}"></figure>`).join('');
+  const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+  await page.setContent(`<style>body{margin:0;display:flex;gap:24px;padding:16px;background:#888;font:14px system-ui;align-items:flex-start}figure{margin:0}figcaption{color:#fff;margin-bottom:6px}img{display:block;max-width:760px;outline:1px solid #000}</style>${imgs}`);
+  await page.screenshot({ path: file, fullPage: true });
+  await page.close();
+  for (const [, png] of items) rmSync(png, { force: true });
+}
 // --only names screens exactly (any case): "Products" is not "Products client".
 const only = list(opt('only')).map((s) => s.toLowerCase());
 const screens = (plan.screens ?? []).filter((s) => !only.length || only.includes(s.name.toLowerCase()))
@@ -325,6 +388,7 @@ async function measure({ screen, kind, state, role, width, theme, params = {}, a
   const zoom = mode === 'zoom-200';
   try { context = await browser.newContext({ viewport: { width: zoom ? Math.round(width / 2) : width, height: zoom ? 450 : touch ? 844 : 900 }, deviceScaleFactor: zoom ? 2 : 1, colorScheme: theme, reducedMotion: motion, ...(touch ? { hasTouch: true, isMobile: true } : {}), ...(storageState ? { storageState } : {}), ...(mode ? MODES[mode] : {}) }); }
   catch (e) { results.push({ screen: screen.name, kind, state, width, theme, mode, error: `not run: ${mode} is not supported by this Playwright (${e.message.split('\n')[0]})`, consoleErrors: [] }); return; }
+  await context.addInitScript(RECORDER);
   const page = await context.newPage();
   const errors = [];
   const run = {};
@@ -337,6 +401,14 @@ async function measure({ screen, kind, state, role, width, theme, params = {}, a
   try {
     const res = await page.goto(url, { waitUntil: 'load', timeout: 30000 });
     run.status = res?.status() ?? null;
+    const dir = join(OUT, slug(screen.name));
+    const stem = (name) => join(dir, `${[kind, state, role, width, theme, name].filter(Boolean).map(slug).join('-')}.png`);
+    if (kind === 'shift' && SHOTS) {
+      mkdirSync(dir, { recursive: true });
+      const since = await page.evaluate(() => performance.now());
+      if (since < LOADING_AT) await page.waitForTimeout(LOADING_AT - since);
+      await page.screenshot({ path: stem('loading') });
+    }
     if (params.delay) await page.waitForTimeout(params.delay + 800);
     run.confirmed = CONTRACT && state !== 'default' ? await page.waitForSelector(`html[data-${PREFIX}state="${state}"]`, { timeout: params.delay ? 1000 : 5000 }).then(() => true, () => false) : null;
     run.settled = await settle(page);
@@ -348,7 +420,13 @@ async function measure({ screen, kind, state, role, width, theme, params = {}, a
       await page.evaluate(() => { window.__peddSameDocument = true; });
       run.scroll0 = {};
       for (const e of [action.expect].flat().filter((x) => x && typeof x === 'object' && ('scrolled' in x || 'still' in x))) { const q = e.scrolled ?? e.still; run.scroll0[q] = await scrollOf(page, q); }
+      const since = watchMs(action) ? await page.evaluate(() => performance.now()) : 0;
       try { await runSteps(page, action.steps, run); run.stepsOk = true; } catch (e) { run.stepsOk = false; run.stepError = e.message.split('\n')[0]; }
+      if (watchMs(action)) {
+        await watchUntilStill(page, action);
+        const same = await page.evaluate(() => Boolean(window.__peddSameDocument)).catch(() => false);
+        run.stability = judge(await framesOf(page), { since: same ? since : 0 });
+      }
       if (action.expect) { const failed = await expectAll(page, action.expect, run); run.expectOk = !failed.length; if (failed.length) run.expectFailed = failed; }
       await page.waitForTimeout(150);
       // Focus that fell to <body> while the page stayed: a removed row, a closed panel, a route change (RULE-40).
@@ -356,7 +434,7 @@ async function measure({ screen, kind, state, role, width, theme, params = {}, a
         run.focusLost = await page.evaluate(() => Boolean(window.__peddSameDocument) && (!document.activeElement || document.activeElement === document.body)).catch(() => false);
       }
     }
-    if (kind !== 'keyboard' && !SHOTS_ONLY) {
+    if (kind !== 'keyboard' && kind !== 'fidelity' && !SHOTS_ONLY) {
       const check = JSON.parse(await page.evaluate(PAGE_CHECK));
       run.check = kind === 'shift' ? { layoutShift: check.layoutShift } : check;
       if (kind !== 'shift' && AxeBuilder) {
@@ -366,8 +444,39 @@ async function measure({ screen, kind, state, role, width, theme, params = {}, a
         run.axe = axe.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, help: v.help }));
       }
     }
+    if (kind === 'shift') {
+      const frames = await framesOf(page);
+      run.stability = judge(frames);
+      const early = frameAt(frames, LOADING_AT), late = frames[frames.length - 1];
+      run.loadingVsLoaded = early && late ? compare(late, early, { px: 1, ratio: 0 }) : null;
+      if (SHOTS) {
+        await page.screenshot({ path: stem('loaded') });
+        run.shot = stem('side-by-side');
+        await sideBySide(run.shot, [[`Loading, ${LOADING_AT} ms`, stem('loading')], ['Loaded', stem('loaded')]]);
+      }
+    }
+    if (kind === 'fidelity') {
+      const app = (await framesOf(page)).at(-1) ?? null;
+      const board = await context.newPage();
+      run.reference = boardUrl(screen.reference, screen, width, theme);
+      try {
+        await board.goto(run.reference, { waitUntil: 'load', timeout: 30000 });
+        await board.waitForTimeout(300);
+        run.fidelity = compare(app, (await framesOf(board)).at(-1) ?? null, plan.fidelity ?? {});
+        if (SHOTS) {
+          mkdirSync(dir, { recursive: true });
+          await page.screenshot({ path: stem('app'), fullPage: true });
+          await board.screenshot({ path: stem('design'), fullPage: true });
+          run.shot = stem('against-design');
+          await sideBySide(run.shot, [['The app', stem('app')], ['The design', stem('design')]]);
+        }
+      } catch (e) { run.fidelity = { unverified: `the design did not open: ${e.message.split('\n')[0]}` }; }
+      await board.close();
+    }
+    if (CONTENT && kind === 'state' && state === loadedState(screen) && width === WIDTHS[0] && theme === THEMES[0] && !content[screen.name]) {
+      content[screen.name] = { route: routeFor(screen, role), role: role ?? null, ...JSON.parse(await page.evaluate(CONTENT_PROBE)) };
+    }
     if ((kind === 'state' || kind === 'action' || kind === 'touch') && SHOTS) {
-      const dir = join(OUT, slug(screen.name));
       mkdirSync(dir, { recursive: true });
       run.shot = join(dir, `${[kind === 'action' ? `action-${action.name}` : null, state, role, width, theme, mode, touch ? 'touch' : null, touch && motion === 'reduce' ? 'reduced' : null].filter(Boolean).map(slug).join('-')}.png`);
       await page.screenshot({ path: run.shot, fullPage: kind !== 'action', animations: 'disabled' });
@@ -403,8 +512,9 @@ for (const screen of screens) {
     for (const theme of THEMES) await measure({ screen, kind: 'touch', state: first, role: roles[0], width: TOUCH_WIDTH, theme, touch: true });
   }
   if (SHOTS_ONLY || DEFAULT_ONLY) continue;
-  const loaded = screen.states.includes('populated') ? 'populated' : screen.states.find((s) => s !== 'loading');
+  const loaded = loadedState(screen);
   if (!loaded) continue;
+  if (screen.reference) for (const width of FIDELITY_WIDTHS) for (const theme of THEMES) await measure({ screen, kind: 'fidelity', state: loaded, role: roles[0], width, theme });
   for (const width of WIDTHS) await measure({ screen, kind: 'shift', state: loaded, role: roles[0], width, theme: THEMES[0], params: { delay: DELAY } });
   if (screen.keyboard !== false) for (const width of [...new Set([NARROW, WIDE])]) await measure({ screen, kind: 'keyboard', state: loaded, role: roles[0], width, theme: THEMES[0] });
 }
@@ -461,6 +571,7 @@ await browser.close();
 rmSync(SESSIONS, { recursive: true, force: true });
 
 mkdirSync(OUT, { recursive: true });
+if (CONTENT) { mkdirSync(dirname(CONTENT), { recursive: true }); writeFileSync(CONTENT, JSON.stringify({ at: new Date().toISOString(), screens: content }, null, 2)); console.log(`content: ${CONTENT}`); }
 writeFileSync(join(OUT, 'results.json'), JSON.stringify({ plan: planPath, at: new Date().toISOString(), axe: Boolean(AxeBuilder), baseline: BASELINE, settle: SETTLE, defaultOnly: DEFAULT_ONLY, signIn: Object.fromEntries(loginErrors), results, regression }, null, 2));
 
 // The measured columns of the closing checklist; inline states beyond the actions, and the screen reader, are by hand.
@@ -484,13 +595,21 @@ for (const screen of screens) {
   const actions = acts.length ? `${acts.filter((a) => a.stepsOk && a.expectOk !== false).length} of ${acts.length}${acts.some((a) => !(a.stepsOk && a.expectOk !== false)) ? `: failed ${[...new Set(acts.filter((a) => !(a.stepsOk && a.expectOk !== false)).map((a) => `${a.action}@${a.width}${a.touch ? (a.motion === 'reduce' ? ' touch reduced' : ' touch') : ''}`))].join(', ')}` : ''}${acts.some((a) => a.focusLost) ? ` · focus lost: ${[...new Set(acts.filter((a) => a.focusLost).map((a) => `${a.action}@${a.width}${a.touch ? (a.motion === 'reduce' ? ' touch reduced' : ' touch') : ''}`))].join(', ')}` : ''}` : '—';
   const touches = mine.filter((r) => r.kind === 'touch' && r.check?.summary);
   const touchCell = !TOUCH ? '—' : SHOTS_ONLY ? 'not run: --shots-only' : touches.length ? touches.map((r) => `${r.theme}: sideways ${r.check.summary.pageScrollsSideways ? 'yes' : 'no'} · under 44 px ${r.check.summary.smallTouchTargets ?? 'not measured'} · axe ${AxeBuilder ? (r.axe ?? []).length : 'not run'}`).join('; ') : 'not run: no load succeeded';
+  // Holding still: each slow load and each watched action, what moved, showed late, showed and went, or blanked.
+  const findings = (st) => [...st.moved.map((m) => `${m.region} moved`), ...st.late.map((m) => `${m.region} late ${m.at} ms`), ...st.removed.map((m) => `${m.region} shown then gone`), ...(st.blank.length ? ['blank frame'] : [])];
+  const held = [...shifts.map((r) => [`load@${r.width}`, r.stability]), ...acts.filter((r) => r.stability).map((r) => [`${r.action}@${r.width}${r.touch ? (r.motion === 'reduce' ? ' touch reduced' : ' touch') : ''}`, r.stability])].filter(([, st]) => st);
+  const bad = held.filter(([, st]) => st.unverified || !st.ok);
+  const mayMove = [...new Set(held.flatMap(([, st]) => (st.mayMove ?? []).map((m) => `${m.region} (${m.why})`)))];
+  const stillCell = SHOTS_ONLY || DEFAULT_ONLY ? 'not run' : !held.length ? 'not run: no slow load' : `${held.length - bad.length} of ${held.length}${bad.length ? `: ${bad.slice(0, 4).map(([w, st]) => `${w} ${st.unverified ?? findings(st).slice(0, 3).join(', ')}`).join('; ')}` : ''}${mayMove.length ? ` · may move: ${mayMove.join(', ')}` : ''}`;
+  const fid = mine.filter((r) => r.kind === 'fidelity');
+  const fidCell = !screen.reference ? '—' : !fid.length ? 'not run' : fid.map((r) => `${r.width}${r.theme === 'dark' ? ' dark' : ''}: ${!r.fidelity ? r.error ?? 'not run' : r.fidelity.unverified ?? (r.fidelity.ok ? 'same' : [r.fidelity.missing.length ? `missing ${r.fidelity.missing.join(', ')}` : '', r.fidelity.extra.length ? `extra ${r.fidelity.extra.join(', ')}` : '', r.fidelity.order ? 'another order' : '', ...r.fidelity.differs.map((d) => `${d.region}: ${d.why.join(', ')}`)].filter(Boolean).join(' · '))}`).join('; ');
   const confirmedCell = DEFAULT_ONLY ? 'default state only (--default-only)' : CONTRACT ? `${states.length - unconfirmed.length} of ${states.length}${unconfirmed.length ? ` · not confirmed: ${unconfirmed.join(', ')}` : ''}` : `not confirmable: no contract in the plan (${states.length} measured as loaded)`;
-  rows.push(`| ${screen.name} | ${confirmedCell}${failed.length ? ` · ${failed.length} loads failed` : ''}${unsettled.length ? ` · ${unsettled.length} loads never showed ${SETTLE}` : ''} | ${measured(cut(at((r) => r.check.summary.pageScrollsSideways)))} | ${measured(cut(at((r) => r.check.summary.clippedUnreachable > 0)))} | ${measured(cut(at((r) => r.check.summary.smallTargets > 0)))} | ${measured(cut(at((r) => r.check.summary.unnamed + r.check.summary.unlabelled > 0)))} | ${measured(`${contrast.size}${unverified ? ` · ${unverified} unverified` : ''}`)} | ${SHOTS_ONLY ? 'not run: --shots-only' : axe} | ${shifts.length ? (moved.length ? `moves at ${moved.map((r) => r.width).join(', ')}: ${moved[0].check.layoutShift.moved.slice(0, 2).map((m) => `${m.el} ${m.maxDy ? `${m.maxDy}px down` : m.maxDx ? `${m.maxDx}px across` : 'resized'}`).join(', ')}` : '0 moved') : measured('not run')} | ${kb} | ${actions} | ${touchCell} | ${new Set(mine.flatMap((r) => r.consoleErrors)).size} |`);
+  rows.push(`| ${screen.name} | ${confirmedCell}${failed.length ? ` · ${failed.length} loads failed` : ''}${unsettled.length ? ` · ${unsettled.length} loads never showed ${SETTLE}` : ''} | ${measured(cut(at((r) => r.check.summary.pageScrollsSideways)))} | ${measured(cut(at((r) => r.check.summary.clippedUnreachable > 0)))} | ${measured(cut(at((r) => r.check.summary.smallTargets > 0)))} | ${measured(cut(at((r) => r.check.summary.unnamed + r.check.summary.unlabelled > 0)))} | ${measured(`${contrast.size}${unverified ? ` · ${unverified} unverified` : ''}`)} | ${SHOTS_ONLY ? 'not run: --shots-only' : axe} | ${shifts.length ? (moved.length ? `moves at ${moved.map((r) => r.width).join(', ')}: ${moved[0].check.layoutShift.moved.slice(0, 2).map((m) => `${m.el} ${m.maxDy ? `${m.maxDy}px down` : m.maxDx ? `${m.maxDx}px across` : 'resized'}`).join(', ')}` : '0 moved') : measured('not run')} | ${kb} | ${actions} | ${touchCell} | ${stillCell} | ${fidCell} | ${new Set(mine.flatMap((r) => r.consoleErrors)).size} |`);
 }
 const changed = regression.filter((r) => r.status === 'changed');
 const ariaChanged = regression.filter((r) => r.aria);
 const md = `# Design sweep\n\n${new Date().toISOString().slice(0, 16)}${loginErrors.size ? ` · **${[...loginErrors.values()].join('; ')}**` : ''} · ${screens.length} screens · widths ${WIDTHS.join(', ')} · themes ${THEMES.join(', ')}${PLAN_MODES.length ? ` · modes ${PLAN_MODES.join(', ')}` : ''} · ${results.length} loads · screenshots ${SHOTS ? `in ${OUT}` : 'off'}\n\n` +
-  '| Screen | States confirmed | Page scrolls sideways | Clipped, unreachable | Targets < 24 px | Unnamed or unlabelled | Contrast pairs failing | axe rules failing | Layout shift on slow load | Keyboard (width: reached of focusable) | Actions | Touch at ' + TOUCH_WIDTH + ' | Console errors |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n' +
+  '| Screen | States confirmed | Page scrolls sideways | Clipped, unreachable | Targets < 24 px | Unnamed or unlabelled | Contrast pairs failing | axe rules failing | Layout shift on slow load | Keyboard (width: reached of focusable) | Actions | Touch at ' + TOUCH_WIDTH + ' | Holds still (slow load, watched actions) | Against the design | Console errors |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n' +
   rows.join('\n') + '\n\nEach cell counts the state@width where it happened; the details are in results.json.\n' +
   (BASELINE ? `\n## Against the baseline\n\n${regression.length} screenshots · ${changed.length} changed · ${regression.filter((r) => r.status === 'new').length} new · ${regression.filter((r) => r.status === 'same').length} the same\n\n${changed.length ? '| Screenshot | Pixels changed | Rows | Size | Diff |\n|---|---|---|---|---|\n' + changed.sort((a, b) => b.ratio - a.ratio).map((r) => `| ${r.shot} | ${(r.ratio * 100).toFixed(2)} % | ${r.rows ? r.rows.join('–') : '—'} | ${r.sizeChanged ? `${r.before} → ${r.after}` : 'same'} | ${r.diff ? r.diff.slice(OUT.length + 1) : '—'} |`).join('\n') + '\n' : ''}\nScreenshots compare only when both were taken on the same OS and browser.\n${ariaChanged.length ? `\n## The accessibility tree against the baseline\n\n${ariaChanged.length} screens changed what a screen reader gets.\n\n| Screenshot | Lines gone · new | Gone | New |\n|---|---|---|---|\n${ariaChanged.map((r) => `| ${r.shot} | ${r.aria.counts.join(' · ')} | ${r.aria.removed.slice(0, 3).map((l) => `\`${l.replace(/[|`]/g, ' ')}\``).join('<br>') || '—'} | ${r.aria.added.slice(0, 3).map((l) => `\`${l.replace(/[|`]/g, ' ')}\``).join('<br>') || '—'} |`).join('\n')}\n` : ''}` : '');
 writeFileSync(join(OUT, 'checklist.md'), md);

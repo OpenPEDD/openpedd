@@ -5,7 +5,7 @@ model: sonnet # it reads screenshots; the workspace may override it (DEC-07, DEC
 tools: Read, Grep, Glob, Bash
 ---
 
-<!-- Source: OpenPEDD spec design PRD v1.10 (judge), DEC-38 v1.0, ARCH-14 v1.4 (an interface finding), RULE-12, RULE-22, RULE-32 v1.0, RULE-33 v1.0, ARCH-25 v1.5, ARCH-27 v1.0, RULE-42 to RULE-47 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec design PRD v1.10 (judge), DEC-38 v1.0, ARCH-14 v1.4 (an interface finding), RULE-12, RULE-22, RULE-32 v1.0, RULE-33 v1.0, ARCH-25 v1.6, ARCH-27 v1.0, ARCH-28 v1.0, RULE-42 to RULE-50 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
 
 # design-judge
 
@@ -48,9 +48,10 @@ Run each one. Each ends **passed**, **failed** with its findings, or **not run**
 | 7 | **Heuristics** | The cognitive walkthrough and the ten heuristics of [usability.md](../skills/design/references/usability.md) on the main flow and its exception flows | No `high` or `medium` finding |
 | 8 | **Data** | Every read and write of the screens | None skips the seam |
 | 9 | **Failure** | The plan's write actions with `fail-writes`; each write of the change has one | Every write goes back, says so, and keeps the input |
-| 10 | **Skeletons and inline states** | The sweep's slow load per width; each inline state of [states.md](../skills/design/references/states.md) triggered by hand | Each skeleton draws the final layout and no element moves when the data arrives; each inline state keeps its space and the rest stays usable |
+| 10 | **Skeletons, holding still and inline states** | The sweep's **Holds still** column: each slow load per width, and the watched actions (tabs, a detail from its list, Back); each inline state of [states.md](../skills/design/references/states.md) triggered by hand | Each skeleton draws the final layout and nothing moves (RULE-48, RULE-49); what may move is declared with why; each inline state keeps its space and the rest stays usable |
 | 11 | **Stories and tokens** | The catalog's story tests with axe, in light and dark: its runner when it has one, else [axe-stories.mjs](../skills/design/scripts/axe-stories.mjs) over a static build, in each set of globals its theme switches; [token-contrast.mjs](../skills/design/scripts/token-contrast.mjs) `--pairs <the Brand System's roles> --ramps --fail --baseline <the base's output>`; `scan-pieces --list` for the pieces the change added | No story the change touched fails; no pair new or worse than the base's; no ramp steps back; every new piece has its docblock, its stories and its status |
 | 12 | **Against the base** | Every screen of the product's plan, screenshots and accessibility trees of the base and of the change, compared, both sides with the same `--settle`; a base without the URL contract, both sides `--default-only`. With no plan of the whole product, `plan-from-routes` writes one | Every screen that changed outside the change's scope, in pixels or in its tree, is explained by a delta; any other is a regression finding |
+| 13 | **Against the design** | When a style was approved (otherwise `n/a`): the rollout list against the routes; the sweep's **Against the design** column, 390 and 1280, light and dark (RULE-50) | Every route in the list, each "no" with why; every difference left is named with why; each adaptation is an `assumption` delta |
 
 ## Verdict
 

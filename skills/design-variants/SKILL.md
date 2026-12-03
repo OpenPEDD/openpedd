@@ -3,7 +3,7 @@ name: design-variants
 description: Decide the big pieces, set the seam, and design two or three options for a change's key screens in Claude Design, from the product's own catalog, tokens and test data, then build the winner in code. Steps 3 to 5 of OpenPEDD's design stage. Use once the screen and state inventory exists, when someone asks for "options", "variantes", "diseñá esta pantalla", "a new screen for this requirement", or to turn a requirement into a layout. Every new or improved screen is designed in Claude Design before any code; reuses existing patterns before creating any; builds accessible from the start.
 ---
 
-<!-- Source: OpenPEDD spec design PRD v1.10 (steps 3 to 5), RULE-32 v1.0, RULE-33 v1.0, MKT-23 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec design PRD v1.15 (steps 3 to 5), A style across the product v1.0, RULE-32 v1.0, RULE-48 to RULE-50 v1.0, RULE-33 v1.0, MKT-23 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
 
 # Design variants: options from the catalog
 
@@ -26,6 +26,8 @@ on the design branch.
    - is drawn with the product's real look: its tokens and the `Test Data`; Claude Design draws the pieces, it cannot mount them, so **each element carries the catalog piece it stands for as a label** (`EmptyState`, `DataTable`), and the stories' screenshots sit beside the boards as the reference;
    - differs from the others in what matters (structure, density, where the primary action lives), not in color;
    - for an improvement, sits beside a capture of the screen as it is today («Antes» · «Después»).
+   - is drawn from the screens' **real content**: `sweep --content` writes what each shows, region by region, and one template per format (phone, desktop) draws each board from it, each region carrying the `data-pedd-region` name the code uses (RULE-50; with no way to read the data in Claude Design, the templates are HTML pages on the design branch, `Q-28`);
+   - draws **each pattern loading beside loaded**, the loading one at its size (RULE-48).
    **The other states of the inventory are drawn for the winner only**, once picked: three options × their states × two widths is more boards than a person compares. The canvas is never evidence: the screens are measured in the browser once built. An agent without Claude Design says so in its report (RULE-22) and draws the options in code on the design branch instead.
 5. **Say what each option trades**, in two lines on its board: what it makes easier, and for whom; what it costs.
 
@@ -39,6 +41,7 @@ the person picks.
 1. **In code, on the design branch**, made of catalog pieces and tokens (no raw value, no arbitrary class), on the `Test Data` through the seam, keyboard-operable, labelled and with contrast from the first commit, following the product's existing pattern wherever one exists.
 2. **Check it.** Run [../design/scripts/scan-styles.mjs](../design/scripts/scan-styles.mjs) and [../design/scripts/scan-pieces.mjs](../design/scripts/scan-pieces.mjs) over the files you touched: any raw color or arbitrary value, any local variant of a catalog piece and any raw element the catalog replaces is fixed, or explained in its delta. Open it at the narrowest and widest width beside its board.
 3. The person adjusts it with small prompts, with the product running; each round is one commit.
+4. **A style for the whole product** (the picked option changes how every screen looks, not only these): before more code, the **rollout list** in the design sub-issue, one row per route with how it takes the style and each "no" with why; then the boards of every screen, the shared part first and one session per area, as [the style](../../spec/modules/design/style.md#building-it-with-agents) splits it; each screen's board as its `reference` in the sweep's plan, and **Against the design** clean at 390 and 1280, light and dark, or each difference named. Each choice the design did not make is an `assumption` delta (RULE-50).
 
 ## Never
 

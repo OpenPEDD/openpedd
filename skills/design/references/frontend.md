@@ -60,6 +60,23 @@ Choose in this order; the first that fits wins.
 | Several writes on the same data: cancel the reads in flight before writing, read again when the last settles (TanStack: `cancelQueries`, then invalidate when `isMutating` is 1) | RULE-34 |
 | Undo in the message for what can go back; a confirmation only for what cannot | RULE-34 |
 
+## Holding still while loading and navigating [#holding-still]
+
+The rules are [RULE-48 and RULE-49](../../../spec/foundations/rules/stability.md); this is how.
+
+| Part | How |
+|---|---|
+| Regions | `data-pedd-region` on each part of the screen, with the names of the `Brand System`'s screen anatomy (`header`, `summary`, `actions`, `filters`, `list`, `dock`, `nav`) |
+| Which bars | Decided by the route's layout (a route group with the bottom bar, another with the dock), rendered on the server. Never hidden in `useEffect`, which runs after paint; `useLayoutEffect` blocks paint and does not run on the server |
+| The bar before the session | A spacer of the bar's height, with its region name, until the person is known; the screen's container `flex: 1` in a column of `min-height: 100svh` |
+| The next screen's code | Navigation in a transition (the router's `Link` already is one), and `loading.tsx` on every dynamic route. Never `<Suspense>` with no fallback around a whole screen: it renders nothing |
+| A text that loads | A block inside its own line: `<span class="inline-block h-[0.78em] w-[6ch] align-middle rounded bg-muted">` in the real heading or paragraph, so the line keeps its height |
+| A component that loads | The same component draws both: `<Summary loading chips={3}>`, `<Dock loading>` with its same buttons disabled, `<Row loading>` with blocks inside |
+| A detail from its list | `placeholderData` from the list query's item (TanStack Query); the fields the list lacks as blocks; `initialData` only when the list holds the whole object |
+| A notice that may show | Its `min-height` held, or rendered under the list; otherwise `data-pedd-may-move="<why>"` |
+| A tap | The tapped tab marked from local state at once; `:active` styles on rows and buttons; a pending hint of fixed size, shown by opacity after 100 ms (`useLinkStatus`) |
+| The cold load | The session read in the server layout, so the first HTML is the person's |
+
 ## Editing, the URL and focus [#editing-the-url-and-focus]
 
 | Rule | How |
