@@ -3,7 +3,7 @@ name: design
 description: Run the design stage of an OpenPEDD change. Turns the approved flows, requirements and copy into screens built in code with the product's own components, in every state each screen can reach, then closes them (mobile, skeletons, writes, refactor, copy, the whole product against the base) and leaves the deltas for design-merge. Use when a change with screens reaches design ("design CHG-044", "diseñá las pantallas", "/design"), when someone asks which design skill or reference a UI task needs, or before building any screen in a project that uses OpenPEDD. Each step is its own skill; this one keeps their order, their preconditions and what each reads.
 ---
 
-<!-- Source: OpenPEDD spec design PRD v1.10, ARCH-26 v1.1, RULE-32 v1.0, RULE-33 v1.0, ARCH-14 v1.4, ARCH-25 v1.3, MKT-23 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec design PRD v1.10, ARCH-26 v1.1, RULE-32 v1.0, RULE-33 v1.0, ARCH-14 v1.4, ARCH-25 v1.5, ARCH-27 v1.0, RULE-42 to RULE-47 v1.0, MKT-23 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
 
 # Design: the stage
 
@@ -55,6 +55,7 @@ skill names its own.
 | Whether it is usable: heuristics, interaction laws, forms, errors, feedback, friction | [references/usability.md](references/usability.md) |
 | WCAG 2.2 AA: what to build in, and how to check it | [references/accessibility.md](references/accessibility.md) |
 | Widths, reflow, long text, touch | [references/responsive.md](references/responsive.md) |
+| Gestures, the phone's frame, the keyboard, the installed app | [references/touch.md](references/touch.md) |
 | Tokens, scales, themes, a new component and its variants, a component's life (experimental, stable, deprecated) | [references/tokens.md](references/tokens.md) |
 | Component boundaries, data, state, forms, errors and performance in code | [references/frontend.md](references/frontend.md) |
 | The words on screen: buttons, links, labels, errors, empty states, confirmations, and copy that survives translation | [references/copy.md](references/copy.md) |
@@ -104,6 +105,7 @@ They hold in every step. When two pull apart, the one higher in the table wins.
 | A write answers at once | Optimistic when the result is predictable; otherwise the control is busy in its place. A failed write goes back, keeps what was typed, and says so with Retry. Undo for the routine, a confirmation for what cannot go back | RULE-34, [frontend.md](references/frontend.md) |
 | Interaction that keeps the person's work | An edit in place shows it is editable and Escape gives back what was there; the save state always shown; filters, sort and page in the URL; a form checks when the person is done and keeps what was typed; focus never falls to the page; a stale write is never applied in silence | RULE-36 to RULE-41, [frontend.md](references/frontend.md#editing-the-url-and-focus) |
 | Motion explains a change | From tokens, 100 to 300 ms, only `transform` and `opacity`, none on what repeats, a fade under reduced motion | RULE-35, [visual.md](references/visual.md#motion) |
+| A phone is used with one thumb | Every gesture repeats a visible control, follows the finger and springs back short of its threshold; Undo instead of a confirmation; the primary action at the bottom, targets 44 px with a finger, the safe areas and the keyboard kept clear | RULE-42 to RULE-47, [touch.md](references/touch.md) |
 | Usability over looks | When a visual choice costs a task (less contrast, a hidden label, a smaller target, a gesture with no alternative), the task wins | WCAG 2.2, Nielsen |
 | Accessible as it is built | Each option is built keyboard-operable, labelled and with contrast from the start. The closing passes check it; they do not retrofit it | [accessibility.md](references/accessibility.md) |
 | Decoration earns its place | A border, shadow, gradient, icon or animation separates, groups, ranks or signals a state. One that does none of these goes | [visual.md](references/visual.md) |

@@ -1,5 +1,6 @@
 // Measures the rendered page in the browser, at the current width and in the current state: page
-// overflow, clipped text, targets under 24 px that do not pass by spacing, controls with no accessible name, fields with no label,
+// overflow, clipped text, targets under 24 px that do not pass by spacing (and, where the pointer is a finger, every target under
+// 44 px: RULE-46), controls with no accessible name, fields with no label,
 // text contrast, heading order, images with no alt, the distinct font sizes and colors in use, and
 // every layout shift since the page loaded, with what moved (a skeleton that does not match its
 // screen shows here when the data arrives).
@@ -72,7 +73,7 @@
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 
   const out = { url: location.href, width: vw, theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark (system)' : 'light (system)',
-    overflow: null, clipped: [], smallTargets: [], unnamed: [], unlabelled: [], contrast: [], contrastUnverified: [], headings: [], imagesNoAlt: [], census: {} };
+    overflow: null, clipped: [], smallTargets: [], smallTouchTargets: [], unnamed: [], unlabelled: [], contrast: [], contrastUnverified: [], headings: [], imagesNoAlt: [], census: {} };
 
   // 1. The page scrolls sideways, and who sticks out (WCAG 1.4.10).
   const all = [...document.body.querySelectorAll('*')].filter(visible);
@@ -112,6 +113,15 @@
     if (inline) continue;
     if (spaced(t)) { out.smallTargetsSpaced++; continue; }
     out.smallTargets.push({ el: sel(el), size: `${Math.round(r.width)}×${Math.round(r.height)}`, name: text(el) || el.getAttribute('aria-label') || '' });
+  }
+  // Where the pointer is a finger, every target is 44 × 44 px at least; spacing does not stand in for size (RULE-46).
+  out.touch = matchMedia('(any-pointer: coarse)').matches;
+  out.smallTouchTargets = [];
+  if (out.touch) for (const { el, r } of targets) {
+    if (r.width >= 44 && r.height >= 44) continue;
+    const inline = el.tagName === 'A' && el.parentElement && /^(P|LI|SPAN|TD|DD|LABEL)$/.test(el.parentElement.tagName) && text(el.parentElement).length > text(el).length + 10;
+    if (inline || el.matches('input[type=checkbox], input[type=radio]') && el.closest('label')?.getBoundingClientRect().height >= 44) continue;
+    out.smallTouchTargets.push({ el: sel(el), size: `${Math.round(r.width)}×${Math.round(r.height)}`, name: text(el) || el.getAttribute('aria-label') || '' });
   }
 
   // 4. Controls with no accessible name, fields with no label (WCAG 4.1.2, 1.3.1).
@@ -205,7 +215,7 @@
   }
 
   out.summary = { layoutShift: out.layoutShift.total ?? 'unverified', pageScrollsSideways: wider, clipped: out.clipped.length, clippedUnreachable: out.clipped.filter((c) => !c.fullTextReachable).length,
-    smallTargets: out.smallTargets.length, smallTargetsSpaced: out.smallTargetsSpaced, unnamed: out.unnamed.length, unlabelled: out.unlabelled.length, contrastPairsFailing: out.contrast.length,
+    smallTargets: out.smallTargets.length, smallTargetsSpaced: out.smallTargetsSpaced, smallTouchTargets: out.touch ? out.smallTouchTargets.length : null, unnamed: out.unnamed.length, unlabelled: out.unlabelled.length, contrastPairsFailing: out.contrast.length,
     contrastUnverified: out.contrastUnverified.length, headingProblems: out.headings.length, imagesNoAlt: out.imagesNoAlt.length, distinctFontSizes: fs.size };
   return JSON.stringify(out, null, 2);
 })();

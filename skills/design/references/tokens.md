@@ -36,7 +36,7 @@ variables, a Tailwind theme), that way stays, and the tiers still hold.
 | Radius | none, 4, 8, 12, full; grows with the element's size; nested, the inner is the outer minus the gap |
 | Focus | `focus.ring.width` 2 px · `focus.ring.offset` 2 px · `focus.ring.color`, at 3:1 on both sides |
 | Shadow | Three elevations: raised, overlay, modal |
-| Motion | `motion.duration.fast` 100 · `base` 200 · `slow` 300 ms; `motion.ease.out` `cubic-bezier(0.2, 0, 0, 1)` to enter, `motion.ease.in` `cubic-bezier(0.3, 0, 1, 1)` to leave ([RULE-35](../../../spec/foundations/rules/interface.md#rule-35)) |
+| Motion | `motion.duration.fast` 100 · `base` 200 · `slow` 300 · `sheet` 400 ms; `motion.ease.out` `cubic-bezier(0.2, 0, 0, 1)` to enter, `motion.ease.in` `cubic-bezier(0.3, 0, 1, 1)` to leave ([RULE-35](../../../spec/foundations/rules/interface.md#rule-35)) |
 | Layers (z-index) | Named, never numbers in code: base, dropdown, sticky, overlay, modal, toast |
 | Widths | The breakpoints a screen is checked at ([responsive.md](responsive.md)) |
 | Density | Comfortable and compact as two sets of the same tokens |
