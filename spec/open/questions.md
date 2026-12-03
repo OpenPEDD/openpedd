@@ -2,7 +2,7 @@
 title: Open questions
 description: What is still to be decided. Each closes only with a DEC
 owner: Kevin
-version: "1.8"
+version: "1.9"
 updated: "2026-12-03"
 ---
 
@@ -25,4 +25,5 @@ Closed so far: `Q-01` to `Q-06`, `Q-10`, `Q-11` and `Q-20` (`DEC-01` to `DEC-06`
 | Q-25 | Whether a change with screens also needs the approval of the `accessibility-specialist` or the `content-designer`, and the branding change that of the `brand-designer`, when the team has one, besides `design-merge` | No: their findings reach the gate through the judges and the `Delta Report` ([`DEC-44`](../decisions/DEC-44-team-roles.md)) | Counting `/approve` per role (`FR-WSP-16`) |
 | Q-26 | Whether a write made offline is queued on the device and sent when the signal returns, or fails and is retried by hand ([`RULE-47`](../foundations/rules/mobile.md#rule-47)) | Retried by hand until a product needs offline work; a queue needs conflict handling ([`RULE-41`](../foundations/rules/interaction.md#rule-41)) | Offline writes |
 | Q-27 | Whether a product is an installable app by default: a manifest and a service worker in the template | Only the manifest, so it installs; the service worker when a product works offline (`Q-26`) | The template |
+| Q-28 | Whether Claude Design draws a board per screen from `sweep --content`'s data, or the templates are HTML pages on the design branch that read it ([the style](../modules/design/style.md#drawing-it)) | Claude Design first; the HTML templates when it cannot read a data file | Drawing a style from real content |
 | Q-23 | The cells of the weight table and the fan-out threshold (`ARCH-23`) | The first cut as written; reviewed after ten changes, from the decisions per weight | Trusting the `low` to one reply |

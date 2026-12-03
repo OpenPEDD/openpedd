@@ -2,7 +2,7 @@
 title: Team Role
 description: ENT-24 · A role of the team that builds the product, named as the industry names it, with the stages it works in and the gates it approves
 owner: Kevin
-version: "1.2"
+version: "1.3"
 updated: "2026-12-03"
 ---
 
@@ -41,7 +41,7 @@ login and git email; a person is not an entity of OpenPEDD, only the `actor` of 
 | `brand-designer` | Brand designer; graphic designer, visual designer, art director, brand strategist | Makes the brand from the product's promise: its traits, logo, color, type and imagery, and the guidelines that say how each is used | `specify` · `design` · `publish` | — | The `Brand Guidelines`, `packages/brand`, `/brand` ([the brand](../../modules/design/brand.md)) |
 | `product-designer` | Product designer; UX, interaction and UI designer are parts of it | Turns flows into screens in every state, and returns what the spec lacked as deltas | `specify` · `design` · `accept` | `design-merge` | The design stage ([design](../../modules/design/prd.md)), its inventory and variants |
 | `content-designer` | Content designer, UX writer | Writes every word on screen and in the help, from the `Glossary` | `specify` · `design` · `publish` | — | The copy pass, `Voice & Tone`, the `Glossary`'s names |
-| `design-engineer` | Design engineer, UX engineer, design technologist | Builds the mockup in code with the real components: every state reachable, the seam, the development menu, the writes, the motion, the interaction, the gestures and the phone's ergonomics ([`RULE-34`](../rules/interface.md#rule-34) to [`RULE-47`](../rules/mobile.md#rule-47)) | `design` · `build` | — | The design branch's code ([design](../../modules/design/prd.md#procedure)) |
+| `design-engineer` | Design engineer, UX engineer, design technologist | Builds the mockup in code with the real components: every state reachable, the seam, the development menu, the writes, the motion, the interaction, the gestures, the phone's ergonomics, a screen that holds still and matches its design ([`RULE-34`](../rules/interface.md#rule-34) to [`RULE-50`](../rules/fidelity.md#rule-50)) | `design` · `build` | — | The design branch's code ([design](../../modules/design/prd.md#procedure)) |
 | `design-systems-engineer` | Design systems designer or engineer | Keeps the tokens, the components and their catalog, one of each | `design` · `build` · `verify` | — | `Brand System`, the catalog, `/design-brand`, `/design-catalog` |
 | `frontend-engineer` | Frontend engineer, frontend developer | Plugs the screens into the backend through the seam, tests them, and keeps them within the speed budgets | `plan` · `build` · `verify` | — | The screens' code, their `e2e` tests, the web-speed budgets of `Quality Standards` |
 | `engineer` | Software engineer: backend, full stack, technical architect | Designs and builds the system behind the screens | `architect` · `plan` · `build` · `verify` · `publish` | `architecture-merge` | The `ARCH` documents and the code |

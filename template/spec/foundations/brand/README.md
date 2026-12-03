@@ -2,9 +2,9 @@
 title: Brand System
 description: What the product's screens are made of — its palette, scales, tokens, catalog and patterns
 owner: <owner>
-version: "1.3"
-updated: "2026-12-02"
-source: spec/foundations/brand/README.md@1.3
+version: "1.4"
+updated: "2026-12-03"
+source: spec/foundations/brand/README.md@1.4
 ---
 
 **The Brand System holds what a product's screens are made of** ([`ENT-02`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/foundation.md)):
@@ -30,6 +30,7 @@ The tokens themselves live in code, in `packages/ui`; this folder holds what was
 | **Themes and density** | Light and dark, comfortable and compact, as modes of the same tokens | The sweep, in each theme |
 | **Catalog** | Every reusable piece: a story per state, when to use it and when not, its status (`experimental`, `stable`, `deprecated` with its replacement) | `scan-pieces --list`; the stories' tests with axe |
 | **Patterns** | How the product does each recurring thing once: filters, empty states, toasts, settings, confirmations | The audit, side by side |
+| **Screen anatomy** | The regions of a screen (header or island, summary, actions, filters, list, dock, bottom bar), what goes in each on a phone and a desktop, and how each loads; each named by `data-pedd-region` | The sweep: holds still, against the design ([`ARCH-28`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/stability-checks.md)) |
 | **Version** | `packages/ui`'s version and changelog | Review |
 
 ## How it is written

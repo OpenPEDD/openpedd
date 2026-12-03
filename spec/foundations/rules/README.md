@@ -2,7 +2,7 @@
 title: Rules
 description: How rules are written
 owner: Kevin
-version: "1.13"
+version: "1.14"
 updated: "2026-12-03"
 ---
 
@@ -18,6 +18,8 @@ its PRD; a rule about an entity's states lives in the entity.
 | [interaction.md](interaction.md) | `RULE-36` to `RULE-41` | How a screen edits in place, saves, keeps its state in the URL, validates a form, moves focus, and handles a conflict |
 | [gestures.md](gestures.md) | `RULE-42` to `RULE-45` | How a gesture repeats a visible control, follows the finger, commits or springs back, undoes, and which gestures a product may use |
 | [mobile.md](mobile.md) | `RULE-46`, `RULE-47` | How a phone screen puts what is done under the thumb, and fits the phone's frame: safe areas, heights, the keyboard, the installed app |
+| [stability.md](stability.md) | `RULE-48`, `RULE-49` | How a screen holds its size and place while it loads, decides its frame before the first paint, and answers a tap at once |
+| [fidelity.md](fidelity.md) | `RULE-50` | How an approved style reaches every screen, proven against its design |
 
 In a product's spec, this is also where its cross-module **business rules** go: *"a trial falls to
 the free plan, it does not switch off"* applies to billing, the app and the emails at once.

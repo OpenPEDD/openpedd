@@ -2,9 +2,9 @@
 title: Architecture
 description: How architecture documents are written
 owner: <owner>
-version: "1.3"
+version: "1.4"
 updated: "2026-12-03"
-source: spec/foundations/architecture/README.md@1.17
+source: spec/foundations/architecture/README.md@1.18
 ---
 
 Architecture says **how the product is built and run**. What it is and what it must do live in the

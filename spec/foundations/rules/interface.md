@@ -2,7 +2,7 @@
 title: Interface rules
 description: What every stage that designs, builds or reviews a screen follows
 owner: Kevin
-version: "1.2"
+version: "1.3"
 updated: "2026-12-03"
 ---
 
@@ -17,7 +17,7 @@ A screen is done only in every state below that it can reach. A state it cannot 
 | State | Reached when |
 |---|---|
 | `initial` | Nothing was asked or done yet: a search before typing, a form untouched |
-| `loading` | The first read is in flight: drawn as the skeleton of the final layout |
+| `loading` | The first read is in flight: drawn as the skeleton of the final layout, at its size ([`RULE-48`](stability.md#rule-48)) |
 | `empty` | The read returned nothing: on first use, or with no results for a query or filter. Two different states |
 | `partial` | Part of it arrived: a field missing, one of several reads failed, more pages to load |
 | `populated` | With data: one item, a typical count, and the most the `Test Data` holds |

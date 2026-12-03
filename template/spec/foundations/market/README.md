@@ -2,9 +2,9 @@
 title: Market
 description: How market documents are written — outside facts that expire
 owner: <owner>
-version: "1.3"
+version: "1.4"
 updated: "2026-12-03"
-source: spec/foundations/market/README.md@1.26
+source: spec/foundations/market/README.md@1.27
 ---
 
 **Market holds what we measured outside**: competitors, tools, market size, studies, prices others

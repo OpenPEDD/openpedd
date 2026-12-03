@@ -2,7 +2,7 @@
 title: design
 description: Stage 3 · Turns the spec into screens; another implementation of the spec, with its own judge and its closing passes
 owner: Kevin
-version: "1.14"
+version: "1.15"
 updated: "2026-12-03"
 status: draft
 ---
@@ -56,7 +56,7 @@ reference images aside.
 10. **Record deltas.** Everything the design changes in the PRD (a step too many, a missing field, a state that was not there, copy that does not work) is a `proposal` delta with its reason. **A color change is not a delta; a change to what a `FR` says is.**
 11. **Build the `Delta Report`.**
 12. **Merge.** At `design-merge`, the person decides the deltas and the design branch merges into the change branch, with the base merged in first.
-13. **Leaves the next step written.** The design sub-issue closes saying what is done, what is missing and what stays open, and which checks ran and which did not.
+13. **Leaves the next step written.** The design sub-issue closes saying what is done, what is missing and what stays open, which checks ran and which did not, what may still move, and the decisions to confirm.
 
 ## Closing passes
 
@@ -66,7 +66,7 @@ refactor comes late so it is not redone.
 | # | Pass | What it does | Done when |
 |---|---|---|---|
 | 1 | **Mobile** | Each screen at the `Brand System` widths: what overflows, headers that do not fit, tables, side panels, floating controls. Each gesture and the phone's ergonomics ([`RULE-42`](../../foundations/rules/gestures.md#rule-42) to [`RULE-47`](../../foundations/rules/mobile.md#rule-47)), with a finger ([`ARCH-27`](../../foundations/architecture/touch-checks.md)). Again on a pseudo-locale, for long text | No horizontal scroll, every action can be reached, every gesture passes its five cases |
-| 2 | **Skeletons and inline states** | The loading state draws what the real screen draws: columns, header, tabs, cards. Each part that loads, saves or fails alone does so in its place ([`RULE-32`](../../foundations/rules/interface.md#rule-32)) | Measured on a slow load: **nothing moves when the data arrives**, and each inline state leaves the rest usable |
+| 2 | **Skeletons and inline states** | The loading state draws what the real screen draws: columns, header, tabs, cards. Each part that loads, saves or fails alone does so in its place ([`RULE-32`](../../foundations/rules/interface.md#rule-32)) | Frame by frame, on a slow load and each watched action, **nothing moves** ([`RULE-48`](../../foundations/rules/stability.md#rule-48)); each inline state leaves the rest usable |
 | 3 | **Writes, editing and motion** | **First lists every write**, then compares each with the contract in `Quality Standards` ([`RULE-34`](../../foundations/rules/interface.md#rule-34)); then each edit in place, save, filter, form and removal with the [interaction rules](../../foundations/rules/interaction.md), each an action of the plan; then every animation with [`RULE-35`](../../foundations/rules/interface.md#rule-35), on the screen and under reduced motion | With the switch on, every write goes back and says so, keeping what was typed; a conflict is never applied in silence; the sweep reports no focus lost; `scan-styles` reports no motion finding |
 | 4 | **Refactor** | In order: copies of something shared, the same thing written twice **anywhere in the product** (the duplicate check reads the whole code, not the change, with a copy detector), reads that skip the seam, dead code and copy keys, inline types in sample data. Extracts only what has **two real uses**, without changing behavior; each extracted piece gets its story | Nothing left on the list, and the duplicate check has nothing new |
 | 5 | **Copy** | Every word on screen, in every state: each button names its action, each error says how to fix it, each empty state offers its action, the `Glossary`'s names; one whole message per key, plurals and choices in ICU MessageFormat, so it translates without touching code ([`DEC-21`](../../decisions/DEC-21-i18n-from-day-one.md)) | No message leaves the person guessing, and none is built by joining pieces |
@@ -83,7 +83,7 @@ passes deliver the closing checklist, one row per screen, each cell with what th
 ## The design system
 
 The branding change, the catalog and auditing what exists are in [The design system](system.md); the
-brand itself, and a rebrand, in [The brand](brand.md).
+brand itself, and a rebrand, in [The brand](brand.md); a style for the whole product, in [its own page](style.md).
 
 ## Outputs
 

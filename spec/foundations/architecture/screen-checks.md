@@ -2,7 +2,7 @@
 title: Measuring screens
 description: ARCH-25 · How every screen is opened in every state, role, width and theme, measured, compared with the base, and reported as the closing checklist
 owner: Kevin
-version: "1.5"
+version: "1.6"
 updated: "2026-12-03"
 ---
 
@@ -47,7 +47,7 @@ press, wait) with what each must show. Each change adds its screens. The sweep, 
 | At each | Measures |
 |---|---|
 | Load | A screenshot; overflow, clipping, targets under 24 px, unnamed controls, unlabelled fields, contrast and headings, in the rendered page; axe at WCAG 2.2 AA; console errors |
-| Slow load, per width | Every element that moves when the data arrives: a skeleton that does not match |
+| Slow load, per width | Frame by frame, what moves, shows late or blanks as the data arrives; watched actions and the design alike ([`ARCH-28`](stability-checks.md)) |
 | Keyboard walk | What Tab cannot reach, focus hidden under something or with no indicator, traps, focus that jumps back up |
 | A mode the plan lists | Forced colors and more contrast, emulated, at the narrowest and widest width; zoom at 200 % (WCAG 1.4.4) and WCAG 1.4.12's text spacing, at the widest |
 | Action | Whether its steps ran and what it must show appeared (an element, its text, a field's value), with a screenshot |
