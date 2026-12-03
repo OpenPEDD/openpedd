@@ -2,8 +2,8 @@
 title: Guided definition
 description: ARCH-18 · The minimum each scope needs to be defined, who answers each item, and the conversation that fills it until it is complete
 owner: Kevin
-version: "1.5"
-updated: "2026-11-24"
+version: "1.6"
+updated: "2026-12-03"
 ---
 
 # ARCH-18 · Guided definition
@@ -11,7 +11,7 @@ updated: "2026-11-24"
 A client says what they want in a conversation. The agent takes notes, asks only what is still
 missing, **counts how complete the definition is** against the minimum its scope needs, and ends with
 a summary the client confirms ([`DEC-20`](../../decisions/DEC-20-definition-chat.md)). It runs with
-`/specify-interview`; what it leaves is what `specify` writes the PRD or the delta from. **It starts from the
+`/specify-interview`; what it leaves is what `specify` writes the PRD or its edit from, on the change branch. **It starts from the
 client's stage** ([`DEC-31`](../../decisions/DEC-31-client-stages.md)): the `stages` view says which one, and
 what is next in it; a later stage is not opened until the current one is done.
 
@@ -19,10 +19,10 @@ what is next in it; a later stage is not opened until the current one is done.
 
 The map is **not a list of its own**: each item is something the spec already requires, here with
 who answers it. **Client**: asked. **Proposed**: the agent proposes, the client confirms it in the
-summary. **Team**: left for the sweep ([`ARCH-16`](sweep.md)), never asked of a client.
+summary. **Team**: answered by the product engineer while `specify` writes the PRD, all at once with a recommendation each ([`RULE-26`](../rules/cycle.md#rule-26)), never asked of a client.
 
 **A product**, before its first module. When it changes how an organization works, its `Business Map`
-comes first ([map](../../modules/map/prd.md#business-mode)), and every item below it already answers is
+comes first (`/specify --business`, [map](../../modules/map/prd.md#business-mode)), and every item below it already answers is
 dropped, citing it:
 
 | Item | Answers | Required by |
@@ -72,7 +72,7 @@ off.
 5. **Writes as it goes**, to `changes/<CHG>/definition.md` on the change branch cut for the request ([`ARCH-21`](requests.md)): each item with its state (answered, assumed, deferred, missing) and the client's own words. A restart resumes from it.
 6. **Shows the count** every few turns: *9 of 14 · missing: payments, roles*.
 7. **Ends** when nothing is missing, or when the client stops and is told what is. The summary keeps what the client said apart from what was assumed and what was deferred; the client confirms it.
-8. **Hands over**: `/specify` writes the PRD or the delta from the notes, its judges run, and the Team items go to the sweep.
+8. **Hands over**: `/specify` writes the PRD or its edit from the notes, the `spec-judge` runs, and the product engineer answers the Team items.
 
 ## The file [#the-file]
 

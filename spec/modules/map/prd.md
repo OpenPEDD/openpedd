@@ -2,12 +2,14 @@
 title: map
 description: Stage 0 · Reads an existing product and builds its spec, module by module, until every module has its PRD; in business mode, maps the organization a new system will change
 owner: Kevin
-version: "2.8"
-updated: "2026-11-30"
+version: "2.9"
+updated: "2026-12-03"
 status: draft
 ---
 
 # Stage 0 · `map`
+
+> **Now a mode of `specify`** (`/specify --map`, `/specify --business`; [`DEC-48`](../../decisions/DEC-48-lean-cycle.md)). This document is what that mode does; its own gate and judge are gone.
 
 **Mode:** interactive, per module · **Gate:** `spec-approval` of the initial model; in business mode, the client's
 

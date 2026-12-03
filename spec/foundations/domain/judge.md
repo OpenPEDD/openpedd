@@ -2,8 +2,8 @@
 title: Judge
 description: ENT-12 · The reviewer of a stage, always another session
 owner: Kevin
-version: "1.1"
-updated: "2026-11-13"
+version: "1.2"
+updated: "2026-12-03"
 ---
 
 # ENT-12 · Judge
@@ -16,23 +16,24 @@ applies ([`ARCH-13`](../architecture/review.md#what-blocks)).
 
 | Field | What it holds |
 |---|---|
-| `name` | `<what-it-checks>-judge`: `cold-read-judge`, `design-judge` |
+| `name` | `<what-it-checks>-judge`: `spec-judge`, `design-judge` |
 | `stage` | The stage it judges |
 | `checks` | What it verifies |
 | `lens` | When one judge runs once per lens, the lens of this run |
 | `passes_when` | The exit condition |
-| `model_role` | `judge`, or `judge_confirm` for the one that tries to refute a high finding |
+| `model_role` | `judge`, or `judge_confirm` for the refuter that tries to disprove a high finding |
+
+Three judges ([`DEC-48`](../../decisions/DEC-48-lean-cycle.md)):
 
 | Stage | Judge | Passes when |
 |---|---|---|
-| `map` | `map-judge` | Every schema entity, route and contract is covered or opened as a `Q` |
-| `specify` | `cold-read-judge` · `prd-judge` | Nothing left to guess; every requirement measurable, with its `AC` |
-| `architect` | `architecture-judge` | Every `NFR` answered and measurable, consistent with the foundations |
+| `specify` | `spec-judge` | Nothing left to guess; every requirement measurable, with its `AC`; an `ADR` for each choice with real options |
 | `design` | `design-judge` | Every `FR` has a screen, every state is there, copy from the glossary |
-| `plan` | `analyze-judge` | Every requirement has a task, every `AC` a test, no product decided in the plan |
 | `build` | The task's tests and the pipeline checks | All green |
-| `verify` | `verify-judge`, one per lens · `confirm-judge` | No blocking findings; every `AC` green |
-| `publish` | `freshness-judge` | Every derived artifact in scope is `fresh` |
+| `verify` | `verify-judge`, one hunter per lens, and its refuter | No blocking findings; every `AC` green |
+
+**Each criterion has a test named with its ID**: `pedd check` checks it, not a judge, and fails on a
+criterion with none.
 
 How a judge runs on a Claude Code subscription, and how its precision is measured, is in
 [`ARCH-04`](../architecture/agents.md).

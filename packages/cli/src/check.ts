@@ -2,14 +2,18 @@
 //
 //   frontmatter   each document's frontmatter reads, and carries the fields every document starts with
 //   links         relative links to a missing file or anchor
-//   size          token budgets per document (RULE-04): fails only when one over budget grows
+//   size          token budgets per document (RULE-04): a warning, never a failure (DEC-49)
 //   status        each PRD's status is that of its least advanced requirement (DEC-28, ENT-03)
-//   history       each line of history.jsonl is JSON with every field
+//   criteria      each criterion of a requirement being built or later has a test named with its ID (DEC-48)
+//   locked        each test locked in tests.lock at the end of build·tests is as it was locked (DEC-50)
+//   diagrams      a flow that names an outside service or something asynchronous and has no sequence: a
+//                 warning, never a failure (ARCH-24, DEC-50)
 //   loose         nothing stands alone (RULE-27): fails on each loose item the change adds or touches,
 //                 lists the rest as pressure (modules/views, loose items)
 //
 // Each check gives { name, failures: [{ path, line?, message }], warnings: [...] }.
-import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { REQUIREMENT_STATUSES, leastAdvanced, markdown } from '@openpedd/reader';
 import type { Loose, Spec } from '@openpedd/reader';
@@ -29,15 +33,79 @@ export interface CheckOptions {
   before?: (path: string) => string | null | undefined;
   only?: string[];
   loose?: LooseInput | null;
+  /** For `criteria`: the text of each test file of the code; null skips the check. */
+  tests?: string[] | null;
+  /** For `locked`: each line of tests.lock with the file's hash now (null: the file is gone); null skips the check. */
+  locked?: LockedTest[] | null;
 }
 
-/** What each check is handed. */
-interface Context { root: string; spec: string; budgets: Record<string, number>; before: (path: string) => string | null | undefined; loose: LooseInput | null }
+/** One line of tests.lock, and the hash of its file now. */
+export interface LockedTest { path: string; hash: string; now: string | null }
 
-export const CHECKS = ['frontmatter', 'links', 'size', 'status', 'history', 'loose'];
+/** What each check is handed. */
+interface Context { root: string; spec: string; budgets: Record<string, number>; before: (path: string) => string | null | undefined; loose: LooseInput | null; tests: string[] | null; locked: LockedTest[] | null }
+
+export const CHECKS = ['frontmatter', 'links', 'size', 'status', 'criteria', 'locked', 'diagrams', 'loose'];
+
+/** Every test file under `root`, with its text, skipping what is installed or built. */
+export function testFiles(root: string, dir = '', out: { path: string; text: string }[] = []): { path: string; text: string }[] {
+  for (const name of readdirSync(join(root, dir))) {
+    if (['.git', 'node_modules', '.pedd', 'dist', 'build', 'coverage'].includes(name)) continue;
+    const rel = dir ? `${dir}/${name}` : name;
+    if (statSync(join(root, rel)).isDirectory()) testFiles(root, rel, out);
+    else if (isTestFile(rel) && /\.([cm]?[jt]sx?|py|go)$/.test(name)) out.push({ path: rel, text: readFileSync(join(root, rel), 'utf8') });
+  }
+  return out;
+}
+
+/** The text of every test file under `root`. */
+export const readTests = (root: string): string[] => testFiles(root).map((t) => t.text);
+
+/** Where the tests written red at the start of build are locked (DEC-50). */
+export const LOCK = 'tests.lock';
+
+/** A test file's hash: sha256 of its text, line endings made \n so a checkout on Windows matches. */
+export const hashOf = (text: string): string => createHash('sha256').update(text.replace(/\r\n/g, '\n')).digest('hex');
+
+/** tests.lock's lines, `<sha256>  <path>`, each with the hash of its file now. */
+export function readLock(root: string): LockedTest[] | null {
+  const path = join(root, LOCK);
+  if (!existsSync(path)) return null;
+  const out: LockedTest[] = [];
+  for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^([0-9a-f]{64})\s+(\S.*)$/);
+    if (!m) continue;
+    const file = join(root, m[2]);
+    out.push({ path: m[2], hash: m[1], now: existsSync(file) ? hashOf(readFileSync(file, 'utf8')) : null });
+  }
+  return out;
+}
+
+/** The criterion IDs of a spec: `FR-JOB-01.AC1`. */
+export const criterionIds = (model: Spec): string[] => model.requirements.flatMap((r) => r.criteria.map((c) => (c.includes('.') ? c : `${r.id}.${c}`)));
+
+/**
+ * `pedd lock`: tests.lock's new text, with every test file that names a criterion, plus the files
+ * already locked that are still there; and which files are new or changed since the last lock.
+ */
+export function lockTests(model: Spec, files: { path: string; text: string }[], old: LockedTest[] | null): { text: string; added: string[]; changed: string[] } {
+  const ids = criterionIds(model);
+  const was = new Map((old || []).map((l) => [l.path, l.hash]));
+  const lines = new Map<string, string>();
+  for (const f of files) if (was.has(f.path) || ids.some((id) => f.text.includes(id))) lines.set(f.path, hashOf(f.text));
+  const added = [...lines.keys()].filter((p) => !was.has(p));
+  const changed = [...lines.keys()].filter((p) => was.has(p) && was.get(p) !== lines.get(p));
+  const text = [...lines].sort(([a], [b]) => a.localeCompare(b)).map(([p, h]) => `${h}  ${p}`).join('\n');
+  return { text: text ? `${text}\n` : '', added, changed };
+}
+
+/** A requirement from here on has code, so each of its criteria needs its test. */
+const BUILT = ['building', 'in_review', 'accepted', 'changing', 'live'];
+
+/** A test file of the code, by its name. */
+export const isTestFile = (path: string): boolean => /(^|\/)(test|tests|__tests__)\/|\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)test_[^/]*\.py$|_test\.(py|go)$/.test(path) && !/(^|\/)node_modules\//.test(path);
 
 const FIELDS = ['title', 'description', 'owner', 'version', 'updated'];
-const HISTORY_FIELDS = ['path', 'version', 'date', 'change', 'story', 'stage', 'summary'];
 
 /** English prose averages about 4 characters per token (RULE-04). */
 export const tokens = (text: string): number => Math.ceil(text.length / 4);
@@ -97,8 +165,7 @@ function sizeCheck(model: Spec, { spec, budgets, before }: Context) {
     const now = tokens(d.text);
     if (now <= budget) continue;
     const was = before(d.path);
-    if (was == null || now > tokens(was)) failures.push({ path: d.path, message: `${now} tokens, budget ${budget}` });
-    else warnings.push({ path: d.path, message: `${now} tokens, budget ${budget} (did not grow)` });
+    warnings.push({ path: d.path, message: `${now} tokens, budget ${budget}${was != null && now <= tokens(was) ? ' (did not grow)' : ''}` });
   }
   return { failures, warnings };
 }
@@ -118,17 +185,53 @@ function statusCheck(model: Spec) {
   return { failures, warnings: [] };
 }
 
-function historyCheck(model: Spec, { spec }: Context) {
+function criteriaCheck(model: Spec, { tests }: Context) {
   const failures: Finding[] = [], warnings: Finding[] = [];
-  const path = `${spec}/history/history.jsonl`;
-  model.history.forEach((h, i) => {
-    if (h.error) { failures.push({ path, line: h.line, message: h.error }); return; }
-    const missing = HISTORY_FIELDS.filter((f) => !(f in h));
-    if (missing.length) failures.push({ path, line: i + 1, message: `lacks ${missing.join(', ')}` });
-    const n = tokens(JSON.stringify(h));
-    if (n > 80) warnings.push({ path, line: i + 1, message: `${n} tokens, budget 80 (RULE-04)` });
-  });
+  if (!tests) return { failures, warnings };
+  const all = tests.join('\n');
+  for (const r of model.requirements) {
+    if (!BUILT.includes(r.status as string)) continue;
+    for (const c of r.criteria) {
+      const id = c.includes('.') ? c : `${r.id}.${c}`;
+      if (!all.includes(id)) failures.push({ path: r.prd, message: `${id}: no test is named with it` });
+    }
+  }
   return { failures, warnings };
+}
+
+function lockedCheck(_model: Spec, { locked }: Context) {
+  const failures: Finding[] = [];
+  for (const l of locked || []) {
+    if (l.now === null) failures.push({ path: l.path, message: `locked in ${LOCK}, but gone: a deviation removes the test and its line together, listed in the PR's Spec section` });
+    else if (l.now !== l.hash) failures.push({ path: l.path, message: `changed after it was locked red: if the test is wrong, it is a deviation: the test and its line (pedd lock) change together, listed in the PR's Spec section, and a person approves it at the merge` });
+  }
+  return { failures, warnings: [] };
+}
+
+/** What makes a flow need a sequence, in words a steps table uses (ARCH-24, when a diagram is drawn). */
+const NEEDS_SEQUENCE = /\b(webhooks?|callbacks?|queues?|queued|scheduled jobs?|cron|retr(?:y|ies|ied)|asynchronous(?:ly)?|async|third[- ]party|outside services?|external services?|payment provider|OAuth|signed tokens?)\b/i;
+
+function diagramsCheck(model: Spec) {
+  const warnings: Finding[] = [];
+  for (const prd of model.prds) {
+    const doc = model.documents.find((d) => d.path === prd.path);
+    if (!doc) continue;
+    const lines = doc.text.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      const h = lines[i].match(/^(#{2,4})\s+(F\d+\b.*)$/);
+      if (!h) continue;
+      let j = i + 1, sequence = false;
+      for (; j < lines.length; j++) {
+        const n = lines[j].match(/^(#{1,6})\s+(.*)$/);
+        if (!n) continue;
+        if (n[1].length <= h[1].length) break;
+        if (/^sequence\b/i.test(n[2])) sequence = true;
+      }
+      const word = !sequence && lines.slice(i + 1, j).join('\n').match(NEEDS_SEQUENCE);
+      if (word) warnings.push({ path: prd.path, line: i + 1, message: `${h[2].replace(/\s*\[#.*\]$/, '')} names "${word[0]}" and has no #### Sequence: architect can draw one with you (ARCH-24)` });
+    }
+  }
+  return { failures: [], warnings };
 }
 
 /** The key of a loose item that stays the same when only its line moves. */
@@ -154,7 +257,7 @@ function looseCheck(model: Spec, { loose }: Context) {
   return { failures, warnings };
 }
 
-const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; warnings: Finding[] }> = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck, status: statusCheck, history: historyCheck, loose: looseCheck };
+const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; warnings: Finding[] }> = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck, status: statusCheck, criteria: criteriaCheck, locked: lockedCheck, diagrams: diagramsCheck, loose: looseCheck };
 
 /**
  * Runs the checks on a model.
@@ -167,9 +270,9 @@ const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; 
  * @param opts.loose    for `loose`: { now, base, changed }, the loose items of the working tree and of the
  *                      base (null when there is none), and the paths changed against it.
  */
-export function runChecks(model: Spec, { root, spec = 'spec', budgets = {}, before = () => null, only = CHECKS, loose = null }: CheckOptions = {}): CheckResult[] {
+export function runChecks(model: Spec, { root, spec = 'spec', budgets = {}, before = () => null, only = CHECKS, loose = null, tests = null, locked = null }: CheckOptions = {}): CheckResult[] {
   return only.map((name) => {
     if (!RUN[name]) throw new Error(`unknown check "${name}": ${CHECKS.join(', ')}`);
-    return { name, ...RUN[name](model, { root: root as string, spec, budgets, before, loose }) };
+    return { name, ...RUN[name](model, { root: root as string, spec, budgets, before, loose, tests, locked }) };
   });
 }

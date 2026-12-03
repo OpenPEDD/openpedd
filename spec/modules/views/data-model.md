@@ -95,7 +95,7 @@ and needs no table. A mismatch is loose in `data-model`, and in `entities` on th
 | `FR-VEW-35.AC1` | `COMMENT ON TABLE lot IS 'ENT-05'`; `lot_lines` with no comment and an entity `Lot Line`; `session_token` commented `system` | The view is built | `lot` is `ENT-05`, `lot_lines` is `Lot Line` by its name, `session_token` has no entity and is not loose |
 | `FR-VEW-36.AC1` | `ENT-05` with a field `truckNumber` that `lot` has no column for, and a table `price_list` that is no entity | `pedd check` runs | It fails, naming `truckNumber` of `ENT-05` and the table `price_list` |
 | `FR-VEW-36.AC2` | A `workspace.yaml` with no `views.data-model` | `pedd check` runs | Nothing about tables is loose; `data-model` is empty, naming `views.data-model` |
-| `FR-VEW-37.AC1` | An entity with `quote: ENT-11?`, `supplier: ENT-07` and `lines: ENT-15[]` | `pedd view entities --format mermaid` | The three relations end in zero or one, exactly one and many |
+| `FR-VEW-37.AC1` | An entity with `quote: ENT-11?`, `supplier: ENT-16` and `lines: ENT-15[]` | `pedd view entities --format mermaid` | The three relations end in zero or one, exactly one and many |
 
 ## Sources
 

@@ -2,8 +2,8 @@
 title: The design system
 description: Stage 3 · How a product's design system is built, documented as a catalog agents can read, and audited where it already exists
 owner: Kevin
-version: "1.0"
-updated: "2026-11-30"
+version: "1.1"
+updated: "2026-12-03"
 status: draft
 ---
 
@@ -20,7 +20,7 @@ how its foundations are built, in [`DEC-38`](../../decisions/DEC-38-design-found
 |---|---|---|---|
 | `/design-brand` | The branding change, before a product's first screens ([open](../../open/README.md#the-roadmap)); or to add a token, a theme or a catalog piece | Extracts the primitives from what the code and the brand already use, puts semantic roles on top, the scales and the themes, with **every pair of tokens that meets on screen tested for contrast in each theme**, and the first components, a story per state | The tokens and components in `packages/ui`; a `proposal` delta to the `Brand System` |
 | `/design-catalog` | On `adopt`, or before the first design change of a product whose components exist but are not documented; again when `scan-pieces --list` shows pieces an agent cannot pick | **Documents what exists, without changing it**: each piece's docblock (what it is for, when to use it and when not, naming the piece to use instead), a story per variant and state, its status, the stories run with axe in light and dark. Pieces that do the same thing are proposed for deprecation, with their replacement | Stories and docblocks in the code; a `proposal` delta to the `Brand System` with the catalog; the deprecations proposed |
-| `/design-audit` | On `adopt`, before the branding change, before a launch, or on request | Measures the screens that exist, in every state, width and theme, against the `Brand System`, the catalog, the interface rules and WCAG 2.2 AA; each finding as [`ARCH-14`](../../foundations/architecture/review-lenses.md#interface-findings) names it, grouped by cause | An `Audit Report` ([`ENT-08`](../../foundations/domain/report.md)): one proposed `fix` change per cause, a `Q` per fact it could not get. It fixes nothing |
+| `/design-audit` | On `adopt`, before the branding change, before a launch, or on request | Measures the screens that exist, in every state, width and theme, against the `Brand System`, the catalog, the interface rules and WCAG 2.2 AA; each finding as [`ARCH-14`](../../foundations/architecture/review-lenses.md#interface-findings) names it, grouped by cause | An `Audit Report`, 3,000 tokens without screenshots or its appendix: each finding grouped by cause and heaviest first, each item as written with its ID in parentheses ([`RULE-20`](../../foundations/rules/cycle.md#rule-20)); one proposed `fix` change per cause; a `Q` per fact it could not get; which checks ran; the visual debt in numbers, as an appendix. It fixes nothing |
 
 On a running product they run in this order: the catalog first, since an audit and every later
 screen read it; then the audit; then the branding change, extracting the `Brand System` from both.

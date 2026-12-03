@@ -2,8 +2,8 @@
 title: Skills, agents and tools
 description: ARCH-04 · What each stage runs with, how judges run on a Claude Code subscription, and the MCP tools
 owner: Kevin
-version: "1.12"
-updated: "2026-12-01"
+version: "1.13"
+updated: "2026-12-03"
 ---
 
 # ARCH-04 · Skills, agents and tools
@@ -14,7 +14,7 @@ Three pieces, never mixed:
 |---|---|---|---|
 | **Skill** | The procedure the **generating** agent follows | `.claude/skills/<name>/SKILL.md`, and the equivalent for each supported agent | `/<stage>` for the whole stage; `/<stage>-<verb>` for a part |
 | **Agent** | A **judge**: another session, another model, without the generator's conversation | `.claude/agents/<name>.md`, with `model:` in its frontmatter | `<what-it-checks>-judge` |
-| **MCP tool** | How agents read and propose against the spec | The OpenPEDD MCP | `snake_case` |
+| **MCP tool** | How agents read the spec | The OpenPEDD MCP | `snake_case` |
 
 `pedd init` generates the skills and agents for every agent it finds, recording each file and its
 hash in `.pedd/manifest.json` so `pedd update` can tell what was edited by hand (Claude Code first; Cursor,
@@ -23,7 +23,7 @@ Copilot, Codex and others through the same templates, the way Spec Kit does).
 Only the method's skills and judges are in the core; every other skill is an extension
 ([`BIZ-04`](../business/open-core.md#extensions)). Their source is in the framework repo: `skills/<name>/SKILL.md` and `agents/<name>.md`, the layout the
 `skills.sh` registry reads; `pedd init` installs from there. Each one names the spec documents it
-implements, with their version, so it goes `stale` with them ([`ARCH-02`](freshness.md)). A stage's
+implements, with their version; `pedd update` brings each one up to the version of what it implements. A stage's
 skill may carry `references/` and `scripts/` shared by its parts; **each part names the file it reads
 and the step it reads it at**, because a reference left to be read "on demand" is not read
 ([`MKT-21`](../market/interface-design.md), [`DEC-37`](../../decisions/DEC-37-interface-quality.md)).
@@ -46,16 +46,13 @@ per command ([`DEC-07`](../../decisions/DEC-07-models.md)).
 
 ## Measuring judges [#measuring-judges]
 
-A judge is code: it gets a test. **`pedd judges bench`** runs each judge over a fixed set of past
-changes with known findings, kept in `.pedd/bench/`, and reports what it found, what it missed and
-what it made up. It runs when a judge's prompt or model changes, and a judge that loses precision is
-not shipped.
+A judge is measured by what happens to its findings in real changes.
 
 | Measure | From |
 |---|---|
-| False positives | Findings `confirm-judge` or `accept` dismissed |
-| Misses | Bugs found in `accept` that the spec covered: the cycle metric ([`cycle`](../../modules/cycle/prd.md#the-cycle-metric)) |
-| Cost and time per review | The trace |
+| False positives | Findings the refuter or the person at the merge dismissed |
+| Misses | Bugs found at the merge that the spec covered: the cycle metric ([`cycle`](../../modules/cycle/prd.md#the-cycle-metric)) |
+| Cost and time per review | The agent's telemetry and the step events ([`ENT-23`](../domain/trace-event.md#steps)) |
 
 ## How agents work
 
@@ -78,15 +75,9 @@ not shipped.
 |---|---|---|
 | `search_spec` | Matching sections, with their URL | All |
 | `get_doc` | A document or a section, without its history | All |
-| `resolve_id` | An ID's block, hash and references | All |
-| `list_ids` | IDs by layer, module or status | `plan` · `verify` |
-| `get_context_for` | The `Context Pack` of an ID or a task, in one call, with its [code index](code-index.md) entries | Every delegated stage |
-| `get_history` | The history of an ID or a document | `specify` · `accept` |
-| `changes_since` | Which IDs changed since a date, commit or hash | `plan` · `publish` |
-| `get_freshness` | For a file, task or article: its anchors and which are stale | `verify` · `publish` |
-| `list_stale` | Every stale or uncovered derived artifact in a scope | `publish` · the dashboard |
+| `resolve_id` | An ID's block and references | All |
+| `list_ids` | IDs by layer, module or status | `build` · `verify` |
+| `get_context_for` | The `Context Pack` of an ID or a task, in one call; for the rest of the code, the agent searches it | Every delegated stage |
 | `start_step` · `deliver_step` | Records that a step started or is delivered, with the tool's clock, its stage, PRD, flow, piece kinds and person ([`ENT-23`](../domain/trace-event.md#steps)). Also `pedd step start` · `pedd step deliver` | Every stage |
-| `propose_delta` | Creates a delta in `changes/<CHG>/deltas/`. Never touches the spec | Every stage but `specify` |
-| `get_change` | A change with its deltas and reports | `accept` · `publish` |
 
-The tracker is used through its own MCP; OpenPEDD adds the anchors to each issue.
+The history of an ID or a document is `git log`, and a change is its pull request ([`DEC-49`](../../decisions/DEC-49-lean-records.md)). The tracker is used through its own MCP.

@@ -86,3 +86,25 @@ td.yes{color:var(--ok);font-weight:600}td.own{color:var(--t2);font-weight:600}td
 .live-note{margin:6px 0;font-size:.85rem;color:var(--muted)} .live-note.live-failing,.live-note.live-offline{color:var(--t5)}
 .side .n.diff{background:var(--accent-soft);color:var(--accent)}
 .detail ul.links{padding-left:18px}
+
+/* UML views (DEC-47): an activity in swimlanes, a sequence with its lifelines. */
+.uml-title{fill:var(--ink);font:600 13px var(--sans)}
+.uml .lane{fill:none;stroke:var(--line);stroke-width:1}
+.uml .lane-label{fill:var(--muted);font:600 12px var(--sans)}
+.uml .lifeline{stroke:var(--line);stroke-dasharray:4 4}
+.uml .frame{fill:none;stroke:var(--t3);stroke-width:1;stroke-dasharray:2 2}
+.uml .frame-label{fill:var(--t3);font:600 10px var(--mono)}
+.uml-node rect,.uml-node polygon,.uml-node circle{fill:var(--surface);stroke:var(--ink);stroke-width:1.2}
+.uml-node .solid{fill:var(--ink);stroke:none}
+.uml-node.alternate rect{stroke-dasharray:5 3}
+.uml-node.object rect{fill:var(--soft)}
+.uml-node.participant rect,.uml-node.actor rect{fill:var(--accent-soft);stroke:var(--accent)}
+.uml-node text{fill:var(--ink);font:12px var(--sans)}
+.uml-node .tool-label{fill:var(--muted);font:10px var(--mono)}
+.uml-node .side-label{fill:var(--muted);font:11px var(--sans)}
+.uml-node.sel rect,.uml-node.sel polygon,.uml-node.sel circle{stroke:var(--accent);stroke-width:2.5}
+.uml-node.loose rect,.uml-node.loose polygon{stroke:var(--warn);stroke-dasharray:5 3}
+.uml-edge path{fill:none;stroke:var(--muted);stroke-width:1.2}
+.uml-edge .head.solid{fill:var(--muted);stroke:none}
+.uml-edge.dashed path{stroke-dasharray:5 4}
+.uml-edge text{fill:var(--muted);font:10px var(--sans)}

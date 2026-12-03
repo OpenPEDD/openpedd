@@ -6,7 +6,6 @@ import { leastAdvanced, REQUIREMENT_STATUSES } from '../spec.js';
 import { clean, colOf, loose, rowsOf, view } from './common.js';
 import { prep } from './prep.js';
 import * as business from './business.js';
-import * as org from './org.js';
 import * as activity from './activity.js';
 import * as useCases from './use-cases.js';
 import * as glossary from './glossary.js';
@@ -117,10 +116,8 @@ function piecesOf(model: Spec, sources: ViewSources, c: Prep): Piece[][] {
   const unconfirmed = procs.filter((p) => !has(p.fields.confirmed_by)).map((p) => p.id);
   // What the business views find loose in the map and the glossary (RULE-27): the map does not hold together yet.
   const inMap = (l: Loose) => l.at.startsWith(dir) || l.at === glossaryPath;
-  const mapLoose = [business, org, activity, useCases, glossary].flatMap((b) => b.build(model, sources).loose).filter(inMap);
+  const mapLoose = [business, activity, useCases, glossary].flatMap((b) => b.build(model, sources).loose).filter(inMap);
   const s1 = [
-    section('people', 'People and the organization chart', 'People', asIs?.people.filter((p) => has(p.role)) ?? [], 'Map the roles: a `People` table `Role` · `How many` · `Reports to` · `Does`'),
-    section('business-use-cases', 'Business use cases', 'Business use cases', bm?.useCases ?? [], 'List what the business does and for whom: `Business use cases`, with `Includes` and `Extends`'),
     piece('processes', 'Processes, step by step', !procs.length ? 'missing' : noSteps.length ? 'partial' : 'done', { at: asIsPath, line: headingLine(c, asIsPath, 'Processes'), detail: noSteps, next: procs.length ? 'Write the steps of each process: `### PRC-nn` with `Step` · `Role` · `Does` · `Tool`' : 'List the processes, then the steps of each' }),
     piece('confirmed', 'Each process confirmed', !procs.length ? 'missing' : unconfirmed.length ? 'partial' : 'done', { at: asIsPath, line: headingLine(c, asIsPath, 'Processes'), detail: unconfirmed, next: 'Confirm each process with the role that runs it, in `Confirmed by`', owner: 'client' }),
     section('tools', 'Tools and spreadsheets', 'Tools and spreadsheets', asIs?.tools ?? [], 'List the tools and spreadsheets: what each holds, who writes it, which processes use it'),
@@ -128,7 +125,7 @@ function piecesOf(model: Spec, sources: ViewSources, c: Prep): Piece[][] {
     section('rules', 'Rules and regulations', 'Rules and regulations', asIs?.rules ?? [], 'List the rules it must follow: `Rule` · `Comes from` · `Processes`'),
     section('pains', 'Pains', 'Pains', asIs?.pains ?? [], 'Write down what hurts, in the client\'s words, with who said it and its process'),
     piece('glossary', 'The client\'s glossary', gRows.some((r) => !industryLink.test(r.cells.join(' '))) ? 'done' : 'missing', { at: glossaryPath, next: 'Write the client\'s own words in the `Glossary`, linking the industry\'s' }),
-    piece('linked', 'The map holds together', asIs && !mapLoose.length ? 'done' : asIs ? 'partial' : 'missing', { at: mapLoose[0]?.at ?? asIsPath, line: mapLoose[0]?.line ?? 1, detail: [...new Set(mapLoose.map((l) => l.id))], next: 'Link what is loose in the map: `pedd view business`' }),
+    piece('linked', 'The map holds together', asIs && !mapLoose.length ? 'done' : asIs ? 'partial' : 'missing', { at: mapLoose[0]?.at ?? asIsPath, line: mapLoose[0]?.line ?? 1, detail: [...new Set(mapLoose.map((l) => l.id))], next: 'Link what is loose in the map: `pedd check`' }),
   ];
 
   // Stage 2 · Project: what the system keeps (the entities, as the to-be handles them), then the to-be cut into modules.

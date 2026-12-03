@@ -2,8 +2,8 @@
 title: Workspace repos
 description: ARCH-03 · One monorepo by default, split repos when a part must be apart, several specs, and hosting
 owner: Kevin
-version: "1.3"
-updated: "2026-12-01"
+version: "1.4"
+updated: "2026-12-03"
 ---
 
 # ARCH-03 · Workspace repos
@@ -31,8 +31,7 @@ packages they share.
 | CI runs only what a change affects, through Turborepo (`--affected`); everything runs where [`ARCH-11`](pipeline.md) says | The pipeline does not grow with the number of apps |
 | Help and docs hold **standard content** (Markdown, MDX, OpenAPI) | They publish anywhere, without depending on OpenPEDD |
 
-Each app and package is a `component` in `workspace.yaml`, mapped to the modules it implements; that
-mapping is what the [code index](code-index.md) is built on.
+Each app and package is a `component` in `workspace.yaml`, mapped to the modules it implements.
 
 ## The tooling [#tooling]
 

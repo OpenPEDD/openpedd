@@ -2,8 +2,8 @@
 title: views
 description: pedd view — every project's spec drawn as maps, generated on every change, and the check that fails on what is loose
 owner: Kevin
-version: "1.13"
-updated: "2026-11-30"
+version: "1.14"
+updated: "2026-12-03"
 status: draft
 ---
 
@@ -37,23 +37,17 @@ Two weeks of `build` for the ten views and the checks; one more for the five of 
 
 ## The views [#the-views]
 
-**One view per kind, each fed by one kind of artifact.** A new artifact of that kind is a new node, with
+**Nine views, the ones someone opens before deciding** ([`DEC-47`](../../decisions/DEC-47-lean-views.md)). **One view per kind, each fed by one kind of artifact.** Decisions, the business matrix, use cases, rules, stories and risks are still read for their [loose items](#loose-items), never drawn. A new artifact of that kind is a new node, with
 no other edit. What each source table holds is defined where its artifact is.
 
 | `kind` | Shows | Fed by | Its table is defined in |
 |---|---|---|---|
-| `decisions` | Every `DEC` and `ADR`: its status, what supersedes what, the IDs it cites and the modules they belong to | The decision files | [Decisions](../../decisions/README.md#a-decision) |
 | `entities` · [`data-model`](data-model.md) | Each entity, its fields, relations, the modules whose PRDs cite it; its table | Entity files; schema | [Domain](../../foundations/domain/index.md#how-an-entity-is-written) |
 | `states` | One state machine per entity | The entity's `States` and `Transitions` | [Domain](../../foundations/domain/index.md#how-an-entity-is-written) |
 | `security` | Who does what, what guards each table; a short column is its legend's role | `Roles & Permissions`, `Security Policy`, or files `workspace.yaml` names | [`ENT-02`](../../foundations/domain/foundation.md#tables-the-views-read) |
 | `context` | The architecture, C4 levels 1 and 2: the system, who uses it, its parts, the services each talks to | `workspace.yaml` components, `.pedd/stack.json`, `Integrations` | [`ENT-02`](../../foundations/domain/foundation.md#tables-the-views-read), [`ENT-16`](../../foundations/domain/workspace.md) |
-| `code` | Modules, packages and their main symbols, each linked to the requirements anchored in it | The code index | [`ARCH-19`](../../foundations/architecture/code-index.md) |
-| `business` | Roles × business processes, as-is and to-be, each process with its mark and the module that takes it | The `Business Map` | [map](../map/prd.md#business-mode) |
 | `prd` | **Modules and their PRDs**, each PRD with its requirements counted by status. **One PRD opens** to its flows, use cases, transitions, requirements and criteria | The module folders and each PRD | [Modules](../README.md#the-sections-of-a-prd-in-order) |
-| `glossary` · `org` · `activity` · `use-cases` · `stages` · `rules` · `stories` | The business: names, people, processes, use cases, rules, stories, and where the work stands | The `Glossary`, the `Business Map`, the PRDs' flows | [the business's views](business.md) |
-| `risks` | The project's risks; the system's qualities, in `context` | `open/risks.md`, `Quality Standards` | [the project's views](project.md) |
-| `trace` | Per requirement: spec → design → code → test → deploy, each link with its state and freshness | `.pedd/spec-graph.json` and `.pedd/trace/` | [`ARCH-05`](../../foundations/architecture/traceability.md) |
-| `changes` | The changes in flight, the IDs each touches, and where two overlap | `changes/` on the base and on every change branch | [`ARCH-17`](../../foundations/architecture/landing.md#before-the-overlap-of-changes-in-flight) |
+| `glossary` · `activity` · `sequence` · `stages` | The business: names, processes in swimlanes, each integration's sequence, and where the work stands | The `Glossary`, the `Business Map`, the PRDs' flows and `#### Sequence` blocks, the ADRs | [the business's views](business.md) |
 
 ## Loose items [#loose-items]
 
@@ -142,13 +136,13 @@ its view and listed by `pedd check`. **A module listed `unmapped` in the modules
 
 | ID | Given | When | Then |
 |---|---|---|---|
-| `FR-VEW-01.AC1` | The template's spec with one entity, one PRD and one decision | `pedd view` runs | `views.json` holds the nineteen kinds, and the page opens on `context` |
-| `FR-VEW-01.AC2` | A decision citing an ID defined nowhere | `pedd view` runs | The page opens on `decisions`, the decision marked loose |
-| `FR-VEW-02.AC1` | A PRD with flows `F1` and `F2` | `pedd view prd <its path>` | Only that PRD's use cases, flowcharts and transitions are shown |
+| `FR-VEW-01.AC1` | The template's spec with one entity, one PRD and one decision | `pedd view` runs | `views.json` holds the nine kinds, and the page opens on `context` |
+| `FR-VEW-01.AC2` | An entity citing an ID defined nowhere | `pedd view` runs | The page opens on `entities`, the entity marked loose |
+| `FR-VEW-02.AC1` | A PRD with flows `F1` and `F2` | `pedd view prd <its path>` | Only that PRD's flowcharts and transitions are shown |
 | `FR-VEW-03.AC1` | A spec and its `views.json` | Every node and edge is looked up | Each names the file and line it came from |
-| `FR-VEW-04.AC1` | The `decisions` view built | A new `DEC-nn` file is added and the views rebuilt | The new node is there, and no other file changed |
+| `FR-VEW-04.AC1` | The `entities` view built | A new `ENT-nn` file is added and the views rebuilt | The new node is there, and no other file changed |
 | `FR-VEW-05.AC1` | The `entities` view | A node is clicked | Its title and description as written, its ID next to them, and its file at its anchor |
-| `FR-VEW-06.AC1` | A spec with no `Business Map` | `pedd view business` | An empty view naming `Business Map` and `/map --business` |
+| `FR-VEW-06.AC1` | A spec with no `Business Map` | `pedd view activity` | An empty view naming the steps of a business process and `/specify --business` |
 | `FR-VEW-07.AC1` | `pedd view --watch` running | An entity file is saved | The page reloads with the change, without a second command |
 | `FR-VEW-08.AC1` | An entity with states and transitions | `pedd view states ENT-06 --format mermaid` | A `stateDiagram-v2` that GitHub renders |
 | `FR-VEW-09.AC1` | A PR adding an entity no PRD cites | `pedd check` runs in CI | It fails, naming the entity as written and its file |
@@ -156,7 +150,7 @@ its view and listed by `pedd check`. **A module listed `unmapped` in the modules
 | `FR-VEW-10.AC1` | A product with 13 modules, 15 PRDs and 150 requirements | The `prd` view opens; a PRD is clicked | 13 modules and 15 PRDs, no requirement; then that PRD's flows, use cases, transitions, requirements and criteria |
 | `FR-VEW-11.AC1` | An entity citing `openpedd:ENT-20`, and `references` naming `OpenPEDD/openpedd` | `pedd check` runs | Nothing loose for it; its node links to the public spec |
 | `FR-VEW-12.AC1` | A requirement whose `Criteria` holds a criterion written `AC-<MOD>-nn`, a row of the criteria table | `pedd check` runs | The requirement is not loose for lacking a criterion |
-| `FR-VEW-18.AC1` | Two builds, the second with one decision more and one entity renamed | `diffViews` runs | `decisions`: one node added; `entities`: one node changed; every other kind zero |
+| `FR-VEW-18.AC1` | Two builds, the second with one entity more and one entity renamed | `diffViews` runs | `entities`: one node added and one changed; `security` changed where a rule cites the renamed entity; every other kind zero |
 | `FR-VEW-19.AC1` | An app that mounts the renderer with a link per node, a live state and a diff | A node is clicked | Its detail shows the app's link and the live state; added nodes are marked |
 | `FR-VEW-20.AC1` | A to-be process taken by `stock`, listed `unmapped` in the modules index with no folder, and an entity cited only by a decision | `pedd check` runs | Neither is loose; with `stock` gone from the index, both are |
 | `NFR-VEW-01.AC1` | The same commit | The views are built twice | The two `views.json` are identical |

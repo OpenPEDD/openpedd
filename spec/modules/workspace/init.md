@@ -2,8 +2,8 @@
 title: pedd init
 description: Stage 0 · What pedd init installs in each kind of folder, and its requirements with their criteria, slice by slice
 owner: Kevin
-version: "1.0"
-updated: "2026-12-01"
+version: "1.1"
+updated: "2026-12-03"
 status: draft
 ---
 
@@ -31,7 +31,7 @@ The first slice: steps 1, 2 (`mono`), 4, 5, 7, 10 and 11 of the [main flow](prd.
 | ID | Requirement | Reason | Roles | Criteria | Status |
 |---|---|---|---|---|---|
 | `FR-WSP-01` | When a person runs `pedd init` in a folder, the system shall tell an empty folder, a running product and one already on OpenPEDD apart, and say which it found | Each gets a different install | Team | `AC1` · `AC2` · `AC3` | `draft` |
-| `FR-WSP-02` | When the folder holds a workspace (`pnpm-workspace.yaml`, the `workspaces` of npm or Yarn, `turbo.json`), the system shall list its packages as components and ask the person to confirm them | The [code index](../../foundations/architecture/code-index.md) is built from them | Team | `AC1` · `AC2` | `draft` |
+| `FR-WSP-02` | When the folder holds a workspace (`pnpm-workspace.yaml`, the `workspaces` of npm or Yarn, `turbo.json`), the system shall list its packages as components and ask the person to confirm them | Each component maps the modules it implements ([`ENT-16`](../../foundations/domain/workspace.md)) | Team | `AC1` · `AC2` | `draft` |
 | `FR-WSP-03` | When the folder holds several repos and is not one, the system shall say that `split` is not supported yet and stop before writing | `split` is a later slice | Team | `AC1` | `draft` |
 | `FR-WSP-04` | The system shall install from the template what the folder lacks, as [What it installs](#what-it-installs) says | A running product keeps its own setup | Team | `AC1` · `AC2` · `AC3` | `draft` |
 | `FR-WSP-05` | When it writes `workspace.yaml`, the system shall write the project, the language of the prose, `paths.spec`, the components, and `locales` with `en` first and the others asked for, proposing the prose's language; and give the `Glossary` one column per locale | [`DEC-21`](../../decisions/DEC-21-i18n-from-day-one.md) · [`DEC-33`](../../decisions/DEC-33-names-per-locale.md) | Team | `AC1` | `draft` |

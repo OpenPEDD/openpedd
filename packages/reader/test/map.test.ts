@@ -14,7 +14,10 @@ test('mapData: the map of this repository, every part present', () => {
   const d = mapData(model, { built: '2026-01-01' });
   assert.equal(d.built, '2026-01-01');
   for (const k of ['stages', 'flows', 'trackCols', 'changes', 'lenses', 'lensItems', 'docs', 'pieces', 'openLayers', 'cloud', 'external', 'connections', 'readingOrder', 'archDocs', 'artifacts', 'skills', 'judgeInput', 'gaps']) assert.ok(k in d, k);
-  assert.equal(d.stages.length, 10);
+  // The four stages of the cycle, then the optional ones, with no number (DEC-48).
+  assert.deepEqual(d.stages.map((s) => [s.id, s.n]), [['specify', 1], ['architect', 2], ['design', 3], ['build', 4], ['verify', 5], ['publish', null], ['measure', null]]);
+  assert.deepEqual(d.trackCols, ['specify', 'architect', 'design', 'build → verify']);
+  assert.deepEqual(d.changes.map((c) => c.track), ['full', 'fix', 'fix --urgent', 'chore']);
   assert.ok(d.docs.every((x) => x.path.startsWith('spec/') && !x.path.startsWith('spec/history')));
   assert.ok(d.skills.some((s) => s.prompt === 'skills/specify-interview/SKILL.md'));
 });
@@ -28,10 +31,10 @@ test('blocksOf: a document cut at its headings, its prose, tables and diagrams i
 
 test('mapData: each skill card has its stage steps and the documents it follows, shown whole', () => {
   const d = mapData(model, { built: 'x' });
-  const plan = d.stages.find((s) => s.id === 'plan')!;
-  assert.ok(plan.steps.length > 5 && plan.steps[0].startsWith('**Traceability matrix.**'));
-  const sweep = d.skills.find((s) => s.name === '/sweep')!;
-  assert.equal(sweep.follows[0], 'spec/foundations/architecture/sweep.md', 'its own row links first');
+  const build = d.stages.find((s) => s.id === 'build')!;
+  assert.ok(build.steps.length > 5 && build.steps[0].startsWith('**Runs where the workspace says**'));
+  const interview = d.skills.find((s) => s.name === '/specify-interview')!;
+  assert.equal(interview.follows[0], 'spec/foundations/architecture/definition.md', 'its own row links first');
   const byPath = new Map(d.docs.map((x) => [x.path, x]));
   for (const s of d.skills) for (const p of s.follows) assert.ok(byPath.get(p)?.blocks?.length, p);
   assert.ok(d.docs.filter((x) => x.layer === 'modules').every((x) => !('blocks' in x)), 'module PRDs are not inlined');

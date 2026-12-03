@@ -1,17 +1,16 @@
 // The commands of `pedd`, with their arguments read. Each returns an exit code.
 import { execFileSync } from 'node:child_process';
-import { resolve } from 'node:path';
-import { isAsked, pendingFor, readSpec, viewData, weighChange } from '@openpedd/reader';
+import { writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { readSpec, viewData } from '@openpedd/reader';
 import type { Loose as LooseItem, Spec } from '@openpedd/reader';
 type Loose = LooseItem[];
 import { readFiles } from '@openpedd/reader/files';
 import { BranchError, cutChange, cutChild, cutEdit, renameChange } from './branch.js';
 import { checkBranch } from './branch-check.js';
-import { CHECKS, runChecks } from './check.js';
+import { CHECKS, LOCK, lockTests, readLock, readTests, runChecks, testFiles } from './check.js';
 import { Git } from './git.js';
 import { changedPaths, filesAt, viewSources } from './sources.js';
-import { RecordsError, records } from './records.js';
-import { SweepError, answer as sweepAnswer, sweep as runSweep } from './sweep.js';
 import { ViewError, buildViews, firstView, mermaidOf, openInBrowser, viewLocale, viewTarget, watchViews, writeViews } from './view.js';
 import type { OpenAt } from './view.js';
 import type { Cut } from './branch.js';
@@ -20,7 +19,8 @@ import { InstallError, install } from './install.js';
 import type { Ask } from './init.js';
 import { readWorkspace } from './workspace.js';
 import { ClockError, installClock } from './clock.js';
-import { StepError, closeStep, readEvents, startStep } from './steps.js';
+import { StepError, appendEvent, closeStep, person, readEvents, startStep } from './steps.js';
+import { PIECES, formatPieces, piecesReport } from './pieces.js';
 import { formatTime, humanTime } from './time.js';
 import { VERSION } from './version.js';
 import type { Workspace } from './workspace.js';
@@ -50,28 +50,41 @@ const red = (s: string) => `\x1b[31m${s}\x1b[0m`, yellow = (s: string) => `\x1b[
 export const NOT_BUILT: Record<string, string> = {
   doctor: 'needs the stack detection and the baseline gaps (modules/workspace)',
   update: 'needs the manifest pedd init writes (.pedd/manifest.json)',
-  index: 'the spec graph and the code index (ARCH-05, ARCH-19) are specified, not built',
-  status: 'needs the spec graph of pedd index (modules/trace)',
-  trace: 'needs the trace links (modules/trace)',
-  impact: 'needs the spec graph and the code index',
-  overlap: 'needs each change\'s footprint from the index (ARCH-17)',
-  sync: 'needs pedd overlap (ARCH-17)',
-  land: 'needs pedd overlap and the queue (ARCH-17)',
-  adopt: 'needs pedd doctor and the baseline gaps',
-  launch: 'needs the release adapters (ARCH-08)',
-  judges: 'pedd judges bench needs the judges and past changes with known findings (ARCH-04)',
-  workspace: 'pedd workspace split needs the split layout tooling (ARCH-03)',
+  status: 'needs the requirements by status and the criteria with their tests (modules/trace)',
+};
+
+/** The commands the framework no longer has (DEC-49), and what does their work now. */
+export const REMOVED: Record<string, string> = {
+  index: 'no spec graph: pedd check and pedd view read the spec directly',
+  trace: 'each criterion has a test named with its ID; pedd check finds the ones with none',
+  impact: 'search the code and the spec for the IDs a change touches',
+  sweep: 'specify asks its questions in its own session',
+  records: 'the pull request is the record: its Spec section lists every spec edit',
+  weigh: 'deltas and their weights are gone: each spec edit is listed in the pull request',
+  overlap: 'one branch and one pull request per change; git shows conflicts',
+  sync: 'merge the base into the change branch',
+  land: 'merge pull requests in the order they are approved',
+  adopt: 'start a running product with specify --map',
+  launch: 'publish is optional; turn a flag on in its tool',
+  judges: 'the judges are measured by their rounds, in the process metrics',
+  workspace: 'one repository; several only when a part must be apart',
 };
 
 const HELP = `pedd ${VERSION}
 
   pedd check [--only ${CHECKS.join(',')}] [--against <ref>] [--root <dir>] [--json]
-      The spec checks. --against: the commit the change is compared with (default HEAD): a document
-      over budget fails if it grew, a loose item if the change adds or touches it.
+      The spec checks. --against: the commit the change is compared with (default HEAD): a loose item
+      fails if the change adds or touches it; a document over budget is a warning; a criterion of a
+      requirement being built or later fails with no test named with its ID; a test locked in
+      tests.lock fails if it changed; a flow that needs a sequence and has none is a warning.
+
+  pedd lock [--root <dir>]
+      At the end of build·tests: every test file that names a criterion, with its hash, in tests.lock.
+      The session that writes the code cannot change them (DEC-50). Again after a deviation approved.
 
   pedd view [<kind> [<id>]] [--depth <n>] [--format mermaid] [--locale <code>] [--watch] [--no-open] [--root <dir>]
-      Every view of the spec as a map, in .pedd/view/: stages, decisions, entities, states, security,
-      context, code, business, org, activity, prd, use-cases, glossary, trace, changes. <kind> <id> opens one view on that ID; --format mermaid
+      Every view of the spec as a map, in .pedd/view/: stages, entities, states, activity, sequence,
+      security, context, prd, glossary. <kind> <id> opens one view on that ID; --format mermaid
       prints it instead; --watch rebuilds it on each save. Names show by their Glossary label in --locale,
       the prose's language by default.
 
@@ -100,33 +113,6 @@ const HELP = `pedd ${VERSION}
       <change> is CHG-nnn or the change branch's name. --no-push builds the branch without pushing.
       --remote <name> (default origin).
 
-  pedd sweep <change> [--stages specify,architect,design,plan] [--all] [--ask-all] [--accept-recommended]
-             [--from <dir>] [--json]
-      Every question the stages ahead of a change still have, in one sheet (ARCH-16): one finder per
-      stage, a session that only reads (workspace.yaml agents.finder, default claude -p with read-only
-      tools), merged, weighed, the high ones asked and the rest shown decided. Writes
-      <spec>/changes/<change>/sweep.md. --from: a folder of <stage>.json findings instead of finders.
-  pedd sweep <change> answer [--as client|builder] "all as recommended, except 3: b, 7: monthly"
-      The one reply: records each answer, says where it goes, reopens what an answer changed. The client
-      answers the specify questions, the product engineer the architect and design ones; --as takes
-      only that person's. The plan's are decided by the AI.
-
-  pedd records <change> commit|pr|tasks|report|accept [--json]
-      That nothing went unrecorded (ARCH-11), counted, never judged:
-        commit  a task commit's Spec section against the task's deltas: --commit <ref> (default HEAD);
-                the task from --task, or the ID that opens the subject (feat(x): 1.1 … → 1.1)
-        pr      the implementation PR's Spec section against every delta of the change: --body <file|->
-                or the GitHub event
-        tasks   every task of the checklist ticked with its commit: --checklist <file|->, the commits
-                read from --branch (default HEAD)
-        report  every delta in the Acceptance Report, heaviest first: changes/<change>/reports/, or --report
-        accept  every delta decided: keep, change or reject
-
-  pedd weigh <change> [--fan-out DLT-0001=3,DLT-0002=1] [--root <dir>] [--json]
-      The weight of each assumption and deviation of a change, high, medium or low, with the factors
-      that set it, heaviest first, those with the same target and reason grouped (ARCH-23).
-      --fan-out: how many tasks build on each, while the plan's dependencies are not read.
-
   pedd step start <stage> [--change CHG-nnn] [--prd <path in the spec>] [--flow F<n>] [--piece a,b]
       start_step: a step's clock, stamped by the tool, with the person's git user.email; prints the step's
       ID. Its piece kinds: --piece, else the flow's Piece: line, else every one the PRD names.
@@ -136,6 +122,13 @@ const HELP = `pedd ${VERSION}
   pedd time [--change CHG-nnn | --prd <path in the spec>] [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--json]
       Hours of people, from the messages each person typed (never their words), by stage, person,
       piece kind and credit (workspace.yaml pieces). 15 minutes between messages, 2 for the last.
+
+  pedd pieces [--window <n>] [--since YYYY-MM-DD] [--json]
+      Which piece of the framework to keep, improve or remove (ARCH-27): stages and judges by their use
+      and rounds over the last <n> changes (10), views by how often they are opened, insurance pieces by
+      their drills, never by their use.
+  pedd pieces drill <piece> caught|missed [--change CHG-nnn] [--note <what was planted>]
+      Records a drill: a known defect planted on purpose, and whether the piece caught it.
 
   pedd install [--from <OpenPEDD checkout>] [--link] [--force] [--root <dir>]
       The skills and agents into .claude/skills and .claude/agents: from the OpenPEDD checkout this pedd
@@ -183,7 +176,9 @@ async function check(args: string[], { cwd, out }: Io): Promise<number> {
   };
   const only = opts.only ? opts.only.split(',') : CHECKS;
   const loose = only.includes('loose') ? looseState(root, ws, files, model, against) : null;
-  const results = runChecks(model, { root, spec: ws.spec, budgets: ws.budgets, before, only, loose });
+  const tests = only.includes('criteria') ? readTests(root) : null;
+  const locked = only.includes('locked') ? readLock(root) : null;
+  const results = runChecks(model, { root, spec: ws.spec, budgets: ws.budgets, before, only, loose, tests, locked });
   if (opts.json) {
     out(JSON.stringify({ against, checks: results }, null, 2));
     return results.some((r) => r.failures.length) ? 1 : 0;
@@ -197,6 +192,20 @@ async function check(args: string[], { cwd, out }: Io): Promise<number> {
     failed += r.failures.length;
   }
   return failed ? 1 : 0;
+}
+
+/** `pedd lock`: the test files that name a criterion, with their hash, in tests.lock (DEC-50). */
+function lockCmd(args: string[], { cwd, out }: Io): number {
+  const { opts } = options(args);
+  const root = resolve(cwd, opts.root || '.');
+  const ws = readWorkspace(root);
+  const model = readSpec(readFiles(root), { root: ws.spec });
+  const { text, added, changed } = lockTests(model, testFiles(root), readLock(root));
+  writeFileSync(join(root, LOCK), text);
+  for (const p of added) out(green(`+ ${p}`));
+  for (const p of changed) out(yellow(`~ ${p}: changed since it was locked; list it in the PR's Spec section`));
+  out(`${LOCK}: ${text.split('\n').filter(Boolean).length} test file(s) locked${added.length || changed.length ? '' : ', nothing new'}`);
+  return 0;
 }
 
 async function view(args: string[], { cwd, out, err }: Io): Promise<number> {
@@ -219,98 +228,12 @@ async function view(args: string[], { cwd, out, err }: Io): Promise<number> {
   const data = buildViews(root);
   const open = target.kind ? target : { kind: firstView(data) };
   const page = writeViews(root, data, open as OpenAt, { locale });
+  // ARCH-27: which view a person opens, never what it shows; the pieces report counts them.
+  appendEvent(root, { at: new Date().toISOString(), kind: 'view', view: open.kind as string, target: target.id ?? null, actor: person(root), source: 'cli' });
   summary(data);
   out(`  ${page}${target.kind ? ` · opens on ${target.kind}${target.id ? ` ${target.id}` : ''}` : ` · opens on ${open.kind}`}`);
   if (!opts['no-open'] && !process.env.CI) openInBrowser(page);
   return 0;
-}
-
-function weighCmd(args: string[], { cwd, out, err }: Io): number {
-  const { opts, rest } = options(args, ['json']);
-  const change = rest[0];
-  if (!/^CHG-\d+$/.test(change || '')) { err(red('✗ usage: pedd weigh CHG-nnn [--json]')); return 2; }
-  const root = resolve(cwd, opts.root || '.');
-  const ws = readWorkspace(root);
-  const model = readSpec(readFiles(root), { root: ws.spec });
-  const dependents: Record<string, number> = Object.fromEntries((opts['fan-out'] || '').split(',').filter(Boolean).map((kv: string) => {
-    const [id, n] = kv.split('=');
-    return [id.trim(), Number(n)];
-  }));
-  const r = weighChange(model, change, { dependents });
-  if (opts.json) { out(JSON.stringify(r, null, 2)); return r.found ? 0 : 1; }
-  if (!r.found) { err(red(`✗ ${change} has no deltas in ${ws.spec}/changes/${change}/deltas/`)); return 1; }
-  const color = { high: red, medium: yellow, low: green };
-  const n = r.groups.reduce((a, g) => a + g.items.length, 0);
-  out(`${change}: ${n} assumption(s) and deviation(s), ${r.groups.length} decision(s), heaviest first`);
-  for (const g of r.groups) {
-    const lead = g.items[0];
-    out(`${color[g.weight](g.weight.padEnd(6))} ${lead.title || lead.id} (${g.items.map((i) => i.id).join(', ')})`);
-    for (const i of g.items) {
-      out(`       ${i.says.replace(/^\w+ · /, '')}`);
-      if (i.missing.length) out(yellow(`       ! ${i.id} does not write ${i.missing.map((f) => `\`${f}\``).join(', ')}`));
-    }
-  }
-  if (r.other.length) out(`Not weighed (${r.other.map((o) => o.type || 'no type').filter((v, k, a) => a.indexOf(v) === k).join(', ')}): ${r.other.map((o) => o.id).join(', ')}`);
-  return 0;
-}
-
-async function sweepCmd(args: string[], { cwd, out, err }: Io): Promise<number> {
-  const { opts, rest } = options(args, ['all', 'ask-all', 'accept-recommended', 'json']);
-  const [change, sub, ...words] = rest;
-  const root = resolve(cwd, opts.root || '.');
-  const ws = readWorkspace(root);
-  const color = { high: red, medium: yellow, low: green };
-  if (sub === 'answer') {
-    const r = sweepAnswer(root, ws, change, words.join(' '), { who: opts.as || null });
-    if (opts.json) { out(JSON.stringify(r.state, null, 2)); return 0; }
-    const answered = r.state.questions.filter((q) => q.answer);
-    out(`${change}: ${answered.length} of ${r.state.questions.length} answered · ${r.paths.sheet}`);
-    for (const q of answered) out(`  ${String(q.n).padStart(2)} ${q.answer!.open ? yellow('open') : q.answer!.by === 'person' ? green('you ') : 'rec '} ${q.about} → ${q.answer!.goesTo.replace(/`/g, '')}`);
-    if (r.unknown.length) err(yellow(`! no question numbered ${r.unknown.join(', ')}`));
-    if (r.reopened.length) out(yellow(`Round ${r.state.round}: ${r.reopened.join(', ')} assumed an answer you changed. pedd sweep ${change} rewrites only those; then answer them.`));
-    return 0;
-  }
-  if (sub) throw new SweepError(`pedd sweep ${change} ${sub}: the only subcommand is answer`);
-  const model = readSpec(readFiles(root), { root: ws.spec });
-  const stages = opts.stages ? opts.stages.split(',').map((s: string) => s.trim()).filter(Boolean) : null;
-  const r = await runSweep(root, ws, model, change, { stages, all: opts.all, askAll: opts['ask-all'], acceptRecommended: opts['accept-recommended'], from: opts.from });
-  if (opts.json) { out(JSON.stringify(r.state, null, 2)); return r.state.notRun!.length ? 1 : 0; }
-  const s = r.state as typeof r.state & { ran: string[]; notRun: { stage: string; why: string }[]; dropped: unknown[]; rejected: { stage: string; problems: string[] }[] };
-  if (r.round === 2) {
-    const open = s.questions.filter((q) => q.reopened && !q.answer);
-    out(`${change}: round 2 · ${open.length} question(s) rewritten with your answers · ${r.paths.sheet}`);
-    for (const q of open) out(`  ${String(q.n).padStart(2)} ${color[q.weight](q.weight.padEnd(6))} ${q.about}`);
-    for (const n of s.notRun) err(red(`✗ the ${n.stage} finder did not run: ${n.why}`));
-    if (open.length) out(`  Answer them: pedd sweep ${change} answer "${open[0].n}: a"`);
-    return s.notRun.length ? 1 : 0;
-  }
-  if (!s.ran.length && !s.notRun.length) { out(`${change}: no stage ahead to sweep (its PRDs are ${r.where.least}); --all sweeps every stage`); return 0; }
-  const pending = pendingFor(s);
-  const asked = s.questions.filter((q) => isAsked(q, { askAll: s.askAll }) && !q.answer);
-  const byAi = s.questions.filter((q) => q.answer?.by === 'ai').length;
-  out(`${change}: swept ${s.ran.join(', ') || 'nothing'} · ${s.questions.length} question(s): ${pending.client} for the client, ${pending.builder} for the product engineer, ${s.questions.length - asked.length - byAi} decided by recommendation, ${byAi} decided by the AI · ${s.dropped.length} already answered`);
-  for (const q of s.questions) out(`  ${String(q.n).padStart(2)} ${color[q.weight](q.weight.padEnd(6))} ${q.answer ? '✓ ' : ''}${q.about}${q.who === 'ai' ? ' (the AI)' : isAsked(q, { askAll: s.askAll }) ? ` (${q.who === 'client' ? 'the client' : 'the product engineer'})` : ''}`);
-  for (const x of s.rejected) out(yellow(`  ! a ${x.stage} question was left out: it ${x.problems.join(', ')}`));
-  for (const n of s.notRun) err(red(`✗ the ${n.stage} finder did not run: ${n.why}`));
-  out(`  ${r.paths.sheet}`);
-  if (asked.length) out(`  Answer in one reply each: pedd sweep ${change} answer --as client|builder "all as recommended, except 3: b"`);
-  return s.notRun.length ? 1 : 0;
-}
-
-function recordsCmd(args: string[], { cwd, out }: Io): number {
-  const { opts, rest } = options(args, ['json']);
-  const [change, moment] = rest;
-  const root = resolve(cwd, opts.root || '.');
-  const ws = readWorkspace(root);
-  const model = readSpec(readFiles(root), { root: ws.spec });
-  // `records` throws on a moment it does not know, so a result is always given here.
-  const r = records({ root, cwd, ws, model, git: new Git(root), change, moment, opts })! as { ok: boolean; problems: { what: string; fix: string }[]; task?: string };
-  if (opts.json) { out(JSON.stringify(r, null, 2)); return r.ok ? 0 : 1; }
-  const label = ({ commit: `the commit${r.task ? ` of task ${r.task}` : ''}`, pr: 'the implementation PR', tasks: 'the task checklist', report: 'the Acceptance Report', accept: 'the decisions' } as Record<string, string>)[moment];
-  if (r.ok) { out(green(`✓ ${change}: ${label} records everything`)); return 0; }
-  for (const p of r.problems) out(red(`✗ ${p.what}`) + `\n    fix: ${p.fix}`);
-  out(red(`✗ ${change}: ${label}: ${r.problems.length} problem(s)`));
-  return 1;
 }
 
 function branch(args: string[], { cwd, out }: Io): number {
@@ -391,6 +314,25 @@ function timeCmd(args: string[], { cwd, out }: Io): number {
   return 0;
 }
 
+/** `pedd pieces`: which piece to keep, improve or remove; `pedd pieces drill <piece> caught|missed` records a drill (ARCH-27). */
+function piecesCmd(args: string[], { cwd, out, err }: Io): number {
+  const { opts, rest } = options(args, ['json']);
+  const root = projectRoot(cwd, opts);
+  if (rest[0] === 'drill') {
+    const [, piece, result] = rest;
+    if (!PIECES.some((p) => p.id === piece) || !['caught', 'missed'].includes(result)) {
+      err(red(`usage: pedd pieces drill <piece> caught|missed [--change CHG-nnn] [--note <what was planted>]. Pieces: ${PIECES.map((p) => p.id).join(', ')}`));
+      return 2;
+    }
+    appendEvent(root, { at: new Date().toISOString(), kind: 'drill', piece, result, change: opts.change || null, note: opts.note || null, actor: person(root), source: 'cli' });
+    out(`${result === 'caught' ? green('✓') : yellow('!')} drill on ${piece}: ${result}`);
+    return 0;
+  }
+  const r = piecesReport(readEvents(root), { window: Number(opts.window) || 10, since: opts.since || null });
+  out(opts.json ? JSON.stringify(r, null, 2) : formatPieces(r));
+  return 0;
+}
+
 function need(v: string | undefined, usage: string): string {
   if (!v) throw new BranchError(`usage: ${usage}`);
   return v;
@@ -439,22 +381,22 @@ export async function main(argv: string[], io: Io): Promise<number> {
       case 'check': return await check(args, io);
       case 'branch': return branch(args, io);
       case 'view': return await view(args, io);
-      case 'weigh': return weighCmd(args, io);
-      case 'records': return recordsCmd(args, io);
-      case 'sweep': return await sweepCmd(args, io);
+      case 'lock': return lockCmd(args, io);
       case 'step': return stepCmd(args, io);
       case 'time': return timeCmd(args, io);
+      case 'pieces': return piecesCmd(args, io);
       case 'install': return installCmd(args, io);
       case 'init': return await initCmd(args, io);
       case 'version': case '--version': io.out(VERSION); return 0;
       case undefined: case 'help': case '--help': io.out(HELP); return 0;
       default:
+        if (REMOVED[command]) { io.err(`pedd ${command} is gone (DEC-49): ${REMOVED[command]}.`); return 2; }
         if (NOT_BUILT[command]) { io.err(`pedd ${command} is not built yet: ${NOT_BUILT[command]}.`); return 3; }
         io.err(`pedd: unknown command "${command}". pedd help lists them.`);
         return 2;
     }
   } catch (e) {
-    if (e instanceof BranchError || e instanceof SweepError || e instanceof RecordsError || e instanceof StepError || e instanceof ClockError) { io.err(red(`✗ ${e.message}`)); return 1; }
+    if (e instanceof BranchError || e instanceof StepError || e instanceof ClockError) { io.err(red(`✗ ${e.message}`)); return 1; }
     if (e instanceof ViewError) { io.err(red(`✗ ${e.message}`)); return 2; }
     throw e;
   }

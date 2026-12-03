@@ -2,8 +2,8 @@
 title: Modules
 description: How a module and its PRDs are written
 owner: Kevin
-version: "1.9"
-updated: "2026-12-01"
+version: "2.0"
+updated: "2026-12-03"
 ---
 
 Each folder here is a [`Module`](../foundations/domain/module.md): a part of the product that
@@ -17,25 +17,26 @@ budget (`modules/<module>/<topic>.md`).
 | [workspace](workspace/prd.md) · [baseline](workspace/baseline.md) · [`pedd init`](workspace/init.md) | `WSP` | `pedd init` and the repos; what every project starts with, and keeping up with it |
 | [trace](trace/prd.md) | `TRC` | `pedd trace` and `pedd status` |
 | [views](views/prd.md) · [business](views/business.md) · [document](views/document.md) · [data model](views/data-model.md) | `VEW` | `pedd view`: every view of a project's spec, and the check for loose items; the glossary, the organization chart, activities and use cases |
-| [map](map/prd.md) · [specify](specify/prd.md) · [architect](architect/prd.md) · [design](design/prd.md) · [system](design/system.md) · [plan](plan/prd.md) · [build](build/prd.md) · [verify](verify/prd.md) · [accept](accept/prd.md) · [publish](publish/prd.md) · [measure](measure/prd.md) | `MAP` · `SPC` · `ARC` · `DSG` · `PLN` · `BLD` · `VRF` · `ACC` · `PUB` · `MSR` | One per stage |
+| [specify](specify/prd.md) (with [map](map/prd.md) and [architect](architect/prd.md)) · [design](design/prd.md) · [system](design/system.md) · [build](build/prd.md) (with [plan](plan/prd.md)) · [verify](verify/prd.md) · [publish](publish/prd.md) · [measure](measure/prd.md) | `SPC` · `MAP` · `ARC` · `DSG` · `BLD` · `PLN` · `VRF` · `PUB` · `MSR` | One per stage; `publish` and `measure` optional ([`DEC-48`](../decisions/DEC-48-lean-cycle.md)) |
 
 ## The sections of a PRD, in order
+
+Six sections, two more only when they apply ([`DEC-46`](../decisions/DEC-46-lean-definition.md)).
 
 | Section | Holds | Rule |
 |---|---|---|
 | Frontmatter | `title`, `description`, `owner`, `version`, `updated`, `status` | `status` is moved by a stage ([`RULE-18`](../foundations/rules/cycle.md#rule-18)) |
-| Frame | Who, what triggers it, in what state it ends; the job the user hires it for | One paragraph |
-| Metric | `Success metric`: `baseline`, `target`, `review date`, the event that measures it | One row |
-| Appetite and `Out of scope` | How much it is worth spending; what is not built | The only section in the negative |
-| Flows | One `### F<n> · <name>` per flow, with a table `Step` · `Role` · `Does`; then the alternate and exception flows in one table `Flow` · `From` · `What changes` · `Ends in`, `From` the step they leave (`F1.3`). A step whose `Does` names another flow (`F2`, or `organizations F1`) **includes** it: always runs it there. A flow is a use case; an alternate **extends** the flow it leaves. Under its heading a flow may name its [piece kind](../foundations/domain/trace-event.md#pieces), `Piece: form.compound`, or several, comma-separated | Each flow ends in a known state; the views draw them as flowcharts and as use cases (`«include»`, `«extend»`, UML)
-| Requirements | A table of `FR` and `NFR`: ID, EARS statement, reason, roles, criteria, flows, status | [`ENT-03`](../foundations/domain/requirement.md); a requirement no flow carries is loose ([`RULE-27`](../foundations/rules/writing.md#rule-27)) |
+| Frame | Who, what triggers it, in what state it ends, the job the user hires it for; then a `Success metric` row (`baseline` · `target` · `review date` · the event that measures it) and `Out of scope` | One paragraph, one row, one list; `Out of scope` is the only text in the negative |
+| Flows | One `### F<n> · <name>` per flow, with a table `Step` · `Role` · `Does`; then the alternate and exception flows in one table `Flow` · `From` · `If` · `What changes` · `Ends in`, `From` the step they leave (`F1.3`), `Ends in` a state or the step they return to. A step whose `Does` names another flow (`F2`, or `organizations F1`) **includes** it. Under its heading a flow may name its [piece kind](../foundations/domain/trace-event.md#pieces), `Piece: form.compound`, and hold a `#### Sequence` in Mermaid when [the map of a definition](../foundations/architecture/definition-map.md#when-a-diagram-is-drawn) says | Each flow ends in a known state |
+| Functional requirements | A table `ID` · `Requirement` · `Flows` · `Criteria` · `Status` | [`ENT-03`](../foundations/domain/requirement.md); a requirement no flow carries is loose ([`RULE-27`](../foundations/rules/writing.md#rule-27)) |
+| Non-functional requirements | A table `ID` · `Quality` · `Requirement` · `Verified by` · `Status`. `Quality`: performance, availability, security, privacy, audit, accessibility or compatibility; `Requirement` with its number (*p95 under 800 ms with 50 users at once*); `Verified by`: a test, a load test, a monitor or a fitness function | Only what is this module's, or tighter than `Quality Standards`; a system-wide quality is cited there (`NFR-SYS-nn`), never copied |
+| Acceptance criteria | `Given / When / Then`, at least one per `FR`, and one per `NFR` verified by a test | [`ENT-04`](../foundations/domain/acceptance-criterion.md); each one names a test ([`DEC-48`](../decisions/DEC-48-lean-cycle.md)) |
 | Permissions | A matrix: `Action`, then one column per role; each cell `yes`, `own` or `no` | Roles and actions from `Roles & Permissions` ([`ENT-02`](../foundations/domain/foundation.md#tables-the-views-read)) |
-| States | The transitions the flows touch: `Entity` · `From` · `To` · `Flow` | Each is a row of the entity's `Transitions`; never redefined here |
-| Contracts | Input, output, errors of each action | [`ENT-05`](../foundations/domain/contract.md) |
-| Screens and copy | Each state of each screen, with its text from the glossary; a `Piece` column names the screen's piece kind | Empty, error, loading, no permission, no quota |
-| Acceptance criteria | `Given / When / Then`, at least one per flow | [`ENT-04`](../foundations/domain/acceptance-criterion.md) |
-| Test data | The data shared by mockups, tests and the final check | — |
-| Variations | Flags, plans, A/B tests where it behaves differently | — |
+| Contracts | Input, output, errors of each action. **Only when** the module has an API or an integration | [`ENT-05`](../foundations/domain/contract.md) |
+| Variations | Flags, plans, A/B tests where it behaves differently. **Only when** one exists | — |
+
+The transitions a flow touches are drawn by the `prd` view from the entity's `Transitions`; screens,
+their copy and the test data live in the mockup and the seed, in code.
 
 A stage module (`specify`, `build`…) uses the stage sections instead
 ([`ENT-10`](../foundations/domain/stage.md)).

@@ -2,8 +2,8 @@
 title: Spec
 description: ENT-01 · The single source of truth of a product
 owner: Kevin
-version: "1.4"
-updated: "2026-11-20"
+version: "1.5"
+updated: "2026-12-03"
 ---
 
 # ENT-01 · Spec
@@ -25,8 +25,7 @@ PRD → Requirement**: what applies to the whole product lives in the foundation
 | Modules | `modules/<module>/` | One or more PRDs per module: flows, requirements, criteria, contracts | `FR-<MOD>-nn` · `NFR-<MOD>-nn` |
 | Decisions | `decisions/` | Records that close questions, and architecture decisions | `DEC-nn` · `ADR-nn` |
 | Open | `open/` | What does not govern yet ([`ENT-19`](open-item.md)) | `Q-nn` |
-| Changes | `changes/<CHG>/` | Work in flight: deltas and reports. `archive/` when done | `CHG-nnn` · `DLT-nnnn` |
-| History | `history/` | One line per version of each document ([`ENT-17`](history-entry.md)) | — |
+| Changes | `changes/<CHG>/` | A change's definition and evidence, on its branch ([`ENT-06`](change.md)) | `CHG-nnn` |
 | Designs | `designs/` | Reference images only: the mockups live in the code ([`ARCH-06`](../architecture/branches.md)) | — |
 
 ## Fields of a document
@@ -35,7 +34,7 @@ PRD → Requirement**: what applies to the whole product lives in the foundation
 |---|---|
 | `title` · `description` | Its name and one line |
 | `owner` | Who answers for it |
-| `version` | Bumps with every merged change |
+| `version` | Bumps with every merged change; the history of each version is `git log` ([`DEC-49`](../../decisions/DEC-49-lean-records.md)) |
 | `updated` | The real date of the last merge |
 | `status` | In `modules/` only: the lifecycle of [`ENT-03`](requirement.md#lifecycle) |
 
@@ -44,6 +43,6 @@ PRD → Requirement**: what applies to the whole product lives in the foundation
 | Invariant | Why |
 |---|---|
 | Every ID is unique across the spec and never reused | [`RULE-03`](../rules/writing.md#rule-03) |
-| Only `specify` writes it | [`RULE-10`](../rules/cycle.md#rule-10) |
-| Each ID has a content hash, recomputed when it merges | It is what anchors compare against ([`ENT-14`](anchor.md)) |
+| It changes only where a person sees each edit: listed in the pull request's `Spec` section, approved at the merge | [`RULE-10`](../rules/cycle.md#rule-10) |
+| Each criterion has a test named with its ID | The test is what fails when the definition and the code part |
 | A spec may reference another spec, read-only, by ID | A private spec can build on a public one without redefining it ([`ARCH-03`](../architecture/workspace.md)) |
