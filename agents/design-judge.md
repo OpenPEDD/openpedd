@@ -5,7 +5,7 @@ model: sonnet # it reads screenshots; the workspace may override it (DEC-07, DEC
 tools: Read, Grep, Glob, Bash
 ---
 
-<!-- Source: OpenPEDD spec design PRD v1.10 (judge), DEC-38 v1.0, ARCH-14 v1.4 (an interface finding), RULE-12, RULE-22, RULE-32 v1.0, RULE-33 v1.0, ARCH-25 v1.6, ARCH-27 v1.0, ARCH-28 v1.0, RULE-42 to RULE-50 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec design PRD v1.10 (judge), DEC-38 v1.0, ARCH-14 v1.4 (an interface finding), RULE-12, RULE-22, RULE-32 v1.0, RULE-33 v1.0, ARCH-25 v1.6, ARCH-27 v1.0, ARCH-28 v1.0, RULE-42 to RULE-53 v1.0, ARCH-29 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
 
 # design-judge
 
@@ -52,6 +52,7 @@ Run each one. Each ends **passed**, **failed** with its findings, or **not run**
 | 11 | **Stories and tokens** | The catalog's story tests with axe, in light and dark: its runner when it has one, else [axe-stories.mjs](../skills/design/scripts/axe-stories.mjs) over a static build, in each set of globals its theme switches; [token-contrast.mjs](../skills/design/scripts/token-contrast.mjs) `--pairs <the Brand System's roles> --ramps --fail --baseline <the base's output>`; `scan-pieces --list` for the pieces the change added | No story the change touched fails; no pair new or worse than the base's; no ramp steps back; every new piece has its docblock, its stories and its status |
 | 12 | **Against the base** | Every screen of the product's plan, screenshots and accessibility trees of the base and of the change, compared, both sides with the same `--settle`; a base without the URL contract, both sides `--default-only`. With no plan of the whole product, `plan-from-routes` writes one | Every screen that changed outside the change's scope, in pixels or in its tree, is explained by a delta; any other is a regression finding |
 | 13 | **Against the design** | When a style was approved (otherwise `n/a`): the rollout list against the routes; the sweep's **Against the design** column, 390 and 1280, light and dark (RULE-50) | Every route in the list, each "no" with why; every difference left is named with why; each adaptation is an `assumption` delta |
+| 14 | **Screens, drawers and motion** | Each route marked screen or drawer against RULE-51; the sweep's **Drawers** column and redirects; the watched actions' `enters` and `marks` (ARCH-29) | Nothing that fits a drawer is a page; every drawer has its address, closes with Back, asks before losing what was typed, and hides from a role without permission; every navigation moves as RULE-53 says, and a first load does not |
 
 ## Verdict
 

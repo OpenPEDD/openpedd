@@ -77,6 +77,32 @@ The rules are [RULE-48 and RULE-49](../../../spec/foundations/rules/stability.md
 | A tap | The tapped tab marked from local state at once; `:active` styles on rows and buttons; a pending hint of fixed size, shown by opacity after 100 ms (`useLinkStatus`) |
 | The cold load | The session read in the server layout, so the first HTML is the person's |
 
+## Drawers and navigation motion [#drawers-and-motion]
+
+The rules are [RULE-51 to RULE-53](../../../spec/foundations/rules/navigation.md); this is how.
+
+| Part | How |
+|---|---|
+| One drawer, every width | The catalog's drawer (Base UI's `Drawer`, or shadcn's `Drawer` and `Sheet` behind one wrapper): from the bottom under the tablet breakpoint, a 480 px panel on the right above it. On a phone, `Drawer.Provider` around the app with `Drawer.Indent` and `Drawer.IndentBackground` scale the screen behind to 92 % and dim it (Vaul: `shouldScaleBackground`) |
+| Its footer | The primary action first, fixed at the foot; on a phone a full-width pill, padded by the safe area |
+| Its body | A column that scrolls; its blocks `shrink-0`, or a list inside a flex collapses to 0 |
+| Its address | One hook per drawer, `useDrawerParam('product')`: reads `?product=new\|<id>` from the router's search params, opens with `router.push` (shallow, no server trip) and remembers it pushed; closing goes `router.back()` when it pushed, else `router.replace` without the key; a `popstate` closes it |
+| Stacked | At most two. The second drawer is rendered inside the first's content (Base UI nests; Vaul's `NestedRoot`); its back arrow closes only it; its `onCreated` hands the new record to the field below |
+| Unsaved | Each form hands `isDirty` to its drawer; the drawer's `onOpenChange(false)` (Close, Escape, swipe, outside) asks with the catalog's alert dialog while dirty |
+| Saved | Close, the usual toast, and the saved row gets `data-saved` for 2 s: a background that fades, under reduced motion a border |
+| Not found, no permission | The hook drops the key with `router.replace`, and the drawer never mounts |
+| The old page | A server redirect (`redirect()` in the page, or `next.config` redirects) to the screen with the key, keeping the rest of the query. Its helper lives in a module with no `"use client"`, so the server can import it |
+| A list's detail, on a desktop | A non-modal panel beside the list (`modal={false}`): no scrim, `onInteractOutside` prevented, top under the top bar |
+
+| Navigation motion | How |
+|---|---|
+| The wrapper | A client component in the layout around `children`, `data-pedd-screen`, keyed by the router's pathname; it animates only `transform` and `opacity` |
+| The direction | Set by what navigated, with its time: a tab's click, Back's click, `popstate`. Used only if under 1 s old; else no motion. A Back that only closed a drawer changes the pathname of nothing, so nothing moves |
+| The first render | No motion on mount, nor when the same pathname renders again (loading to loaded) |
+| The values | Detail: `translateX(2rem)` and opacity 0 to rest, 300 ms; Back: `-2rem`; a bar destination: `translateY(8px)`, 200 ms; `motion.ease.out`. Under `prefers-reduced-motion`, opacity only |
+| The bar's marker | Moves on the click, from local state, before the route changes (RULE-49) |
+| View Transitions | Optional, the same values as `::view-transition-*` with a type per direction. React and Next.js skip them on `popstate`, so the browser's Back does not animate: the wrapper above is the default |
+
 ## Editing, the URL and focus [#editing-the-url-and-focus]
 
 | Rule | How |

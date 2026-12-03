@@ -7,7 +7,10 @@
 // nav, or any name the product's screen anatomy uses. With none on the page, the landmarks stand in
 // (header, nav, footer, search, toolbar, tablist) with main's first four blocks and its first list.
 // data-pedd-may-move="<why>" declares one that may still move: reported, never failed.
-// Source: OpenPEDD spec RULE-48 v1.0, RULE-49 v1.0, ARCH-28 v1.0. Change those first, then this file.
+// Boxes are the layout's (offsets, in the document): a transform or a scroll is not a move, as in CLS.
+// The visual box is kept beside it: where a transform puts it, to tell how a screen entered (RULE-53).
+// The screen that enters is [data-pedd-screen], or main's first block, kept as "@screen" and never judged.
+// Source: OpenPEDD spec RULE-48 v1.0, RULE-49 v1.0, RULE-53 v1.0, ARCH-28 v1.0, ARCH-29 v1.0. Change those first, then this file.
 
 export const RECORDER = `(() => {
   if (window.__peddFrames) return;
@@ -15,7 +18,9 @@ export const RECORDER = `(() => {
   window.__peddRec = true;
   const LANDMARKS = 'header, nav, footer, [role=banner], [role=navigation], [role=search], [role=toolbar], [role=tablist], [role=contentinfo]';
   const LIST = '[role=list], ul, ol, table, [role=grid], [role=table], [role=feed]';
-  const shown = (el, r) => r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden' && Number(getComputedStyle(el).opacity) > 0;
+  const lay = (el) => { let x = 0, y = 0, n = el; while (n) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return [x, y, el.offsetWidth, el.offsetHeight]; };
+  const shown = (el, b) => b[2] > 0 && b[3] > 0 && getComputedStyle(el).visibility !== 'hidden';
+  const MARKED = '[aria-current=page], [aria-current=true], [aria-selected=true], [data-active], [data-state=active]';
   const snap = () => {
     const root = document.querySelector('main') || document.body;
     if (!root) return null;
@@ -28,18 +33,23 @@ export const RECORDER = `(() => {
         const list = main.querySelector(LIST); if (list) els.push(['list', list]);
       }
     }
+    const screen = document.querySelector('[data-pedd-screen]') || document.querySelector('main')?.firstElementChild;
+    if (screen) els.push(['@screen', screen]);
     const seen = {}, r = {};
     for (const [name, el] of els) {
-      const rect = el.getBoundingClientRect();
-      if (!shown(el, rect)) continue;
+      if (!el.isConnected || el.offsetParent === null && getComputedStyle(el).position !== 'fixed' && el !== document.body) continue;
+      const b = lay(el);
+      if (!shown(el, b)) continue;
+      const rect = el.getBoundingClientRect(), sx = getComputedStyle(el).position === 'fixed' ? 0 : scrollX, sy = getComputedStyle(el).position === 'fixed' ? 0 : scrollY;
       seen[name] = (seen[name] || 0) + 1;
       const key = seen[name] > 1 ? name + '#' + seen[name] : name;
       const pos = getComputedStyle(el).position;
-      r[key] = [Math.round(rect.x), Math.round(rect.y), Math.round(rect.width), Math.round(rect.height), pos === 'fixed' || pos === 'sticky' ? 1 : 0, el.getAttribute('data-pedd-may-move') || 0];
+      r[key] = [b[0], b[1], b[2], b[3], pos === 'fixed' || pos === 'sticky' ? 1 : 0, el.getAttribute('data-pedd-may-move') || 0, Math.round(rect.x + sx), Math.round(rect.y + sy)];
     }
     const text = (root.innerText || '').trim().length;
     const media = root.querySelector('img, svg, canvas, video, [aria-busy=true], [data-pedd-region]');
-    return { t: Math.round(performance.now()), u: location.pathname + location.search, vw: innerWidth, vh: innerHeight, r, blank: !text && !media };
+    const m = window.__peddMarks ? Boolean(document.querySelector(window.__peddMarks)?.matches(MARKED)) : undefined;
+    return { t: Math.round(performance.now()), u: location.pathname + location.search, vw: innerWidth, vh: innerHeight, r, blank: !text && !media, ...(m === undefined ? {} : { m }) };
   };
   const loop = () => { if (window.__peddRec) { const f = snap(); if (f) frames.push(f); } if (frames.length < 6000) requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
@@ -58,14 +68,16 @@ export function judge(frames, { since = 0, tol = 1, lateMs = 50 } = {}) {
   const all = frames.filter((f) => f.t >= since);
   if (!all.length) return { frames: 0, unverified: 'no frame was recorded' };
   const last = all[all.length - 1];
-  const at = all.findIndex((f) => f.u === last.u && Object.keys(f.r).length);
+  // The screen the action lands on: from the last change of address, its first frame with a region.
+  let from = all.length - 1; while (from > 0 && all[from - 1].u === last.u) from--;
+  const at = all.findIndex((f, i) => i >= from && Object.keys(f.r).length);
   const win = at < 0 ? [] : all.slice(at);
   const out = { frames: win.length, ms: win.length ? last.t - win[0].t : 0, moved: [], removed: [], late: [], blank: [], mayMove: [] };
   if (!win.length) return out;
   const t0 = win[0].t;
   const list = last.r.list;
   const listTop = list ? list[1] : Infinity;
-  const keys = new Set(win.flatMap((f) => Object.keys(f.r)));
+  const keys = new Set(win.flatMap((f) => Object.keys(f.r)).filter((k) => !k.startsWith('@')));
   for (const key of keys) {
     const seq = win.map((f) => f.r[key] ?? null);
     const first = seq.findIndex(Boolean);
@@ -95,6 +107,16 @@ export function judge(frames, { since = 0, tol = 1, lateMs = 50 } = {}) {
     else if (shownOnce) { out.blank.push({ at: f.t - all[0].t }); }
   }
   if (out.blank.length > 3) out.blank = [...out.blank.slice(0, 3), { more: out.blank.length - 3 }];
+  // Motion: what a transform moved away from its layout box, and how the screen entered (RULE-53).
+  const off = (a) => (a && a.length > 7 ? [a[6] - a[0], a[7] - a[1]] : [0, 0]);
+  out.animated = [...new Set(win.flatMap((f) => Object.entries(f.r).filter(([k, a]) => !k.startsWith('@') || k === '@screen').filter(([, a]) => { const [dx, dy] = off(a); return Math.abs(dx) > 1 || Math.abs(dy) > 1; }).map(([k]) => k)))];
+  const shifts = win.map((f) => off(f.r['@screen']));
+  const mx = shifts.reduce((m, d) => (Math.abs(d[0]) > Math.abs(m) ? d[0] : m), 0), my = shifts.reduce((m, d) => (Math.abs(d[1]) > Math.abs(m) ? d[1] : m), 0);
+  out.enters = Math.abs(mx) > 2 ? (mx > 0 ? 'right' : 'left') : Math.abs(my) > 2 ? (my > 0 ? 'up' : 'down') : 'still';
+  if (all.some((f) => 'm' in f)) {
+    const marked = all.findIndex((f) => f.m), arrived = all.findIndex((f) => f.u !== all[0].u);
+    out.marksFirst = marked < 0 ? 'never marked' : arrived < 0 ? 'the address did not change' : marked <= arrived ? true : `marked ${all[marked].t - all[arrived].t} ms after the screen arrived`;
+  }
   out.ok = !out.moved.length && !out.removed.length && !out.late.length && !out.blank.length;
   return out;
 }
@@ -112,7 +134,8 @@ export function frameAt(frames, ms) {
  */
 export function compare(app, ref, { px = 8, ratio = 0.25 } = {}) {
   if (!app || !ref) return { unverified: !app ? 'the app recorded no frame' : 'the design recorded no frame' };
-  const A = app.r, R = ref.r;
+  const own = (r) => Object.fromEntries(Object.entries(r).filter(([k]) => !k.startsWith('@')));
+  const A = own(app.r), R = own(ref.r);
   const order = (r) => Object.keys(r).filter((k) => !r[k][4]).sort((a, b) => r[a][1] - r[b][1] || r[a][0] - r[b][0]);
   const out = { missing: Object.keys(R).filter((k) => !A[k]), extra: Object.keys(A).filter((k) => !R[k]), order: null, differs: [] };
   const common = (r) => order(r).filter((k) => A[k] && R[k]);
