@@ -2,8 +2,8 @@
 title: Measuring screens
 description: ARCH-25 · How every screen is opened in every state, role, width and theme, measured, compared with the base, and reported as the closing checklist
 owner: Kevin
-version: "1.4"
-updated: "2026-12-02"
+version: "1.5"
+updated: "2026-12-03"
 ---
 
 # ARCH-25 · Measuring screens
@@ -51,6 +51,7 @@ press, wait) with what each must show. Each change adds its screens. The sweep, 
 | Keyboard walk | What Tab cannot reach, focus hidden under something or with no indicator, traps, focus that jumps back up |
 | A mode the plan lists | Forced colors and more contrast, emulated, at the narrowest and widest width; zoom at 200 % (WCAG 1.4.4) and WCAG 1.4.12's text spacing, at the widest |
 | Action | Whether its steps ran and what it must show appeared (an element, its text, a field's value), with a screenshot |
+| Touch, when the plan has it | Each touch action with real touch events, with motion and reduced; each screen at the phone's width per theme: overflow, targets under 44 px, axe ([`ARCH-27`](touch-checks.md)) |
 
 A page is measured once it settles: no request left in flight, or the `ready` selector the plan
 names, and its state confirmed when it speaks the contract; never at a fixed delay after load. A

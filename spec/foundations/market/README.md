@@ -2,8 +2,8 @@
 title: Market
 description: How market documents are written — outside facts that expire
 owner: Kevin
-version: "1.25"
-updated: "2026-12-02"
+version: "1.26"
+updated: "2026-12-03"
 ---
 
 **Market holds what we measured outside**: competitors, tools, market size, studies, prices others
@@ -46,6 +46,7 @@ a market document carries the date it was surveyed and is reviewed when it goes 
 | [Writes and motion](writes-and-motion.md) | `MKT-31` | How React, TanStack Query, Apollo, SWR and NN/g handle optimistic updates, failure, undo and confirmation; how Material, Carbon, Atlassian, Polaris and Apple time and limit motion |
 | [Brand guidelines and rebranding](brand-guidelines.md) | `MKT-33` | What real brand books hold, how brand strategy reaches a product, how Atlassian, Polaris, GOV.UK, Linear and Slack rebranded, and the legal and asset deliverables |
 | [A brand an agent can read](brand-tools.md) | `MKT-34` | Agent skills and formats for brand (`DESIGN.md`, Anthropic's skills, Impeccable), Brandfetch and Frontify, color from a brand color, type licenses, the assets a brand ships and their checks |
+| [Touch, gestures and the phone](touch-and-mobile.md) | `MKT-35` | How Apple, Material and Android, WCAG, Vaul, use-gesture, Ionic, Hoober, NN/g, MDN, WebKit and Playwright handle gestures and their thresholds, targets, the bottom bar, haptics, the phone's frame and testing touch |
 
 ## How a market document is written
 
