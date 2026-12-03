@@ -1,0 +1,60 @@
+---
+title: Navigation rules
+description: When something is a screen and when a drawer over one, how a drawer keeps its address, stacks and asks before losing work, and how navigating moves
+owner: Kevin
+version: "1.0"
+updated: "2026-12-03"
+---
+
+# Navigation rules
+
+They apply where the [interface rules](interface.md) do: `design` marks each route screen or drawer,
+`build` wires it, `verify` reviews it. Where a drawer sits on each device is
+[`RULE-46`](mobile.md#rule-46); surveyed in [`MKT-37`](../market/navigation-and-drawers.md);
+measured by the sweep ([`ARCH-29`](../architecture/navigation-checks.md)).
+
+## RULE-51 · Creating or editing what belongs to a screen happens in a drawer over it [#rule-51]
+
+A page of its own is kept for long work and for a list that grows. The person never loses the screen
+they came from, nor their place in it.
+
+| A drawer | A screen |
+|---|---|
+| Creating or editing a record of a few fields (a product, a contact, a person) | Long work, minutes long (counting stock, preparing an order) |
+| A short action on what is shown (adjust, confirm an arrival, request) | A form whose lines grow, with totals (an order, a receipt) |
+| The account of who signed in (my account, the password) | A working screen (selling, the plant's wall display) |
+| A form opened from another (a type, while creating a product): they stack | A comparison that needs the whole width (the invoice against what arrived) |
+
+On a desktop, a list's record opens its detail in a panel beside the list, which stays usable; on a
+phone, its detail is a screen. The inventory marks each route screen or drawer, with why.
+
+## RULE-52 · A drawer has an address, stacks, and never loses what was typed [#rule-52]
+
+| Moment | What happens |
+|---|---|
+| Open, on a phone | Edge to edge from the bottom with its handle; the screen behind scales to 92 % and dims, unblurred, so where it came from shows |
+| Open, on a desktop | A panel on the right, 480 px, over the dimmed screen. A side panel beside a list dims nothing, stays when the list is touched, and starts under the top bar |
+| Its actions | The primary one first in its footer, fixed at the foot; on a phone, a pill the whole width |
+| Its address | `?<thing>=new` or `?<thing>=<id>` over its screen ([`RULE-38`](interaction.md#rule-38)). Opening adds a history entry, with no trip to the server; a link or a reload opens the screen with it open |
+| Closing | Close, Escape, swiping down, a touch outside, Back. One this visit opened goes back a step, so Back never reopens it |
+| With something typed | Each way of closing asks first: *Leave without saving?* ([`RULE-37`](interaction.md#rule-37)) |
+| Stacked | At most two: the second renders inside the first; its back arrow returns with what was typed; what it created comes back chosen |
+| Saving | It closes, the usual message shows ([`RULE-34`](interface.md#rule-34)), and the saved row is marked for a moment |
+| A record that does not exist, or no permission | It does not open; its key leaves the address |
+| Reading | Its body has its loaded shape ([`RULE-48`](stability.md#rule-48)) |
+| A page it replaced | Redirects on the server to the screen with the drawer open, keeping the rest of the address |
+
+## RULE-53 · Navigating shows where it went [#rule-53]
+
+| Navigation | Motion |
+|---|---|
+| Opening a detail | The screen enters from the right: 2 rem and a fade, 300 ms, `motion.ease.out` |
+| Back: the arrow, a breadcrumb, the browser's | It enters from the left, the same |
+| Another destination of the bottom bar | Its content rises 8 px in 200 ms; the bar's marker moves to the touched one at once, before the screen arrives ([`RULE-49`](stability.md#rule-49)) |
+| The first load; the same route drawn again (loading to loaded); tabs inside a screen | Nothing |
+
+| Rule | Why |
+|---|---|
+| The direction comes from what navigated (a tab, Back, the browser's back) in the last second; with none, nothing moves | A Back that only closed a drawer does not move the next screen |
+| The route is read from the router, not from the address bar | The address changes after the screen is drawn |
+| Only `transform` and `opacity` move; under reduced motion, a fade ([`RULE-35`](interface.md#rule-35)) | The layout never moves ([`RULE-48`](stability.md#rule-48)) |

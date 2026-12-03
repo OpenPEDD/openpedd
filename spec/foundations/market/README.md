@@ -2,7 +2,7 @@
 title: Market
 description: How market documents are written — outside facts that expire
 owner: Kevin
-version: "1.27"
+version: "1.28"
 updated: "2026-12-03"
 ---
 
@@ -47,7 +47,8 @@ a market document carries the date it was surveyed and is reviewed when it goes 
 | [Brand guidelines and rebranding](brand-guidelines.md) | `MKT-33` | What real brand books hold, how brand strategy reaches a product, how Atlassian, Polaris, GOV.UK, Linear and Slack rebranded, and the legal and asset deliverables |
 | [A brand an agent can read](brand-tools.md) | `MKT-34` | Agent skills and formats for brand (`DESIGN.md`, Anthropic's skills, Impeccable), Brandfetch and Frontify, color from a brand color, type licenses, the assets a brand ships and their checks |
 | [Touch, gestures and the phone](touch-and-mobile.md) | `MKT-35` | How Apple, Material and Android, WCAG, Vaul, use-gesture, Ionic, Hoober, NN/g, MDN, WebKit and Playwright handle gestures and their thresholds, targets, the bottom bar, haptics, the phone's frame and testing touch |
-| [Layout stability, design fidelity and agents in parallel](layout-stability.md) | `MKT-36` | How web.dev, React, Next.js, TanStack Query, NN/g, Atlassian, Playwright, Chromatic, Argos, Figma, Claude Design, Anthropic and Cognition handle loading without jumps, comparing with a design, and splitting a build among agents |
+| [Layout stability, design fidelity and agents in parallel](layout-stability.md) | `MKT-36` | Loading without jumps, comparing with a design, splitting a build among agents |
+| [Drawers, their address and navigation motion](navigation-and-drawers.md) | `MKT-37` | A drawer or a page, an overlay's address, unsaved work, navigation motion |
 
 ## How a market document is written
 

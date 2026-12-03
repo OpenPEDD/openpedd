@@ -2,7 +2,7 @@
 title: Architecture
 description: How architecture documents are written
 owner: Kevin
-version: "1.18"
+version: "1.19"
 updated: "2026-12-03"
 ---
 
@@ -38,6 +38,7 @@ domain and the modules; a technical choice with options is an `ADR` in `decision
 | [Measuring screens](screen-checks.md) | `ARCH-25` | How every screen is opened in every state, role, width and theme, measured, compared with the base, and reported as the closing checklist |
 | [Measuring touch](touch-checks.md) | `ARCH-27` | How the sweep measures a screen with a finger: a phone context, real touch events, each gesture's five cases with motion and under reduced motion, and what only a device shows |
 | [Measuring stability and fidelity](stability-checks.md) | `ARCH-28` | How the sweep records every frame of a load and a navigation, region by region, judges what moved, and compares the built screens with their design |
+| [Measuring drawers and navigation](navigation-checks.md) | `ARCH-29` | How the sweep opens each drawer from its screen and its address, checks Back, saving, asking and permissions, follows the pages a drawer replaced, and measures how each navigation moves |
 | [Research with people](research.md) | `ARCH-26` | When a change researches with the people who use the product, the method for each question, the size of a study, its record, and what an agent may do in it |
 
 ## How an architecture document is written

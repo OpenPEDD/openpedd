@@ -2,7 +2,7 @@
 title: design
 description: Stage 3 · Turns the spec into screens; another implementation of the spec, with its own judge and its closing passes
 owner: Kevin
-version: "1.15"
+version: "1.16"
 updated: "2026-12-03"
 status: draft
 ---
@@ -45,7 +45,7 @@ reference images aside.
 ## Procedure
 
 1. **Walks what exists against the sources.** Runs the product locally with a test user and compares it, screen by screen, with the PRD and any reference. Gaps come back in a short table, one row per gap with its proposal, for the person to answer in a line. **Two sources that contradict each other are asked about before building.**
-2. **Screen inventory.** A list of every screen the scope needs, and each state it can reach ([`RULE-32`](../../foundations/rules/interface.md#rule-32)), with what triggers it or why it does not apply. It goes in the design sub-issue.
+2. **Screen inventory.** Every screen the scope needs, each marked screen or drawer ([`RULE-51`](../../foundations/rules/navigation.md#rule-51)), and each state it can reach ([`RULE-32`](../../foundations/rules/interface.md#rule-32)), with what triggers it or why it does not apply. It goes in the design sub-issue.
 3. **Decides the big pieces first**: the visual base of the large ones (a canvas, an editor), and, for new navigation, where each new entry leads, confirmed with the person. These are the ones that get rebuilt when decided late.
 4. **Sets the seam.** Every read and every write goes through **one file**. `build` replaces that file, not the feature.
 5. **Diverge in Claude Design, from the catalog.** Before drawing, each screen is listed as the catalog pieces it is made of: a list of records is the product's table, a confirmation is its dialog, an empty state is its own. Then **every new or improved screen is designed first in Claude Design**: two or three options for the key screens, desk and phone, with those pieces, the tokens and the test data; an improvement shows the screen as it is beside each option. Each option is drawn in its ideal state, each element labelled with the catalog piece it stands for; the other states are drawn for the winner only. **The canvas is never evidence**: the browser is. An agent without Claude Design says so, and draws the options in code on the design branch. **A piece of its own says why no piece in the catalog fits**, and enters the catalog with its story ([`RULE-33`](../../foundations/rules/interface.md#rule-33)).
