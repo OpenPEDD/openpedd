@@ -2,8 +2,8 @@
 title: build
 description: Stage 4 · build·tests writes the tasks and the red tests from the criteria and locks them; build·code, in other sessions, makes them pass, one task, one pack
 owner: Kevin
-version: "1.19"
-updated: "2026-12-03"
+version: "1.20"
+updated: "2026-12-07"
 status: draft
 ---
 
@@ -72,7 +72,7 @@ Wiring them keeps that, measured again:
 | Step | Does |
 |---|---|
 | **The seam** | The body of the one file the mockup's data goes through becomes the real calls; its interface stays. In development the menu and its URL still reach every state through it: a forced state is answered before the real read, which a test of the seam proves |
-| **Every state, still** | The sweep over the task's screens, on the `Test Data` seeded in development: every state confirmed, every action of the plan passing |
+| **Every state, still** | The sweep over the task's screens, on the `Test Data` seeded in development: every state confirmed, every action of the plan passing, each slow load and watched action holding still ([`RULE-48`](../../foundations/rules/stability.md#rule-48), [`RULE-49`](../../foundations/rules/stability.md#rule-49)) |
 | **Against the design** | The same screenshots and accessibility trees compared with the ones the design left, on the same machine; `scan-pieces`, `scan-styles` and `scan-copy` over the files touched, with nothing new |
 | **What differs** | A difference that is a defect is fixed. One that is not (a real value longer than the test data) is a `deviation`, with both screenshots |
 

@@ -2,8 +2,8 @@
 title: Market
 description: How market documents are written — outside facts that expire
 owner: Kevin
-version: "1.22"
-updated: "2026-12-06"
+version: "1.29"
+updated: "2026-12-07"
 ---
 
 **Market holds what we measured outside**: competitors, tools, market size, studies, prices others
@@ -41,6 +41,14 @@ a market document carries the date it was surveyed and is reviewed when it goes 
 | [How scaffolding tools get their template](template-delivery.md) | `MKT-27` | Bundled or fetched, tied to the tool's version or not, and what a project records for a later update |
 | [Building a TypeScript library](typescript-build.md) | `MKT-28` | How a TypeScript library is compiled, run and published, and which tools keep up with TypeScript 7 |
 | [Measuring effort](effort-measurement.md) | `MKT-29` | How tools count a person's hours, and how the industry sizes software by its functional pieces |
+| [Team roles](team-roles.md) | `MKT-30` | How GOV.UK, the UK's digital roles framework, NN/g and practitioners define a product team's roles, from research to frontend, and who signs off what |
+| [Editing, saving, the URL, forms, focus and conflicts](interaction-patterns.md) | `MKT-32` | How Atlassian, Primer, GOV.UK, the WAI-ARIA patterns, NN/g, Baymard, MDN, TanStack Router and Confluence handle edit in place, autosave, the URL, validation, focus and conflicts |
+| [Writes and motion](writes-and-motion.md) | `MKT-31` | How React, TanStack Query, Apollo, SWR and NN/g handle optimistic updates, failure, undo and confirmation; how Material, Carbon, Atlassian, Polaris and Apple time and limit motion |
+| [Brand guidelines and rebranding](brand-guidelines.md) | `MKT-33` | What real brand books hold, how brand strategy reaches a product, how Atlassian, Polaris, GOV.UK, Linear and Slack rebranded, and the legal and asset deliverables |
+| [A brand an agent can read](brand-tools.md) | `MKT-34` | Agent skills and formats for brand (`DESIGN.md`, Anthropic's skills, Impeccable), Brandfetch and Frontify, color from a brand color, type licenses, the assets a brand ships and their checks |
+| [Touch, gestures and the phone](touch-and-mobile.md) | `MKT-35` | How Apple, Material and Android, WCAG, Vaul, use-gesture, Ionic, Hoober, NN/g, MDN, WebKit and Playwright handle gestures and their thresholds, targets, the bottom bar, haptics, the phone's frame and testing touch |
+| [Layout stability, design fidelity and agents in parallel](layout-stability.md) | `MKT-36` | Loading without jumps, comparing with a design, splitting a build among agents |
+| [Drawers, their address and navigation motion](navigation-and-drawers.md) | `MKT-37` | A drawer or a page, an overlay's address, unsaved work, navigation motion |
 | [Screens before requirements](screen-first.md) | `MKT-38` | How OOUX, story mapping, breadboards, IA and tree testing put screens or objects before requirements |
 
 ## How a market document is written

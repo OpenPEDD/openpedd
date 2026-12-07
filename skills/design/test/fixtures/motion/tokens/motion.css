@@ -1,0 +1,2 @@
+:root { --motion-duration-fast: 150ms; --motion-ease-out: cubic-bezier(0.2, 0, 0, 1); }
+.token-demo { transition: opacity 150ms; }

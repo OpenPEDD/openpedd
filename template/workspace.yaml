@@ -84,6 +84,9 @@ review:                                 # ARCH-13
   blocking: high                        # the lowest severity that blocks
   ci: true                              # the judges run on every PR
 
+team: {}                                # who holds each role (ENT-24): per GitHub login, git email and roles; read by the gates and pedd time
+#  <github login>: { email: <git user.email>, roles: [product-engineer] }
+
 views: {}                               # files in the code a view reads instead of a spec table (ENT-02)
 #  security:
 #    permissions: { path: <path>, format: toml }   # role → action → yes · own · no

@@ -2,8 +2,8 @@
 title: Measuring screens
 description: ARCH-25 · How every screen is opened in every state, role, width and theme, measured, compared with the base, and reported as the closing checklist
 owner: Kevin
-version: "1.3"
-updated: "2026-11-30"
+version: "1.6"
+updated: "2026-12-03"
 ---
 
 # ARCH-25 · Measuring screens
@@ -25,6 +25,7 @@ In development only, the app opens every state of the inventory from a menu, and
 | `pedd-theme=light\|dark` | Forces the theme |
 | `pedd-delay=<ms>` | Every read waits that long |
 | `pedd-fail-writes=1` | Every write fails |
+| `pedd-conflict-writes=1` | Every write is refused as stale: someone changed the record since it was read ([`RULE-41`](../rules/interaction.md#rule-41)) |
 
 Once the state is on screen, the page sets `<html data-pedd-state="<state>">`. **A state the page does
 not confirm is reported as not confirmed**: the screen may be showing another one.
@@ -46,10 +47,11 @@ press, wait) with what each must show. Each change adds its screens. The sweep, 
 | At each | Measures |
 |---|---|
 | Load | A screenshot; overflow, clipping, targets under 24 px, unnamed controls, unlabelled fields, contrast and headings, in the rendered page; axe at WCAG 2.2 AA; console errors |
-| Slow load, per width | Every element that moves when the data arrives: a skeleton that does not match |
+| Slow load, per width | Frame by frame, what moves, shows late or blanks as the data arrives; watched actions and the design alike ([`ARCH-28`](stability-checks.md)) |
 | Keyboard walk | What Tab cannot reach, focus hidden under something or with no indicator, traps, focus that jumps back up |
 | A mode the plan lists | Forced colors and more contrast, emulated, at the narrowest and widest width; zoom at 200 % (WCAG 1.4.4) and WCAG 1.4.12's text spacing, at the widest |
 | Action | Whether its steps ran and what it must show appeared (an element, its text, a field's value), with a screenshot |
+| Touch, when the plan has it | Each touch action with real touch events, with motion and reduced; each screen at the phone's width per theme: overflow, targets under 44 px, axe ([`ARCH-31`](touch-checks.md)) |
 
 A page is measured once it settles: no request left in flight, or the `ready` selector the plan
 names, and its state confirmed when it speaks the contract; never at a fixed delay after load. A

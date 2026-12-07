@@ -47,7 +47,8 @@ listing where it shows. A copied component in six files is one finding with six 
 |---|---|
 | Spacing, type and colors outside the system | [scripts/scan-styles.mjs](../scripts/scan-styles.mjs) in the code; the census of [scripts/page-check.js](../scripts/page-check.js) on the rendered page |
 | Pieces that look alike and are built apart; component debt | [scripts/scan-pieces.mjs](../scripts/scan-pieces.mjs): local variants of a catalog piece and raw elements it replaces; the repeated class sets of `scan-styles`; the clones of the copy detector (`npx jscpd@5.4.3 --min-tokens 50`); components with the same role and different names (`Modal` and `Dialog`) |
-| Skeletons that do not match; layout that jumps | `layoutShift` of `page-check`, run after the data arrives on a slow load |
+| Skeletons that do not match; layout that jumps; bars shown after paint; a blank frame on navigation | The sweep's **Holds still** column: frame by frame on a slow load and each watched action (ARCH-28) |
+| A built screen apart from its approved design | The sweep's **Against the design** column (RULE-50) |
 | Inline states missing or blocking | Each inline state of [states.md](states.md) triggered: a write, an edit in place, a section failing alone |
 | Inconsistency between screens | Screenshots of the same pattern on each screen, side by side ([screens.md](screens.md)) |
 | Alignment, grid, hierarchy | The screenshot with a grid overlay; the squint test ([visual.md](visual.md)) |

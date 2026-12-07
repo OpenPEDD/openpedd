@@ -63,7 +63,7 @@ How a palette is built, and the one job of each of its steps, is in [color.md](c
 | An icon is sized by the text it sits with, centered on it, not on the baseline | 16 with 14 px text, 20 with 16 px | An icon larger than its text outranks the label |
 | **A radius inside a radius is the outer minus the gap between them**, never below 0 | A card of 12 with 8 of padding holds a button of 4 | Equal radii nested look pinched at the corners |
 | **Focus is one token**: a ring of 2 px, 2 px away, at 3:1 against what is inside and outside it | The ramp's step 8 ([color.md](color.md)) | WCAG 2.4.7, 2.4.11, 2.4.13 |
-| Targets | 24 × 24 px at least; 44 for the primary ones on touch | WCAG 2.5.8 |
+| Targets | 44 × 44 px wherever the pointer is a finger; 24 × 24 at least with a mouse | RULE-46, WCAG 2.5.8 |
 
 ## Density
 
@@ -92,9 +92,26 @@ boundary. The radius comes from its scale and grows with the size of the element
 
 ## Motion
 
-From 100 to 300 ms; ease out when something enters, ease in when it leaves. It shows that something
-changed or where it went, never decorates. `prefers-reduced-motion` turns movement into a fade or
-nothing.
+The rule is [RULE-35](../../../spec/foundations/rules/interface.md#rule-35); how to apply it:
+
+| Moment | Moves | Duration · easing |
+|---|---|---|
+| A control answers (press, toggle, check) | Color, or `scale(0.97)` on press | 100 ms · ease-out |
+| A popover, menu or tooltip opens | `opacity` and `scale` from 0.95, from the trigger (`transform-origin`) | 200 ms · ease-out; closes in 150 · ease-in |
+| A dialog enters | `opacity`, and `translate` from its edge | 300 ms · ease-out; leaves in 200 · ease-in |
+| A drawer enters, from the bottom on a phone, the side above it (RULE-46) | `translate` from its edge | `motion.duration.drawer` 400 ms · ease-out; leaves in 300 · ease-in |
+| A gesture (RULE-43) | `translate` under the finger, no transition; on release, complete or spring back | The surface's duration · ease-out, from where the finger left it |
+| Something rendered already open | Its starting state, then the open one a frame later (`requestAnimationFrame`, or `@starting-style`) | Its own duration |
+| A row is added, removed or reordered | `opacity`, and `translate` for the reorder | 200 ms; the space it leaves closes without animating height |
+| A toast arrives | `translate` from its edge, `opacity` | 200 ms · ease-out |
+| Opening a detail · Back · another destination of the bottom bar (RULE-53) | `translate` from the right, from the left, up 8 px; with `opacity` | 300 · 300 · 200 ms, ease-out; under reduced motion, a fade |
+| A list's hover, a keyboard shortcut, typing, a tab inside a screen switched many times, the first load | Nothing | — |
+| Reduced motion | Every `translate` and `scale` becomes `opacity`, or nothing | — |
+
+A tooltip next to one already open shows at once. Page transitions (View Transitions) are used only
+inside one document until they are Baseline across documents ([MKT-31](../../../spec/foundations/market/writes-and-motion.md)).
+[scripts/scan-styles.mjs](../scripts/scan-styles.mjs) reports `transition: all`, a layout property,
+a raw or long duration, and animations with no reduced-motion guard.
 
 ## What a screen is measured on
 

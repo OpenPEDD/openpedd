@@ -2,8 +2,8 @@
 title: Cycle
 description: The stages in order, the one that runs only when needed, the two optional ones, the moments a person decides, and how the process is measured
 owner: Kevin
-version: "2.2"
-updated: "2026-12-03"
+version: "2.3"
+updated: "2026-12-07"
 status: draft
 ---
 
@@ -56,7 +56,7 @@ framework to keep, improve or remove is [Reviewing the framework](../../foundati
 | Metric | Shows |
 |---|---|
 | Lead time | From the approved definition to production |
-| Human time | Hours of people per stage, per person, per piece kind and per credit, from the messages they typed ([`DEC-43`](../../decisions/DEC-43-human-time.md)): `pedd time`. It calibrates the weights of the sizing catalog ([`ENT-23`](../../foundations/domain/trace-event.md#steps)) |
+| Human time | Hours of people per stage, per person, per [role](../../foundations/domain/team-role.md), per piece kind and per credit, from the messages they typed ([`DEC-43`](../../decisions/DEC-43-human-time.md), [`DEC-44`](../../decisions/DEC-44-team-roles.md)): `pedd time`. It calibrates the weights of the sizing catalog ([`ENT-23`](../../foundations/domain/trace-event.md#steps)) |
 | Rounds | How many times each judge rejected, and how many findings went back to `build` |
 | Agent cost | Tokens and cost per stage; a task over 100,000 tokens is marked as badly cut |
 | Delivery | Deploy frequency, change failure rate and time to restore |

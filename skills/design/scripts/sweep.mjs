@@ -15,6 +15,7 @@
 //
 // It reaches each state through the development menu's URL contract (ARCH-25):
 //   ?pedd-state=<state>&pedd-role=<role>&pedd-theme=<light|dark>&pedd-delay=<ms>&pedd-fail-writes=1
+//   &pedd-conflict-writes=1 (every write answers that someone changed the record since it was read)
 // and the page confirms it by setting <html data-pedd-state="<state>">. A state the page does not
 // confirm is measured anyway and reported as not confirmed: it may be showing another state. The plan's
 // "paramPrefix" (default "pedd-") changes the parameters' prefix and the attribute with them
@@ -50,20 +51,58 @@
 //                 { "name": "send fails", "state": "populated", "params": { "fail-writes": 1 },
 //                   "steps": [{ "fill": ["#subject", "March"] }, { "click": "text=Send" }],
 //                   "expect": ["[role=alert]", { "value": ["#subject", "March"] }] }] }
-// Steps: click, hover, focus, fill [selector, text], press <key>, wait <ms>, waitFor <selector>.
+// Steps: click, hover, focus, blur <selector>, fill [selector, text], select [selector, value],
+// press <key>, wait <ms>,
+// waitFor <selector>, reload, back (the browser's Back).
 // Expect: a selector that must be visible, or { "visible" | "hidden": selector }, { "text": [selector,
-// text] }, { "value": [selector, text] } (a field that kept what was typed), or a list of them.
-// Source: OpenPEDD design skill, design PRD v1.10, RULE-32 v1.0, WCAG 2.2 (1.4.4, 1.4.12, 2.1.1, 2.1.2, 2.4.7, 2.4.11), MKT-22 v1.0, ARCH-25 v1.3.
+// text] }, { "value": [selector, text] } (a field that kept what was typed), { "focus": selector } (where
+// focus is), { "url": text } (in the address, decoded: a filter kept in the URL), { "beforeunload":
+// true | false } (leaving asked first, or not), or a list of them.
+// After every action, focus left on <body> in the same document is reported as focus lost (RULE-40).
+//
+// Touch (ARCH-31): touch steps run with real touch events (CDP Input.dispatchTouchEvent) in a phone
+// context (hasTouch, isMobile, the plan's "touchWidth", 390 by default): tap <selector>;
+// swipe { "on": selector, "to": "left" | "right" | "up" | "down", "by": a share of the element (0.6) or px,
+// "ms": how long the finger moves, 300 by default (60 is a fling) }; pull { "on", "by": px } (down from
+// the top); longpress { "on", "ms": 1500 }; and drag, the same as swipe with the mouse (it must do
+// nothing where only a finger drags, RULE-42). Expect { "scrolled": "page" | selector } (it scrolled
+// since the action began) or { "still": "page" | selector } (it did not). An action with a touch step,
+// or "touch": true, runs at touchWidth only, twice: with motion, and with prefers-reduced-motion
+// emulated (gestures keep working). With "touch": true on the plan, or any touch action, every screen is
+// also loaded in the phone context in each theme: overflow, targets under 44 px, and axe (RULE-46).
+// Holding still (RULE-48, RULE-49, ARCH-28): every page records each region's box on every frame
+// (frames.mjs). The slow load fails when anything above the list, or fixed, moves, shows late, or
+// shows and goes; the list may only grow down. It saves the loading and the loaded screen side by side.
+// An action with "watch": true (until 1 s passes still, at most 5 s) or <ms> is judged the same from its first step, on the screen it
+// lands on: tap a tab, open a detail from its list, go back, in the phone context with touch steps.
+// Against the design (RULE-50): a screen with "reference": a board of the design, an HTML page with
+// the same data-pedd-region names ({width}, {theme} and {screen} replaced; relative to the plan), is
+// compared with the app at the plan's "fidelityWidths" (390 and 1280 by default) in each theme: regions
+// missing, extra, in another order, edge to edge in one only, placed or sized apart. The two side by side.
+// --content <file> writes what each screen shows, region by region, in its loaded state: the data the
+// design's boards are drawn from.
+// Navigation (RULE-51 to RULE-53, ARCH-29): an action with "enters": "right" | "left" | "up" | "still"
+// runs with motion and reduced; the screen ([data-pedd-screen], or main's first block) must enter that
+// way, and still under reduced motion. "marks": <selector> must be marked current (aria-current,
+// aria-selected, data-active) no later than the address changes. The slow load runs with motion: a
+// first load that moves fails. A screen's "drawers": [{ name, param, value, open: [steps], selector
+// ("[role=dialog]"), fill: [steps], save: [steps], deniedRole }] are each opened from the screen and
+// from their address at the plan's "drawerWidths" (390, 1280): axe on the drawer; Back closes it;
+// after a save, Back does not reopen it; closing with something typed asks first ([role=alertdialog]);
+// deniedRole never sees it, and its key leaves the address. The plan's "redirects": [{ from, to }]
+// must answer a redirect to "to", keeping the rest of the address.
+// Source: OpenPEDD design skill, design PRD v1.15, RULE-48 to RULE-50 v1.0, ARCH-28 v1.0, RULE-32 v1.0, RULE-36 to RULE-47, WCAG 2.2 (1.4.4, 1.4.12, 2.1.1, 2.1.2, 2.4.7, 2.4.11, 2.5.1, 2.5.7), MKT-22 v1.0, MKT-35 v1.0, ARCH-25 v1.5, ARCH-31 v1.1.
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { RECORDER, judge, frameAt, compare } from './frames.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
 const flag = (name) => args.includes(`--${name}`);
-const VALUED = new Set(['--only', '--widths', '--themes', '--out', '--base-url', '--baseline', '--chromium', '--settle', '--storage-state']);
+const VALUED = new Set(['--content', '--only', '--widths', '--themes', '--out', '--base-url', '--baseline', '--chromium', '--settle', '--storage-state']);
 const planPath = args.find((a, i) => !a.startsWith('--') && !VALUED.has(args[i - 1]));
 if (!planPath) { console.error('usage: node sweep.mjs <plan.json> [--only a,b] [--widths 375,1280] [--themes light] [--base-url <url>] [--out <dir>] [--no-shots] [--shots-only] [--baseline <dir>] [--default-only] [--settle <selector|ms>] [--storage-state <file>]'); process.exit(2); }
 
@@ -84,6 +123,58 @@ const IGNORE = plan.ignore ?? [];
 const CHROMIUM = opt('chromium') ?? process.env.PEDD_CHROMIUM;
 const SHOTS_ONLY = flag('shots-only');
 const SHOTS = !flag('no-shots') || SHOTS_ONLY;
+const CONTENT = opt('content') ? resolve(opt('content')) : null;
+const content = {};
+const FIDELITY_WIDTHS = plan.fidelityWidths ?? [390, 1280];
+const LOADING_AT = plan.loadingAt ?? 450;
+const DRAWER_WIDTHS = plan.drawerWidths ?? [390, 1280];
+const watchMs = (a) => (a.watch === true ? 5000 : Number(a.watch) || 0);
+// After a watched action: until 1 s passes with no region changing, at most 5 s (CLS's session window);
+// "watch": <ms> waits that long instead.
+async function watchUntilStill(page, action) {
+  if (action.watch !== true) return page.waitForTimeout(watchMs(action));
+  const start = Date.now();
+  while (Date.now() - start < 5000) {
+    await page.waitForTimeout(200);
+    const quiet = await page.evaluate(() => {
+      const fr = window.__peddFrames ?? [], last = fr[fr.length - 1];
+      if (!last) return 0;
+      const key = (f) => JSON.stringify([f.u, f.blank, f.r]);
+      let i = fr.length - 1; while (i > 0 && key(fr[i - 1]) === key(last)) i--;
+      return last.t - fr[i].t;
+    }).catch(() => 0);
+    if (quiet >= 1000) return;
+  }
+}
+const loadedState = (screen) => (screen.states.includes('populated') ? 'populated' : screen.states.find((s) => s !== 'loading'));
+// What a screen shows, region by region: its lines of text, its actions, and its list's first rows.
+const CONTENT_PROBE = `(() => {
+  const lines = (el) => (el.innerText || '').split('\\n').map((x) => x.trim()).filter(Boolean);
+  const name = (el) => (el.getAttribute('aria-label') || el.innerText || '').trim();
+  let els = [...document.querySelectorAll('[data-pedd-region]')].map((el) => [el.getAttribute('data-pedd-region'), el]);
+  if (!els.length) els = [...document.querySelectorAll('header, nav, main, footer')].map((el) => [el.tagName.toLowerCase(), el]);
+  const out = {};
+  for (const [k, el] of els) {
+    const list = k === 'list' || k.startsWith('list');
+    out[out[k] ? k + '#2' : k] = { lines: lines(el).slice(0, 12), actions: [...el.querySelectorAll('button, a[href], [role=button], [role=tab]')].map(name).filter(Boolean).slice(0, 12),
+      ...(list ? { rows: [...el.children].slice(0, 5).map(lines), count: el.children.length } : {}) };
+  }
+  return JSON.stringify({ title: document.title, regions: out });
+})()`;
+const boardUrl = (tpl, screen, width, theme) => {
+  const t = tpl.replaceAll('{width}', width).replaceAll('{theme}', theme).replaceAll('{screen}', encodeURIComponent(slug(screen.name)));
+  return /^[a-z]+:/i.test(t) ? t : new URL(t, `file://${dirname(resolve(planPath))}/`).href;
+};
+const framesOf = (page) => page.evaluate(() => { window.__peddRec = false; return window.__peddFrames ?? []; });
+// Two screenshots side by side, labelled, in one picture.
+async function sideBySide(file, items) {
+  const imgs = items.map(([label, png]) => `<figure><figcaption>${label}</figcaption><img src="data:image/png;base64,${readFileSync(png).toString('base64')}"></figure>`).join('');
+  const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+  await page.setContent(`<style>body{margin:0;display:flex;gap:24px;padding:16px;background:#888;font:14px system-ui;align-items:flex-start}figure{margin:0}figcaption{color:#fff;margin-bottom:6px}img{display:block;max-width:760px;outline:1px solid #000}</style>${imgs}`);
+  await page.screenshot({ path: file, fullPage: true });
+  await page.close();
+  for (const [, png] of items) rmSync(png, { force: true });
+}
 // --only names screens exactly (any case): "Products" is not "Products client".
 const only = list(opt('only')).map((s) => s.toLowerCase());
 const screens = (plan.screens ?? []).filter((s) => !only.length || only.includes(s.name.toLowerCase()))
@@ -98,6 +189,11 @@ const MODES = { 'forced-colors': { forcedColors: 'active' }, 'more-contrast': { 
 // WCAG 1.4.12: the text spacing a person may set, injected; nothing should be cut or overlap.
 const TEXT_SPACING = '*, *::before, *::after { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }';
 const PLAN_MODES = (plan.modes ?? []).filter((m) => MODES[m]);
+// Touch: the phone context, its width, and which actions need it.
+const TOUCH_STEPS = ['tap', 'swipe', 'pull', 'longpress'];
+const isTouch = (a) => a.touch === true || (a.steps ?? []).some((st) => TOUCH_STEPS.some((k) => k in st));
+const TOUCH_WIDTH = plan.touchWidth ?? 390;
+const TOUCH = plan.touch === true || screens.some((sc) => (sc.actions ?? []).some(isTouch));
 
 // Playwright and axe come from the project first; a copy installed next to this script also works.
 const requires = [createRequire(join(process.cwd(), 'noop.js')), createRequire(import.meta.url)];
@@ -174,7 +270,9 @@ async function keyboardWalk(page) {
   return { focusable: reachable.length, reached: reachable.filter((r) => reached.has(r.id)).length, unreachable: reachable.filter((r) => !reached.has(r.id)).map((r) => r.key).slice(0, 25), order: seen.map((s) => s.name || s.key).slice(0, 60), ...problems };
 }
 
-async function runSteps(page, steps = []) {
+async function runSteps(page, steps = [], run = {}) {
+  // A navigation a beforeunload guard stopped does not finish; that is what the guard is for.
+  const go = (p) => p.catch((e) => { if (!run.beforeUnload) throw e; });
   for (const s of steps) {
     if (s.click) await page.click(s.click, { timeout: 5000 });
     else if (s.hover) await page.hover(s.hover, { timeout: 5000 });
@@ -183,17 +281,71 @@ async function runSteps(page, steps = []) {
     else if (s.press) await page.keyboard.press(s.press);
     else if (s.wait) await page.waitForTimeout(s.wait);
     else if (s.waitFor) await page.waitForSelector(s.waitFor, { timeout: 5000 });
+    else if (s.select) await page.selectOption(s.select[0], env(s.select[1]) ?? '', { timeout: 5000 });
+    else if (s.blur) await page.locator(s.blur).first().blur({ timeout: 5000 });
+    else if (s.reload) { await go(page.reload({ waitUntil: 'load', timeout: 5000 })); await settle(page); }
+    else if (s.back) { await go(page.goBack({ waitUntil: 'load', timeout: 5000 })); await settle(page); }
+    else if (s.tap) await page.tap(s.tap, { timeout: 5000 });
+    else if (s.swipe) await gesture(page, s.swipe, 'touch');
+    else if (s.drag) await gesture(page, s.drag, 'mouse');
+    else if (s.pull) await gesture(page, { to: 'down', ms: 400, ...s.pull }, 'touch');
+    else if (s.longpress) await longpress(page, s.longpress);
   }
 }
 
+// A finger moving over the page, as the phone sends it: touchStart, a touchMove every frame, touchEnd.
+const cdpOf = async (page) => (page.__peddCdp ??= await page.context().newCDPSession(page));
+async function gesture(page, { on, to = 'left', by = 0.6, ms = 300 }, pointer) {
+  const box = await page.locator(on).first().boundingBox({ timeout: 5000 });
+  if (!box) throw new Error(`${on}: not on screen`);
+  const across = to === 'left' || to === 'right';
+  const dist = by <= 1 ? (across ? box.width : box.height) * by : by;
+  const x = box.x + box.width * (to === 'left' ? 0.85 : to === 'right' ? 0.15 : 0.5), y = box.y + box.height * (to === 'up' ? 0.85 : to === 'down' ? 0.15 : 0.5);
+  const dx = to === 'left' ? -dist : to === 'right' ? dist : 0, dy = to === 'up' ? -dist : to === 'down' ? dist : 0;
+  const frames = Math.max(4, Math.round(ms / 16));
+  if (pointer === 'mouse') { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx, y + dy, { steps: frames }); await page.mouse.up(); return; }
+  const cdp = await cdpOf(page), touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+  await touch('touchStart', [{ x, y }]);
+  for (let i = 1; i <= frames; i++) { await touch('touchMove', [{ x: x + (dx * i) / frames, y: y + (dy * i) / frames }]); await page.waitForTimeout(ms / frames); }
+  await touch('touchEnd', []);
+  await page.waitForTimeout(500); // the release completes (RULE-43)
+}
+async function longpress(page, { on, ms = 1500 }) {
+  const box = await page.locator(on).first().boundingBox({ timeout: 5000 });
+  if (!box) throw new Error(`${on}: not on screen`);
+  const cdp = await cdpOf(page), p = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [p] });
+  await page.waitForTimeout(ms);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+const scrollOf = (page, sel) => page.evaluate((q) => { const el = q === 'page' ? document.scrollingElement : document.querySelector(q); return el ? [el.scrollTop, el.scrollLeft] : null; }, sel);
+
 // What an action must show: each expectation passes or says why not.
-async function expectAll(page, expect) {
+async function expectAll(page, expect, run = {}) {
   const failed = [];
   for (const e of [expect].flat().filter(Boolean)) {
     const [kind, arg] = typeof e === 'string' ? ['visible', e] : Object.entries(e)[0];
     const sel = Array.isArray(arg) ? arg[0] : arg, want = Array.isArray(arg) ? env(arg[1]) : null;
-    const loc = page.locator(sel).first();
     let ok;
+    if (kind === 'scrolled' || kind === 'still') {
+      const now = await scrollOf(page, arg), was = run.scroll0?.[arg];
+      if (!now || !was) { failed.push(`${kind} ${arg}: not found`); continue; }
+      const moved = now[0] !== was[0] || now[1] !== was[1];
+      if (moved !== (kind === 'scrolled')) failed.push(`${kind} ${arg}: ${moved ? 'it scrolled' : 'it did not scroll'}`);
+      continue;
+    }
+    if (kind === 'beforeunload') { if (Boolean(run.beforeUnload) !== Boolean(arg)) failed.push(`beforeunload ${arg ? 'not asked' : 'asked'}`); continue; }
+    if (kind === 'url') {
+      ok = await page.waitForURL((u) => decodeURIComponent(u.href).includes(String(env(arg))), { timeout: 3000 }).then(() => true, () => false);
+      if (!ok) failed.push(`url has ${arg}: ${decodeURIComponent(page.url())}`);
+      continue;
+    }
+    if (kind === 'focus') {
+      ok = await page.waitForFunction((q) => document.activeElement?.matches(q), sel, { timeout: 3000 }).then(() => true, () => false);
+      if (!ok) failed.push(`focus ${sel}: on ${await page.evaluate(() => { const a = document.activeElement; return a ? a.tagName.toLowerCase() + (a.id ? `#${a.id}` : '') : 'nothing'; })}`);
+      continue;
+    }
+    const loc = page.locator(sel).first();
     if (kind === 'visible') ok = await loc.waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false);
     else if (kind === 'hidden') ok = await loc.waitFor({ state: 'hidden', timeout: 3000 }).then(() => true, () => false);
     else if (kind === 'value') ok = await loc.inputValue({ timeout: 3000 }).then((v) => v === want, () => false);
@@ -241,21 +393,33 @@ async function sessionFor(role) {
 }
 
 const results = [];
-async function measure({ screen, kind, state, role, width, theme, params = {}, action, mode }) {
+async function measure({ screen, kind, state, role, width, theme, params = {}, action, mode, touch = false, motion = 'reduce' }) {
   let context;
   const storageState = await sessionFor(role);
   const zoom = mode === 'zoom-200';
-  try { context = await browser.newContext({ viewport: { width: zoom ? Math.round(width / 2) : width, height: zoom ? 450 : 900 }, deviceScaleFactor: zoom ? 2 : 1, colorScheme: theme, reducedMotion: 'reduce', ...(storageState ? { storageState } : {}), ...(mode ? MODES[mode] : {}) }); }
+  try { context = await browser.newContext({ viewport: { width: zoom ? Math.round(width / 2) : width, height: zoom ? 450 : touch ? 844 : 900 }, deviceScaleFactor: zoom ? 2 : 1, colorScheme: theme, reducedMotion: motion, ...(touch ? { hasTouch: true, isMobile: true } : {}), ...(storageState ? { storageState } : {}), ...(mode ? MODES[mode] : {}) }); }
   catch (e) { results.push({ screen: screen.name, kind, state, width, theme, mode, error: `not run: ${mode} is not supported by this Playwright (${e.message.split('\n')[0]})`, consoleErrors: [] }); return; }
+  await context.addInitScript(RECORDER);
   const page = await context.newPage();
   const errors = [];
+  const run = {};
+  // Without a listener Playwright dismisses every dialog; with one, this does the same, counting beforeunload.
+  page.on('dialog', (d) => { if (d.type() === 'beforeunload') run.beforeUnload = (run.beforeUnload ?? 0) + 1; d.dismiss().catch(() => {}); });
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
   page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
   const url = urlFor(routeFor(screen, role), { state, role, theme, ...params });
-  const run = { screen: screen.name, kind, state, role: role ?? null, width, theme, url, ...(mode ? { mode } : {}), ...(action ? { action: action.name } : {}), ...(loginErrors.has(role) ? { signIn: loginErrors.get(role) } : {}) };
+  Object.assign(run, { screen: screen.name, kind, state, role: role ?? null, width, theme, url, ...(mode ? { mode } : {}), ...(touch ? { touch: true, motion } : action?.enters ? { motion } : {}), ...(action ? { action: action.name } : {}), ...(loginErrors.has(role) ? { signIn: loginErrors.get(role) } : {}) });
   try {
     const res = await page.goto(url, { waitUntil: 'load', timeout: 30000 });
     run.status = res?.status() ?? null;
+    const dir = join(OUT, slug(screen.name));
+    const stem = (name) => join(dir, `${[kind, state, role, width, theme, name].filter(Boolean).map(slug).join('-')}.png`);
+    if (kind === 'shift' && SHOTS) {
+      mkdirSync(dir, { recursive: true });
+      const since = await page.evaluate(() => performance.now());
+      if (since < LOADING_AT) await page.waitForTimeout(LOADING_AT - since);
+      await page.screenshot({ path: stem('loading') });
+    }
     if (params.delay) await page.waitForTimeout(params.delay + 800);
     run.confirmed = CONTRACT && state !== 'default' ? await page.waitForSelector(`html[data-${PREFIX}state="${state}"]`, { timeout: params.delay ? 1000 : 5000 }).then(() => true, () => false) : null;
     run.settled = await settle(page);
@@ -264,11 +428,29 @@ async function measure({ screen, kind, state, role, width, theme, params = {}, a
     await page.waitForTimeout(150);
     if (kind === 'keyboard') run.keyboard = await keyboardWalk(page);
     if (kind === 'action') {
-      try { await runSteps(page, action.steps); run.stepsOk = true; } catch (e) { run.stepsOk = false; run.stepError = e.message.split('\n')[0]; }
-      if (action.expect) { const failed = await expectAll(page, action.expect); run.expectOk = !failed.length; if (failed.length) run.expectFailed = failed; }
+      await page.evaluate(() => { window.__peddSameDocument = true; });
+      run.scroll0 = {};
+      for (const e of [action.expect].flat().filter((x) => x && typeof x === 'object' && ('scrolled' in x || 'still' in x))) { const q = e.scrolled ?? e.still; run.scroll0[q] = await scrollOf(page, q); }
+      if (action.marks) await page.evaluate((sel) => { window.__peddMarks = sel; }, action.marks);
+      const since = watchMs(action) ? await page.evaluate(() => performance.now()) : 0;
+      try { await runSteps(page, action.steps, run); run.stepsOk = true; } catch (e) { run.stepsOk = false; run.stepError = e.message.split('\n')[0]; }
+      if (watchMs(action)) {
+        await watchUntilStill(page, action);
+        const same = await page.evaluate(() => Boolean(window.__peddSameDocument)).catch(() => false);
+        run.stability = judge(await framesOf(page), { since: same ? since : 0 });
+        const want = action.enters ? (motion === 'reduce' ? 'still' : action.enters) : null;
+        if (want && run.stability.enters !== want) (run.motionFailed ??= []).push(`enters ${run.stability.enters}, expected ${want}${motion === 'reduce' ? ' under reduced motion' : ''}`);
+        if (action.marks && run.stability.marksFirst !== true) (run.motionFailed ??= []).push(`${action.marks}: ${run.stability.marksFirst ?? 'not recorded'}`);
+      }
+      if (action.expect) { const failed = await expectAll(page, action.expect, run); run.expectOk = !failed.length; if (failed.length) run.expectFailed = failed; }
+      if (run.motionFailed) { run.expectOk = false; run.expectFailed = [...(run.expectFailed ?? []), ...run.motionFailed]; }
       await page.waitForTimeout(150);
+      // Focus that fell to <body> while the page stayed: a removed row, a closed panel, a route change (RULE-40).
+      if ((action.steps ?? []).some((st) => st.click || st.press || st.tap)) {
+        run.focusLost = await page.evaluate(() => Boolean(window.__peddSameDocument) && (!document.activeElement || document.activeElement === document.body)).catch(() => false);
+      }
     }
-    if (kind !== 'keyboard' && !SHOTS_ONLY) {
+    if (kind !== 'keyboard' && kind !== 'fidelity' && !SHOTS_ONLY) {
       const check = JSON.parse(await page.evaluate(PAGE_CHECK));
       run.check = kind === 'shift' ? { layoutShift: check.layoutShift } : check;
       if (kind !== 'shift' && AxeBuilder) {
@@ -278,10 +460,42 @@ async function measure({ screen, kind, state, role, width, theme, params = {}, a
         run.axe = axe.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, help: v.help }));
       }
     }
-    if ((kind === 'state' || kind === 'action') && SHOTS) {
-      const dir = join(OUT, slug(screen.name));
+    if (kind === 'shift') {
+      const frames = await framesOf(page);
+      run.stability = judge(frames);
+      if (run.stability.animated?.length) { run.stability.ok = false; run.stability.firstLoadMoves = run.stability.animated; }
+      const early = frameAt(frames, LOADING_AT), late = frames[frames.length - 1];
+      run.loadingVsLoaded = early && late ? compare(late, early, { px: 1, ratio: 0 }) : null;
+      if (SHOTS) {
+        await page.screenshot({ path: stem('loaded') });
+        run.shot = stem('side-by-side');
+        await sideBySide(run.shot, [[`Loading, ${LOADING_AT} ms`, stem('loading')], ['Loaded', stem('loaded')]]);
+      }
+    }
+    if (kind === 'fidelity') {
+      const app = (await framesOf(page)).at(-1) ?? null;
+      const board = await context.newPage();
+      run.reference = boardUrl(screen.reference, screen, width, theme);
+      try {
+        await board.goto(run.reference, { waitUntil: 'load', timeout: 30000 });
+        await board.waitForTimeout(300);
+        run.fidelity = compare(app, (await framesOf(board)).at(-1) ?? null, plan.fidelity ?? {});
+        if (SHOTS) {
+          mkdirSync(dir, { recursive: true });
+          await page.screenshot({ path: stem('app'), fullPage: true });
+          await board.screenshot({ path: stem('design'), fullPage: true });
+          run.shot = stem('against-design');
+          await sideBySide(run.shot, [['The app', stem('app')], ['The design', stem('design')]]);
+        }
+      } catch (e) { run.fidelity = { unverified: `the design did not open: ${e.message.split('\n')[0]}` }; }
+      await board.close();
+    }
+    if (CONTENT && kind === 'state' && state === loadedState(screen) && width === WIDTHS[0] && theme === THEMES[0] && !content[screen.name]) {
+      content[screen.name] = { route: routeFor(screen, role), role: role ?? null, ...JSON.parse(await page.evaluate(CONTENT_PROBE)) };
+    }
+    if ((kind === 'state' || kind === 'action' || kind === 'touch') && SHOTS) {
       mkdirSync(dir, { recursive: true });
-      run.shot = join(dir, `${[kind === 'action' ? `action-${action.name}` : null, state, role, width, theme, mode].filter(Boolean).map(slug).join('-')}.png`);
+      run.shot = join(dir, `${[kind === 'action' ? `action-${action.name}` : null, state, role, width, theme, mode, touch ? 'touch' : null, touch && motion === 'reduce' ? 'reduced' : null].filter(Boolean).map(slug).join('-')}.png`);
       await page.screenshot({ path: run.shot, fullPage: kind !== 'action', animations: 'disabled' });
       // The accessibility tree beside the picture: roles, names and levels a screen reader gets.
       try { writeFileSync(run.shot.replace(/\.png$/, '.aria.yml'), await page.locator('body').ariaSnapshot({ timeout: 5000 })); run.aria = true; }
@@ -297,19 +511,96 @@ async function measure({ screen, kind, state, role, width, theme, params = {}, a
   process.stdout.write(`${run.error ? '✗' : run.confirmed !== false ? '·' : '?'} ${screen.name} · ${kind === 'action' ? `${action.name} · ` : kind === 'keyboard' ? 'keyboard · ' : ''}${state}${role ? ` · ${role}` : ''} · ${width} · ${theme}${mode ? ` · ${mode}` : ''}${kind === 'shift' ? ' · slow load' : ''}${run.error ? ` · ${run.error}` : ''}${run.settled === false ? ' · not settled' : ''}${run.signIn ? ` · ${run.signIn}` : ''}${s ? ` · overflow ${s.pageScrollsSideways ? 'yes' : 'no'} · contrast ${s.contrastPairsFailing} · small ${s.smallTargets}` : ''}${k ? ` · reached ${k.reached} of ${k.focusable}` : ''}${kind === 'action' ? ` · ${run.stepsOk && run.expectOk !== false ? 'ok' : 'failed'}` : ''}\n`);
 }
 
+// A drawer: from its screen and from its address; Back; no reopening after a save; asking before losing
+// what was typed; hidden from a role without permission (RULE-52).
+async function measureDrawer(screen, drawer, width, role) {
+  const sel = drawer.selector ?? '[role=dialog]';
+  const run = { screen: screen.name, kind: 'drawer', drawer: drawer.name, width, role: role ?? null, checks: {} };
+  const route = routeFor(screen, role);
+  const has = (u) => new URL(u).searchParams.get(drawer.param);
+  const wantValue = (u) => (drawer.value == null ? has(u) != null : has(u) === String(drawer.value));
+  const ctx = async (r) => browser.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, ...(width < 600 ? { hasTouch: true, isMobile: true } : {}), reducedMotion: 'reduce', ...((await sessionFor(r)) ? { storageState: await sessionFor(r) } : {}) });
+  const open = (page) => page.locator(sel).first().isVisible().catch(() => false);
+  const waitOpen = (page, want, ms = 3000) => page.locator(sel).first().waitFor({ state: want ? 'visible' : 'hidden', timeout: ms }).then(() => true, () => false);
+  const fresh = async (r = role) => { const c = await ctx(r); const p = await c.newPage(); p.on('dialog', (d) => d.dismiss().catch(() => {})); return [c, p]; };
+  const fromScreen = async (page) => { await page.goto(urlFor(route, { state: loadedState(screen) }), { waitUntil: 'load', timeout: 30000 }); await settle(page); await runSteps(page, drawer.open ?? []); return waitOpen(page, true); };
+  const check = async (name, fn, need) => {
+    if (need) { run.checks[name] = `not run: ${need}`; return; }
+    let c, page;
+    try { [c, page] = await fresh(name === 'denied' ? drawer.deniedRole : role); run.checks[name] = await fn(page); }
+    catch (e) { run.checks[name] = e.message.split('\n')[0]; }
+    await c?.close();
+  };
+  await check('fromScreen', async (page) => {
+    if (!(await fromScreen(page))) return 'did not open';
+    if (!wantValue(page.url())) return `opened, but the address has no ${drawer.param}${drawer.value != null ? `=${drawer.value}` : ''}`;
+    if (AxeBuilder) { const axe = await new AxeBuilder({ page }).include(sel).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze(); run.axe = axe.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length })); }
+    return true;
+  });
+  await check('fromAddress', async (page) => {
+    const u = new URL(urlFor(route, { state: loadedState(screen) })); u.searchParams.set(drawer.param, drawer.value ?? 'new');
+    await page.goto(u.href, { waitUntil: 'load', timeout: 30000 }); await settle(page);
+    return (await waitOpen(page, true)) || 'the address did not open it';
+  });
+  await check('backCloses', async (page) => {
+    if (!(await fromScreen(page))) return 'did not open';
+    const before = new URL(page.url()).pathname;
+    await page.goBack({ timeout: 5000 }).catch(() => {});
+    if (!(await waitOpen(page, false))) return 'Back left it open';
+    if (has(page.url()) != null) return `closed, but ${drawer.param} stayed in the address`;
+    return new URL(page.url()).pathname === before || `Back left the screen for ${new URL(page.url()).pathname}`;
+  });
+  await check('asks', async (page) => {
+    if (!(await fromScreen(page))) return 'did not open';
+    await runSteps(page, drawer.fill);
+    await page.keyboard.press('Escape');
+    const asked = await page.locator('[role=alertdialog]').first().waitFor({ state: 'visible', timeout: 2000 }).then(() => true, () => false);
+    if (asked) return true;
+    return (await open(page)) ? 'Escape did nothing, and asked nothing' : 'it closed with what was typed, without asking';
+  }, drawer.fill ? null : 'the plan gives no fill steps');
+  await check('noReopen', async (page) => {
+    if (!(await fromScreen(page))) return 'did not open';
+    await runSteps(page, [...(drawer.fill ?? []), ...drawer.save]);
+    if (!(await waitOpen(page, false, 5000))) return 'saving did not close it';
+    await page.goBack({ timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    return !(await open(page)) || 'Back after saving opened it again';
+  }, drawer.save ? null : 'the plan gives no save steps');
+  await check('denied', async (page) => {
+    const u = new URL(urlFor(routeFor(screen, drawer.deniedRole), { state: loadedState(screen) })); u.searchParams.set(drawer.param, drawer.value ?? 'new');
+    await page.goto(u.href, { waitUntil: 'load', timeout: 30000 }); await settle(page); await page.waitForTimeout(500);
+    if (await open(page)) return `${drawer.deniedRole} sees it`;
+    return has(page.url()) == null || `hidden, but ${drawer.param} stayed in the address`;
+  }, drawer.deniedRole ? (loginErrors.has(drawer.deniedRole) ? loginErrors.get(drawer.deniedRole) : null) : 'the plan names no role without permission');
+  run.ok = Object.values(run.checks).every((v) => v === true || String(v).startsWith('not run')) && !(run.axe ?? []).length;
+  results.push(run);
+  process.stdout.write(`${run.ok ? '·' : '✗'} ${screen.name} · drawer ${drawer.name} · ${width} · ${Object.entries(run.checks).map(([k, v]) => `${k} ${v === true ? 'ok' : v}`).join(' · ')}\n`);
+}
+
 for (const screen of screens) {
   const roles = screen.roles?.length ? screen.roles : [null];
   for (const state of screen.states) for (const role of roles) for (const width of WIDTHS) for (const theme of THEMES) await measure({ screen, kind: 'state', state, role, width, theme });
   for (const mode of PLAN_MODES) for (const state of screen.states) for (const width of mode === 'zoom-200' ? [WIDE] : [...new Set([NARROW, WIDE])]) await measure({ screen, kind: 'state', state, role: roles[0], width, theme: THEMES[0], mode });
   for (const action of screen.actions ?? []) {
+    if (isTouch(action)) {
+      for (const motion of ['no-preference', 'reduce']) await measure({ screen, kind: 'action', action, state: action.state ?? screen.states[0], role: action.role ?? roles[0], width: TOUCH_WIDTH, theme: THEMES[0], params: action.params ?? {}, touch: true, motion });
+      continue;
+    }
     for (const width of action.widths ?? [...new Set([NARROW, WIDE])]) {
+      if (action.enters) { for (const motion of ['no-preference', 'reduce']) await measure({ screen, kind: 'action', action, state: action.state ?? screen.states[0], role: action.role ?? roles[0], width, theme: THEMES[0], params: action.params ?? {}, motion }); continue; }
       await measure({ screen, kind: 'action', action, state: action.state ?? screen.states[0], role: action.role ?? roles[0], width, theme: THEMES[0], params: action.params ?? {} });
     }
   }
+  if (TOUCH && !SHOTS_ONLY) {
+    const first = screen.states.includes('populated') ? 'populated' : screen.states.find((x) => x !== 'loading') ?? screen.states[0];
+    for (const theme of THEMES) await measure({ screen, kind: 'touch', state: first, role: roles[0], width: TOUCH_WIDTH, theme, touch: true });
+  }
   if (SHOTS_ONLY || DEFAULT_ONLY) continue;
-  const loaded = screen.states.includes('populated') ? 'populated' : screen.states.find((s) => s !== 'loading');
+  const loaded = loadedState(screen);
   if (!loaded) continue;
-  for (const width of WIDTHS) await measure({ screen, kind: 'shift', state: loaded, role: roles[0], width, theme: THEMES[0], params: { delay: DELAY } });
+  if (screen.reference) for (const width of FIDELITY_WIDTHS) for (const theme of THEMES) await measure({ screen, kind: 'fidelity', state: loaded, role: roles[0], width, theme });
+  for (const width of WIDTHS) await measure({ screen, kind: 'shift', state: loaded, role: roles[0], width, theme: THEMES[0], params: { delay: DELAY }, motion: 'no-preference' });
+  for (const drawer of screen.drawers ?? []) for (const width of DRAWER_WIDTHS) await measureDrawer(screen, drawer, width, roles[0]);
   if (screen.keyboard !== false) for (const width of [...new Set([NARROW, WIDE])]) await measure({ screen, kind: 'keyboard', state: loaded, role: roles[0], width, theme: THEMES[0] });
 }
 if (DEFAULT_ONLY) for (const screen of screens) if (screen.keyboard !== false && !SHOTS_ONLY) {
@@ -361,11 +652,33 @@ if (BASELINE) {
   }
   await page.close();
 }
+// Pages a drawer replaced: a redirect to the drawer's address, keeping the rest of the address (RULE-52).
+const redirects = [];
+for (const rd of DEFAULT_ONLY ? [] : plan.redirects ?? []) {
+  const c = await browser.newContext({ ...((await sessionFor(rd.role ?? null)) ? { storageState: await sessionFor(rd.role ?? null) } : {}) });
+  const from = new URL(rd.from, BASE_URL); from.searchParams.set('pedd-kept', '1');
+  const r = { from: rd.from, to: rd.to };
+  try {
+    const res = await c.request.get(from.href, { maxRedirects: 0 });
+    const loc = res.headers().location;
+    r.status = res.status();
+    if (r.status < 300 || r.status > 399 || !loc) r.result = `answered ${r.status}, not a redirect`;
+    else {
+      const got = new URL(loc, from), want = new URL(rd.to, BASE_URL);
+      const missing = [...want.searchParams].filter(([k, v]) => got.searchParams.get(k) !== v).map(([k, v]) => `${k}=${v}`);
+      r.location = got.pathname + got.search;
+      r.result = got.pathname !== want.pathname ? `went to ${got.pathname}` : missing.length ? `lacks ${missing.join(', ')}` : got.searchParams.get('pedd-kept') !== '1' ? 'dropped the rest of the address' : true;
+    }
+  } catch (e) { r.result = e.message.split('\n')[0]; }
+  await c.close();
+  redirects.push(r);
+}
 await browser.close();
 rmSync(SESSIONS, { recursive: true, force: true });
 
 mkdirSync(OUT, { recursive: true });
-writeFileSync(join(OUT, 'results.json'), JSON.stringify({ plan: planPath, at: new Date().toISOString(), axe: Boolean(AxeBuilder), baseline: BASELINE, settle: SETTLE, defaultOnly: DEFAULT_ONLY, signIn: Object.fromEntries(loginErrors), results, regression }, null, 2));
+if (CONTENT) { mkdirSync(dirname(CONTENT), { recursive: true }); writeFileSync(CONTENT, JSON.stringify({ at: new Date().toISOString(), screens: content }, null, 2)); console.log(`content: ${CONTENT}`); }
+writeFileSync(join(OUT, 'results.json'), JSON.stringify({ plan: planPath, at: new Date().toISOString(), axe: Boolean(AxeBuilder), baseline: BASELINE, settle: SETTLE, defaultOnly: DEFAULT_ONLY, redirects, signIn: Object.fromEntries(loginErrors), results, regression }, null, 2));
 
 // The measured columns of the closing checklist; inline states beyond the actions, and the screen reader, are by hand.
 const cut = (xs, n = 4) => (xs.length ? `${xs.length}: ${xs.slice(0, n).join(', ')}${xs.length > n ? ', …' : ''}` : '0');
@@ -385,15 +698,28 @@ for (const screen of screens) {
   const axe = AxeBuilder ? cut([...new Set(ok.flatMap((r) => (r.axe ?? []).map((v) => v.id)))]) : 'not run: @axe-core/playwright not installed';
   const moved = shifts.filter((r) => r.check?.layoutShift?.moved?.length);
   const kb = walks.length ? walks.map((w) => `${w.width}: ${w.keyboard.reached} of ${w.keyboard.focusable}${w.keyboard.unreachable.length ? ` · unreachable ${w.keyboard.unreachable.length}` : ''}${w.keyboard.hidden.length ? ` · hidden ${w.keyboard.hidden.length}` : ''}${w.keyboard.noIndicator.length ? ` · no indicator ${w.keyboard.noIndicator.length}` : ''}${w.keyboard.trap ? ' · trap' : ''}${w.keyboard.backwards.length ? ` · jumps back ${w.keyboard.backwards.length}` : ''}`).join(' / ') : screen.keyboard === false ? 'off in plan' : measured('not run');
-  const actions = acts.length ? `${acts.filter((a) => a.stepsOk && a.expectOk !== false).length} of ${acts.length}${acts.some((a) => !(a.stepsOk && a.expectOk !== false)) ? `: failed ${[...new Set(acts.filter((a) => !(a.stepsOk && a.expectOk !== false)).map((a) => `${a.action}@${a.width}`))].join(', ')}` : ''}` : '—';
+  const actions = acts.length ? `${acts.filter((a) => a.stepsOk && a.expectOk !== false).length} of ${acts.length}${acts.some((a) => !(a.stepsOk && a.expectOk !== false)) ? `: failed ${[...new Set(acts.filter((a) => !(a.stepsOk && a.expectOk !== false)).map((a) => `${a.action}@${a.width}${a.touch ? ' touch' : ''}${a.motion === 'reduce' && (a.touch || a.motion) ? ' reduced' : ''}`))].join(', ')}` : ''}${acts.some((a) => a.focusLost) ? ` · focus lost: ${[...new Set(acts.filter((a) => a.focusLost).map((a) => `${a.action}@${a.width}${a.touch ? ' touch' : ''}${a.motion === 'reduce' && (a.touch || a.motion) ? ' reduced' : ''}`))].join(', ')}` : ''}` : '—';
+  const touches = mine.filter((r) => r.kind === 'touch' && r.check?.summary);
+  const touchCell = !TOUCH ? '—' : SHOTS_ONLY ? 'not run: --shots-only' : touches.length ? touches.map((r) => `${r.theme}: sideways ${r.check.summary.pageScrollsSideways ? 'yes' : 'no'} · under 44 px ${r.check.summary.smallTouchTargets ?? 'not measured'} · axe ${AxeBuilder ? (r.axe ?? []).length : 'not run'}`).join('; ') : 'not run: no load succeeded';
+  // Holding still: each slow load and each watched action, what moved, showed late, showed and went, or blanked.
+  const findings = (st) => [...st.moved.map((m) => `${m.region} moved`), ...st.late.map((m) => `${m.region} late ${m.at} ms`), ...st.removed.map((m) => `${m.region} shown then gone`), ...(st.blank.length ? ['blank frame'] : []), ...(st.firstLoadMoves ? [`first load moves ${st.firstLoadMoves.join(', ')}`] : [])];
+  const held = [...shifts.map((r) => [`load@${r.width}`, r.stability]), ...acts.filter((r) => r.stability).map((r) => [`${r.action}@${r.width}${r.touch ? (r.motion === 'reduce' ? ' touch reduced' : ' touch') : ''}`, r.stability])].filter(([, st]) => st);
+  const bad = held.filter(([, st]) => st.unverified || !st.ok);
+  const mayMove = [...new Set(held.flatMap(([, st]) => (st.mayMove ?? []).map((m) => `${m.region} (${m.why})`)))];
+  const stillCell = SHOTS_ONLY || DEFAULT_ONLY ? 'not run' : !held.length ? 'not run: no slow load' : `${held.length - bad.length} of ${held.length}${bad.length ? `: ${bad.slice(0, 4).map(([w, st]) => `${w} ${st.unverified ?? findings(st).slice(0, 3).join(', ')}`).join('; ')}` : ''}${mayMove.length ? ` · may move: ${mayMove.join(', ')}` : ''}`;
+  const fid = mine.filter((r) => r.kind === 'fidelity');
+  const fidCell = !screen.reference ? '—' : !fid.length ? 'not run' : fid.map((r) => `${r.width}${r.theme === 'dark' ? ' dark' : ''}: ${!r.fidelity ? r.error ?? 'not run' : r.fidelity.unverified ?? (r.fidelity.ok ? 'same' : [r.fidelity.missing.length ? `missing ${r.fidelity.missing.join(', ')}` : '', r.fidelity.extra.length ? `extra ${r.fidelity.extra.join(', ')}` : '', r.fidelity.order ? 'another order' : '', ...r.fidelity.differs.map((d) => `${d.region}: ${d.why.join(', ')}`)].filter(Boolean).join(' · '))}`).join('; ');
+  const drawersRun = mine.filter((r) => r.kind === 'drawer');
+  const drawerCell = !(screen.drawers ?? []).length ? '—' : !drawersRun.length ? 'not run' : [...new Set(drawersRun.map((r) => r.drawer))].map((n) => { const rs = drawersRun.filter((r) => r.drawer === n); const bad = rs.flatMap((r) => [...Object.entries(r.checks).filter(([, v]) => v !== true && !String(v).startsWith('not run')).map(([k, v]) => `${k}@${r.width} ${v}`), ...((r.axe ?? []).length ? [`axe@${r.width} ${r.axe.map((v) => v.id).join(', ')}`] : [])]); const notRun = [...new Set(rs.flatMap((r) => Object.entries(r.checks).filter(([, v]) => String(v).startsWith('not run')).map(([k]) => k)))]; return `${n}: ${bad.length ? bad.join('; ') : 'ok'}${notRun.length ? ` · not run: ${notRun.join(', ')}` : ''}`; }).join(' · ');
   const confirmedCell = DEFAULT_ONLY ? 'default state only (--default-only)' : CONTRACT ? `${states.length - unconfirmed.length} of ${states.length}${unconfirmed.length ? ` · not confirmed: ${unconfirmed.join(', ')}` : ''}` : `not confirmable: no contract in the plan (${states.length} measured as loaded)`;
-  rows.push(`| ${screen.name} | ${confirmedCell}${failed.length ? ` · ${failed.length} loads failed` : ''}${unsettled.length ? ` · ${unsettled.length} loads never showed ${SETTLE}` : ''} | ${measured(cut(at((r) => r.check.summary.pageScrollsSideways)))} | ${measured(cut(at((r) => r.check.summary.clippedUnreachable > 0)))} | ${measured(cut(at((r) => r.check.summary.smallTargets > 0)))} | ${measured(cut(at((r) => r.check.summary.unnamed + r.check.summary.unlabelled > 0)))} | ${measured(`${contrast.size}${unverified ? ` · ${unverified} unverified` : ''}`)} | ${SHOTS_ONLY ? 'not run: --shots-only' : axe} | ${shifts.length ? (moved.length ? `moves at ${moved.map((r) => r.width).join(', ')}: ${moved[0].check.layoutShift.moved.slice(0, 2).map((m) => `${m.el} ${m.maxDy ? `${m.maxDy}px down` : m.maxDx ? `${m.maxDx}px across` : 'resized'}`).join(', ')}` : '0 moved') : measured('not run')} | ${kb} | ${actions} | ${new Set(mine.flatMap((r) => r.consoleErrors)).size} |`);
+  rows.push(`| ${screen.name} | ${confirmedCell}${failed.length ? ` · ${failed.length} loads failed` : ''}${unsettled.length ? ` · ${unsettled.length} loads never showed ${SETTLE}` : ''} | ${measured(cut(at((r) => r.check.summary.pageScrollsSideways)))} | ${measured(cut(at((r) => r.check.summary.clippedUnreachable > 0)))} | ${measured(cut(at((r) => r.check.summary.smallTargets > 0)))} | ${measured(cut(at((r) => r.check.summary.unnamed + r.check.summary.unlabelled > 0)))} | ${measured(`${contrast.size}${unverified ? ` · ${unverified} unverified` : ''}`)} | ${SHOTS_ONLY ? 'not run: --shots-only' : axe} | ${shifts.length ? (moved.length ? `moves at ${moved.map((r) => r.width).join(', ')}: ${moved[0].check.layoutShift.moved.slice(0, 2).map((m) => `${m.el} ${m.maxDy ? `${m.maxDy}px down` : m.maxDx ? `${m.maxDx}px across` : 'resized'}`).join(', ')}` : '0 moved') : measured('not run')} | ${kb} | ${actions} | ${touchCell} | ${stillCell} | ${fidCell} | ${drawerCell} | ${new Set(mine.flatMap((r) => r.consoleErrors)).size} |`);
 }
 const changed = regression.filter((r) => r.status === 'changed');
 const ariaChanged = regression.filter((r) => r.aria);
 const md = `# Design sweep\n\n${new Date().toISOString().slice(0, 16)}${loginErrors.size ? ` · **${[...loginErrors.values()].join('; ')}**` : ''} · ${screens.length} screens · widths ${WIDTHS.join(', ')} · themes ${THEMES.join(', ')}${PLAN_MODES.length ? ` · modes ${PLAN_MODES.join(', ')}` : ''} · ${results.length} loads · screenshots ${SHOTS ? `in ${OUT}` : 'off'}\n\n` +
-  '| Screen | States confirmed | Page scrolls sideways | Clipped, unreachable | Targets < 24 px | Unnamed or unlabelled | Contrast pairs failing | axe rules failing | Layout shift on slow load | Keyboard (width: reached of focusable) | Actions | Console errors |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n' +
+  '| Screen | States confirmed | Page scrolls sideways | Clipped, unreachable | Targets < 24 px | Unnamed or unlabelled | Contrast pairs failing | axe rules failing | Layout shift on slow load | Keyboard (width: reached of focusable) | Actions | Touch at ' + TOUCH_WIDTH + ' | Holds still (slow load, watched actions) | Against the design | Drawers | Console errors |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n' +
   rows.join('\n') + '\n\nEach cell counts the state@width where it happened; the details are in results.json.\n' +
+  (redirects.length ? `\n## Pages that redirect to a drawer\n\n${redirects.map((r) => `- \`${r.from}\` → ${r.result === true ? `\`${r.location}\`` : `**${r.result}**`}`).join('\n')}\n` : '') +
   (BASELINE ? `\n## Against the baseline\n\n${regression.length} screenshots · ${changed.length} changed · ${regression.filter((r) => r.status === 'new').length} new · ${regression.filter((r) => r.status === 'same').length} the same\n\n${changed.length ? '| Screenshot | Pixels changed | Rows | Size | Diff |\n|---|---|---|---|---|\n' + changed.sort((a, b) => b.ratio - a.ratio).map((r) => `| ${r.shot} | ${(r.ratio * 100).toFixed(2)} % | ${r.rows ? r.rows.join('–') : '—'} | ${r.sizeChanged ? `${r.before} → ${r.after}` : 'same'} | ${r.diff ? r.diff.slice(OUT.length + 1) : '—'} |`).join('\n') + '\n' : ''}\nScreenshots compare only when both were taken on the same OS and browser.\n${ariaChanged.length ? `\n## The accessibility tree against the baseline\n\n${ariaChanged.length} screens changed what a screen reader gets.\n\n| Screenshot | Lines gone · new | Gone | New |\n|---|---|---|---|\n${ariaChanged.map((r) => `| ${r.shot} | ${r.aria.counts.join(' · ')} | ${r.aria.removed.slice(0, 3).map((l) => `\`${l.replace(/[|`]/g, ' ')}\``).join('<br>') || '—'} | ${r.aria.added.slice(0, 3).map((l) => `\`${l.replace(/[|`]/g, ' ')}\``).join('<br>') || '—'} |`).join('\n')}\n` : ''}` : '');
 writeFileSync(join(OUT, 'checklist.md'), md);
 console.log(`\n${md}`);

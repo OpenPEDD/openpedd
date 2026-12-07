@@ -2,8 +2,8 @@
 title: Domain
 description: Every concept the product is made of, each defined once
 owner: <owner>
-version: "1.5"
-updated: "2026-12-03"
+version: "1.6"
+updated: "2026-12-07"
 source: spec/foundations/domain/index.md@1.6
 ---
 

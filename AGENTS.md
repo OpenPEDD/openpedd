@@ -72,7 +72,7 @@ The commit says what changed; the why lives in the document.
 ```bash
 pnpm build             # compiles the TypeScript packages to dist/ (pnpm install does it too)
 pnpm check             # every check: pedd check, then the template's
-pnpm pedd check        # the spec checks of pedd (packages/cli): frontmatter, links, size (a warning), status, criteria with their tests, the screen map against the modules, loose items
+pnpm pedd check        # the spec checks of pedd (packages/cli): frontmatter, links, size (a warning), status, criteria with their tests, the screen map against the modules, loose items, team
 pnpm pedd view         # every view of the spec as a map, in .pedd/view/ (pnpm run view: the framework map, in .pedd/map/)
 pnpm check:links       # relative links to a missing file or anchor
 pnpm check:size        # token budget per document (RULE-04)

@@ -9,6 +9,8 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync,
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VERSION } from './version.js';
+import { ANALYTICS_DEPS, ROLES, SCREEN_DEPS, guessLogin, proposeRoles, recommendRoles, teamOf, teamYaml, uncovered } from './team.js';
+import type { Member, ProductSignals, Recommended } from './team.js';
 
 export class InitError extends Error {
   code: number;
@@ -46,6 +48,8 @@ export interface InitReport {
   /** The folder git runs hooks from, once init pointed it there (DEC-54); null when it did not. */
   hooks: string | null;
   next: 'map' | 'specify' | null;
+  /** Who holds each role (FR-WSP-18), the roles the product needs (FR-WSP-17), and those nobody holds. */
+  team: { members: Member[]; recommended: Recommended[]; uncovered: Recommended[] };
   dryRun: boolean;
   diff: string[];
 }
@@ -157,7 +161,7 @@ export function glossaryColumns(text: string, locales: string[]): string {
   }).join('\n');
 }
 
-interface Answers { project: string; language: string; locales: string[]; components: string[]; command: string; testUser: string; base: string }
+interface Answers { project: string; language: string; locales: string[]; components: string[]; command: string; testUser: string; base: string; team?: Member[] }
 
 /** workspace.yaml from the template's, with the answers in place and its comments kept. */
 export function workspaceYaml(template: string, a: Answers, newProduct: boolean): string {
@@ -167,6 +171,12 @@ export function workspaceYaml(template: string, a: Answers, newProduct: boolean)
   s = s.replace(/^(\s+command:\s*)(.*?)(\s+#.*)?$/m, (_m, head: string, _old: string, comment?: string) => `${head}${a.command}${comment ?? ''}`);
   s = s.replace(/^(\s+test_user:\s*)\S+/m, (_m, head: string) => `${head}${a.testUser}`);
   s = s.replace(/^(branches:[\s\S]*?\n\s+base:\s*)\S+/m, (_m, head: string) => `${head}${a.base}`);
+  if (a.team?.length) {
+    s = s.replace(/^team:\s*\{\}(\s+#.*)?$/m, (_m, comment?: string) => {
+      const [head, ...rows] = teamYaml(a.team!).split('\n');
+      return [`${head}${comment ? `${' '.repeat(Math.max(1, 40 - head.length))}${comment.trim()}` : ''}`, ...rows].join('\n');
+    });
+  }
   if (!newProduct) {
     s = s.replace(/^(components:[^\n]*\n)((?:\s+- \{[^\n]*\n)+)/m, (_m, head: string) => head + a.components.map((c) => `  - { path: ${c}, modules: [] }\n`).join(''));
   }
@@ -197,12 +207,79 @@ export function diffLines(before: string | null, after: string): string[] {
 
 const slug = (s: string) => s.toLowerCase().replace(/^@[^/]+\//, '').replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '') || 'project';
 
+/** What the folder says about the product, for the roles it needs (FR-WSP-17). */
+export function productSignals(root: string, components: string[], newProduct: boolean, locales: string[]): ProductSignals {
+  const dirs = ['.', ...components];
+  const deps = new Map<string, string>();
+  for (const d of dirs) {
+    const p = readJson(join(root, d, 'package.json')) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> } | null;
+    for (const name of Object.keys({ ...(p?.dependencies ?? {}), ...(p?.devDependencies ?? {}) })) if (!deps.has(name)) deps.set(name, d === '.' ? 'package.json' : d);
+  }
+  const first = (names: string[]): string | null => { const n = names.find((x) => deps.has(x)); return n ? `${deps.get(n)} uses ${n}` : null; };
+  const storybook = [...deps.keys()].find((n) => n === 'storybook' || n.startsWith('@storybook/'));
+  const ui = components.find((c) => /(^|\/)ui$/.test(c)) ?? (newProduct ? 'packages/ui' : null);
+  const help = components.find((c) => /(^|\/)help$/.test(c)) ?? (newProduct ? 'apps/help' : null);
+  const site = components.find((c) => /(^|\/)(landing|site|web|www|marketing)$/.test(c)) ?? (newProduct ? 'apps/landing' : null);
+  return {
+    screens: newProduct ? 'the template\'s apps' : first(SCREEN_DEPS),
+    catalog: storybook ? `${deps.get(storybook)} uses ${storybook}` : ui,
+    words: locales.length > 1 ? `words in ${locales.length} locales` : help ? `a help center: ${help}` : null,
+    analytics: first(ANALYTICS_DEPS),
+    site,
+  };
+}
+
+/** The people who committed in the last 180 days, most commits first; or the git user, in a new repo. */
+function committers(root: string): string[] {
+  const log = git(root, ['log', '--since=180.days', '--format=%ae']);
+  const count = new Map<string, number>();
+  for (const e of (log ?? '').split('\n').map((x) => x.trim().toLowerCase()).filter(Boolean)) count.set(e, (count.get(e) ?? 0) + 1);
+  const people = [...count].sort((a, b) => b[1] - a[1]).map(([e]) => e).slice(0, 8);
+  if (people.length) return people;
+  const me = git(root, ['config', 'user.email'])?.trim();
+  return me ? [me] : [];
+}
+
+/**
+ * Who holds each role (FR-WSP-18): each person who committed, their login and their roles, proposed;
+ * then anyone else. Only with a person at the keyboard: --yes writes no one.
+ */
+async function askTeam(root: string, recommended: Recommended[], ask: Ask): Promise<Member[]> {
+  const members: Member[] = [];
+  const needs = (): string => { const open = uncovered(recommended, members).map((r) => r.role); return open.length ? ` Recommended and held by nobody yet: ${open.join(', ')}.` : ''; };
+  const rolesOf = async (login: string, proposal: string[]): Promise<string[]> => {
+    let problem = '';
+    for (let tries = 0; tries < 2; tries++) {
+      const said = (await ask(`${problem}Roles of ${login}, comma-separated?${needs()} (ENT-24)`, proposal.join(', '))).trim() || proposal.join(', ');
+      const roles = said.split(',').map((x) => x.trim()).filter(Boolean);
+      const unknown = roles.filter((r) => !ROLES[r]);
+      if (!unknown.length && roles.length) return roles;
+      problem = `${unknown.join(', ') || 'No role'}: not a role; the roles are ${Object.keys(ROLES).join(', ')}. `;
+    }
+    return proposal;
+  };
+  const people = committers(root);
+  for (const [i, email] of people.entries()) {
+    const login = (await ask(`GitHub login of ${email}? (- to leave them out)`, guessLogin(email))).trim() || guessLogin(email);
+    if (login === '-') continue;
+    members.push({ login, email, roles: await rolesOf(login, proposeRoles(i, people.length)) });
+  }
+  for (let more = 0; more < 10; more++) {
+    const said = (await ask('Someone else on the team? Their GitHub login and git email, as login:email, or empty', '')).trim();
+    if (!said) break;
+    const [login, email] = said.split(':').map((x) => x.trim());
+    if (!login || members.some((m) => m.login === login)) break;
+    members.push({ login, email: email || null, roles: await rolesOf(login, proposeRoles(members.length, members.length + 1)) });
+  }
+  return teamOf(Object.fromEntries(members.map((m) => [m.login, { email: m.email, roles: m.roles }]))).members;
+}
+
 // ---- the command -----------------------------------------------------------------------------
 
 export async function init(opts: InitOptions, ask: Ask | null): Promise<InitReport> {
   const root = resolve(opts.root);
   const tpl = opts.template ?? templateDir();
-  const report: InitReport = { situation: situationOf(root), components: [], workspace: [], written: [], kept: [], gaps: [], notRun: [], branch: null, hooks: null, next: null, dryRun: Boolean(opts.dryRun), diff: [] };
+  const report: InitReport = { situation: situationOf(root), components: [], workspace: [], written: [], kept: [], gaps: [], notRun: [], branch: null, hooks: null, next: null, team: { members: [], recommended: [], uncovered: [] }, dryRun: Boolean(opts.dryRun), diff: [] };
   const prompt: Ask = async (q, proposal) => (opts.yes || !ask ? proposal : ((await ask(q, proposal)).trim() || proposal));
 
   if (report.situation === 'split') throw new InitError('this folder holds several repos and is not one: `split` is not supported yet. Run pedd init inside the repo that will hold the spec', 3);
@@ -247,7 +324,13 @@ export async function init(opts: InitOptions, ask: Ask | null): Promise<InitRepo
     if (!/^[A-Z_][A-Z0-9_]*$/.test(testUser)) testUser = 'E2E_TEST_USER';
   }
   const base = await prompt('Which is the base branch, where finished changes land?', 'dev');
-  const answers: Answers = { project, language, locales, components, command, testUser, base };
+  // The team: the roles the product needs, recommended; who holds each, asked (FR-WSP-17, FR-WSP-18).
+  const recommended = recommendRoles(productSignals(root, newProduct ? [] : components, newProduct, locales));
+  const writesWorkspace = !existsSync(join(root, 'workspace.yaml'));
+  const team = writesWorkspace && !opts.yes && ask ? await askTeam(root, recommended, ask) : [];
+  report.team = { members: team, recommended, uncovered: uncovered(recommended, team) };
+  if (writesWorkspace && !team.length) report.notRun.push({ step: 'who holds each role', why: opts.yes || !ask ? 'asked only with a person at the keyboard: add them to workspace.yaml team (modules/workspace/team.md)' : 'nobody was named: add them to workspace.yaml team' });
+  const answers: Answers = { project, language, locales, components, command, testUser, base, team };
   report.components = newProduct ? [] : components;
   report.branch = base;
 
@@ -350,6 +433,14 @@ export function reportText(r: InitReport): string[] {
   if (r.kept.length) out.push(`Kept as they are (${r.kept.length}): ${r.kept.slice(0, 12).join(', ')}${r.kept.length > 12 ? ', …' : ''}`);
   if (r.gaps.length) out.push('', 'What it lacks, to plan:', ...r.gaps.map((g) => `  · ${g}`));
   if (r.hooks) out.push('', `Before each push, git runs CI's checks (${r.hooks}/pre-push).`);
+  if (r.team.recommended.length) {
+    out.push('', 'The team (ENT-24):');
+    for (const m of r.team.members) out.push(`  · ${m.login}: ${m.roles.join(', ')}`);
+    if (r.team.uncovered.length) {
+      const covers = r.team.members.some((m) => m.roles.includes('product-engineer'));
+      out.push(`  Recommended for this product and held by nobody${covers ? ' (the product engineer covers them meanwhile)' : ''}:`, ...r.team.uncovered.map((u) => `    · ${u.role}: ${u.why}`));
+    }
+  }
   out.push('', 'Not run:', ...r.notRun.map((n) => `  · ${n.step}: ${n.why}`));
   out.push('', `The spec belongs on ${r.branch}: commit what init wrote there and push it (whether init does it is Q-24).`);
   out.push(`Next step: ${r.next === 'map' ? '/specify --map, to read the code into the spec' : '/specify, to define the product'}.`);

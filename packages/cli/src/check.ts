@@ -12,6 +12,7 @@
 //                 screen a module, each tab its PRD, each permission is in the matrix, each role lands
 //   loose         nothing stands alone (RULE-27): fails on each loose item the change adds or touches,
 //                 lists the rest as pressure (modules/views, loose items)
+//   team          workspace.yaml `team`: each person holds one or more roles of ENT-24, one email each
 //
 // Each check gives { name, failures: [{ path, line?, message }], warnings: [...] }.
 import { createHash } from 'node:crypto';
@@ -19,6 +20,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { REQUIREMENT_STATUSES, leastAdvanced, markdown } from '@openpedd/reader';
 import type { Loose, Spec } from '@openpedd/reader';
+import { teamOf } from './team.js';
 
 
 /** One thing a check found. `loose` carries the loose item it came from. */
@@ -35,6 +37,8 @@ export interface CheckOptions {
   before?: (path: string) => string | null | undefined;
   only?: string[];
   loose?: LooseInput | null;
+  /** workspace.yaml's `team`, as parsed; for `team`. */
+  team?: unknown;
   /** For `criteria`: the text of each test file of the code; null skips the check. */
   tests?: string[] | null;
   /** For `locked`: each line of tests.lock with the file's hash now (null: the file is gone); null skips the check. */
@@ -45,9 +49,9 @@ export interface CheckOptions {
 export interface LockedTest { path: string; hash: string; now: string | null }
 
 /** What each check is handed. */
-interface Context { root: string; spec: string; budgets: Record<string, number>; before: (path: string) => string | null | undefined; loose: LooseInput | null; tests: string[] | null; locked: LockedTest[] | null }
+interface Context { root: string; spec: string; budgets: Record<string, number>; before: (path: string) => string | null | undefined; loose: LooseInput | null; tests: string[] | null; locked: LockedTest[] | null; team: unknown }
 
-export const CHECKS = ['frontmatter', 'links', 'size', 'status', 'criteria', 'locked', 'diagrams', 'screens', 'loose'];
+export const CHECKS = ['frontmatter', 'links', 'size', 'status', 'criteria', 'locked', 'diagrams', 'screens', 'loose', 'team'];
 
 /** Every test file under `root`, with its text, skipping what is installed or built. */
 export function testFiles(root: string, dir = '', out: { path: string; text: string }[] = []): { path: string; text: string }[] {
@@ -325,7 +329,11 @@ function looseCheck(model: Spec, { loose }: Context) {
   return { failures, warnings };
 }
 
-const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; warnings: Finding[] }> = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck, status: statusCheck, criteria: criteriaCheck, locked: lockedCheck, diagrams: diagramsCheck, screens: screensCheck, loose: looseCheck };
+function teamCheck(_model: Spec, { team }: Context) {
+  return { failures: teamOf(team).problems.map((message) => ({ path: 'workspace.yaml', message })), warnings: [] };
+}
+
+const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; warnings: Finding[] }> = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck, status: statusCheck, criteria: criteriaCheck, locked: lockedCheck, diagrams: diagramsCheck, screens: screensCheck, loose: looseCheck, team: teamCheck };
 
 /**
  * Runs the checks on a model.
@@ -335,12 +343,13 @@ const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; 
  * @param opts.budgets  workspace.yaml's `budgets`.
  * @param opts.before   path → its text at the commit to compare against, or null; for `size`.
  * @param opts.only     the checks to run; every one by default.
+ * @param opts.team     for `team`: workspace.yaml's `team`, as parsed.
  * @param opts.loose    for `loose`: { now, base, changed }, the loose items of the working tree and of the
  *                      base (null when there is none), and the paths changed against it.
  */
-export function runChecks(model: Spec, { root, spec = 'spec', budgets = {}, before = () => null, only = CHECKS, loose = null, tests = null, locked = null }: CheckOptions = {}): CheckResult[] {
+export function runChecks(model: Spec, { root, spec = 'spec', budgets = {}, before = () => null, only = CHECKS, loose = null, tests = null, locked = null, team = null }: CheckOptions = {}): CheckResult[] {
   return only.map((name) => {
     if (!RUN[name]) throw new Error(`unknown check "${name}": ${CHECKS.join(', ')}`);
-    return { name, ...RUN[name](model, { root: root as string, spec, budgets, before, loose, tests, locked }) };
+    return { name, ...RUN[name](model, { root: root as string, spec, budgets, before, loose, tests, locked, team }) };
   });
 }

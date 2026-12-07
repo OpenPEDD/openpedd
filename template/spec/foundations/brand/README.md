@@ -2,14 +2,14 @@
 title: Brand System
 description: What the product's screens are made of — its palette, scales, tokens, catalog and patterns
 owner: <owner>
-version: "1.2"
-updated: "2026-12-03"
-source: spec/foundations/brand/README.md@1.2
+version: "1.5"
+updated: "2026-12-07"
+source: spec/foundations/brand/README.md@1.5
 ---
 
 **The Brand System holds what a product's screens are made of** ([`ENT-02`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/foundation.md)):
 its palette, its scales, its tokens, its catalog of components and its patterns. It is filled by the
-branding change, before a product's first screens, from what the code and the brand already use
+branding change, before a product's first screens, from the `Brand Guidelines` ([guidelines.md](guidelines.md)) and what the code already uses
 ([design](https://github.com/openpedd/openpedd/blob/main/spec/modules/design/system.md#when-each-runs)). **The values are the
 product's; how each part is built and checked is the framework's** ([`DEC-38`](https://github.com/openpedd/openpedd/blob/main/spec/decisions/DEC-38-design-foundations.md)).
 The tokens themselves live in code, in `packages/ui`, with its **`DESIGN.md`**, what an agent reads first;
@@ -30,11 +30,12 @@ made in the branding change, or `pending` on purpose, which its frontmatter's `s
 | **Type** | Families, the scale (five to seven sizes), weights, line heights, tabular figures | `scan-styles` census: no size outside the scale |
 | **Space** | The scale, and its names by use: inset, squish, stretch, stack, inline | `scan-styles` census: no value outside the scale |
 | **Sizes** | One control height per size, shared by every control; icon sizes per text size; radii, nested as the outer minus the gap; focus ring width, offset and color | The sweep's targets and keyboard walk; `token-contrast` for the focus |
-| **Surfaces and motion** | Elevations, the border color, durations and easings, layers | `scan-styles`: no raw shadow or z-index |
+| **Surfaces and motion** | Elevations, the border color, durations and easings, layers | `scan-styles`: no raw shadow, z-index or duration; nothing animates a layout property or `all`; a reduced-motion guard ([`RULE-35`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/interface.md#rule-35)) |
 | **Widths** | The breakpoints a screen is checked at; the reading line; how wide each kind of input is | The sweep, at each width |
 | **Themes and density** | Light and dark, comfortable and compact, as modes of the same tokens | The sweep, in each theme |
 | **Catalog** | Every reusable piece: a story per state, when to use it and when not, its status (`experimental`, `stable`, `deprecated` with its replacement) | `scan-pieces --list`; the stories' tests with axe |
 | **Patterns** | How the product does each recurring thing once: filters, empty states, toasts, settings, confirmations | The audit, side by side |
+| **Screen anatomy** | The regions of a screen (header or island, summary, actions, filters, list, dock, bottom bar), what goes in each on a phone and a desktop, and how each loads; each named by `data-pedd-region` | The sweep: holds still, against the design ([`ARCH-28`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/stability-checks.md)) |
 | **Version** | `packages/ui`'s version and changelog | Review |
 
 ## How it is written

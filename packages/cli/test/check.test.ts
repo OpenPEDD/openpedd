@@ -124,3 +124,17 @@ test('diagrams: a flow naming something asynchronous with no sequence is a warni
   assert.deepEqual(r.warnings.map((w) => w.message), ['F1 · Pay names "payment provider" and has no #### Sequence: architect can draw one with you (ARCH-24)']);
   assert.deepEqual(runChecks(prd('\n#### Sequence\n\n```mermaid\nsequenceDiagram\n  A->>B: pay\n```\n'), { only: ['diagrams'] })[0].warnings, []);
 });
+
+test('team: each person holds one or more roles of ENT-24, and one email is one person', () => {
+  const team = (t: unknown) => runChecks(readSpec({}), { root: '/nonexistent', only: ['team'], team: t })[0].failures.map((f) => f.message);
+  assert.deepEqual(team(null), [], 'no team is a team of nobody');
+  assert.deepEqual(team({ kevinchenar: { email: 'kevin@studio.test', roles: ['product-engineer', 'product-designer'] } }), []);
+  const bad = team({
+    kevinchenar: { email: 'kevin@studio.test', roles: ['ux-ninja'] },
+    figueroaignacio: { email: 'kevin@studio.test', roles: [] },
+  });
+  assert.equal(bad.length, 3, bad.join('\n'));
+  assert.match(bad[0], /"ux-ninja" is not a role/);
+  assert.match(bad[1], /holds no role/);
+  assert.match(bad[2], /one email is one person/);
+});

@@ -18,7 +18,8 @@ is where checking starts, not where it ends: the keyboard walk and the checks be
 | Color is never the only signal | 1.4.1 |
 | Text 4.5:1, large text 3:1; input borders, icons that mean something and focus 3:1 | 1.4.3, 1.4.11 |
 | Focus visible on everything, never under a sticky header, footer or banner | 2.4.7, 2.4.11 |
-| Targets 24 × 24 px or spaced as if they were | 2.5.8 |
+| Targets 24 × 24 px or spaced as if they were; 44 × 44 wherever the pointer is a finger (RULE-46) | 2.5.8 |
+| A swipe, a path or a multi-finger gesture also works with a single tap: its visible control (RULE-42) | 2.5.1 |
 | Every drag has a click alternative (move up and down buttons, a menu) | 2.5.7 |
 | What changes on its own (a toast, a result count, a save) is announced: `role="status"` or `aria-live="polite"`, `alert` for errors | 4.1.3 |
 | Errors are named in text, next to the field, with how to fix them | 3.3.1, 3.3.3 |
@@ -30,7 +31,8 @@ is where checking starts, not where it ends: the keyboard walk and the checks be
 | `prefers-reduced-motion` is respected | 2.3.3 (good practice at AA) |
 
 **A dialog:** focus moves into it, stays inside, Escape closes it, and focus goes back to what opened
-it.
+it. **Focus is never lost** ([RULE-40](../../../spec/foundations/rules/interaction.md#rule-40)): after a removal it goes to the next item, after a
+route change to the heading; the sweep reports any action that leaves it on the page.
 
 ## Check it
 

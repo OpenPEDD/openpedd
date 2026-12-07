@@ -2,8 +2,8 @@
 title: Glossary
 description: What each thing is called, and the names no longer used
 owner: Kevin
-version: "1.30"
-updated: "2026-12-03"
+version: "1.32"
+updated: "2026-12-07"
 ---
 
 Every name used in the framework, with the one way to write it. Definitions live in the domain;
@@ -63,7 +63,7 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 | Discovery · industry glossary | The pieces every client answers, in order, before any PRD; the words of an industry, researched once in `industries/` and linked by each project | [`DEC-30`](../decisions/DEC-30-discovery-before-prds.md) |
 | Client stage | One of the five stages of the work with a client: industry, diagnosis, project, specification, construction; each read from the spec, its approvals in `foundations/business/stages.md` | [`DEC-31`](../decisions/DEC-31-client-stages.md) |
 | Map of a definition | Every level of a definition, from the business to the data model, in order | [`ARCH-24`](architecture/definition-map.md) |
-| Branding change | The change that fills the `Brand System` before a product's first screens | [open](../open/README.md#the-roadmap) |
+| Branding change · rebrand | Writes the `Brand Guidelines`, then the `Brand System`, before the first screens; a rebrand changes them | [the brand](../modules/design/brand.md) |
 | Guided definition · minimum map · `/specify-interview` | A client's definition in a conversation; what each scope needs, item by item, with who answers it | [`ARCH-18`](architecture/definition.md) |
 | `pedd branch` · `/branch` · branch check | The one way to create a work branch, and the CI check that refuses one cut from elsewhere | [`ARCH-06`](architecture/branches.md#creating-a-branch) |
 | Parent issue · sub-issue | The change and its stages in the tracker | [`ARCH-15`](architecture/tracker.md) |
@@ -71,16 +71,17 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 | `tests.lock` | The path and hash of each test written red at the start of `build`; the pipeline rejects a change to them | [build](../modules/build/prd.md) |
 | Seam | The one file a mockup's data goes through; the start of `build` leaves its real version empty and its tasks fill it | [design](../modules/design/prd.md) |
 | Closing passes · closing checklist | Mobile, skeletons and inline states, writes, refactor, copy, improvements, in that order; what they deliver, one row per screen, each cell with its evidence | [design](../modules/design/prd.md#closing-passes) |
-| Screen state: `initial` · `loading` · `empty` · `partial` · `populated` · `error` · `success` · `busy` · `disabled` · `no-permission` · `no-quota` · `offline` | Each condition a screen can reach, designed and checked one by one | [`RULE-32`](rules/interface.md#rule-32) |
-| Development menu · URL contract · design sweep | The menu that opens every state in development; its parameters (`pedd-state`, `pedd-role`, `pedd-theme`, `pedd-delay`, `pedd-fail-writes`); the script that opens every screen in every state, role, width and theme with them, walks the keyboard, runs each action, and compares with the base; its plan, `design-sweep.json`, with every screen of the product | [design](../modules/design/prd.md) |
+| Screen state: `initial` · `loading` · `empty` · `partial` · `populated` · `error` · `success` · `busy` · `disabled` · `no-permission` · `no-quota` · `offline` | Each condition a screen can reach, designed and checked | [`RULE-32`](rules/interface.md#rule-32) |
+| Development menu · URL contract · design sweep | The menu that opens every state in development; its URL parameters (`pedd-state`…); the script that opens every screen in every state, role, width and theme, planned in `design-sweep.json` | [design](../modules/design/prd.md) · [`ARCH-25`](architecture/screen-checks.md) |
 | Ramp · step job · `experimental` · `stable` · `deprecated` | A hue's steps by lightness, each with one use; a catalog piece's status | [`DEC-38`](../decisions/DEC-38-design-foundations.md) |
 | Research study · `discovery` · `benchmark` · `/design-research` | A study with the people who use the product, run by people; it finds problems or measures | [`ARCH-26`](architecture/research.md) |
 | Interface finding | What a review or an audit of screens reports: where, the source it breaks, who it stops | [`ARCH-14`](architecture/review-lenses.md#interface-findings) |
-| `/design-brand` · `/design-catalog` · `/design-audit` · `Audit Report` | Building the design system; documenting its pieces; measuring the screens that exist; what the audit leaves | [design](../modules/design/system.md#when-each-runs) |
+| `/brand` · `/design-brand` · `/design-catalog` · `/design-audit` · `Audit Report` | Making the brand; building the design system; documenting its pieces; measuring the screens that exist; what the audit leaves | [design](../modules/design/system.md#when-each-runs) |
 | Token tiers: primitive · semantic · component | Raw values; their roles, which code reads; a component's own decisions | [`ENT-02`](domain/foundation.md) |
 | `assumption` · `deviation` | A product gap the AI filled · a requirement that could not be met as written; each an edit to the spec listed in the `Spec` section | [`RULE-13`](rules/cycle.md#rule-13) |
 | The pull request's description · `verify`'s comment | What a person reads before merging | [verify](../modules/verify/prd.md) |
 | `Judge` | The reviewer of a stage | [`ENT-12`](domain/judge.md) |
+| Team role: `product-designer`… | Work done in a team; one holds several | [`ENT-24`](domain/team-role.md) |
 | Lens · hunter · refuter | What one judge session looks at · a judge session on one lens · the session of `verify-judge` that tries to prove a finding wrong | [`ARCH-13`](architecture/review.md) |
 | Review signals · `/approve` · `/pedd recheck` · `/pedd override` | What a person reads first on a PR · a person's approval · rerun the judges · let one commit through | [`ARCH-13`](architecture/review.md) |
 | Blocking · advisory | Whether a finding stops the change, decided by `pedd`, never by the judge | [`ARCH-13`](architecture/review.md) |

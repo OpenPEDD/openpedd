@@ -2,8 +2,8 @@
 title: Open
 description: How questions, ideas and the roadmap are written
 owner: Kevin
-version: "1.5"
-updated: "2026-11-26"
+version: "1.6"
+updated: "2026-12-07"
 ---
 
 Nothing here governs ([`ENT-19`](../foundations/domain/open-item.md)). An agent never reads it as a
@@ -32,7 +32,7 @@ Each step is a change, or a group of changes, in the order they land.
 
 | Rule | Why |
 |---|---|
-| **A product with screens answers its brand before any PRD**: extracted from what it has, made in the branding change (a brief, two or three directions, the client picks, then tokens, the first components, `DESIGN.md` and the voice), or `pending` on purpose ([`DEC-52`](../decisions/DEC-52-brand-before-prds.md)) | `design` requires it; `pending`, each screen says it is on the default theme |
+| **A product with screens answers its brand before any PRD**: extracted from what it has, made in the branding change (`/brand`: a brief, two or three directions, the client picks, the logo, color, type and icons in `packages/brand` and the `Brand Guidelines`; then `/design-brand`: tokens, the first components, `DESIGN.md` and the voice), or `pending` on purpose ([`DEC-52`](../decisions/DEC-52-brand-before-prds.md)) | `design` requires it; `pending`, each screen says it is on the default theme |
 | A product mapped as a business takes its first steps from the to-be of its `Business Map`: the modules, in its order ([map](../modules/map/prd.md#business-mode)) | The order was approved by the client with the map |
 | The roadmap holds the later modules too; **each PRD is written when its module is next**, not all at the start ([`RULE-30`](../foundations/rules/definition.md#rule-30)) | The foundations hold the whole road; a PRD written early is written without its answers |
 

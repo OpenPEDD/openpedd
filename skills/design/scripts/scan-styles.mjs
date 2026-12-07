@@ -4,25 +4,31 @@
 // the catalog lacks). It also counts the distinct values in use, so an auditor sees "11 font sizes".
 // It measures; it decides nothing. Zero dependencies, Node 18+.
 //
-//   node scan-styles.mjs <dir>... [--allow <substring>]... [--min-files 3] [--min-classes 4] [--min-text 11] [--json]
+// Motion (RULE-35): `transition: all`, a transition or animation of a layout property (width,
+// height, top, margin…), a raw duration outside token files, a duration over --max-duration ms, and
+// animations in a codebase with no reduced-motion guard (prefers-reduced-motion, motion-reduce:,
+// useReducedMotion). Durations in use are counted too.
+//
+//   node scan-styles.mjs <dir>... [--allow <substring>]... [--min-files 3] [--min-classes 4] [--min-text 11] [--max-duration 500] [--json]
 //
 // Several folders are read as one codebase (the app and packages/ui). Files whose path contains
 // "token", "theme" or a --allow substring are where raw values belong: their values are counted but
 // not reported. Font sizes are counted from the scale (text-sm) and from arbitrary values
-// (text-[13px]); one under --min-text px is reported. Source: OpenPEDD design skill, RULE-33 v1.0, MKT-06.
+// (text-[13px]); one under --min-text px is reported. Source: OpenPEDD design skill, RULE-33 v1.0, RULE-35, MKT-06, MKT-31.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
 const many = (name) => args.flatMap((a, i) => (a === `--${name}` ? [args[i + 1]] : []));
-const VALUED = new Set(['--allow', '--min-files', '--min-classes', '--min-text']);
+const VALUED = new Set(['--allow', '--min-files', '--min-classes', '--min-text', '--max-duration']);
 const roots = args.filter((a, i) => !a.startsWith('--') && !VALUED.has(args[i - 1]));
-if (!roots.length) { console.error('usage: node scan-styles.mjs <dir>... [--allow <substring>]... [--min-files 3] [--min-classes 4] [--min-text 11] [--json]'); process.exit(2); }
+if (!roots.length) { console.error('usage: node scan-styles.mjs <dir>... [--allow <substring>]... [--min-files 3] [--min-classes 4] [--min-text 11] [--max-duration 500] [--json]'); process.exit(2); }
 const missing = roots.filter((r) => !existsSync(r));
 if (missing.length) { console.error(`not run: no such folder: ${missing.join(', ')}`); process.exit(2); }
 const root = roots.length === 1 ? roots[0] : '.';
 const MIN_TEXT = Number(opt('min-text', 11));
+const MAX_DURATION = Number(opt('max-duration', 500));
 
 const MIN_FILES = Number(opt('min-files', 3));
 const MIN_CLASSES = Number(opt('min-classes', 4));
@@ -44,8 +50,9 @@ const walk = (dir) => {
 for (const r of roots) statSync(r).isDirectory() ? walk(r) : files.push(r);
 
 const rel = (p) => relative(root, p).split(sep).join('/');
-const findings = { rawColor: [], arbitrary: [], inlineStyle: [], rawPx: [], important: [], zIndex: [], smallText: [] };
-const census = { color: new Map(), fontSize: new Map(), spacing: new Map(), radius: new Map(), shadow: new Map() };
+const findings = { rawColor: [], arbitrary: [], inlineStyle: [], rawPx: [], important: [], zIndex: [], smallText: [], transitionAll: [], layoutMotion: [], rawDuration: [], longDuration: [], noReducedMotion: [] };
+const census = { color: new Map(), fontSize: new Map(), spacing: new Map(), radius: new Map(), shadow: new Map(), duration: new Map() };
+let animated = null, guarded = false; // the first animation seen; whether any reduced-motion guard exists
 const classSets = new Map(); // normalized class set → Set(files)
 const bump = (map, key, where) => { const e = map.get(key) ?? { count: 0, files: new Set() }; e.count++; e.files.add(where); map.set(key, e); };
 
@@ -58,6 +65,15 @@ const px = (n, unit) => (unit === 'px' ? +n : +n * 16);
 const TW_RADIUS = /(?<![\w-])rounded(?:-[trbl]{1,2})?(?:-(none|xs|sm|md|lg|xl|2xl|3xl|full))?(?![\w-])/g;
 const TW_SHADOW = /(?<![\w-])shadow(?:-(2xs|xs|sm|md|lg|xl|2xl|inner|none))?(?![\w-])/g;
 const CSS_DECL = /(?:^|[;{\s])(margin|padding|gap|row-gap|column-gap|font-size|border-radius|top|right|bottom|left|width|height|line-height|letter-spacing)(?:-[a-z]+)?\s*:\s*([^;}{\n]+)/g;
+// Motion (RULE-35).
+const LAYOUT_PROPS = 'width|height|min-width|max-width|min-height|max-height|top|right|bottom|left|inset|margin(?:-[a-z]+)?|padding(?:-[a-z]+)?|gap|font-size|line-height|grid-template-[a-z]+|flex(?:-basis)?';
+const CSS_MOTION = /(?:^|[;{\s])(transition(?:-property|-duration)?|animation(?:-duration)?)\s*:\s*([^;}{\n]+)/g;
+const TW_TRANSITION_ALL = /(?<![\w-])transition-all(?![\w-])/;
+const TW_LAYOUT_TRANSITION = new RegExp(`(?<![\\w-])transition-\\[(?:[^\\]]*,)?(?:${LAYOUT_PROPS})(?:,[^\\]]*)?\\]`);
+const TW_DURATION = /(?<![\w-])duration-(\d+)(?![\w-])/g;
+const TW_ANIMATE = /(?<![\w-])(?:animate-(?!none)[a-z][\w-]*|transition(?:-(?:colors|opacity|shadow|transform|all))?)(?![\w-])/;
+const REDUCED = /prefers-reduced-motion|motion-reduce:|motion-safe:|useReducedMotion|reducedMotion/;
+const ms = (v) => { const m = v.match(/^(\d*\.?\d+)(ms|s)$/); return m ? (m[2] === 's' ? +m[1] * 1000 : +m[1]) : null; };
 const CLASS_ATTR = /\b(?:class|className)\s*=\s*(?:"([^"]+)"|'([^']+)'|\{\s*[`"']([^`"']+)[`"']\s*\})/g;
 const CN_CALL = /\b(?:cn|clsx|cva|twMerge|classNames)\(\s*[`"']([^`"']+)[`"']/g;
 
@@ -90,7 +106,34 @@ for (const file of files) {
     for (const m of line.matchAll(TW_TEXT_ARB)) { bump(census.fontSize, m[0], path); if (px(m[1], m[2]) < MIN_TEXT) findings.smallText.push({ at, value: m[0] }); }
     for (const m of line.matchAll(TW_RADIUS)) bump(census.radius, m[0], path);
     for (const m of line.matchAll(TW_SHADOW)) bump(census.shadow, m[0], path);
+    if (REDUCED.test(line)) guarded = true;
+    if (TW_TRANSITION_ALL.test(line) && !allowed) findings.transitionAll.push({ at, value: 'transition-all' });
+    const twLayout = line.match(TW_LAYOUT_TRANSITION);
+    if (twLayout && !allowed) findings.layoutMotion.push({ at, value: twLayout[0] });
+    if (!animated && TW_ANIMATE.test(line) && /class/.test(line)) animated = at;
+    for (const m of line.matchAll(TW_DURATION)) {
+      bump(census.duration, `${m[1]}ms`, path);
+      if (+m[1] > MAX_DURATION && !allowed) findings.longDuration.push({ at, value: m[0] });
+    }
   });
+
+  if (isCss || /\.(vue|svelte|astro|html)$/.test(file) || /styled\.|css`/.test(text)) {
+    for (const m of text.matchAll(CSS_MOTION)) {
+      const [prop, value] = [m[1], m[2].trim()];
+      const at = `${path}:${text.slice(0, m.index).split('\n').length}`;
+      if (!animated && !/^none\b/.test(value)) animated = at;
+      if (allowed) continue;
+      if (/^transition(-property)?$/.test(prop) && /(^|[\s,])all\b/.test(value)) findings.transitionAll.push({ at, value: `${prop}: ${value}` });
+      if (/^transition(-property)?$/.test(prop) && new RegExp(`(^|[\\s,])(${LAYOUT_PROPS})\\b`).test(value)) findings.layoutMotion.push({ at, value: `${prop}: ${value}` });
+      for (const d of value.match(/(?<![\w.-])\d*\.?\d+m?s\b/g) ?? []) {
+        const n = ms(d);
+        if (n === null) continue;
+        bump(census.duration, `${n}ms`, path);
+        if (!/var\(--/.test(value)) findings.rawDuration.push({ at, value: `${prop}: ${value}` });
+        if (n > MAX_DURATION) findings.longDuration.push({ at, value: `${prop}: ${value}` });
+      }
+    }
+  }
 
   if (isCss || /\.(vue|svelte|astro|html)$/.test(file) || /styled\.|css`/.test(text)) {
     for (const m of text.matchAll(CSS_DECL)) {
@@ -116,6 +159,8 @@ for (const file of files) {
   }
 }
 
+if (animated && !guarded) findings.noReducedMotion.push({ at: animated, value: 'animations, and no prefers-reduced-motion, motion-reduce: or useReducedMotion anywhere' });
+
 const repeated = [...classSets].filter(([, fs]) => fs.size >= MIN_FILES)
   .map(([classes, fs]) => ({ classes, files: [...fs].sort() }))
   .sort((a, b) => b.files.length - a.files.length);
@@ -136,6 +181,8 @@ function printMarkdown() {
 const LABEL = {
   rawColor: 'Raw colors outside token files', arbitrary: 'Arbitrary values (`x-[…]`)', inlineStyle: 'Inline styles',
   rawPx: 'Raw px in CSS declarations', important: '`!important`', zIndex: 'Numeric z-index', smallText: `Font sizes under ${MIN_TEXT} px`,
+  transitionAll: '`transition: all`', layoutMotion: 'Transitions of layout properties (width, height, top, margin…)', rawDuration: 'Raw durations outside token files',
+  longDuration: `Durations over ${MAX_DURATION} ms`, noReducedMotion: 'Animations with no reduced-motion guard',
 };
 console.log(`# Style scan of ${roots.join(', ')}\n\n${files.length} files read. Token files (path contains ${ALLOW.map((a) => `"${a}"`).join(', ')}) are counted, not reported.\n`);
 console.log('| Kind | Total |\n|---|---|');

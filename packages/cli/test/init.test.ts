@@ -260,6 +260,79 @@ test('the template as the package carries it: its gitignore is written back as .
   }
 });
 
+// ---- The team (spec/modules/workspace/team.md) -----------------------------------------------
+
+/** A running product with screens, a catalog, analytics and two locales, and two people who committed. */
+function teamApp(): string {
+  const dir = folder({
+    'package.json': JSON.stringify({ name: 'shop', private: true, scripts: { dev: 'next dev' }, dependencies: { next: '16.0.0', react: '19.2.0', 'posthog-js': '1.200.0' }, devDependencies: { storybook: '10.0.0' } }, null, 2) + '\n',
+    'app/page.tsx': 'export default function Page() { return null; }\n',
+  });
+  execFileSync('git', ['init', '--quiet', dir]);
+  const commit = (email: string, file: string) => {
+    write(dir, { [file]: `${email}\n` });
+    sh(dir, 'add', '-A');
+    execFileSync('git', ['commit', '--quiet', '-m', file], { cwd: dir, env: { ...process.env, GIT_AUTHOR_EMAIL: email, GIT_COMMITTER_EMAIL: email } });
+  };
+  commit('kevin@studio.test', 'a.txt');
+  commit('kevin@studio.test', 'b.txt');
+  commit('12345+nacho@users.noreply.github.com', 'c.txt');
+  return dir;
+}
+
+test('the roles a product needs, from what the folder has, each with why (FR-WSP-17.AC1)', async () => {
+  const dir = teamApp();
+  const r = await init(dir, ['--yes', '--language', 'es']);
+  assert.equal(r.code, 0, r.err);
+  for (const [role, why] of [['product-designer', 'package.json uses next'], ['design-systems-engineer', 'storybook'], ['performance-analyst', 'posthog-js'], ['content-designer', 'words in 2 locales'], ['product-manager', 'every product']]) {
+    assert.match(r.out, new RegExp(`${role}: [^\\n]*${why}`), `${role} recommended for ${why}`);
+  }
+  assert.match(read(dir, 'workspace.yaml'), /^team: \{\}/m, '--yes names nobody');
+  assert.match(r.out, /who holds each role: asked only with a person at the keyboard/);
+  await accepted(dir);
+});
+
+test('a public site asks for a brand designer: a landing component, or a new product (FR-WSP-17.AC1, DEC-45)', async () => {
+  assert.doesNotMatch((await init(teamApp(), ['--yes', '--language', 'es'])).out, /brand-designer/, 'no site, no brand designer');
+  const fresh = await init(folder(), ['--yes', '--language', 'es', '--project', 'acme']);
+  assert.match(fresh.out, /brand-designer: a public site: apps\/landing/);
+});
+
+test('who holds each role: the people who committed, their login guessed, their roles proposed, anyone else added (FR-WSP-18.AC1)', async () => {
+  const dir = teamApp();
+  const r = await init(dir, [], {
+    'GitHub login of kevin@': 'kevinchenar',
+    'Roles of kevinchenar': 'product-manager, engineer',
+    'Roles of nacho': 'product-designer, design-engineer',
+    'Someone else': 'ana:ana@studio.test',
+    'Roles of ana': 'qa-engineer',
+    'other locales': '',
+  });
+  assert.equal(r.code, 0, r.err);
+  const asked = r.asked.join('\n');
+  assert.match(asked, /GitHub login of 12345\+nacho@users\.noreply\.github\.com/, 'each person who committed, most commits first');
+  assert.match(asked, /Roles of nacho, comma-separated\? Recommended and held by nobody yet: [^\n]*product-designer/, 'what is still missing, when each is asked');
+  const yaml = read(dir, 'workspace.yaml');
+  assert.match(yaml, /^team: +# who holds each role/m);
+  assert.match(yaml, /^ {2}kevinchenar: \{ email: kevin@studio\.test, roles: \[product-manager, engineer\] \}$/m);
+  assert.match(yaml, /^ {2}nacho: \{ email: 12345\+nacho@users\.noreply\.github\.com, roles: \[product-designer, design-engineer\] \}$/m, 'the login from GitHub\'s noreply address');
+  assert.match(yaml, /^ {2}ana: \{ email: ana@studio\.test, roles: \[qa-engineer\] \}$/m);
+  assert.match(r.out, /held by nobody[\s\S]*frontend-engineer: screens/);
+  assert.doesNotMatch(r.out, /· product-designer: screens/, 'a role someone holds is not listed as missing');
+  await accepted(dir);
+});
+
+test('a role that does not exist is asked again, and alone is product-engineer (FR-WSP-18.AC2)', async () => {
+  const dir = teamApp();
+  const r = await init(dir, [], { 'not a role': 'product-engineer', 'Roles of kevin': 'ux-ninja', 'GitHub login of 12345': '-', 'other locales': '' });
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.asked.join('\n'), /ux-ninja: not a role/);
+  assert.match(read(dir, 'workspace.yaml'), /^ {2}kevin: \{ email: kevin@studio\.test, roles: \[product-engineer\] \}$/m);
+  assert.doesNotMatch(read(dir, 'workspace.yaml'), /nacho/, '- leaves a person out');
+  assert.match(r.out, /product engineer covers them meanwhile/);
+  await accepted(dir);
+});
+
 test('CI\'s checks before each push: the pre-push hook, git pointed at it, text kept in LF (DEC-54)', async () => {
   const dir = folder();
   sh(dir, 'init', '--quiet');

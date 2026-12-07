@@ -1,0 +1,3 @@
+.panel { transition: width 300ms ease-out; }
+.fade { transition: opacity var(--motion-duration-fast) var(--motion-ease-out); }
+.spin { animation: spin 1.2s linear infinite; }

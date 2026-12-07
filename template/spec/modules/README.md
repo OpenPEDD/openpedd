@@ -2,9 +2,9 @@
 title: Modules
 description: How a module and its PRDs are written
 owner: <owner>
-version: "1.5"
-updated: "2026-12-03"
-source: spec/modules/README.md@2.0
+version: "1.6"
+updated: "2026-12-07"
+source: spec/modules/README.md@2.1
 ---
 
 Each folder here is a [`Module`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/module.md): a part of the product that

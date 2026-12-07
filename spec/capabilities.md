@@ -2,8 +2,8 @@
 title: What OpenPEDD can do
 description: Every capability, procedure and tool of the framework in one place, for whoever wants to use it
 owner: Kevin
-version: "2.4"
-updated: "2026-12-06"
+version: "2.5"
+updated: "2026-12-07"
 ---
 
 # What OpenPEDD can do
@@ -34,14 +34,16 @@ this page defines nothing. **The core keeps what someone reads to decide or a ch
 | Bring an existing product in | `/specify --map`: foundations and module index first, each PRD as it is needed | [map](modules/map/prd.md) |
 | Let a client define what they want, in a conversation | `/specify-interview`: asks only what is missing, ends with a summary to confirm | [Guided definition](foundations/architecture/definition.md) |
 | Turn a client's request into work at once | The request is a change branch holding its definition | [A request](foundations/architecture/requests.md) |
-| Know how many hours of people each stage and piece takes | `pedd step` and `pedd time`: from the messages each person typed, never their words | [Human time](foundations/domain/trace-event.md#human-time) |
+| Know how many hours of people each stage and piece takes | `pedd step` and `pedd time`: by stage, person, role, piece kind and credit, from the messages each person typed, never their words | [Human time](foundations/domain/trace-event.md#human-time) |
 | Know which piece of the framework to keep, improve or remove | Each by the rule of its kind: frequent by use, insurance by drills, reference by who reads it; `pedd pieces` | [Reviewing the framework](foundations/architecture/framework-review.md) |
+| Say who holds each role of the team, and have the definition and the merge approved by its roles | `workspace.yaml` `team` | [The team](modules/workspace/team.md) |
 | Start from zero | `pedd init` | [Workspace](modules/workspace/prd.md) |
 | Start a product as one monorepo | `spec/`, the app, the landing, the docs and the help, sharing one design system and one i18n package | [Workspace repos](foundations/architecture/workspace.md) |
 | Have the AI reviewed by something other than itself | Three judges, each in another session and model | [Judge](foundations/domain/judge.md) |
 | Review by lens, with few false alarms | Hunters in parallel, one per lens; each serious finding must survive a refuter | [Reviewing a change](foundations/architecture/review.md) |
 | Design with the real brand | A mockup in code, with real components and every state | [design](modules/design/prd.md) |
 | Define the brand before any PRD | Asked right after the business context: extracted from what the client has, made (a brief, two or three directions to pick from, a wordmark when there is no logo), or `pending` on purpose | [`DEC-52`](decisions/DEC-52-brand-before-prds.md) |
+| Create a brand, or rebrand | `/brand`: the promise and traits from the business, directions side by side, the logo, palette, type and icons in `packages/brand` with `brand-check` green, the guidelines a person reads; a rebrand audited touchpoint by touchpoint and shipped behind an opt-in | [The brand](modules/design/brand.md) |
 | Build or extend the design system | `/design-brand`: tokens, scales, themes with every contrast pair tested, the first components, `DESIGN.md` and the voice | [design](modules/design/system.md#when-each-runs) |
 | Research with the people who use the product | `/design-research`: interviews, tree tests, usability tests | [Research with people](foundations/architecture/research.md) |
 | Measure every screen | Every screen in every state, role, width and theme, with axe and the keyboard | [Measuring screens](foundations/architecture/screen-checks.md) |
@@ -102,7 +104,7 @@ One branch and one pull request per change ([Branches](foundations/architecture/
 | `pedd branch` | Creates a change's branch from the right base |
 | `pedd step start <stage>` · `deliver` · `pass` · `reject` | A step's clock, stamped by the tool ([steps](foundations/domain/trace-event.md#steps)) |
 | `pedd pieces` · `pedd pieces drill` | Each piece's uses, rounds and drills, and what they read as; records a drill ([reviewing the framework](foundations/architecture/framework-review.md)) |
-| `pedd time` | Hours of people by stage, person, piece kind and credit ([human time](foundations/domain/trace-event.md#human-time)) |
+| `pedd time` | Hours of people by stage, person, role, piece kind and credit ([human time](foundations/domain/trace-event.md#human-time)) |
 
 ### Skills
 
@@ -113,7 +115,7 @@ theirs as [extensions](foundations/business/open-core.md#extensions).
 |---|---|
 | `specify` | `/specify` · `/specify-interview` · `/specify-flow` · `/specify-story` · `/specify-define` · `/specify-fix-doc` · `/idea` |
 | `architect` | `/architect` · `/architect-research` · `/architect-adr` |
-| `design` | `/design` · `/design-inventory` · `/design-variants` · `/design-complete` · `/design-close` · `/design-brand` · `/design-catalog` · `/design-audit` · `/design-research` |
+| `design` | `/design` · `/design-inventory` · `/design-variants` · `/design-complete` · `/design-close` · `/brand` · `/design-brand` · `/design-catalog` · `/design-audit` · `/design-research` |
 | `build` | `/build-tests` · `/build` · `/build-batch` · `/build-findings` |
 | `verify` | `/verify` |
 

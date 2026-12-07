@@ -2,14 +2,14 @@
 title: Rules
 description: How rules are written
 owner: <owner>
-version: "1.4"
-updated: "2026-12-06"
-source: spec/foundations/rules/README.md@1.11
+version: "1.9"
+updated: "2026-12-07"
+source: spec/foundations/rules/README.md@1.17
 ---
 
 A rule is something **every module, stage or document follows**. A rule of a single module lives in
 its PRD; a rule about an entity's states lives in the entity. How the spec itself is written and how
-the stages work are OpenPEDD's rules ([writing](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/writing.md), [cycle](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/cycle.md), [definition](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/definition.md), [interface](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/interface.md)), not
+the stages work are OpenPEDD's rules ([writing](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/writing.md), [cycle](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/cycle.md), [definition](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/definition.md), [interface](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/interface.md), [interaction](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/interaction.md), [gestures](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/gestures.md), [mobile](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/mobile.md), [stability](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/stability.md), [fidelity](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/fidelity.md), [navigation](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/navigation.md)), not
 repeated here.
 
 This is where the product's cross-module **business rules** go: *"a trial falls to the free plan, it
