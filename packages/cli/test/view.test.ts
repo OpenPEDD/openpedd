@@ -26,20 +26,20 @@ test('pedd view: writes views.json and index.html to .pedd/view/, and opens on c
   const r = await run(['view', '--no-open'], d);
   assert.equal(r.code, 0, r.err);
   const data = JSON.parse(readFileSync(join(d, '.pedd/view/views.json'), 'utf8'));
-  assert.equal(Object.keys(data.views).length, 18);
+  assert.equal(Object.keys(data.views).length, 9);
   assert.equal(data.product, 'acme');
   const html = readFileSync(join(d, '.pedd/view/index.html'), 'utf8');
   assert.match(html, /"open":\{"kind":"context"\}/);
   assert.match(plain(r.out), /opens on context/);
 });
 
-test('pedd view: a decision citing an ID defined nowhere opens on decisions', async () => {
+test('pedd view: an entity citing an ID defined nowhere opens on entities', async () => {
   const f = product();
-  f['spec/decisions/DEC-01-posts-expire.md'] += 'Also `FR-JOB-09`.\n';
+  f['spec/foundations/domain/invoice.md'] += 'Also `FR-JOB-09`.\n';
   const d = dir(f);
   const r = await run(['view', '--no-open'], d);
   assert.match(plain(r.out), /1 loose/);
-  assert.match(readFileSync(join(d, '.pedd/view/index.html'), 'utf8'), /"open":\{"kind":"decisions"\}/);
+  assert.match(readFileSync(join(d, '.pedd/view/index.html'), 'utf8'), /"open":\{"kind":"entities"\}/);
 });
 
 test('pedd view <kind> <id> --format mermaid prints that view, scoped, and writes nothing', async () => {
@@ -58,8 +58,8 @@ test('pedd view <kind> <id> --format mermaid prints that view, scoped, and write
 
 test('pedd view <kind> <id>: the page opens on that view and ID', async () => {
   const d = dir(product());
-  await run(['view', 'trace', 'FR-JOB-01', '--depth', '2', '--no-open'], d);
-  assert.match(readFileSync(join(d, '.pedd/view/index.html'), 'utf8'), /"open":\{"kind":"trace","id":"FR-JOB-01","depth":2\}/);
+  await run(['view', 'prd', 'FR-JOB-01', '--depth', '2', '--no-open'], d);
+  assert.match(readFileSync(join(d, '.pedd/view/index.html'), 'utf8'), /"open":\{"kind":"prd","id":"FR-JOB-01","depth":2\}/);
 });
 
 test('FR-VEW-07.AC1: --watch rebuilds on a save of an entity file and tells the open page to reload', async () => {
@@ -108,19 +108,6 @@ test('FR-VEW-09.AC1 · AC2: pedd check fails on a loose item the change adds, an
   assert.equal(c.code, 1);
   c = await run(['check', '--only', 'loose'], r.work);
   assert.equal(c.code, 0, c.out);
-});
-
-test('pedd check: a loose item on another change branch is that change\'s', async () => {
-  const r = repo(product());
-  sh(r.work, 'push', '--quiet', 'origin', 'main:refs/heads/feat/other');
-  commitOn(r, 'feat/other', { 'spec/changes/CHG-005/deltas/DLT-0001.md': '# DLT-0001 · x\n\n| Field | Value |\n|---|---|\n| `target` | `FR-NOP-01` |\n| `op` | `MODIFIED` |\n' });
-  sh(r.work, 'fetch', '--quiet', 'origin');
-  const c = await run(['check', '--only', 'loose', '--json'], r.work);
-  const res: CheckResult = JSON.parse(c.out).checks[0];
-  assert.equal(c.code, 0);
-  assert.deepEqual(res.warnings.map((w) => w.loose!.at), ['feat/other:spec/changes/CHG-005/deltas/DLT-0001.md']);
-  const v = await run(['view', 'changes', '--format', 'mermaid'], r.work);
-  assert.match(v.out, /CHG-005/);
 });
 
 test('pedd check: without git, every loose item is the change\'s', async () => {

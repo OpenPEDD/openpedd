@@ -2,8 +2,8 @@
 title: The brand
 description: Stage 3 · How a product's brand is created from its business, written as Brand Guidelines and packages/brand, applied by the design system, and changed by a rebrand
 owner: Kevin
-version: "1.2"
-updated: "2026-12-02"
+version: "1.3"
+updated: "2026-12-07"
 status: draft
 ---
 
@@ -32,7 +32,7 @@ This is how `/brand` makes them, and where they meet [the design system](system.
 | 4. **Directions** | The picked mark with two or three palettes, type pairs and image styles, drawn side by side on the product's own screens and site, every one tied to a trait. Images the client brings (a photo, a sign, packaging) are measured for their colors first, each with its share of the surface | The person picks one |
 | 5. **Tested, when people are reachable** | Five people per direction pick words from a list chosen first (NN/g's desirability method, [`ARCH-26`](../../foundations/architecture/research.md)) | — |
 | 6. **The files** | Only for the picked direction: `packages/brand`, with tokens, the logo set and `logo.json`, icons, the share image, `fonts.json`, `DESIGN.md`; `brand-check` green | — |
-| 7. **The guidelines** | Each part of the foundation, or `n/a` with why; the page a person reads, with downloads | `brand-judge`, then the person, at `design-merge` |
+| 7. **The guidelines** | Each part of the foundation, or `n/a` with why; the page a person reads, with downloads | `brand-judge`, then the person, at the merge |
 | 8. **Applied** | `/design-brand` turns it into the `Brand System`: the brand color as a step of its ramp, `brand` a role apart from action, focus and selection | — |
 
 The name is cleared by a person: the agent searches the trademark registers of each market the

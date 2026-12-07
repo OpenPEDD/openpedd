@@ -2,8 +2,8 @@
 title: Open core
 description: BIZ-04 · What is free, what is paid, and the rule that draws the line
 owner: Kevin
-version: "1.4"
-updated: "2026-11-22"
+version: "1.5"
+updated: "2026-12-03"
 ---
 
 # BIZ-04 · Open core
@@ -24,19 +24,19 @@ and runs on the team's own subscription. The Cloud runs none ([`DEC-19`](../../d
 
 | Free: OpenPEDD | Paid: OpenPEDD Cloud |
 |---|---|
-| Format, layers, IDs, blocks, history | **Sync engine**: listens to the spec, code, tracker, design tool and help, and recomputes freshness on every change |
-| CLI: `check`, `index`, `status`, `impact`, `trace` | **Freshness dashboard** across repos, live |
+| Format, layers, IDs, blocks; the history is git ([`DEC-49`](../../decisions/DEC-49-lean-records.md)) | **Sync engine**: listens to the spec, code, tracker, design tool and help, and recomputes freshness on every change |
+| CLI: `init`, `install`, `update`, `doctor`, `check`, `view`, `status`, `branch`, `step`, `time` | **Freshness dashboard** across repos, live |
 | Stages, skills and judges for each agent, with your own subscription | **Two-way tracker sync**: issues anchored, flagged stale, created when the spec changes |
-| Local MCP, read-only plus `propose_delta` | **Auto-PRs** that update the help and API docs when a requirement changes |
+| Local MCP, read-only | **Auto-PRs** that update the help and API docs when a requirement changes |
 | Reader (static site) | **Hosted MCP** with per-person tokens and permissions |
-| `pedd view`: every view of the spec as a map, traceability and code included, and the check for loose items ([`DEC-29`](../../decisions/DEC-29-views-free-cloud-live.md)) | **Views live per product**: rebuilt on every push, across repos, with each view's history and the diff between versions |
+| `pedd view`: every view of the spec as a map, and the check for loose items ([`DEC-29`](../../decisions/DEC-29-views-free-cloud-live.md)) | **Views live per product**: rebuilt on every push, across repos, with each view's history and the diff between versions |
 | CI action with the checks and the judges on every PR, on the team's own subscription; the review metrics with `pedd status` | — |
 | Local generators | Multi-repo and multi-product |
 | `measure` by hand ([`DEC-03`](../../decisions/DEC-03-measure.md)) | `measure` on its own, with analytics connectors |
 | Creating repos with the CLI | Creating repos from the dashboard; hosting spec, help and docs |
-| The traceability model and event format; `pedd trace` and `pedd status` on demand ([`ARCH-05`](../architecture/traceability.md)) | **Traceability always on**: every tool and environment connected, the event history kept, the graph from product to requirement |
+| The step and human-time event format ([`ENT-23`](../domain/trace-event.md)); `pedd status` and `pedd time` on demand | **Stages always on**: every tool and environment connected, where each change stands, kept over time |
 | — | **The way back**: tracker issues turned into candidate stories on the right PRD |
-| `pedd launch`, by hand | **Launch**: what is ready, what each change lacks, and one action to promote, turn on and announce, watching what happens after |
+| Launching by hand, as [`ARCH-08`](../architecture/release.md) says | **Launch**: what is ready, what each change lacks, and one action to promote, turn on and announce, watching what happens after |
 | — | **Hotspots**: stories per module and PRD, per week |
 | — | SSO, roles, audit, history retention |
 

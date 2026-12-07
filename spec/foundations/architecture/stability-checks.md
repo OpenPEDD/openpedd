@@ -24,7 +24,7 @@ the [fidelity rule](../rules/fidelity.md) require. Surveyed in [`MKT-36`](../mar
 | Pass | What | It shows |
 |---|---|---|
 | The slow load | Each screen at each width, every read held by `pedd-delay` (the plan's `delay`, 1500 ms) | The loading screen at the plan's `loadingAt` (450 ms) beside the loaded one |
-| A watched action | An action of the plan with `"watch": true`: from its first step until one second passes still, at most five (CLS's session window); with a touch step, in the phone context, with motion and reduced ([`ARCH-27`](touch-checks.md)) | What moved, late, shown and gone, blank, per action |
+| A watched action | An action of the plan with `"watch": true`: from its first step until one second passes still, at most five (CLS's session window); with a touch step, in the phone context, with motion and reduced ([`ARCH-31`](touch-checks.md)) | What moved, late, shown and gone, blank, per action |
 | Against the design | A screen with `reference`: its board, an HTML page with the same region names, opened at the plan's `fidelityWidths` (390, 1280) in each theme | The app beside the board, and the differences |
 
 Each screen's plan has a watched action for each tab of its navigation, each detail opened from its

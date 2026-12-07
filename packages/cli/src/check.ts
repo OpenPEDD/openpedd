@@ -2,15 +2,21 @@
 //
 //   frontmatter   each document's frontmatter reads, and carries the fields every document starts with
 //   links         relative links to a missing file or anchor
-//   size          token budgets per document (RULE-04): fails only when one over budget grows
+//   size          token budgets per document (RULE-04): a warning, never a failure (DEC-49)
 //   status        each PRD's status is that of its least advanced requirement (DEC-28, ENT-03)
-//   history       each line of history.jsonl is JSON with every field
+//   criteria      each criterion of a requirement being built or later has a test named with its ID (DEC-48)
+//   locked        each test locked in tests.lock at the end of build·tests is as it was locked (DEC-50)
+//   diagrams      a flow that names an outside service or something asynchronous and has no sequence: a
+//                 warning, never a failure (ARCH-24, DEC-50)
+//   screens       the screen map against the modules (ARCH-30, DEC-54): each module has a screen, each
+//                 screen a module, each tab its PRD, each permission is in the matrix, each role lands
 //   loose         nothing stands alone (RULE-27): fails on each loose item the change adds or touches,
 //                 lists the rest as pressure (modules/views, loose items)
 //   team          workspace.yaml `team`: each person holds one or more roles of ENT-24, one email each
 //
 // Each check gives { name, failures: [{ path, line?, message }], warnings: [...] }.
-import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { REQUIREMENT_STATUSES, leastAdvanced, markdown } from '@openpedd/reader';
 import type { Loose, Spec } from '@openpedd/reader';
@@ -33,15 +39,79 @@ export interface CheckOptions {
   loose?: LooseInput | null;
   /** workspace.yaml's `team`, as parsed; for `team`. */
   team?: unknown;
+  /** For `criteria`: the text of each test file of the code; null skips the check. */
+  tests?: string[] | null;
+  /** For `locked`: each line of tests.lock with the file's hash now (null: the file is gone); null skips the check. */
+  locked?: LockedTest[] | null;
 }
 
-/** What each check is handed. */
-interface Context { root: string; spec: string; budgets: Record<string, number>; before: (path: string) => string | null | undefined; loose: LooseInput | null; team: unknown }
+/** One line of tests.lock, and the hash of its file now. */
+export interface LockedTest { path: string; hash: string; now: string | null }
 
-export const CHECKS = ['frontmatter', 'links', 'size', 'status', 'history', 'loose', 'team'];
+/** What each check is handed. */
+interface Context { root: string; spec: string; budgets: Record<string, number>; before: (path: string) => string | null | undefined; loose: LooseInput | null; tests: string[] | null; locked: LockedTest[] | null; team: unknown }
+
+export const CHECKS = ['frontmatter', 'links', 'size', 'status', 'criteria', 'locked', 'diagrams', 'screens', 'loose', 'team'];
+
+/** Every test file under `root`, with its text, skipping what is installed or built. */
+export function testFiles(root: string, dir = '', out: { path: string; text: string }[] = []): { path: string; text: string }[] {
+  for (const name of readdirSync(join(root, dir))) {
+    if (['.git', 'node_modules', '.pedd', 'dist', 'build', 'coverage'].includes(name)) continue;
+    const rel = dir ? `${dir}/${name}` : name;
+    if (statSync(join(root, rel)).isDirectory()) testFiles(root, rel, out);
+    else if (isTestFile(rel) && /\.([cm]?[jt]sx?|py|go)$/.test(name)) out.push({ path: rel, text: readFileSync(join(root, rel), 'utf8') });
+  }
+  return out;
+}
+
+/** The text of every test file under `root`. */
+export const readTests = (root: string): string[] => testFiles(root).map((t) => t.text);
+
+/** Where the tests written red at the start of build are locked (DEC-50). */
+export const LOCK = 'tests.lock';
+
+/** A test file's hash: sha256 of its text, line endings made \n so a checkout on Windows matches. */
+export const hashOf = (text: string): string => createHash('sha256').update(text.replace(/\r\n/g, '\n')).digest('hex');
+
+/** tests.lock's lines, `<sha256>  <path>`, each with the hash of its file now. */
+export function readLock(root: string): LockedTest[] | null {
+  const path = join(root, LOCK);
+  if (!existsSync(path)) return null;
+  const out: LockedTest[] = [];
+  for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^([0-9a-f]{64})\s+(\S.*)$/);
+    if (!m) continue;
+    const file = join(root, m[2]);
+    out.push({ path: m[2], hash: m[1], now: existsSync(file) ? hashOf(readFileSync(file, 'utf8')) : null });
+  }
+  return out;
+}
+
+/** The criterion IDs of a spec: `FR-JOB-01.AC1`. */
+export const criterionIds = (model: Spec): string[] => model.requirements.flatMap((r) => r.criteria.map((c) => (c.includes('.') ? c : `${r.id}.${c}`)));
+
+/**
+ * `pedd lock`: tests.lock's new text, with every test file that names a criterion, plus the files
+ * already locked that are still there; and which files are new or changed since the last lock.
+ */
+export function lockTests(model: Spec, files: { path: string; text: string }[], old: LockedTest[] | null): { text: string; added: string[]; changed: string[] } {
+  const ids = criterionIds(model);
+  const was = new Map((old || []).map((l) => [l.path, l.hash]));
+  const lines = new Map<string, string>();
+  for (const f of files) if (was.has(f.path) || ids.some((id) => f.text.includes(id))) lines.set(f.path, hashOf(f.text));
+  const added = [...lines.keys()].filter((p) => !was.has(p));
+  const changed = [...lines.keys()].filter((p) => was.has(p) && was.get(p) !== lines.get(p));
+  const text = [...lines].sort(([a], [b]) => a.localeCompare(b)).map(([p, h]) => `${h}  ${p}`).join('\n');
+  return { text: text ? `${text}\n` : '', added, changed };
+}
+
+/** A requirement from here on has code, so each of its criteria needs its test. */
+const BUILT = ['building', 'in_review', 'accepted', 'changing', 'live'];
+
+/** A test file of the code, by its name. */
+export const isTestFile = (path: string): boolean => /(^|\/)(test|tests|__tests__)\/|\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)test_[^/]*\.py$|_test\.(py|go)$/.test(path) && !/(^|\/)node_modules\//.test(path);
 
 const FIELDS = ['title', 'description', 'owner', 'version', 'updated'];
-const HISTORY_FIELDS = ['path', 'version', 'date', 'change', 'story', 'stage', 'summary'];
 
 /** English prose averages about 4 characters per token (RULE-04). */
 export const tokens = (text: string): number => Math.ceil(text.length / 4);
@@ -101,8 +171,7 @@ function sizeCheck(model: Spec, { spec, budgets, before }: Context) {
     const now = tokens(d.text);
     if (now <= budget) continue;
     const was = before(d.path);
-    if (was == null || now > tokens(was)) failures.push({ path: d.path, message: `${now} tokens, budget ${budget}` });
-    else warnings.push({ path: d.path, message: `${now} tokens, budget ${budget} (did not grow)` });
+    warnings.push({ path: d.path, message: `${now} tokens, budget ${budget}${was != null && now <= tokens(was) ? ' (did not grow)' : ''}` });
   }
   return { failures, warnings };
 }
@@ -122,17 +191,119 @@ function statusCheck(model: Spec) {
   return { failures, warnings: [] };
 }
 
-function historyCheck(model: Spec, { spec }: Context) {
+function criteriaCheck(model: Spec, { tests }: Context) {
   const failures: Finding[] = [], warnings: Finding[] = [];
-  const path = `${spec}/history/history.jsonl`;
-  model.history.forEach((h, i) => {
-    if (h.error) { failures.push({ path, line: h.line, message: h.error }); return; }
-    const missing = HISTORY_FIELDS.filter((f) => !(f in h));
-    if (missing.length) failures.push({ path, line: i + 1, message: `lacks ${missing.join(', ')}` });
-    const n = tokens(JSON.stringify(h));
-    if (n > 80) warnings.push({ path, line: i + 1, message: `${n} tokens, budget 80 (RULE-04)` });
-  });
+  if (!tests) return { failures, warnings };
+  const all = tests.join('\n');
+  for (const r of model.requirements) {
+    if (!BUILT.includes(r.status as string)) continue;
+    for (const c of r.criteria) {
+      const id = c.includes('.') ? c : `${r.id}.${c}`;
+      if (!all.includes(id)) failures.push({ path: r.prd, message: `${id}: no test is named with it` });
+    }
+  }
   return { failures, warnings };
+}
+
+function lockedCheck(_model: Spec, { locked }: Context) {
+  const failures: Finding[] = [];
+  for (const l of locked || []) {
+    if (l.now === null) failures.push({ path: l.path, message: `locked in ${LOCK}, but gone: a deviation removes the test and its line together, listed in the PR's Spec section` });
+    else if (l.now !== l.hash) failures.push({ path: l.path, message: `changed after it was locked red: if the test is wrong, it is a deviation: the test and its line (pedd lock) change together, listed in the PR's Spec section, and a person approves it at the merge` });
+  }
+  return { failures, warnings: [] };
+}
+
+/** What makes a flow need a sequence, in words a steps table uses (ARCH-24, when a diagram is drawn). */
+const NEEDS_SEQUENCE = /\b(webhooks?|callbacks?|queues?|queued|scheduled jobs?|cron|retr(?:y|ies|ied)|asynchronous(?:ly)?|async|third[- ]party|outside services?|external services?|payment provider|OAuth|signed tokens?)\b/i;
+
+function diagramsCheck(model: Spec) {
+  const warnings: Finding[] = [];
+  for (const prd of model.prds) {
+    const doc = model.documents.find((d) => d.path === prd.path);
+    if (!doc) continue;
+    const lines = doc.text.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      const h = lines[i].match(/^(#{2,4})\s+(F\d+\b.*)$/);
+      if (!h) continue;
+      let j = i + 1, sequence = false;
+      for (; j < lines.length; j++) {
+        const n = lines[j].match(/^(#{1,6})\s+(.*)$/);
+        if (!n) continue;
+        if (n[1].length <= h[1].length) break;
+        if (/^sequence\b/i.test(n[2])) sequence = true;
+      }
+      const word = !sequence && lines.slice(i + 1, j).join('\n').match(NEEDS_SEQUENCE);
+      if (word) warnings.push({ path: prd.path, line: i + 1, message: `${h[2].replace(/\s*\[#.*\]$/, '')} names "${word[0]}" and has no #### Sequence: architect can draw one with you (ARCH-24)` });
+    }
+  }
+  return { failures: [], warnings };
+}
+
+/** Where a product keeps its screen map (ARCH-30). */
+export const SCREEN_MAP = 'foundations/architecture/screen-map.md';
+
+/** The rows of the table under a `## <heading>`, each as its trimmed cells, with its line. */
+function tableUnder(text: string, heading: string): { cells: string[]; line: number }[] {
+  const lines = text.split(/\r?\n/);
+  const start = lines.findIndex((l) => l.replace(/^##\s+/, '').trim().toLowerCase() === heading.toLowerCase() && l.startsWith('## '));
+  if (start < 0) return [];
+  const rows: { cells: string[]; line: number }[] = [];
+  let header = false;
+  for (let i = start + 1; i < lines.length && !/^#{1,2}\s/.test(lines[i]); i++) {
+    const l = lines[i].trim();
+    if (!l.startsWith('|')) { if (header) break; continue; }
+    if (!header) { header = true; continue; }
+    if (/^\|[\s|:-]+\|$/.test(l)) continue;
+    rows.push({ cells: l.slice(1, -1).split('|').map((c) => c.trim()), line: i + 1 });
+  }
+  return rows;
+}
+
+const codes = (cell: string): string[] => [...cell.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+const plain = (cell: string): string => cell.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[`*_]/g, '').trim();
+const none = (cell: string): boolean => ['', '—', '-'].includes(plain(cell));
+
+/**
+ * ARCH-30: the screen map crossed with the modules. With no map nothing is asked: a product with no
+ * screens has none.
+ */
+function screensCheck(model: Spec, { spec }: Context) {
+  const failures: Finding[] = [];
+  const path = `${spec}/${SCREEN_MAP}`;
+  const map = model.documents.find((d) => d.path === path);
+  if (!map) return { failures, warnings: [] };
+  // Each module, with the PRD files that are not deprecated: `prd`, `receiving`…
+  const modules = new Map<string, string[]>();
+  for (const prd of model.prds) {
+    const file = posix.basename(prd.path, '.md');
+    if (!prd.module || file === 'README') continue;
+    modules.set(prd.module, [...(modules.get(prd.module) ?? []), ...(prd.status === 'deprecated' ? [] : [file])]);
+  }
+  // The permission matrix, when the spec has one: a document whose file name says permissions.
+  const matrix = model.documents.filter((d) => d.path.startsWith(`${spec}/`) && /permissions?[^/]*\.md$/i.test(d.path)).map((d) => d.text).join('\n');
+  const shown = new Set<string>(), screens = new Set<string>();
+  for (const { cells, line } of tableUnder(map.text, 'Screens')) {
+    const [, screen = '', module = '', tabs = '', permission = ''] = cells;
+    const label = none(screen) ? 'a row with no screen' : plain(screen);
+    if (!none(screen)) screens.add(plain(screen).toLowerCase());
+    if (none(module)) continue;
+    const link = module.match(/\]\(([^)#\s]+)/)?.[1];
+    const name = link ? posix.normalize(posix.join(posix.dirname(path), link)).slice(`${spec}/modules/`.length).split('/')[0] : (codes(module)[0] ?? plain(module));
+    if (!modules.has(name)) { failures.push({ path, line, message: `${label}: its module ${plain(module)} has no PRD in modules/ (ARCH-30)` }); continue; }
+    shown.add(name);
+    const files = modules.get(name) as string[];
+    for (const tab of codes(tabs)) if (!files.includes(tab.replace(/\.md$/, ''))) failures.push({ path, line, message: `${label}: tab \`${tab}\` is no PRD of ${name} that is not deprecated (RULE-54)` });
+    const perm = codes(permission)[0];
+    if (perm && matrix && !matrix.includes(`\`${perm}\``)) failures.push({ path, line, message: `${label}: permission \`${perm}\` is not in the permission matrix (ARCH-30)` });
+  }
+  for (const [name, files] of modules) if (files.length && !shown.has(name)) failures.push({ path, message: `module ${name} is on no screen: add its row, or one with Screen — when it has none (RULE-54)` });
+  for (const { cells, line } of tableUnder(map.text, 'Landing')) {
+    const [role = '', lands = ''] = cells;
+    if (none(lands)) failures.push({ path, line, message: `${plain(role)} lands nowhere (RULE-55)` });
+    else if (!screens.has(plain(lands).toLowerCase())) failures.push({ path, line, message: `${plain(role)} lands on ${plain(lands)}, which is no screen of the map (RULE-55)` });
+  }
+  return { failures, warnings: [] };
 }
 
 /** The key of a loose item that stays the same when only its line moves. */
@@ -162,7 +333,7 @@ function teamCheck(_model: Spec, { team }: Context) {
   return { failures: teamOf(team).problems.map((message) => ({ path: 'workspace.yaml', message })), warnings: [] };
 }
 
-const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; warnings: Finding[] }> = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck, status: statusCheck, history: historyCheck, loose: looseCheck, team: teamCheck };
+const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; warnings: Finding[] }> = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck, status: statusCheck, criteria: criteriaCheck, locked: lockedCheck, diagrams: diagramsCheck, screens: screensCheck, loose: looseCheck, team: teamCheck };
 
 /**
  * Runs the checks on a model.
@@ -176,9 +347,9 @@ const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; 
  * @param opts.loose    for `loose`: { now, base, changed }, the loose items of the working tree and of the
  *                      base (null when there is none), and the paths changed against it.
  */
-export function runChecks(model: Spec, { root, spec = 'spec', budgets = {}, before = () => null, only = CHECKS, loose = null, team = null }: CheckOptions = {}): CheckResult[] {
+export function runChecks(model: Spec, { root, spec = 'spec', budgets = {}, before = () => null, only = CHECKS, loose = null, tests = null, locked = null, team = null }: CheckOptions = {}): CheckResult[] {
   return only.map((name) => {
     if (!RUN[name]) throw new Error(`unknown check "${name}": ${CHECKS.join(', ')}`);
-    return { name, ...RUN[name](model, { root: root as string, spec, budgets, before, loose, team }) };
+    return { name, ...RUN[name](model, { root: root as string, spec, budgets, before, loose, tests, locked, team }) };
   });
 }

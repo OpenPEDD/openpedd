@@ -2,18 +2,22 @@
 title: Architecture
 description: How architecture documents are written
 owner: <owner>
-version: "1.5"
-updated: "2026-12-03"
-source: spec/foundations/architecture/README.md@1.19
+version: "1.6"
+updated: "2026-12-07"
+source: spec/foundations/architecture/README.md@1.20
 ---
 
 Architecture says **how the product is built and run**. What it is and what it must do live in the
 domain and the modules; a technical choice with options is an `ADR` in `decisions/`.
 
-**Empty.** No architecture document is written yet ([`ENT-02`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/foundation.md)).
+A product with screens draws its [screen map](screen-map.md) here before any PRD: its modules are cut from it
+([`ARCH-30`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/screens.md)).
+
+**Empty.** No other architecture document is written yet ([`ENT-02`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/foundation.md)).
 
 | Document | ID | Holds |
 |---|---|---|
+| [Screen map](screen-map.md) | — | Section, screen, module, tabs, permission, and where each role lands |
 
 ## How an architecture document is written
 
@@ -21,7 +25,7 @@ domain and the modules; a technical choice with options is an `ADR` in `decision
 |---|---|
 | One subject per document, titled by what it explains | Two subjects in one file is what goes over budget |
 | A diagram at the C4 level that fits: context, container or component | The reader knows how deep it goes |
-| Every `NFR` it answers is cited by ID | It is how freshness reaches it |
+| Every `NFR` it answers is cited by ID | A search by the ID finds it |
 | The area's document ends with its **decisions table**: one row per local decision, with what was discarded, status and date ([decisions](../../decisions/README.md#where-an-architecture-decision-goes)) | The implementing session starts with every decision, and nobody reopens what is closed |
 | The reason for a choice is in its `ADR` or its row; the document states what holds | [`RULE-02`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/writing.md#rule-02) |
 | Budget: 2,000 tokens | [`RULE-04`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/writing.md#rule-04) |

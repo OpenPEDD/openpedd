@@ -1,4 +1,4 @@
-// The sweep on touch (RULE-42 to RULE-47, ARCH-27): a row swiped past its threshold is archived, with
+// The sweep on touch (RULE-42 to RULE-47, ARCH-31): a row swiped past its threshold is archived, with
 // motion and under reduced motion; a short swipe springs back; a fling commits; a vertical move scrolls
 // and leaves the row; Undo brings it back; the mouse does not drag, and the visible control still works;
 // a long press repeats; at 390 px every target under 44 px is reported.

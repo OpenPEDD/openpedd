@@ -3,7 +3,7 @@ title: Domain
 description: Every concept OpenPEDD is made of, each defined once
 owner: Kevin
 version: "1.6"
-updated: "2026-12-02"
+updated: "2026-12-07"
 ---
 
 The domain names every concept the framework works with. A PRD that needs one of these references
@@ -16,25 +16,21 @@ it; it never redefines it ([`RULE-01`](../rules/writing.md#rule-01)).
 | `ENT-03` | [Requirement](requirement.md) | A `FR` or a `NFR`, with its lifecycle |
 | `ENT-04` | [Acceptance Criterion](acceptance-criterion.md) | A `Given / When / Then` case that becomes a test |
 | `ENT-05` | [Contract](contract.md) | What an action receives, returns and fails with |
-| `ENT-06` | [Change](change.md) | One unit of work moving through the cycle |
-| `ENT-07` | [Delta](delta.md) | A proposed change to the spec, per ID |
-| `ENT-08` | [Report](report.md) | What a person reads to decide on deltas |
-| `ENT-09` | [Merge Gate](merge-gate.md) | The only way into the spec |
+| `ENT-06` | [Change](change.md) | One unit of work moving through the cycle, on one branch and one pull request |
 | `ENT-10` | [Stage](stage.md) | One step of the cycle |
 | `ENT-11` | [Track](track.md) | The path a change takes, by impact |
 | `ENT-12` | [Judge](judge.md) | The reviewer of a stage |
 | `ENT-13` | [Context Pack](context-pack.md) | The only thing an agent reads |
-| `ENT-14` | [Anchor](anchor.md) | The mark that says where a derived artifact came from |
 | `ENT-15` | [Derived Artifact](derived-artifact.md) | Anything produced from the spec |
 | `ENT-16` | [Workspace](workspace.md) | The repos of a project and how they connect |
-| `ENT-17` | [History Entry](history-entry.md) | One line per version of a document |
 | `ENT-18` | [Decision](decision.md) | A record that closes a question |
 | `ENT-19` | [Open Item](open-item.md) | What does not govern yet: questions, ideas, roadmap |
 | `ENT-20` | [Product](product.md) | What one spec describes; the top of Product → Module → PRD → Requirement |
 | `ENT-21` | [Module](module.md) | A part of the product that stands on its own, with its PRDs |
-| `ENT-22` | [Trace Link](trace-link.md) | One link in a requirement's chain, with its current state |
-| `ENT-23` | [Trace Event](trace-event.md) | One state change of a trace link, appended and never edited |
+| `ENT-23` | [Trace Event](trace-event.md) | One step of a change, with the human time it took |
 | `ENT-24` | [Team Role](team-role.md) | A kind of work a person does in the team that builds the product |
+
+Retired, their IDs never reused ([`RULE-03`](../rules/writing.md#rule-03)): Delta, Report, Merge Gate, Anchor, History Entry and Trace Link. The spec is edited on the change branch and each edit is listed in the pull request; git keeps the history ([`DEC-49`](../../decisions/DEC-49-lean-records.md)).
 
 ## What is an entity [#what-is-an-entity]
 

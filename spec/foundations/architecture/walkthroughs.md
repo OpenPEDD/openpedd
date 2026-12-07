@@ -2,8 +2,8 @@
 title: Walkthroughs
 description: ARCH-07 · How a product's assistant answers, points, takes the user there or acts, and why a Walkthrough cannot go stale unnoticed
 owner: Kevin
-version: "1.1"
-updated: "2026-11-20"
+version: "1.2"
+updated: "2026-12-03"
 ---
 
 # ARCH-07 · Walkthroughs
@@ -58,7 +58,7 @@ works the same. Only what a Walkthrough points at needs it: everything else is l
 | `plan` | The acceptance test locates by it |
 | `build` | Keeps it |
 | `verify` | Drafts the Walkthrough from the green tests' steps, and walks it in the browser |
-| `accept` | The person tries it with the feature |
+| The merge | The person tries it with the feature, on the preview, before merging |
 | `publish` | Publishes it at launch |
 | Production | The assistant highlights `[data-guide="job-title"]` |
 
@@ -68,7 +68,7 @@ An attribute is used instead of a role because a role's accessible name changes 
 
 | What can go wrong | Caught by |
 |---|---|
-| The requirement changes | Its anchor goes `stale`, like an article ([`ARCH-02`](freshness.md)) |
+| The requirement changes | The Walkthrough names the criteria it walks, and their tests change with the requirement; the edit in the pull request's `Spec` section points to it |
 | A screen or target is removed | A `Delivery Pipeline` check fails: every `screen` and `target` must exist in the code |
 | The flow changes | The test that produced it fails first |
 | Another role or plan does not see the element | At run time the step is skipped, the article is offered, and the miss is recorded |

@@ -28,25 +28,11 @@ const stories = `${fm('User stories')}# User stories
 | \`US-03\` | Founder | To see what is owed | Collect on time | — | Call 2026-11-21 L9 | — |
 `;
 
-test('FR-VEW-29.AC1: the stories by module, in order, each with who asked and where; a wrong process or module loose', () => {
+test('FR-VEW-29.AC1: a story with a wrong process or module is loose; its view is gone (DEC-47)', () => {
   const f = { ...product(), 'spec/foundations/business-map/as-is.md': asIs, 'spec/foundations/business-map/stories.md': stories };
   const d = viewData(readSpec(f));
-  const v = d.views.stories;
-  const us = v.nodes.filter((n) => n.type === 'us');
-  assert.deepEqual(us.map((n) => n.id), ['US-01', 'US-02', 'US-03']);
-  const one = us[0];
-  assert.equal(one.label, 'To post a job in one step');
-  assert.equal(one.as, 'Recruiter');
-  assert.equal(one.group, 'jobs');
-  assert.equal(one.order, 1);
-  assert.ok(v.edges.some((e) => e.from === 'module:jobs' && e.to === 'US-01'));
-  assert.ok(v.edges.some((e) => e.from === 'US-01' && e.to === 'PRC-01'));
-  assert.deepEqual(v.matrix!.map((m) => m.title), ['jobs · Posting jobs', 'payroll · Paying']);
+  assert.equal(d.views.stories, undefined);
   const loose = d.loose.filter((l) => l.view === 'stories').map((l) => `${l.kind} ${l.id}`).sort();
   assert.deepEqual(loose, ['undefined-id US-02', 'unknown-module module:payroll', 'unknown-process US-02']);
   assert.ok(!d.loose.some((l) => l.kind === 'undefined-id' && /US-0/.test(l.message)));
-});
-
-test('FR-VEW-29.AC1: with no stories, the view is empty and names the file', () => {
-  assert.match(viewData(readSpec(product())).views.stories.empty!.fill, /stories\.md/);
 });

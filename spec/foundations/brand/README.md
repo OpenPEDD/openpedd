@@ -2,8 +2,8 @@
 title: Brand System
 description: How a product's Brand System is written — what it declares, in which order, and the tool that checks each part
 owner: Kevin
-version: "1.4"
-updated: "2026-12-03"
+version: "1.5"
+updated: "2026-12-07"
 ---
 
 **The Brand System holds what a product's screens are made of** ([`ENT-02`](../domain/foundation.md)):
@@ -11,12 +11,17 @@ its palette, its scales, its tokens, its catalog of components and its patterns.
 branding change, before a product's first screens, from the `Brand Guidelines` ([guidelines.md](guidelines.md)) and what the code already uses
 ([design](../../modules/design/system.md#when-each-runs)). **The values are the
 product's; how each part is built and checked is the framework's** ([`DEC-38`](../../decisions/DEC-38-design-foundations.md)).
-The tokens themselves live in code, in `packages/ui`; this folder holds what was decided and why.
+The tokens themselves live in code, in `packages/ui`, with its **`DESIGN.md`**, what an agent reads first;
+this folder holds what was decided and why ([`DEC-52`](../../decisions/DEC-52-brand-before-prds.md)).
+
+It is **level 2 of a definition**, right after the business context: built from the client's brand,
+made in the branding change, or `pending` on purpose, which its frontmatter's `status` says.
 
 ## What it declares
 
 | Part | Declares | Checked by |
 |---|---|---|
+| **Identity** | The logo and its files (light, dark, one colour, the icon), clear space and smallest size; three words of personality; the direction picked and the ones discarded, with a screenshot each | Review; the logo is the client's or a designer's, never a model's drawing |
 | **Palette** | A ramp per hue and per theme, dark tuned apart; the job of each step (backgrounds, component states, borders, solid fill, text); the status ramps; the data-visualization palettes, if the product shows data | `token-contrast --ramps`: no step back; each role's step reads as its job |
 | **Roles** | The semantic tokens code reads (`color.text.muted` → `gray.11`), each with its "on" color, per theme; **the pairs that meet on screen**, as a table of text or mark, what it sits on, and the ratio it needs | `token-contrast --pairs` on that table, `--fail`: every pair in every theme |
 | **Type** | Families, the scale (five to seven sizes), weights, line heights, tabular figures | `scan-styles` census: no size outside the scale |
@@ -34,7 +39,7 @@ The tokens themselves live in code, in `packages/ui`; this folder holds what was
 
 | Rule | Why |
 |---|---|
-| Each part says the decision and its reason in one line; the values are in the token files, linked, not copied | Two copies of a value drift ([`RULE-01`](../rules/writing.md#rule-01)) |
-| A new token, piece or pattern enters through a `proposal` delta that says why none of the existing fits | [`RULE-33`](../rules/interface.md#rule-33) |
+| Each part says the decision and its reason in one line; the values are in the token files, linked, not copied. `DESIGN.md`'s values are regenerated from the tokens each time they change | Two copies of a value drift ([`RULE-01`](../rules/writing.md#rule-01)) |
+| A new token, piece or pattern is added on the change's branch, saying why none of the existing fits, and listed in the PR's `Spec` section | [`RULE-33`](../rules/interface.md#rule-33) |
 | Every rule added after the first version names the correction it came from | A rule nobody can trace is a candidate to drop |
 | Budget: 2,000 tokens per file; a file per part beyond it | [`RULE-04`](../rules/writing.md#rule-04) |

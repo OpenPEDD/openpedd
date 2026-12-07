@@ -3,6 +3,8 @@
 // it from `@openpedd/reader/mount` and mounts it into one element, with `views.css`.
 import { scopeView } from './scope.js';
 import { localizeViews, namesLocales } from './names.js';
+import { layoutActivity, layoutSequence } from './uml.js';
+import type { Diagram } from './uml.js';
 import type { Loose, View, ViewEdge, ViewNode } from './common.js';
 import type { ViewsDiff } from './diff.js';
 import type { Matrix, ViewEmpty } from './common.js';
@@ -72,32 +74,26 @@ export function mountViews(root: Element, data: MountData, opts?: MountOptions |
   data = localizeViews(raw, locale);
   const useHash = options.hash !== false;
   if (options.sourceBase == null) options = { ...options, sourceBase: '' };
-  const KINDS = ['stages', 'decisions', 'entities', 'states', 'security', 'context', 'code', 'business', 'org', 'activity', 'prd', 'use-cases', 'glossary', 'trace', 'changes'];
+  const KINDS = ['stages', 'entities', 'states', 'activity', 'sequence', 'security', 'context', 'prd', 'glossary'];
   const SHOWS0: Record<string, string> = {
     stages: 'The stages of the work with the client: where it stands, what each delivers, what is missing and what is next',
-    decisions: 'Every decision: its status, what supersedes what, and what it cites',
     entities: 'Each entity with its fields, its relations, and the modules that use it',
     states: 'One state machine per entity',
     security: 'Who does what, what protects each table, and the security rules',
     context: 'The system, who uses it, its apps and packages, and the services each talks to',
-    code: 'Modules, packages and their main symbols, with the requirements anchored in each',
-    business: 'Roles × business processes, as-is and to-be, and the module that takes each',
-    org: 'Who reports to whom, as-is and to-be, with each role\'s span of control',
-    activity: 'Each business process as an activity: one start, its steps in each role\'s lane, its decisions and its ends',
+    activity: 'Each business process as a UML activity: a lane per role, its steps, decisions with their guards, loops, parallel steps, objects and ends',
+    sequence: 'Each flow that talks to an outside service or runs asynchronously: its parties, its messages in order, and what happens when one fails',
     prd: 'Modules and their PRDs; a PRD opens to its flows, use cases, transitions, requirements and criteria',
-    'use-cases': 'Who uses which flow: actors, use cases by module, «include» and «extend»',
     glossary: 'Every name: what it is, how it is said, and where it is defined',
-    trace: 'Per requirement: spec → design → code → test → deploy',
-    changes: 'The changes in flight, what each touches, and where two overlap',
   };
   const SHOWS = Object.fromEntries(Object.entries(SHOWS0).map(([k, v]) => [k, L(`shows.${k}`, v)]));
   const TITLES: Record<string, string> = { prd: L('kind.prd', 'PRDs') };
-  const DIRECTION: Record<string, string> = { prd: 'RIGHT', trace: 'RIGHT', states: 'RIGHT', changes: 'RIGHT', activity: 'RIGHT', org: 'UP', 'use-cases': 'RIGHT' };
+  const DIRECTION: Record<string, string> = { prd: 'RIGHT', states: 'RIGHT' };
   const GROUPED_OVER = 150;
   const elk = new ELK();
   // Typed as an HTMLElement whether it is HTML or SVG: the page uses only what both have.
   const el = (tag: string, attrs: Record<string, unknown> = {}, ...kids: Kid[]): HTMLElement => {
-    const svg = ['svg', 'g', 'rect', 'path', 'text', 'tspan', 'title', 'circle'].includes(tag);
+    const svg = ['svg', 'g', 'rect', 'path', 'text', 'tspan', 'title', 'circle', 'line', 'polygon'].includes(tag);
     const n = svg ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
       if (v == null || v === false) continue;
@@ -240,6 +236,71 @@ export function mountViews(root: Element, data: MountData, opts?: MountOptions |
     if (grouped) box.prepend(el('p', { class: 'hint', style: 'margin:8px 16px', text: `${view.nodes.length} items: grouped by ${kind === 'decisions' ? 'module' : 'group'}. A group opens on click.` }));
   }
 
+
+  /** An activity in swimlanes, or a sequence with its lifelines: one diagram per process or flow (DEC-47). */
+  function drawUml(kind: string, view: View, box: HTMLElement): void {
+    const loose = new Set(looseOf(kind).map((l) => l.id));
+    const groups = [...new Set(view.nodes.map((n) => n.group as string))].sort();
+    const diagrams: Diagram[] = groups.map((g) => {
+      const ns = view.nodes.filter((n) => n.group === g);
+      const ids = new Set(ns.map((n) => n.id));
+      const es = view.edges.filter((e) => ids.has(e.from) && ids.has(e.to));
+      return kind === 'activity' ? layoutActivity(g, ns, es) : layoutSequence(g, ns, es);
+    });
+    const W = Math.max(400, ...diagrams.map((d) => d.width)) + 40;
+    let H = 20;
+    const svg = el('svg', { role: 'img', 'aria-label': `${kind} view` });
+    const arrow = (p: { x: number; y: number }, q: { x: number; y: number }, open: boolean) => {
+      const a = Math.atan2(q.y - p.y, q.x - p.x);
+      const l = [q.x - 8 * Math.cos(a - 0.4), q.y - 8 * Math.sin(a - 0.4)], r = [q.x - 8 * Math.cos(a + 0.4), q.y - 8 * Math.sin(a + 0.4)];
+      return open ? el('path', { class: 'head', d: `M${l[0]},${l[1]} L${q.x},${q.y} L${r[0]},${r[1]}` }) : el('polygon', { class: 'head solid', points: `${q.x},${q.y} ${l[0]},${l[1]} ${r[0]},${r[1]}` });
+    };
+    for (const d of diagrams) {
+      const g = el('g', { class: `uml ${kind}`, transform: `translate(20,${H})` });
+      const head = d.title.replace(/^(as-is|to-be):/, (m, s) => `${s} · `);
+      g.append(el('text', { class: 'uml-title', x: 0, y: 14, text: head }));
+      const body = el('g', { transform: 'translate(0,26)' });
+      for (const l of d.lanes) {
+        if (kind === 'activity') body.append(el('rect', { class: 'lane', x: l.x, y: 0, width: l.w, height: d.height }), el('text', { class: 'lane-label', x: l.x + l.w / 2, y: 22, 'text-anchor': 'middle', text: l.label }));
+        else body.append(el('line', { class: 'lifeline', x1: l.x + l.w / 2, y1: 40, x2: l.x + l.w / 2, y2: d.height }));
+      }
+      for (const f of d.frames) body.append(el('rect', { class: 'frame', x: f.x, y: f.y, width: f.w, height: f.h }), el('text', { class: 'frame-label', x: f.x + 6, y: f.y + 13, text: f.label }));
+      for (const ln of d.lines) {
+        const dpath = ln.pts.map((p, i) => `${i ? 'L' : 'M'}${p.x},${p.y}`).join(' ');
+        const p = ln.pts[ln.pts.length - 2], q = ln.pts[ln.pts.length - 1];
+        const label = ln.e.label ? String(ln.e.label) : '';
+        const lp = kind === 'sequence' ? { x: (ln.pts[0].x + q.x) / 2, y: ln.pts[0].y - 6 } : ln.back ? { x: ln.pts[1].x - 4, y: (ln.pts[1].y + ln.pts[2].y) / 2 } : { x: ln.pts[0].x + 6, y: ln.pts[0].y + 14 };
+        const open = kind === 'sequence' ? ln.e.type !== 'sync' : false;
+        body.append(el('g', { class: `uml-edge ${ln.e.type}${ln.dashed ? ' dashed' : ''}` }, el('path', { d: dpath }), ln.e.type === 'object-flow' ? null : arrow(p, q, open), label ? el('text', { x: lp.x, y: lp.y, 'text-anchor': kind === 'sequence' ? 'middle' : ln.back ? 'end' : 'start', text: label.length > 48 ? `${label.slice(0, 47)}…` : label }) : null, el('title', { text: `${ln.e.from} → ${ln.e.to}${label ? `: ${label}` : ''}` })));
+      }
+      for (const s of d.shapes) {
+        const t = s.n.type as string;
+        const cls = ['node', 'uml-node', t, loose.has(s.n.id) || loose.has(String(s.n.group).split(':').pop()!) ? 'loose' : '', state.selected === s.n.id ? 'sel' : ''].filter(Boolean).join(' ');
+        const n = el('g', { class: cls, 'data-id': s.n.id, transform: `translate(${s.x},${s.y})`, tabindex: 0, role: 'button', 'aria-label': String(s.n.label || t), on: { click: () => select(s.n.id), keydown: (ev: KeyboardEvent) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select(s.n.id); } } } });
+        if (t === 'initial') n.append(el('circle', { class: 'solid', cx: s.w / 2, cy: s.h / 2, r: s.w / 2 }));
+        else if (t === 'final') n.append(el('circle', { cx: s.w / 2, cy: s.h / 2, r: s.w / 2 }), el('circle', { class: 'solid', cx: s.w / 2, cy: s.h / 2, r: s.w / 2 - 5 }));
+        else if (t === 'decision') n.append(el('polygon', { points: `${s.w / 2},0 ${s.w},${s.h / 2} ${s.w / 2},${s.h} 0,${s.h / 2}` }));
+        else if (t === 'fork' || t === 'join') n.append(el('rect', { class: 'solid', width: s.w, height: s.h, rx: 2 }));
+        else {
+          n.append(el('rect', { width: s.w, height: s.h, rx: t === 'object' || t === 'participant' || t === 'actor' ? 2 : 12 }));
+          const lines = wrap(s.n.label, Math.floor(s.w / 7)).slice(0, 2);
+          lines.forEach((l, i) => n.append(el('text', { x: s.w / 2, y: s.h / 2 + 4 + (i - (lines.length - 1) / 2) * 14 - (s.n.tool ? 5 : 0), 'text-anchor': 'middle', text: l })));
+          if (s.n.tool) n.append(el('text', { class: 'tool-label', x: s.w / 2, y: s.h - 5, 'text-anchor': 'middle', text: String(s.n.tool) }));
+        }
+        if ((t === 'initial' || t === 'final') && s.n.label && s.n.label !== 'Ends') n.append(el('text', { class: 'side-label', x: s.w + 8, y: s.h / 2 + 4, text: String(s.n.label) }));
+        n.append(el('title', { text: String(s.n.label || t) }));
+        body.append(n);
+      }
+      g.append(body);
+      svg.append(g);
+      H += d.height + 70;
+    }
+    svg.setAttribute('width', String(W)); svg.setAttribute('height', String(H));
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    pan(svg, box);
+    box.replaceChildren(svg);
+  }
+
   /** Drag to pan, wheel with ctrl or ⌘ to zoom. */
   function pan(svg: HTMLElement, box: HTMLElement): void {
     let start: { x: number; y: number; l: number; t: number } | null = null, zoom = 1;
@@ -302,7 +363,8 @@ export function mountViews(root: Element, data: MountData, opts?: MountOptions |
       box.append(el('div', { class: 'empty-view' }, el('h3', { text: `Nothing here is ${state.id}` }), el('p', { text: 'Try an ID, a group, or a file path of this view.' })));
     } else if (view.nodes.length) {
       box.append(el('p', { class: 'hint', style: 'margin:16px', text: 'Laying out…' }));
-      drawGraph(state.kind, view, box).catch((e) => box.replaceChildren(el('p', { class: 'hint', style: 'margin:16px', text: `The layout failed: ${e.message}` })));
+      if (state.kind === 'activity' || state.kind === 'sequence') drawUml(state.kind, view, box);
+      else drawGraph(state.kind, view, box).catch((e) => box.replaceChildren(el('p', { class: 'hint', style: 'margin:16px', text: `The layout failed: ${e.message}` })));
     }
     const extra = [drawMatrices(view), drawLoose(state.kind), drawRemoved(state.kind)].filter((x): x is HTMLElement => Boolean(x));
     if (extra.length) main.append(el('div', { style: view.nodes.length ? 'max-height:45%;overflow:auto;border-top:1px solid var(--line)' : 'overflow:auto;flex:1' }, extra));

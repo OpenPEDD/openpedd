@@ -6,21 +6,21 @@
 // The key is the person's GitHub login, the one that approves; `email` is their git user.email, the
 // `actor` of their trace events. A person holds one or more roles; a role is held by none or many.
 
-/** A role of the catalog: the stages it works in and the gates it approves (ENT-24). */
+/** A role of the catalog: the stages it works in and which of a change's two approvals it gives, the definition and the merge (ENT-24). */
 export interface Role { stages: string[]; approves: string[] }
 
 /** The catalog of ENT-24, by key. Its table in the spec is what a person reads; this is what pedd reads. */
 export const ROLES: Record<string, Role> = {
-  'product-engineer': { stages: ['map', 'specify', 'architect', 'design', 'plan', 'build', 'verify', 'accept', 'publish', 'measure'], approves: ['spec-approval', 'architecture-merge', 'design-merge', 'acceptance-merge'] },
-  'product-manager': { stages: ['map', 'specify', 'accept', 'measure'], approves: ['spec-approval', 'acceptance-merge'] },
+  'product-engineer': { stages: ['map', 'specify', 'architect', 'design', 'plan', 'build', 'verify', 'accept', 'publish', 'measure'], approves: ['definition', 'merge'] },
+  'product-manager': { stages: ['map', 'specify', 'accept', 'measure'], approves: ['definition', 'merge'] },
   'user-researcher': { stages: ['map', 'specify', 'design', 'measure'], approves: [] },
   'brand-designer': { stages: ['specify', 'design', 'publish'], approves: [] },
-  'product-designer': { stages: ['specify', 'design', 'accept'], approves: ['design-merge'] },
+  'product-designer': { stages: ['specify', 'design', 'accept'], approves: ['merge'] },
   'content-designer': { stages: ['specify', 'design', 'publish'], approves: [] },
   'design-engineer': { stages: ['design', 'build'], approves: [] },
   'design-systems-engineer': { stages: ['design', 'build', 'verify'], approves: [] },
   'frontend-engineer': { stages: ['plan', 'build', 'verify'], approves: [] },
-  'engineer': { stages: ['architect', 'plan', 'build', 'verify', 'publish'], approves: ['architecture-merge'] },
+  'engineer': { stages: ['architect', 'plan', 'build', 'verify', 'publish'], approves: ['definition'] },
   'accessibility-specialist': { stages: ['design', 'verify', 'accept'], approves: [] },
   'qa-engineer': { stages: ['plan', 'verify', 'accept'], approves: [] },
   'performance-analyst': { stages: ['specify', 'measure'], approves: [] },

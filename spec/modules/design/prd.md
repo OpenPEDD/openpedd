@@ -2,23 +2,28 @@
 title: design
 description: Stage 3 · Turns the spec into screens; another implementation of the spec, with its own judge and its closing passes
 owner: Kevin
-version: "1.16"
-updated: "2026-12-03"
+version: "1.17"
+updated: "2026-12-07"
 status: draft
 ---
 
 # Stage 3 · `design`
 
-**Mode:** interactive · **Gate:** `design-merge`
+**Mode:** interactive · **Decides:** the person, picking the mockup in the session
 
 ## What it is
 
 Where the spec becomes screens. **Design is another implementation of the spec**, and it comes
 before code because fixing a mockup takes minutes and fixing code takes days. It is the stage with
 the most human involvement: **it is adjusted with small prompts until it looks right**, and seeing it
-reveals what was missing or could be different. That returns to the spec as deltas.
+reveals what was missing or could be different. That returns to the spec on the same branch, each edit
+listed in the pull request's `Spec` section ([`RULE-10`](../../foundations/rules/cycle.md#rule-10)).
 
-**The mockup is built in code**, on the change's design branch, with the product's real components
+**It needs the brand.** With the `Brand System` marked `pending`, the screens are built on the UI
+library's default theme and each one says so; with none and no answer, `design` asks it first
+([`DEC-52`](../../decisions/DEC-52-brand-before-prds.md)).
+
+**The mockup is built in code**, on the change's branch, with the product's real components
 and the test data ([`ARCH-06`](../../foundations/architecture/branches.md)). It respects the brand
 because it is made of it, and `build` starts from those screens instead of redrawing them.
 
@@ -53,10 +58,9 @@ reference images aside.
 7. **Converge.** The winner is completed in every state of the inventory, each reachable from a **development menu**, which includes a switch that makes every write fail. The menu renders only in development, and **opens every state from its URL too**, so the sweep reaches every screen in every state, role, width and theme without clicking; the change adds its screens to the product's sweep plan ([`ARCH-25`](../../foundations/architecture/screen-checks.md)). What a Walkthrough would point at gets its `data-guide`.
 8. **Reads `architect`'s decisions before each round**, so a screen is not built against a model that already changed.
 9. **Closing passes**, in order ([below](#closing-passes)).
-10. **Record deltas.** Everything the design changes in the PRD (a step too many, a missing field, a state that was not there, copy that does not work) is a `proposal` delta with its reason. **A color change is not a delta; a change to what a `FR` says is.**
-11. **Build the `Delta Report`.**
-12. **Merge.** At `design-merge`, the person decides the deltas and the design branch merges into the change branch, with the base merged in first.
-13. **Leaves the next step written.** The design sub-issue closes saying what is done, what is missing and what stays open, which checks ran and which did not, what may still move, and the decisions to confirm.
+10. **Edits the spec.** Everything the design changes in the PRD (a step too many, a missing field, a state that was not there, copy that does not work) is edited on the branch and listed in the `Spec` section with its reason. **A color change is not a spec edit; a change to what a `FR` says is.**
+11. **The person picks** the mockup in the session; the rest is decided at the merge.
+12. **Leaves the next step written.** The design sub-issue closes saying what is done, what is missing and what stays open, and which checks ran and which did not.
 
 ## Closing passes
 
@@ -65,7 +69,7 @@ refactor comes late so it is not redone.
 
 | # | Pass | What it does | Done when |
 |---|---|---|---|
-| 1 | **Mobile** | Each screen at the `Brand System` widths: what overflows, headers that do not fit, tables, side panels, floating controls. Each gesture and the phone's ergonomics ([`RULE-42`](../../foundations/rules/gestures.md#rule-42) to [`RULE-47`](../../foundations/rules/mobile.md#rule-47)), with a finger ([`ARCH-27`](../../foundations/architecture/touch-checks.md)). Again on a pseudo-locale, for long text | No horizontal scroll, every action can be reached, every gesture passes its five cases |
+| 1 | **Mobile** | Each screen at the `Brand System` widths: what overflows, headers that do not fit, tables, side panels, floating controls. Each gesture and the phone's ergonomics ([`RULE-42`](../../foundations/rules/gestures.md#rule-42) to [`RULE-47`](../../foundations/rules/mobile.md#rule-47)), with a finger ([`ARCH-31`](../../foundations/architecture/touch-checks.md)). Again on a pseudo-locale, for long text | No horizontal scroll, every action can be reached, every gesture passes its five cases |
 | 2 | **Skeletons and inline states** | The loading state draws what the real screen draws: columns, header, tabs, cards. Each part that loads, saves or fails alone does so in its place ([`RULE-32`](../../foundations/rules/interface.md#rule-32)) | Frame by frame, on a slow load and each watched action, **nothing moves** ([`RULE-48`](../../foundations/rules/stability.md#rule-48)); each inline state leaves the rest usable |
 | 3 | **Writes, editing and motion** | **First lists every write**, then compares each with the contract in `Quality Standards` ([`RULE-34`](../../foundations/rules/interface.md#rule-34)); then each edit in place, save, filter, form and removal with the [interaction rules](../../foundations/rules/interaction.md), each an action of the plan; then every animation with [`RULE-35`](../../foundations/rules/interface.md#rule-35), on the screen and under reduced motion | With the switch on, every write goes back and says so, keeping what was typed; a conflict is never applied in silence; the sweep reports no focus lost; `scan-styles` reports no motion finding |
 | 4 | **Refactor** | In order: copies of something shared, the same thing written twice **anywhere in the product** (the duplicate check reads the whole code, not the change, with a copy detector), reads that skip the seam, dead code and copy keys, inline types in sample data. Extracts only what has **two real uses**, without changing behavior; each extracted piece gets its story | Nothing left on the list, and the duplicate check has nothing new |
@@ -73,8 +77,8 @@ refactor comes late so it is not redone.
 | 6 | **Improvements** | Only the small and safe. Anything larger is a suggestion in the design sub-issue | — |
 
 The contract for writes says when the change applies, what happens when it fails and who announces
-success. A product that does not have it yet proposes it as a delta to `Quality Standards`, starting from
-[`RULE-34`](../../foundations/rules/interface.md#rule-34)'s default.
+success. A product that does not have it yet adds it to `Quality Standards`, starting from
+[`RULE-34`](../../foundations/rules/interface.md#rule-34)'s default, listed in the `Spec` section.
 
 **Every pass is measured, and after the refactor the whole product is compared with the base.** The
 passes deliver the closing checklist, one row per screen, each cell with what the tool printed or
@@ -93,8 +97,7 @@ brand itself, and a rebrand, in [The brand](brand.md); a style for the whole pro
 | The seam: the one file the data goes through | Its `FR`s |
 | A story for each new reusable piece: one per state, with a docblock that says **when to use it and when not**, which is what an agent reads to pick it | The piece |
 | The discarded options | Screenshots, archived in the change, no anchor |
-| `proposal` deltas | `changes/<CHG>/deltas/` |
-| `Delta Report` | `changes/<CHG>/reports/` |
+| Edits to the spec | Listed in the pull request's `Spec` section |
 
 ## Judge
 
@@ -107,9 +110,9 @@ Then **`design-merge`**: the person reads the `Delta Report` and decides what en
 ## Keep in mind
 
 - **The same test data as the tests.** If the mockup shows invented data, the test and the mockup tell different stories.
-- **Copy comes from the glossary.** A new word on screen is a delta to the glossary. **How each piece is written** (buttons, links, errors, empty states, confirmations) is the copy pass's, and the words are read on the screen, not only in the file.
+- **Copy comes from the glossary.** A new word on screen is a row added to the glossary. **How each piece is written** (buttons, links, errors, empty states, confirmations) is the copy pass's, and the words are read on the screen, not only in the file.
 - **Every state is designed**, not only the one with data ([`RULE-32`](../../foundations/rules/interface.md#rule-32)): empty and error are where it fails most.
-- **A new component** not in the brand system is a delta to the brand system.
+- **A new component** not in the brand system is added to it, saying why none of the existing fits ([`RULE-33`](../../foundations/rules/interface.md#rule-33)), and listed in the `Spec` section.
 - **A piece the catalog does not show does not exist for an agent.** Its story's docblock is what makes it findable; one without it is a name and props.
 - **Contrast fails in the theme, not the component.** When axe flags the same colour in many stories, the token is fixed once.
 - **The mockup has no backend.** It runs on the test data through the seam; wiring it is `build`'s work, on the same files.
@@ -130,7 +133,7 @@ Then **`design-merge`**: the person reads the `Delta Report` and decides what en
 | Skill | `/design-close` | The closing passes | The complete screens; `Brand System`; `Quality Standards` | The closing passes done; each extracted piece with its story; suggestions in the design sub-issue |
 | Skill | `/design-research` | A study with people: interviews, tree test, usability test, benchmark | The question; the flows and criteria in scope; the winner | The study's record, findings with evidence, `proposal` deltas and `fix` changes |
 | Agent | `design-judge` | The judge | — | — |
-| MCP | `get_context_for` · `propose_delta` | The pack and the deltas | — | — |
+| MCP | `get_context_for` | The pack | — | — |
 | Tool | The product's code and components | Where the mockup is built | — | — |
 | Tool | The component catalog and its MCP (Storybook, or equivalent) | Finding the piece before drawing one; its stories run as tests with axe | — | — |
 | Tool | The measuring scripts, the sweep and Playwright ([`ARCH-25`](../../foundations/architecture/screen-checks.md#the-tools)) | Measuring and seeing the screens instead of judging by eye | — | — |

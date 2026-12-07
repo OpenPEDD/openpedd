@@ -33,7 +33,7 @@ look (cream with terracotta, near-black with one accent, gradients nobody asked 
 ## Who approves
 
 The product manager, or the product engineer, approves the promise and the traits with the change's
-definition, at `spec-approval`. The brand designer proposes; the product decides.
+definition, when it is approved on the PR. The brand designer proposes; the product decides.
 
 ## Around it [#around-it]
 

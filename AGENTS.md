@@ -35,7 +35,7 @@ anything. It does not repeat the rules: it points to where each one lives.
 | Say what it does; negatives only in `Out of scope` and security | [`RULE-07`](spec/foundations/rules/writing.md#rule-07) |
 | A `Q` closes only with a new `DEC` | [`RULE-08`](spec/foundations/rules/writing.md#rule-08) |
 | A contradiction is resolved on the spot | [`RULE-09`](spec/foundations/rules/writing.md#rule-09) |
-| Only `specify` writes the spec; everything else proposes deltas | [`RULE-10`](spec/foundations/rules/cycle.md#rule-10) |
+| The spec changes only where a person sees each edit: listed in the PR's `Spec` section | [`RULE-10`](spec/foundations/rules/cycle.md#rule-10) |
 | **To a person, say what an item says, not its ID**: the ID only in parentheses | [`RULE-20`](spec/foundations/rules/cycle.md#rule-20) |
 | A claim about the current system cites the code that proves it | [`RULE-21`](spec/foundations/rules/cycle.md#rule-21) |
 | A check that did not run is reported as not run | [`RULE-22`](spec/foundations/rules/cycle.md#rule-22) |
@@ -64,16 +64,15 @@ status: draft | live          # spec/modules/ only, see ENT-03
 
 ## History
 
-Every version of a document gets one line in `spec/history/history.jsonl`:
-`{"path", "version", "date", "change", "story", "stage", "summary"}`. The summary says what
-changed, not why: the why lives in the document.
+A document's `version` goes up with each change to it; its history is git ([`DEC-49`](spec/decisions/DEC-49-lean-records.md)).
+The commit says what changed; the why lives in the document.
 
 ## Checks
 
 ```bash
 pnpm build             # compiles the TypeScript packages to dist/ (pnpm install does it too)
 pnpm check             # every check: pedd check, then the template's
-pnpm pedd check        # the spec checks of pedd (packages/cli): frontmatter, links, size, status, history, loose items, team
+pnpm pedd check        # the spec checks of pedd (packages/cli): frontmatter, links, size (a warning), status, criteria with their tests, the screen map against the modules, loose items, team
 pnpm pedd view         # every view of the spec as a map, in .pedd/view/ (pnpm run view: the framework map, in .pedd/map/)
 pnpm check:links       # relative links to a missing file or anchor
 pnpm check:size        # token budget per document (RULE-04)
@@ -81,5 +80,5 @@ pnpm check:template    # template/ scripts and guides match their sources
 pnpm test              # the tests of every package (packages/reader, packages/cli)
 ```
 
-Run them before committing. `check:size` fails only when a document over budget grows. A guide in
+Run them before committing. `check:size` only warns: a budget is a guide, never a gate (DEC-49). A guide in
 `template/` names its `source`; when that source changes version, update the guide too.

@@ -2,8 +2,8 @@
 title: Workspace
 description: pedd init and the onboarding — a new or a running project, its repos, its documentation, its stack and the tools each stage needs
 owner: Kevin
-version: "1.19"
-updated: "2026-12-02"
+version: "1.20"
+updated: "2026-12-07"
 status: draft
 ---
 
@@ -38,7 +38,7 @@ pedd init reclee
 | 2 | **Settles the layout**, on two axes ([below](#the-layout)): detects what it can and confirms |
 | 3 | Creates the monorepo, or connects the repos that exist; in `split`, writes a `link.yaml` in each pointing back to the spec |
 | 4 | **Installs the structure** from the [project template](baseline.md#the-project-template): `spec/` with its foundations marked empty, the apps and packages of a new product, `workspace.yaml` with the language of the prose and the `locales`: `en` first, then the ones it asks for, proposing the prose's language. The `Glossary` gets one column per locale ([`DEC-33`](../../decisions/DEC-33-names-per-locale.md)). Existing docs stay where they are, as reading material for `map` and `specify`; they are not converted |
-| 5 | **Adopts the agents' instructions**: an `AGENTS.md` or `CLAUDE.md` already written is kept, and OpenPEDD's block goes between `<!-- pedd -->` markers; it sends every agent to the [code index](../../foundations/architecture/code-index.md) first. Nothing outside them is touched |
+| 5 | **Adopts the agents' instructions**: an `AGENTS.md` or `CLAUDE.md` already written is kept, and OpenPEDD's block goes between `<!-- pedd -->` markers; it sends every agent to the spec through the MCP, and to search the code before reading it. Nothing outside them is touched |
 | 6 | **Finds out the stack** ([below](#the-stack)) |
 | 7 | **Asks what the code does not say**: areas not to touch, commands with a catch, why a convention exists, how to run it locally and with which test user, which branch is the base, and who holds each role of the team, after recommending the roles the product needs ([the team](team.md)) |
 | 8 | **Checks the tools of each stage** ([below](#the-tools-of-each-stage)) and offers what is missing |

@@ -10,9 +10,6 @@ export { viewData, renderViews, toMermaid, scopeView, firstView, KINDS, VIEWS_FO
 export { diffViews } from './views/diff.js';
 export { localizeViews, labelOf, namesLocales } from './views/names.js';
 export { readStages, STAGES, STAGE_STATES, PIECE_STATES } from './views/stages.js';
-export { weigh, weighChange, deltaOf, WEIGHTS, SIGNALS, FAN_OUT_THRESHOLD } from './weight.js';
-export { SWEEP_STAGES, FINDERS, stagesAhead, normalizeQuestion, questionProblems, mergeQuestions, isAsked, renderSheet, parseReply, whereItGoes, applyReply, applyAnswers, rewriteReopened, answersSoFar, decideByAi, pendingFor, ANSWERER, ANSWERER_LABEL } from './sweep.js';
-export { changeDeltas, readSpecSection, checkTaskCommit, checkImplementationPr, checkChecklist, checkReport, checkDecisions } from './records.js';
 export * as markdown from './markdown.js';
 
 // The types of what the reader takes and gives, for a consumer that compiles against it (the Cloud).
@@ -32,7 +29,4 @@ export type { OpenAt, RenderViewsOptions } from './views/render.js';
 export type { MountData, MountOptions, Mounted, Navigation } from './views/mount.js';
 export type { Stages, Stage, StageRead, StageState, Piece as StagePiece, PieceState, Approval, ApprovedIn, Owner } from './views/stages.js';
 export type { PrdSection, Missing, Flow, FlowStep, AlternateFlow, DocumentRequirement, DocumentCriterion, Metric } from './views/prd-document.js';
-export type { Weight, Factor, WeighItem, Weighing, Delta, WeighedDelta, ChangeWeighing } from './weight.js';
-export type { SweepState, SweepQuestion, SweepAnswer, NormalizedQuestion, QuestionOption, RawQuestion, ReplyAnswer } from './sweep.js';
-export type { RecordCheck, RecordProblem, SpecSection, SectionCheck, ChecklistItem } from './records.js';
 export const VERSION = '0.18.0';

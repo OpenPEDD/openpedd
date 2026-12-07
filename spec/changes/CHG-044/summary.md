@@ -2,8 +2,8 @@
 title: "CHG-044 · Interface quality: summary for Kevin"
 description: One page — what the market does for agents that design and audit interfaces, where that knowledge lives in OpenPEDD, and what changed in the design stage
 owner: Kevin
-version: "1.0"
-updated: "2026-11-28"
+version: "1.1"
+updated: "2026-12-03"
 ---
 
 # CHG-044 · Interface quality
@@ -23,7 +23,7 @@ already specified its steps and its judge; none had a skill yet.
 | How interface copy is written and checked: the guides, the skills, the linters, the i18n rules | [`MKT-23`](../../foundations/market/interface-copy.md) |
 | How screens are measured: the development menu's URL, the sweep with keyboard walk and actions, the whole product against the base, the closing checklist | [`ARCH-25`](../../foundations/architecture/screen-checks.md) |
 | The design judge runs on Sonnet by default: it reads screenshots | [`DEC-37`](../../decisions/DEC-37-interface-quality.md) |
-| The `Audit Report` · the `Brand System`'s token tiers · `adopt` offers the audit · a part names the reference it reads | [`ENT-08`](../../foundations/domain/report.md) · [`ENT-02`](../../foundations/domain/foundation.md) · [workspace](../../modules/workspace/prd.md#adopting-a-running-product) · [`ARCH-04`](../../foundations/architecture/agents.md) |
+| The `Audit Report` · the `Brand System`'s token tiers · `adopt` offers the audit · a part names the reference it reads | [design system](../../modules/design/system.md#when-each-runs) · [`ENT-02`](../../foundations/domain/foundation.md) · [workspace](../../modules/workspace/prd.md#adopting-a-running-product) · [`ARCH-04`](../../foundations/architecture/agents.md) |
 
 Built with it: `skills/design` and its six parts (`-inventory`, `-variants`, `-complete`, `-close`,
 `-brand`, `-audit`), ten references, six scripts and `agents/design-judge.md`. Every new or improved screen is designed in Claude Design before any code. The scripts, the

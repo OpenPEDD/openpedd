@@ -72,8 +72,10 @@ export function toMermaid(view: MermaidInput | null | undefined, kind?: string):
   const empty = view.empty as ViewEmpty | null | undefined;
   if (empty) return `_${kind ?? 'This view'} is empty: it needs ${empty.artifact}. ${empty.fill}._\n`;
   const parts: string[] = [];
-  if (view.nodes.length) {
-    const body = kind === 'states' ? states(view) : kind === 'entities' ? er(view) : kind === 'use-cases' ? useCases(view) : flowchart(view, ['prd', 'trace', 'changes', 'activity'].includes(kind!) ? 'LR' : kind === 'org' ? 'BT' : 'TD');
+  // A sequence is written in Mermaid already: each one as it was written (DEC-47).
+  if (kind === 'sequence') for (const n of view.nodes.filter((x) => x.type === 'sequence')) parts.push([`**${n.label}**`, '', '```mermaid', String(n.mermaid ?? '').trim(), '```'].join('\n'));
+  else if (view.nodes.length) {
+    const body = kind === 'states' ? states(view) : kind === 'entities' ? er(view) : kind === 'use-cases' ? useCases(view) : flowchart(view, ['prd', 'activity'].includes(kind!) ? 'LR' : 'TD');
     parts.push(['```mermaid', body, '```'].join('\n'));
   }
   for (const m of (view.matrix || []) as Matrix[]) parts.push(table(m));

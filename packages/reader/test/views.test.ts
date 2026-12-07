@@ -13,26 +13,29 @@ const REPO = fileURLToPath(new URL('../../..', import.meta.url));
 const build = (files: Files, sources: ViewSources = {}) => viewData(readSpec(files), sources);
 const kinds = (data: ViewsData, view?: string) => data.loose.filter((l) => !view || l.view === view).map((l) => `${l.kind} ${l.id}`);
 
-test('FR-VEW-01.AC1: the eighteen kinds, and nothing loose opens on context', () => {
+test('FR-VEW-01.AC1: the nine kinds, and nothing loose opens on context', () => {
   const d = build(product());
+  assert.deepEqual(KINDS, ['stages', 'entities', 'states', 'activity', 'sequence', 'security', 'context', 'prd', 'glossary']);
   assert.deepEqual(Object.keys(d.views), KINDS);
   assert.equal(d.format, 1);
   assert.equal(d.product, null);
   assert.deepEqual(d.loose, [], JSON.stringify(d.loose, null, 1));
   assert.equal(firstView(d), 'context');
-  for (const k of ['decisions', 'entities', 'states', 'security', 'context', 'prd']) assert.equal(d.views[k].empty, null, k);
+  for (const k of ['entities', 'states', 'security', 'context', 'prd']) assert.equal(d.views[k].empty, null, k);
 });
 
-test('FR-VEW-01.AC2: a decision citing an ID defined nowhere opens on decisions, the decision marked loose', () => {
+test('FR-VEW-01.AC2: an entity citing an ID defined nowhere opens on entities, the entity marked loose', () => {
   const f = product();
-  f['spec/decisions/DEC-01-posts-expire.md'] += 'It also changes `FR-JOB-09`.\n';
+  const p = 'spec/foundations/domain/job-post.md';
+  f[p] = f[p].replace('published for candidates.', 'published for candidates. It also changes `FR-JOB-09`.');
   const d = build(f);
-  assert.equal(firstView(d), 'decisions');
+  assert.equal(firstView(d), 'entities');
   const l = d.loose.find((x) => x.kind === 'undefined-id')!;
-  assert.equal(l.id, 'DEC-01');
-  assert.equal(l.says, 'Posts close when filled');
+  assert.equal(l.view, 'entities');
+  assert.equal(l.id, 'ENT-01');
+  assert.equal(l.says, 'Job Post');
   assert.match(l.message, /FR-JOB-09/);
-  assert.equal(l.at, 'spec/decisions/DEC-01-posts-expire.md');
+  assert.equal(l.at, p);
 });
 
 test('FR-VEW-02.AC1: a PRD scoped by its path shows only its use cases, flows and transitions', () => {
@@ -44,9 +47,9 @@ test('FR-VEW-02.AC1: a PRD scoped by its path shows only its use cases, flows an
   assert.ok(!v.nodes.some((n) => n.id.startsWith('billing:')));
   assert.deepEqual(v.matrix!.map((m) => m.id), ['spec/modules/jobs/prd.md']);
   // An ID that is a node: it and what it reaches within the depth.
-  const one = scopeView(d.views.decisions, 'DEC-01', 1);
-  assert.deepEqual(one.nodes.map((n) => n.id), ['DEC-01', 'FR-JOB-02', 'module:jobs']);
-  assert.equal(scopeView(d.views.decisions, 'DEC-99').scope!.found, false);
+  const one = scopeView(d.views.entities, 'ENT-02', 1);
+  assert.deepEqual(one.nodes.map((n) => n.id).sort(), ['ENT-01', 'ENT-02', 'module:billing']);
+  assert.equal(scopeView(d.views.entities, 'ENT-99').scope!.found, false);
 });
 
 test('FR-VEW-03.AC1: every node and edge names the file and line it came from', () => {
@@ -62,12 +65,12 @@ test('FR-VEW-03.AC1: every node and edge names the file and line it came from', 
   }
 });
 
-test('FR-VEW-04.AC1: a new decision file is a new node, no other file edited', () => {
+test('FR-VEW-04.AC1: a new entity file is a new node, no other file edited', () => {
   const f = product();
-  const before = build(f).views.decisions;
-  f['spec/decisions/DEC-02-invoices.md'] = '---\ntitle: x\n---\n# DEC-02 · Invoices are monthly\n\n**Date:** 2026-11-22\n\nChanges `FR-BIL-01`.\n';
-  const after = build(f).views.decisions;
-  assert.ok(after.nodes.some((n) => n.id === 'DEC-02' && n.label === 'Invoices are monthly'));
+  const before = build(f).views.entities;
+  f['spec/foundations/domain/tag.md'] = '---\ntitle: x\n---\n# ENT-03 · Tag\n\nA word on a post.\n\n## Fields\n\n| Field | Type | What it holds |\n|---|---|---|\n| `name` | text | The word |\n';
+  const after = build(f).views.entities;
+  assert.ok(after.nodes.some((n) => n.id === 'ENT-03' && n.label === 'Tag'));
   for (const n of before.nodes) assert.deepEqual(after.nodes.find((x) => x.id === n.id), n);
 });
 
@@ -86,10 +89,11 @@ test('FR-VEW-05: a node is its item as written, its ID next to it, its file at i
 
 test('FR-VEW-06.AC1: a view with no source is empty and names what fills it', () => {
   const d = build(product());
-  assert.match(d.views.business.empty!.artifact, /Business Map/);
-  assert.match(d.views.business.empty!.fill, /\/map --business/);
-  for (const k of ['code', 'trace', 'changes']) assert.ok(d.views[k].empty, k);
-  assert.deepEqual(d.views.business.nodes, []);
+  assert.match(d.views.activity.empty!.artifact, /business process/);
+  assert.match(d.views.activity.empty!.fill, /\/specify --business/);
+  assert.match(d.views.sequence.empty!.fill, /#### Sequence/);
+  assert.deepEqual(d.views.activity.nodes, []);
+  assert.deepEqual(d.views.sequence.nodes, []);
 });
 
 test('FR-VEW-08.AC1: an entity with states, as a stateDiagram-v2 in a mermaid block', () => {
@@ -100,7 +104,7 @@ test('FR-VEW-08.AC1: an entity with states, as a stateDiagram-v2 in a mermaid bl
   assert.match(text, /n_ENT_01_draft --> n_ENT_01_published : The company publishes it · by company/);
   assert.match(toMermaid(d.views.entities, 'entities'), /erDiagram[\s\S]*n_ENT_01 \|\|--o\{ n_ENT_02 : "invoices \[\]"/);
   assert.match(toMermaid(d.views.security, 'security'), /\*\*Who does what\*\*\n\n\| \| company \| candidate \|/);
-  assert.match(toMermaid(d.views.business, 'business'), /empty/);
+  assert.match(toMermaid(d.views.activity, 'activity'), /empty/);
 });
 
 test('NFR-VEW-01.AC1: the same files give the same views.json, in any order', () => {
@@ -136,18 +140,14 @@ test('renderViews: options inlined, a </script> in the spec cannot close the pag
   assert.ok(html.includes('"kind":"prd"'));
 });
 
-test('decisions: supersedes, a status, and what is loose about them', () => {
+test('decisions: what is loose about them, though their view is gone (DEC-47)', () => {
   const f = product();
   f['spec/decisions/DEC-02-x.md'] = '# DEC-02 · Posts close after 30 days\n\n**Supersedes:** `DEC-01` · **Date:** 2026-11-23\n\nChanges `FR-JOB-02`.\n';
   f['spec/decisions/DEC-03-y.md'] = '# DEC-03 · A name\n\n**Supersedes:** `DEC-04` · **Date:** 2026-11-23\n\nOnly prose.\n';
   f['spec/decisions/DEC-04-z.md'] = '# DEC-04 · Another\n\n**Supersedes:** `DEC-03` · **Date:** 2026-11-23\n\nSee [jobs](../modules/jobs/prd.md).\n';
   f['spec/decisions/ADR-01-w.md'] = '# ADR-01 · Postgres\n\n**Status:** accepted · **Supersedes:** `ENT-02` · **Date:** 2026-11-23\n\nFor `ENT-01`.\n';
   const d = build(f);
-  const v = d.views.decisions;
-  assert.equal(v.nodes.find((n) => n.id === 'DEC-01')!.status, 'superseded');
-  assert.equal(v.nodes.find((n) => n.id === 'ADR-01')!.status, 'accepted');
-  assert.ok(v.edges.some((e) => e.from === 'DEC-02' && e.to === 'DEC-01' && e.type === 'supersedes'));
-  assert.ok(v.edges.some((e) => e.from === 'DEC-04' && e.to === 'module:jobs'));
+  assert.equal(d.views.decisions, undefined);
   assert.deepEqual(kinds(d, 'decisions').sort(), ['cites-nothing DEC-03', 'supersedes-loop DEC-03', 'supersedes-loop DEC-04', 'supersedes-unknown ADR-01'].sort());
 });
 
@@ -208,65 +208,13 @@ test('context: the system, its roles, its components and the services each talks
   assert.equal(d.product, 'acme');
 });
 
-test('code: the index, its symbols and the requirements anchored in it', () => {
-  const d = build(product(), { workspace: { components: [{ path: 'apps/app', modules: ['jobs'] }] }, codeIndex: new Map([
-    ['.pedd/code-index/README.md', '# Index\n'],
-    ['.pedd/code-index/jobs.md', '# jobs\n\n## Where\n\nImports `app`.\n\n## IDs\n\n| ID | Files |\n|---|---|\n| `FR-JOB-01` | `apps/app/posts.ts` |\n| `FR-JOB-77` | `apps/app/x.ts` |\n'],
-    ['.pedd/code-index/app.md', '# app\n\n## Symbols\n\n- `publishPost`\n- `closePost`\n'],
-  ]) });
-  const v = d.views.code;
-  assert.ok(v.edges.some((e) => e.from === 'FR-JOB-01' && e.to === 'module:jobs' && e.label === 'apps/app/posts.ts'));
-  assert.ok(v.edges.some((e) => e.from === 'module:jobs' && e.to === 'package:app' && e.type === 'imports'));
-  assert.ok(v.edges.some((e) => e.from === 'package:app' && e.to === 'symbol:app:publishPost'));
-  assert.ok(v.edges.some((e) => e.from === 'module:jobs' && e.to === 'package:app' && e.type === 'implemented by'));
-  assert.deepEqual(kinds(d, 'code'), ['undefined-id module:jobs']);
-});
-
-test('business: roles × processes, marks, and the module that takes each', () => {
+test('business: a process with no mark or an unknown module is loose, though the view is gone (DEC-47)', () => {
   const f = product();
   f['spec/foundations/business-map/as-is.md'] = '# As-is\n\n## Processes\n\n| PRC | Process | Roles |\n|---|---|---|\n| PRC-01 | Post a job | recruiter · manager |\n| PRC-02 | Invoice | finance |\n';
   f['spec/foundations/business-map/to-be.md'] = '# To-be\n\n## Processes\n\n| PRC | Mark | Module | Roles |\n|---|---|---|---|\n| PRC-01 | taken | jobs | recruiter |\n| PRC-02 | | ledger | finance |\n';
   const d = build(f);
-  const v = d.views.business;
-  assert.deepEqual(v.matrix!.map((m) => m.id), ['as-is', 'to-be']);
-  assert.deepEqual(v.matrix![0].cols, ['finance', 'manager', 'recruiter']);
-  assert.ok(v.edges.some((e) => e.from === 'PRC-01' && e.to === 'module:jobs' && e.type === 'taken by'));
+  assert.equal(d.views.business, undefined);
   assert.deepEqual(kinds(d, 'business').sort(), ['no-mark PRC-02', 'unknown-module PRC-02']);
-});
-
-test('trace: one chain per requirement, each link with its state and freshness', () => {
-  const d = build(product(), {
-    specGraph: { 'FR-JOB-01': { hash: 'abc' } },
-    traceEvents: [
-      { id: 'FR-JOB-01', kind: 'code', ref: '#4', from: null, to: 'open', file: '.pedd/trace/a.jsonl', line: 1 },
-      { id: 'FR-JOB-01', kind: 'code', ref: '#4', from: 'open', to: 'merged', anchor: 'old', file: '.pedd/trace/a.jsonl', line: 2 },
-      { id: 'FR-JOB-01', kind: 'test', ref: 'FR-JOB-01.AC1', to: 'green', anchor: 'abc', file: '.pedd/trace/a.jsonl', line: 3 },
-      { id: 'FR-ZZZ-01', kind: 'code', ref: '#5', to: 'open', file: '.pedd/trace/a.jsonl', line: 4 },
-    ],
-  });
-  const v = d.views.trace;
-  const code = v.nodes.find((n) => n.id === 'FR-JOB-01:code:#4')!;
-  assert.equal(code.status, 'merged');
-  assert.equal(code.freshness, 'stale');
-  assert.equal(v.nodes.find((n) => n.id === 'FR-JOB-01:test:FR-JOB-01.AC1')!.freshness, 'fresh');
-  assert.deepEqual(v.edges.map((e) => `${e.from} → ${e.to}`), ['FR-JOB-01 → FR-JOB-01:code:#4', 'FR-JOB-01:code:#4 → FR-JOB-01:test:FR-JOB-01.AC1']);
-  assert.deepEqual(kinds(d, 'trace'), ['undefined-id FR-ZZZ-01']);
-});
-
-test('changes: in flight on the base and on each branch, and where two overlap', () => {
-  const delta = (n: string | number, target: string, op = 'MODIFIED') => `# DLT-${n} · x\n\n| Field | Value |\n|---|---|\n| \`target\` | \`${target}\` |\n| \`op\` | \`${op}\` |\n`;
-  const f = product();
-  f['spec/changes/CHG-002/definition.md'] = '---\nstatus: agreed\ntitle: Expiring posts\n---\n';
-  f['spec/changes/CHG-002/deltas/DLT-0001.md'] = delta('0001', 'FR-JOB-02');
-  f['spec/changes/CHG-002/deltas/DLT-0002.md'] = delta('0002', 'FR-JOB-03', 'ADDED');
-  const d = build(f, { branches: [{ name: 'feat/invoices', changes: ['CHG-003'], files: { 'spec/changes/CHG-003/deltas/DLT-0003.md': delta('0003', 'FR-JOB-02'), 'spec/changes/CHG-003/deltas/DLT-0004.md': delta('0004', 'FR-NOP-01') } }] });
-  const v = d.views.changes;
-  assert.equal(v.nodes.find((n) => n.id === 'CHG-002')!.label, 'Expiring posts');
-  assert.equal(v.nodes.find((n) => n.id === 'CHG-003')!.group, 'feat/invoices');
-  assert.ok(v.edges.some((e) => e.from === 'CHG-002' && e.to === 'FR-JOB-03' && e.label === 'ADDED'));
-  assert.ok(v.edges.some((e) => e.from === 'CHG-002' && e.to === 'CHG-003' && e.type === 'overlaps' && e.label === 'FR-JOB-02'));
-  assert.deepEqual(kinds(d, 'changes'), ['undefined-id CHG-003']);
-  assert.equal(d.loose.find((l) => l.view === 'changes')!.at, 'feat/invoices:spec/changes/CHG-003/deltas/DLT-0004.md');
 });
 
 test('an ID linked to another spec is defined there', () => {
@@ -285,10 +233,12 @@ test('this repository and the template build, and every loose item names its fil
 
 test('FR-VEW-11.AC1: an ID with a reference\'s prefix is that reference\'s, never loose nor this spec\'s', () => {
   const f = product();
-  f['spec/decisions/DEC-01-posts-expire.md'] += 'It builds on `openpedd:ENT-20` and `openpedd:DEC-01`.\n';
+  const p = 'spec/foundations/domain/job-post.md';
+  f[p] = f[p].replace('published for candidates.', 'published for candidates. It builds on `openpedd:ENT-20` and `openpedd:ENT-01`.');
   const d = build(f);
   assert.deepEqual(d.loose, [], JSON.stringify(d.loose, null, 1));
-  assert.ok(!d.views.decisions.edges.some((e) => e.from === 'DEC-01' && e.to === 'DEC-01'));
+  assert.ok(!d.views.entities.edges.some((e) => e.from === 'ENT-01' && e.to === 'ENT-01'));
+  assert.ok(!Object.values(d.views).some((v) => v.nodes.some((n) => n.id === 'ENT-20') || v.edges.some((e) => e.to === 'ENT-20')));
 });
 
 test('FR-VEW-12.AC1: a criterion written AC-<MOD>-nn, a row of the criteria table, proves its requirement', () => {
@@ -440,16 +390,6 @@ test('FR-VEW-27.AC1: a name with no label in a declared locale is loose, and non
   assert.deepEqual(kinds(build(f, { workspace: { locales: ['en', 'pt'] } }), 'glossary').filter((k) => / Jobs$/.test(k)), ['unlabelled Jobs']);
 });
 
-test('FR-VEW-14.AC1: the org view is the reporting tree, with each manager\'s span of control', () => {
-  const d = build(withBusiness());
-  const v = d.views.org;
-  assert.ok(v.edges.some((e) => e.from === 'org:as-is:Seller' && e.to === 'org:as-is:Founder' && e.type === 'reports to'));
-  assert.equal(v.nodes.find((n) => n.id === 'org:as-is:Founder')!.span, 2);
-  const f = withBusiness();
-  f['spec/foundations/business-map/as-is.md'] = f['spec/foundations/business-map/as-is.md'].replace('| Seller | 1 | Founder |', '| Seller | 1 | CEO |');
-  assert.deepEqual(kinds(build(f), 'org'), ['unknown-role org:as-is:Seller']);
-});
-
 test('FR-VEW-15.AC1: an activity has one initial node, actions in lanes, a decision where an alternate leaves, and a final per ending', () => {
   const d = build(withBusiness());
   const v = d.views.activity;
@@ -473,7 +413,7 @@ test('FR-VEW-15.AC1: a process with the system starts as it does today when the 
   assert.equal(start?.label, 'The client wants something');
 });
 
-test('FR-VEW-22.AC1: an activity shows each object in its state, and a business use case an overview of its processes', () => {
+test('FR-VEW-22.AC1: an activity shows each object in its state', () => {
   const f = withBusiness();
   const p = 'spec/foundations/business-map/as-is.md';
   f[p] = f[p]
@@ -486,46 +426,174 @@ test('FR-VEW-22.AC1: an activity shows each object in its state, and a business 
   const objects = v.nodes.filter((n) => n.type === 'object');
   assert.deepEqual(objects.map((n) => n.label), ['Job Post [draft]', 'Job Post [published]']);
   assert.ok(v.edges.some((e) => e.type === 'object-flow' && e.from === 'act:as-is:PRC-01:2' && e.to === objects[0].id));
-  const macro = v.nodes.filter((n) => n.group === 'overview:BUC-01');
-  assert.deepEqual(macro.map((n) => n.type).sort(), ['action', 'final', 'initial']);
-  assert.equal(macro.find((n) => n.type === 'action')!.lane, undefined);
-  assert.ok(v.edges.some((e) => e.type === 'detail' && e.from === 'act:overview:BUC-01:PRC-01' && e.to === 'act:as-is:PRC-01:start'));
+  assert.ok(!v.nodes.some((n) => String(n.group).startsWith('overview:')), 'no business-use-case overview (DEC-47)');
   assert.deepEqual(kinds(d, 'activity'), ['unknown-entity PRC-01']);
   f[p] = f[p].replace('ENT-09 · sent', 'ENT-01 · archived');
   assert.deepEqual(kinds(build(f), 'activity'), ['unknown-state PRC-01']);
 });
 
-test('FR-VEW-16.AC1: use cases have actors, a boundary per module, «include» from a step naming a flow, and «extend» from an alternate', () => {
-  const f = product();
-  f['spec/modules/jobs/prd.md'] = f['spec/modules/jobs/prd.md'].replace('| 2 | company | Publishes it |', '| 2 | company | Publishes it, after billing F1 |');
-  const d = build(f);
-  const v = d.views['use-cases'];
-  assert.ok(v.edges.some((e) => e.from === 'actor:company' && e.to === 'uc:jobs:F1' && e.type === 'uses'));
-  assert.ok(v.edges.some((e) => e.from === 'uc:jobs:F1' && e.to === 'uc:billing:F1' && e.type === '«include»'));
-  assert.ok(v.edges.some((e) => e.to === 'uc:jobs:F1' && e.type === '«extend»' && e.label === 'at F1.1'));
-  assert.equal(v.nodes.find((n) => n.id === 'uc:jobs:F1')!.group, 'jobs');
+const withLoops = () => {
+  const f = withBusiness();
+  const p = 'spec/foundations/business-map/as-is.md';
+  f[p] = f[p].replace(/### PRC-01 · Ask for a change[\s\S]*?## Tools and spreadsheets/, `### PRC-01 · Ask for a change
+
+| Step | Role | Does | Tool |
+|---|---|---|---|
+| 1 | Seller | Hears the request | WhatsApp |
+| 2 | Product engineer | Writes it down | Linear |
+| 3a | Seller | Confirms it with the client | WhatsApp |
+| 3b | Product engineer | Estimates it | Linear |
+| 4 | Seller | Sends the quote | Email |
+
+| Flow | From | If | What changes | Ends in |
+|---|---|---|---|---|
+| Alternate · Declined | 2 | the client declines | The engineer asks again | step 1 |
+| Alternate · Urgent | 1 | the request is urgent | The write-up is skipped | 4 |
+
+## Tools and spreadsheets`);
+  return f;
+};
+
+test('FR-VEW-15.AC2: a guard from `If` and `[else]` on the main path, an alternate looping back and one merging forward, 3a · 3b between a fork and a join', () => {
+  const d = build(withLoops());
+  const v = d.views.activity;
+  const id = (x: string) => `act:as-is:PRC-01:${x}`;
+  const edge = (from: string, to: string) => v.edges.find((e) => e.from === id(from) && e.to === id(to));
+  // The decision after step 2: the guard to the alternate, [else] to the fork of 3a · 3b.
+  assert.equal(edge('2', 'decision-2')?.type, 'next');
+  assert.equal(edge('decision-2', 'alt-1')?.label, '[the client declines]');
+  assert.equal(edge('decision-2', 'fork-3')?.label, '[else]');
+  // The alternate ending in `step 1` returns to step 1: a loop, no final node.
+  assert.equal(edge('alt-1', '1')?.label, 'returns');
+  // The alternate from step 1 ending in `4` merges forward into step 4.
+  assert.equal(edge('decision-1', 'alt-2')?.label, '[the request is urgent]');
+  assert.equal(edge('decision-1', '2')?.label, '[else]');
+  assert.equal(edge('alt-2', '4')?.label, 'returns');
+  assert.deepEqual(v.nodes.filter((n) => n.type === 'final').map((n) => n.label), ['Ends']);
+  // 3a and 3b run in parallel between the fork and the join; the join goes on to step 4.
+  assert.deepEqual(v.nodes.filter((n) => n.type === 'fork' || n.type === 'join').map((n) => n.id), [id('fork-3'), id('join-3')]);
+  for (const s of ['3a', '3b']) { assert.ok(edge('fork-3', s), s); assert.ok(edge(s, 'join-3'), s); }
+  assert.ok(edge('join-3', '4'));
+  assert.ok(edge('4', 'end'));
+  // Every node carries its lane.
+  assert.ok(v.nodes.every((n) => typeof n.lane === 'string' && n.lane), JSON.stringify(v.nodes.filter((n) => !n.lane)));
+  assert.equal(v.nodes.find((n) => n.id === id('3b'))!.lane, 'Product engineer');
+  assert.deepEqual(kinds(d, 'activity'), []);
 });
 
-test('FR-VEW-17.AC1: use cases export as usecase-beta', () => {
-  const d = build(product());
-  const md = toMermaid(d.views['use-cases'], 'use-cases');
-  assert.match(md, /usecase-beta/);
-  assert.match(md, /<<extend>>/);
+test('FR-VEW-15.AC2: layoutActivity puts each lane\'s nodes in its lane column and draws the loop as a back edge', async () => {
+  const { layoutActivity } = await import('../dist/views/uml.js');
+  const v = build(withLoops()).views.activity;
+  const g = 'as-is:PRC-01';
+  const nodes = v.nodes.filter((n) => n.group === g);
+  const ids = new Set(nodes.map((n) => n.id));
+  const dg = layoutActivity(g, nodes, v.edges.filter((e) => ids.has(e.from)));
+  assert.deepEqual(dg.lanes.map((l) => l.label), ['Seller', 'Product engineer']);
+  for (const s of dg.shapes.filter((x) => x.n.type !== 'object')) {
+    const lane = dg.lanes.find((l) => l.label === s.n.lane)!;
+    assert.ok(s.x >= lane.x && s.x + s.w <= lane.x + lane.w, `${s.n.id} in ${lane.label}`);
+  }
+  const line = (from: string, to: string) => dg.lines.find((l) => l.e.from === `act:${g}:${from}` && l.e.to === `act:${g}:${to}`)!;
+  assert.equal(line('alt-1', '1').back, true);
+  assert.equal(line('alt-2', '4').back, false);
+  assert.equal(line('1', 'decision-1').back, false);
+  // 3a and 3b share a row.
+  const y = (s: string) => dg.shapes.find((x) => x.n.id === `act:${g}:${s}`)!.y;
+  assert.equal(y('3a'), y('3b'));
+});
+
+const PAY = `sequenceDiagram
+  actor C as Company
+  participant A as App
+  participant G as Gateway
+  C->>A: Pays the invoice
+  A->>G: Charges the card
+  G--)A: Webhook: paid
+  alt payment fails
+    A->>G: Retries the charge
+  else paid
+    A-->>C: Shows the receipt
+  end`;
+const withSequence = (diagram: string | null) => {
+  const f = product();
+  const p = 'spec/modules/billing/prd.md';
+  f[p] = f[p].replace('## Requirements', `### F2 · Pay
+
+| Step | Role | Does |
+|---|---|---|
+| 1 | company | Pays by card |
+
+#### Sequence
+
+${diagram === null ? 'To draw.' : `\`\`\`mermaid\n${diagram}\n\`\`\``}
+
+## Requirements`);
+  return f;
+};
+
+test('FR-VEW-38.AC1: a sequence from a PRD flow: participants in order, the call, the reply, the asynchronous webhook, the retry inside alt', () => {
+  const d = build(withSequence(PAY));
+  const v = d.views.sequence;
+  assert.equal(v.empty, null);
+  const g = 'modules/billing/prd:F2';
+  const seq = v.nodes.find((n) => n.type === 'sequence')!;
+  assert.equal(seq.id, `seq:${g}`);
+  assert.equal(seq.label, 'F2 · Pay');
+  assert.equal(seq.mermaid, PAY);
+  assert.equal(seq.at, 'spec/modules/billing/prd.md');
+  const parts = v.nodes.filter((n) => n.type === 'participant' || n.type === 'actor').sort((x, y) => Number(x.order) - Number(y.order));
+  assert.deepEqual(parts.map((n) => [n.id, n.type, n.label, n.order]), [[`seq:${g}:C`, 'actor', 'Company', 0], [`seq:${g}:A`, 'participant', 'App', 1], [`seq:${g}:G`, 'participant', 'Gateway', 2]]);
+  assert.deepEqual([...v.edges].sort((x, y) => Number(x.seq) - Number(y.seq)).map((e) => [e.seq, e.from.split(':').pop(), e.to.split(':').pop(), e.type, e.label, e.fragment ?? null]), [
+    [1, 'C', 'A', 'sync', 'Pays the invoice', null],
+    [2, 'A', 'G', 'sync', 'Charges the card', null],
+    [3, 'G', 'A', 'async', 'Webhook: paid', null],
+    [4, 'A', 'G', 'sync', 'Retries the charge', 'alt [payment fails]'],
+    [5, 'A', 'C', 'reply', 'Shows the receipt', 'alt [paid]'],
+  ]);
+  assert.deepEqual(kinds(d, 'sequence'), []);
+});
+
+test('FR-VEW-38.AC1: parseSequence reads a lost message and nested fragments, and leaves out lines it does not know', async () => {
+  const { parseSequence } = await import('../dist/views/sequence.js');
+  const s = parseSequence('sequenceDiagram\n  autonumber\n  Note over A: x\n  loop every minute\n    opt queue not empty\n      A-xB: Drops\n    end\n  end\n');
+  assert.deepEqual(s.participants.map((p) => p.id), ['A', 'B']);
+  assert.deepEqual(s.messages, [{ from: 'A', to: 'B', kind: 'lost', text: 'Drops', fragment: 'loop [every minute] › opt [queue not empty]' }]);
+});
+
+test('FR-VEW-38.AC2: a `#### Sequence` with no Mermaid block under it is loose, naming the flow', () => {
+  const d = build(withSequence(null));
+  const l = d.loose.filter((x) => x.view === 'sequence');
+  assert.deepEqual(l.map((x) => `${x.kind} ${x.id}`), ['empty-sequence modules/billing/prd:F2']);
+  assert.equal(l[0].says, 'F2 · Pay');
+  assert.equal(l[0].at, 'spec/modules/billing/prd.md');
+  assert.equal(firstView(d), 'sequence');
+  assert.deepEqual(d.views.sequence.nodes, []);
+});
+
+test('FR-VEW-38.AC1: layoutSequence and toMermaid: a column per participant in order, the alt framed, the diagram exported as written', async () => {
+  const { layoutSequence } = await import('../dist/views/uml.js');
+  const v = build(withSequence(PAY)).views.sequence;
+  const dg = layoutSequence('modules/billing/prd:F2', v.nodes, v.edges);
+  assert.equal(dg.title, 'F2 · Pay');
+  assert.deepEqual(dg.lanes.map((l) => l.label), ['Company', 'App', 'Gateway']);
+  assert.deepEqual(dg.lines.map((l) => l.dashed), [false, false, false, false, true]);
+  assert.deepEqual(dg.frames.map((f) => f.label), ['alt [payment fails]', 'alt [paid]']);
+  assert.equal(toMermaid(v, 'sequence'), `**F2 · Pay**\n\n\`\`\`mermaid\n${PAY}\n\`\`\`\n`);
 });
 
 test('FR-VEW-18.AC1: diffViews gives per kind what was added, changed and removed, and refuses two formats', async () => {
   const { diffViews } = await import('../dist/views/diff.js');
   const a = build(product());
   const f = product();
-  f['spec/decisions/DEC-02-posts-expire-later.md'] = '---\ntitle: DEC-02 · Posts expire after 60 days\ndescription: DEC-02 · Posts expire after 60 days\nowner: Ana\nversion: "1.0"\nupdated: "2026-11-23"\n---\n\n# DEC-02 · Posts expire after 60 days\n\nIt changes `FR-JOB-02`.\n';
+  f['spec/foundations/domain/tag.md'] = '---\ntitle: Tag\n---\n# ENT-03 · Tag\n\nA word on a post.\n\n## Fields\n\n| Field | Type | What it holds |\n|---|---|---|\n| `name` | text | The word |\n';
   f['spec/foundations/domain/job-post.md'] = f['spec/foundations/domain/job-post.md'].replace('# ENT-01 · Job Post', '# ENT-01 · Job Offer');
   const b = build(f);
   const d = diffViews(a, b);
-  assert.deepEqual(d.kinds.decisions.added, ['DEC-02']);
+  assert.deepEqual(d.kinds.entities.added, ['ENT-03']);
   assert.deepEqual(d.kinds.entities.changed, ['ENT-01']);
-  assert.equal(d.kinds.states.count.added + d.kinds.states.count.changed + d.kinds.states.count.removed, 0);
+  for (const [k, x] of Object.entries(d.kinds)) if (!['entities', 'security'].includes(k)) assert.equal(x.count.added + x.count.changed + x.count.removed, 0, k);
   assert.deepEqual(d.kinds.security.changed, ['ENT-01'], 'a security rule cites the entity');
-  assert.deepEqual(diffViews(b, a).kinds.decisions.removed.map((n) => n.id), ['DEC-02']);
+  assert.deepEqual(diffViews(b, a).kinds.entities.removed.map((n) => n.id), ['ENT-03']);
   assert.throws(() => diffViews({ ...a, format: 0 }, b), /format/);
 });
 
@@ -545,31 +613,19 @@ test('FR-VEW-20.AC1: a module listed unmapped exists, and an entity another docu
   assert.deepEqual(kinds(off, 'entities'), ['not-cited ENT-01']);
 });
 
-test('FR-VEW-21.AC1: business use cases inside the business boundary with their actors, each realized by its processes', () => {
+test('FR-VEW-21.AC1: a business use case with no actor or an unknown process, and a process no use case realizes, are loose; their views are gone (DEC-47)', () => {
   const f = product();
   f['spec/foundations/business-map/as-is.md'] = '# As-is\n\n## Business use cases\n\n| BUC | Business use case | Kind | Business actor | Processes |\n|---|---|---|---|---|\n| `BUC-01` | Sell by the box | core | Market customer | `PRC-01` |\n| `BUC-02` | Know the day\'s result | management | — | `PRC-02` |\n| `BUC-03` | Supply a supermarket | core | — | `PRC-09` |\n\n## Processes\n\n| PRC | Process | Roles |\n|---|---|---|\n| PRC-01 | Sell | seller |\n| PRC-02 | Close the day | owner |\n| PRC-03 | Count the stock | worker |\n';
   const d = build(f);
-  const u = d.views['use-cases'];
-  assert.ok(u.nodes.some((n) => n.id === 'bactor:Market customer' && n.type === 'actor'));
-  assert.equal(u.nodes.find((n) => n.id === 'buc:BUC-01')!.group, 'the business');
-  assert.match(u.nodes.find((n) => n.id === 'buc:BUC-02')!.label!, /management/);
-  assert.ok(u.edges.some((e) => e.from === 'bactor:Market customer' && e.to === 'buc:BUC-01'));
-  const b = d.views.business;
-  assert.ok(b.edges.some((e) => e.from === 'BUC-01' && e.to === 'PRC-01' && e.type === 'realized by'));
-  assert.ok(b.edges.some((e) => e.from === 'BUC-02' && e.to === 'PRC-02'));
+  assert.equal(d.views['use-cases'], undefined);
   assert.deepEqual(kinds(d, 'business').sort(), ['no-business-actor BUC-03', 'no-use-case PRC-03', 'undefined-id BUC-03']);
   assert.ok(!kinds(d).some((k) => /BUC-0[12]$/.test(k)));
 });
 
-test('FR-VEW-23.AC1: «include» and «extend» between business use cases, the condition on the extend', () => {
+test('FR-VEW-23.AC1: a business use case including one that does not exist is loose', () => {
   const f = product();
   f['spec/foundations/business-map/as-is.md'] = '# As-is\n\n## Business use cases\n\n| BUC | Business use case | Kind | Business actor | Processes | Includes | Extends |\n|---|---|---|---|---|---|---|\n| `BUC-01` | Sell by the box | core | Market customer | `PRC-01` | `BUC-02` | — |\n| `BUC-02` | Weigh the box | supporting | — | `PRC-02` | — | — |\n| `BUC-03` | Sell on credit | core | Market customer | `PRC-03` | — | `BUC-01` · when the customer has an account |\n| `BUC-04` | Return a box | core | Market customer | `PRC-04` | `BUC-09` | — |\n\n## Processes\n\n| PRC | Process | Roles |\n|---|---|---|\n| PRC-01 | Sell | seller |\n| PRC-02 | Weigh | seller |\n| PRC-03 | Credit | seller |\n| PRC-04 | Return | seller |\n';
   const d = build(f);
-  const u = d.views['use-cases'];
-  assert.ok(u.edges.some((e) => e.from === 'buc:BUC-01' && e.to === 'buc:BUC-02' && e.type === '«include»'));
-  const ext = u.edges.find((e) => e.from === 'buc:BUC-03' && e.to === 'buc:BUC-01')!;
-  assert.equal(ext.type, '«extend»');
-  assert.equal(ext.label, '[the customer has an account]');
   assert.ok(kinds(d, 'use-cases').includes('missing-end buc:BUC-04'));
 });
 
@@ -587,16 +643,6 @@ test('FR-VEW-26.AC3: a process with its ID in front reads by its label', async (
   const { labelOf } = await import('../dist/views/names.js');
   const names = { 'Take the supermarket orders': { es: 'Tomar los pedidos de los súper' } };
   assert.equal(labelOf(names, 'es', 'PRC-01 · Take the supermarket orders'), 'PRC-01 · Tomar los pedidos de los súper');
-});
-
-test('FR-VEW-14.AC2: a role that answers to two reports to the first, and also to the second, a dotted line', () => {
-  const f = withBusiness();
-  f['spec/foundations/business-map/as-is.md'] = f['spec/foundations/business-map/as-is.md'].replace('| Product engineer | 2 | Founder |', '| Product engineer | 2 | Founder · Seller |');
-  const v = build(f).views.org;
-  assert.ok(v.edges.some((e) => e.from === 'org:as-is:Product engineer' && e.to === 'org:as-is:Founder' && e.type === 'reports to'));
-  assert.ok(v.edges.some((e) => e.from === 'org:as-is:Product engineer' && e.to === 'org:as-is:Seller' && e.type === 'also reports to'));
-  assert.equal(v.nodes.find((n) => n.id === 'org:as-is:Founder')!.span, 2);
-  assert.equal(v.nodes.find((n) => n.id === 'org:as-is:Seller')!.span, undefined);
 });
 
 test('RULE-31: two entities that hold many of each other are loose until an associative entity sits between them', () => {

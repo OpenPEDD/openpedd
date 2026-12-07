@@ -10,7 +10,7 @@ updated: "2026-12-03"
 
 They apply to every screen at a phone's width or with a finger as its pointer, where the
 [interface rules](interface.md) do. Surveyed in [`MKT-35`](../market/touch-and-mobile.md); measured in a
-phone context by the sweep ([`ARCH-27`](../architecture/touch-checks.md)).
+phone context by the sweep ([`ARCH-31`](../architecture/touch-checks.md)).
 
 ## RULE-46 · What is done sits under the thumb, and every target fits a finger [#rule-46]
 

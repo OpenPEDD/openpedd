@@ -2,9 +2,9 @@
 title: Rules
 description: How rules are written
 owner: <owner>
-version: "1.8"
-updated: "2026-12-03"
-source: spec/foundations/rules/README.md@1.16
+version: "1.9"
+updated: "2026-12-07"
+source: spec/foundations/rules/README.md@1.17
 ---
 
 A rule is something **every module, stage or document follows**. A rule of a single module lives in

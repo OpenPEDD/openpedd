@@ -60,7 +60,7 @@
 // true | false } (leaving asked first, or not), or a list of them.
 // After every action, focus left on <body> in the same document is reported as focus lost (RULE-40).
 //
-// Touch (ARCH-27): touch steps run with real touch events (CDP Input.dispatchTouchEvent) in a phone
+// Touch (ARCH-31): touch steps run with real touch events (CDP Input.dispatchTouchEvent) in a phone
 // context (hasTouch, isMobile, the plan's "touchWidth", 390 by default): tap <selector>;
 // swipe { "on": selector, "to": "left" | "right" | "up" | "down", "by": a share of the element (0.6) or px,
 // "ms": how long the finger moves, 300 by default (60 is a fling) }; pull { "on", "by": px } (down from
@@ -91,7 +91,7 @@
 // after a save, Back does not reopen it; closing with something typed asks first ([role=alertdialog]);
 // deniedRole never sees it, and its key leaves the address. The plan's "redirects": [{ from, to }]
 // must answer a redirect to "to", keeping the rest of the address.
-// Source: OpenPEDD design skill, design PRD v1.15, RULE-48 to RULE-50 v1.0, ARCH-28 v1.0, RULE-32 v1.0, RULE-36 to RULE-47, WCAG 2.2 (1.4.4, 1.4.12, 2.1.1, 2.1.2, 2.4.7, 2.4.11, 2.5.1, 2.5.7), MKT-22 v1.0, MKT-35 v1.0, ARCH-25 v1.5, ARCH-27 v1.0.
+// Source: OpenPEDD design skill, design PRD v1.15, RULE-48 to RULE-50 v1.0, ARCH-28 v1.0, RULE-32 v1.0, RULE-36 to RULE-47, WCAG 2.2 (1.4.4, 1.4.12, 2.1.1, 2.1.2, 2.4.7, 2.4.11, 2.5.1, 2.5.7), MKT-22 v1.0, MKT-35 v1.0, ARCH-25 v1.5, ARCH-31 v1.1.
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -3,7 +3,7 @@ name: brand
 description: Create, write down or change an OpenPEDD product's brand - its promise and traits drawn from the product's Business, the name, logo, brand palette, type, imagery, icons and share image in packages/brand, and the Brand Guidelines a person and an agent read - then hand it to /design-brand for the screens. Use for "crear la marca", "branding", "rebranding", "manual de marca", "brand guidelines", "style guide", "logo", "paleta de marca", "favicon", or when a product has no Brand Guidelines. With --extract it writes down a brand that exists but nobody documented; on a rebrand it audits every touchpoint first.
 ---
 
-<!-- Source: OpenPEDD spec The brand v1.2, Brand Guidelines v1.1 (logo.json), DEC-45 v1.0, MKT-33 v1.0, MKT-34 v1.1, ENT-24 v1.1 (brand-designer), ARCH-26 v1.0, RULE-35 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec The brand v1.3, Brand Guidelines v1.1 (logo.json), DEC-45 v1.0, MKT-33 v1.0, MKT-34 v1.1, ENT-24 v1.1 (brand-designer), ARCH-26 v1.0, RULE-35 v1.0. Change those first, then this file. -->
 
 # Brand: the promise, the identity and the guidelines
 

@@ -10,7 +10,7 @@ updated: "2026-12-03"
 
 They apply where the [interface rules](interface.md) do: `design` draws them, `build` wires them,
 `verify` reviews them. Surveyed in [`MKT-35`](../market/touch-and-mobile.md); each gesture is measured
-with a finger by the sweep ([`ARCH-27`](../architecture/touch-checks.md)).
+with a finger by the sweep ([`ARCH-31`](../architecture/touch-checks.md)).
 
 ## RULE-42 · A gesture is a shortcut to a control that is on screen [#rule-42]
 

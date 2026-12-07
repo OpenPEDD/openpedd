@@ -2,8 +2,8 @@
 title: Spec reader
 description: ARCH-20 · The package that parses a spec, reads and writes a change's definition, numbers changes, renders the map and makes the data of a project's views, shared by the CLI and the Cloud
 owner: Kevin
-version: "1.8"
-updated: "2026-12-01"
+version: "1.9"
+updated: "2026-12-03"
 ---
 
 # ARCH-20 · Spec reader
@@ -13,7 +13,7 @@ published to npm under Apache-2.0 ([`DEC-26`](../../decisions/DEC-26-reader-pack
 `pnpm run view` and OpenPEDD Cloud import it and parse every spec through it.
 
 ```
- files at a commit ──▶ @openpedd/reader ──▶ model ──┬──▶ pedd (check · index · status · branch · view)
+ files at a commit ──▶ @openpedd/reader ──▶ model ──┬──▶ pedd (check · status · branch · view)
  (path → text)                                      ├──▶ pnpm run view → the map, a static site
                                                     └──▶ OpenPEDD Cloud (pinned version)
 ```
@@ -22,14 +22,12 @@ published to npm under Apache-2.0 ([`DEC-26`](../../decisions/DEC-26-reader-pack
 
 | Function | Takes | Gives |
 |---|---|---|
-| `readSpec` | The spec's files as path → text, held in memory | The model: documents with their frontmatter, sections and tables; modules, PRDs and requirements with their status ([`ENT-03`](../domain/requirement.md#fields)); the history lines |
+| `readSpec` | The spec's files as path → text, held in memory | The model: documents with their frontmatter, sections and tables; modules, PRDs and requirements with their status ([`ENT-03`](../domain/requirement.md#fields)) |
 | `readDefinition` · `writeDefinition` | A change's `definition.md` | Its frontmatter and items ([`ARCH-18`](definition.md#the-file)); written back in the same format |
-| `nextChangeId` | The change IDs found on the base, its history and every change branch | The next `CHG-nnn` ([`ARCH-21`](requests.md#numbering)) |
+| `nextChangeId` | The change IDs found on the base and every change branch | The next `CHG-nnn` ([`ARCH-21`](requests.md#numbering)) |
 | `renderMap` | The model | The map's HTML, the one `pnpm run view` writes |
-| `mergeQuestions` · `renderSheet` · `applyReply` | What a sweep's finders returned; the sheet's state and the person's reply | The questions merged, weighed and ordered; the sheet; each answer and where it goes, and what it reopens ([`ARCH-16`](sweep.md#how-pedd-runs-it)) |
-| `checkTaskCommit` · `checkImplementationPr` · `checkChecklist` · `checkReport` · `checkDecisions` | A task commit's message, the implementation PR's body, a checklist with the branch's commits, a report, and the change's deltas | What is missing, each with its fix ([`ARCH-11`](pipeline.md#nothing-left-unrecorded)) |
-| `weigh` · `weighChange` | One item's fields, or the model and a `CHG-nnn` | Its weight with its factors; or the change's assumptions and deviations weighed, grouped, heaviest first ([`ARCH-23`](weight.md#how-pedd-reads-each-factor)) |
-| `viewData` · `renderViews` · `toMermaid` | The model, and the code index, trace and change branches when given | The data of every project view, its page, and one view as Mermaid ([`ARCH-22`](views.md)) |
+| The record checks | A task commit's message, the pull request's body with the diff of `spec/`, a checklist with the branch's commits, and the criteria with the test names | What is missing, each with its fix ([`ARCH-11`](pipeline.md#nothing-left-unrecorded)) |
+| `viewData` · `renderViews` · `toMermaid` | The model, and the change branches when given | The data of every project view, its page, and one view as Mermaid ([`ARCH-22`](views.md)) |
 
 It works only on the files the caller hands it. The CLI reads them from the
 working tree; the Cloud fetches them from GitHub, only the spec's path ([`ENT-16`](../domain/workspace.md)).

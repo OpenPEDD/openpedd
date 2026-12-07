@@ -52,5 +52,5 @@ destination of the bottom bar (`up`, with `marks`), as [`ARCH-28`](stability-che
 | What | Why |
 |---|---|
 | The screen behind a phone's drawer, scaled and dimmed | Seen in the screenshots, by a person |
-| A drawer closed by swiping or by the phone's back | The swipe is [`ARCH-27`](touch-checks.md)'s, with a `swipe` step; the phone's back is not emulated |
+| A drawer closed by swiping or by the phone's back | The swipe is [`ARCH-31`](touch-checks.md)'s, with a `swipe` step; the phone's back is not emulated |
 | Durations and easings | [`scan-styles`](../../../skills/design/scripts/scan-styles.mjs) reads them from the code |

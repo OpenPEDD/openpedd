@@ -1,9 +1,9 @@
 ---
 title: Definition rules
-description: In what order a product is defined — its foundations for the whole road first, then each PRD when its module is next
+description: In what order a product is defined — its foundations for the whole road first, its screen map and modules from it, then each PRD when its module is next
 owner: Kevin
-version: "1.0"
-updated: "2026-11-23"
+version: "1.1"
+updated: "2026-12-06"
 ---
 
 These rules say **when** each part of a spec is written. How each part is written is in
@@ -18,3 +18,34 @@ written **when its module is next to be defined**, never all at once. A PRD that
 foundation does not change it: it raises a `Q`, and the change goes through a `DEC`
 ([`RULE-08`](writing.md#rule-08)). **A foundation that each new PRD bends is rebuilt under running code;
 one drawn for the whole road lets every PRD be written late, when its answers exist.**
+
+## RULE-54 · Modules are cut from the screen map: one screen, one module; one tab, one PRD [#rule-54]
+
+Before any PRD, level 7 draws the [screen map](../architecture/screens.md): section, screen, module, tabs,
+permission, and where each role lands. **A module is what one screen shows**; each tab of that screen is
+one PRD in the module's folder. The entities a module creates and keeps still decide what it owns; when
+they pull one screen apart, the screen is split, never the module spread over two screens. A module
+with no screen (a job, an integration) is a row of its own. **A module cut by entity alone is cut again
+when the navigation is drawn, after its PRDs exist.**
+
+## RULE-55 · Each role's day is walked through the map before it is approved [#rule-55]
+
+For each role, the map says where it lands and what it opens, in order, on a normal day, and the client
+confirms it. A step with nowhere to happen is a missing screen; a screen nobody opens is a question. **When
+two roles or more keep to-do lists, a task entity is modeled now**, with who it is for and what closes
+it, instead of a list per module. **The gaps a list of processes hides show up when a role opens the
+app in the morning.**
+
+## RULE-56 · A concept two modules use is a module of its own [#rule-56]
+
+When two modules list, create or edit the same thing (contacts, products, settings), it moves to its own
+module and screen, and the others link to it. What it *is* is still one entity in the domain
+([`RULE-01`](writing.md#rule-01)). **Two copies of one list drift apart, and the client finds out in production.**
+
+## RULE-57 · The client clicks the navigation before any PRD is `specified` [#rule-57]
+
+The map is approved on a clickable prototype of the shell: the menu, each screen with its tabs, empty,
+at the product's widths, with each role. Once the PRDs exist, prototype and spec are swept against
+each other: every screen with its module, every module with its screen, every tab with its PRD
+([`ARCH-30`](../architecture/screens.md)); `pedd check` does the spec's half (`screens`). **A table of
+modules is approved without being read; a menu that can be clicked is read.**

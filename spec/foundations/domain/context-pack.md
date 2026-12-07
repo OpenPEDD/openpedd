@@ -2,8 +2,8 @@
 title: Context Pack
 description: ENT-13 · The only thing an agent reads while it works
 owner: Kevin
-version: "1.3"
-updated: "2026-11-29"
+version: "1.4"
+updated: "2026-12-03"
 ---
 
 # ENT-13 · Context Pack
@@ -14,10 +14,10 @@ the spec that the stage names, in one call to the MCP (`get_context_for`).
 
 | Field | What it holds |
 |---|---|
-| `for` | The stage, or the task (`plan` builds one per task) |
+| `for` | The stage, or the task (`build` cuts one per task, at its start) |
 | `ids` | The requirements, criteria and contracts in scope |
 | `foundations` | The foundations the stage names ([`ENT-02`](foundation.md)) |
-| `code` | The [code index](../architecture/code-index.md) entries of the modules in scope, and the files and line ranges the task touches |
+| `code` | The files and line ranges the task touches; for anything else, the agent searches the code |
 | `designs` | The mockups that apply: their files on the change branch, and screenshots |
 | `decisions` | The `ADR`s and `DEC`s that affect it |
 | `guides` | The web platform guides that apply, each with its ID and the guidance version, when the task touches HTML, CSS or browser JavaScript ([`DEC-36`](../../decisions/DEC-36-modern-web-guidance.md)) |

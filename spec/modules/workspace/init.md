@@ -2,8 +2,8 @@
 title: pedd init
 description: Stage 0 · What pedd init installs in each kind of folder, and its requirements with their criteria, slice by slice
 owner: Kevin
-version: "1.1"
-updated: "2026-12-02"
+version: "1.3"
+updated: "2026-12-07"
 status: draft
 ---
 
@@ -17,8 +17,8 @@ This document is what `init` installs in each kind of folder, and its requiremen
 
 | The folder | Gets from the [template](baseline.md#the-project-template), each file only if missing | Kept as it is |
 |---|---|---|
-| **Empty**: a new product | Everything: `spec/`, `workspace.yaml`, `AGENTS.md` and `CLAUDE.md`, the apps and packages, the root's config, the check scripts, the workflow. The package scope `@project/` becomes the project's | — |
-| **A running product**: code, maybe its own docs and agents' instructions | **The spec's part**: `spec/`, `workspace.yaml`, OpenPEDD's block in the agents' instructions, `scripts/check-links.mjs`, `check-size.mjs` and `lib.mjs`, `.github/workflows/pedd.yml` | Its root `package.json`, lockfile, workspace config, apps and packages, and its own docs (`docs/`, `openspec/`), unconverted. The monorepo's tooling is a recommended gap ([baseline](baseline.md#what-a-project-starts-with)): the report lists it, with the scripts to add to `package.json` |
+| **Empty**: a new product | Everything: `spec/`, `workspace.yaml`, `AGENTS.md` and `CLAUDE.md`, the apps and packages, the root's config, the check scripts, the workflow, the pre-push hook that runs CI's checks before a push, with git pointed at it, and `.gitattributes` with text in LF ([`DEC-54`](../../decisions/DEC-54-screen-map-before-prds.md)). The package scope `@project/` becomes the project's | — |
+| **A running product**: code, maybe its own docs and agents' instructions | **The spec's part**: `spec/`, `workspace.yaml`, OpenPEDD's block in the agents' instructions, `scripts/check-links.mjs`, `check-size.mjs` and `lib.mjs`, `.github/workflows/pedd.yml`, the pre-push hook `.githooks/pre-push` with git pointed at it, and `.gitattributes` ([`DEC-54`](../../decisions/DEC-54-screen-map-before-prds.md)) | Its root `package.json`, lockfile, workspace config, apps and packages, and its own docs (`docs/`, `openspec/`), unconverted. The monorepo's tooling is a recommended gap ([baseline](baseline.md#what-a-project-starts-with)): the report lists it, with the scripts to add to `package.json` |
 | **Already on OpenPEDD**: `workspace.yaml` and its spec there | Nothing | Everything. `doctor` and `update` are what it runs ([main flow](prd.md#main-flow), step 1) |
 
 Which roles it recommends and who it asks for them: [the team](team.md#what-init-asks). Where the
@@ -32,7 +32,7 @@ The first slice: steps 1, 2 (`mono`), 4, 5, 7, 10 and 11 of the [main flow](prd.
 | ID | Requirement | Reason | Roles | Criteria | Status |
 |---|---|---|---|---|---|
 | `FR-WSP-01` | When a person runs `pedd init` in a folder, the system shall tell an empty folder, a running product and one already on OpenPEDD apart, and say which it found | Each gets a different install | Team | `AC1` · `AC2` · `AC3` | `draft` |
-| `FR-WSP-02` | When the folder holds a workspace (`pnpm-workspace.yaml`, the `workspaces` of npm or Yarn, `turbo.json`), the system shall list its packages as components and ask the person to confirm them | The [code index](../../foundations/architecture/code-index.md) is built from them | Team | `AC1` · `AC2` | `draft` |
+| `FR-WSP-02` | When the folder holds a workspace (`pnpm-workspace.yaml`, the `workspaces` of npm or Yarn, `turbo.json`), the system shall list its packages as components and ask the person to confirm them | Each component maps the modules it implements ([`ENT-16`](../../foundations/domain/workspace.md)) | Team | `AC1` · `AC2` | `draft` |
 | `FR-WSP-03` | When the folder holds several repos and is not one, the system shall say that `split` is not supported yet and stop before writing | `split` is a later slice | Team | `AC1` | `draft` |
 | `FR-WSP-04` | The system shall install from the template what the folder lacks, as [What it installs](#what-it-installs) says | A running product keeps its own setup | Team | `AC1` · `AC2` · `AC3` | `draft` |
 | `FR-WSP-05` | When it writes `workspace.yaml`, the system shall write the project, the language of the prose, `paths.spec`, the components, and `locales` with `en` first and the others asked for, proposing the prose's language; and give the `Glossary` one column per locale | [`DEC-21`](../../decisions/DEC-21-i18n-from-day-one.md) · [`DEC-33`](../../decisions/DEC-33-names-per-locale.md) | Team | `AC1` | `draft` |

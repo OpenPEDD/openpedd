@@ -1,9 +1,9 @@
 ---
 title: trace
-description: pedd trace and pedd status — where every requirement stands, built on demand
+description: pedd status — where every PRD and requirement stands, and which criteria lack a test, read on demand
 owner: Kevin
-version: "1.2"
-updated: "2026-11-22"
+version: "1.3"
+updated: "2026-12-03"
 status: draft
 ---
 
@@ -11,42 +11,26 @@ status: draft
 
 ## Frame
 
-Whoever defines the product asks *where is this requirement, and what is holding it*, and gets the
-answer from one command, without opening the tracker, the code host and the deploy dashboard. It
-ends with the chain of each requirement on screen and recorded in `.pedd/trace/`.
+Whoever defines the product asks *where does this stand*, and gets the answer from one command,
+without opening the tracker or the code host. It reads the spec and git when asked, and ends with
+the status of the product on screen. `pedd trace` and the chain of each requirement are gone: git and
+the pull request are the record, and each criterion has its test
+([`DEC-49`](../../decisions/DEC-49-lean-records.md)).
 
 ## Out of scope
 
-Watching continuously, the graph kept live across tools with its history, and the way back from the
-tracker: those are OpenPEDD Cloud ([`BIZ-04`](../../foundations/business/open-core.md)). The graph on
-demand is the `trace` view of `pedd view` ([`DEC-29`](../../decisions/DEC-29-views-free-cloud-live.md)).
+Watching continuously, across tools and over time: that is OpenPEDD Cloud
+([`BIZ-04`](../../foundations/business/open-core.md)). Where a client's work stands, as a map, is the
+`stages` view of `pedd view` ([`DEC-47`](../../decisions/DEC-47-lean-views.md)).
 
 ## Flows
 
 | Flow | Is |
 |---|---|
-| `F1` · Trace one ID | `pedd trace FR-JOB-03`: its chain, link by link, with the blocker marked |
-| `F2` · Status of the product | `pedd status`: product → modules → PRDs, each with its position and blocker, and how many modules are still `unmapped`; `--module`, `--prd` to narrow |
-| `F3` · Stale and uncovered | `pedd status --stale`: every derived artifact that is `stale` or `uncovered` |
-| Alternate · No tracker or code host token | Shows the links it can read, and marks the rest as unknown |
-| Exception · ID not found | Says so, and suggests the closest IDs |
+| `F1` · Status of the product | `pedd status`: product → modules → PRDs, each with its status ([`ENT-03`](../../foundations/domain/requirement.md#lifecycle)), how many modules are still `unmapped`, and each criterion with no test named with its ID; `--module`, `--prd` to narrow |
+| `F2` · Cost | `pedd status --cost`: what each change spent, from the agents' telemetry ([`ARCH-11`](../../foundations/architecture/pipeline.md#cost-per-change)) |
+| Exception · Module or PRD not found | Says so, and suggests the closest names |
 
-## Output of `pedd trace FR-JOB-03`
-
-```
-FR-JOB-03 · When a signed request exists, the system shall create the job post
-  spec     live          v1.4
-  origin   accepted      REC-412
-  task     done          REC-430
-  code     merged        Reclee-team/scout#311
-  test     green         FR-JOB-03.AC1 · AC2
-  deploy   production
-  flag     on
-  docs     stale         help/create-job.mdx   ← blocker
-  metric   pending       review 2026-12-01
-```
-
-The requirement is shown as written, with its ID ([`RULE-20`](../../foundations/rules/cycle.md#rule-20)).
-The links and their states are [`ENT-22`](../../foundations/domain/trace-link.md); the events,
-[`ENT-23`](../../foundations/domain/trace-event.md); how they are gathered,
-[`ARCH-05`](../../foundations/architecture/traceability.md).
+Each item is shown as written, with its ID in parentheses
+([`RULE-20`](../../foundations/rules/cycle.md#rule-20)). How long each stage took in people is
+`pedd time`, from the step events ([`ENT-23`](../../foundations/domain/trace-event.md#human-time)).

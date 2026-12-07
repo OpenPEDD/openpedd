@@ -27,7 +27,7 @@ instead of confirmation, and a check that runs the gestures with real touch.
 | A gesture repeats a visible control, follows the finger, commits or springs back, undoes; the catalog ([`RULE-42`](../../foundations/rules/gestures.md#rule-42) to [`RULE-45`](../../foundations/rules/gestures.md#rule-45)) | done | "cada gesto repite un control visible" |
 | The thumb, targets, the bottom bar, sheets; the safe areas, heights, the keyboard, the installed app ([`RULE-46`](../../foundations/rules/mobile.md#rule-46), [`RULE-47`](../../foundations/rules/mobile.md#rule-47)) | done | "ergonomía" |
 | A deferred write for what the server cannot revert; the sheet's duration; a gesture's motion; a write still sending ([`RULE-34`](../../foundations/rules/interface.md#rule-34), [`RULE-35`](../../foundations/rules/interface.md#rule-35), [`RULE-37`](../../foundations/rules/interaction.md#rule-37)) | done | "Undo en vez de confirmar" |
-| The sweep with a finger: touch steps, each gesture's five cases with motion and reduced, the phone's width per theme ([`ARCH-27`](../../foundations/architecture/touch-checks.md)) | done | "verificación" |
+| The sweep with a finger: touch steps, each gesture's five cases with motion and reduced, the phone's width per theme ([`ARCH-31`](../../foundations/architecture/touch-checks.md)) | done | "verificación" |
 | Whether offline writes queue on the device or are retried by hand (`Q-26`) | open | — |
 | Whether a product is an installable app by default (`Q-27`) | open | — |
 

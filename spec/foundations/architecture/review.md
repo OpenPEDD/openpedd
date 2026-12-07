@@ -2,8 +2,8 @@
 title: Reviewing a change
 description: ARCH-13 · The layers a change goes through before it merges, who decides what blocks, the judges in CI and the person's last step
 owner: Kevin
-version: "1.2"
-updated: "2026-12-02"
+version: "1.3"
+updated: "2026-12-07"
 ---
 
 # ARCH-13 · Reviewing a change
@@ -41,11 +41,11 @@ The threshold is `review.blocking` in `workspace.yaml` (`high` by default), set 
 | Rule | Why |
 |---|---|
 | **The review signals come first**: one comment on the PR lists what changed in the rules (lint config, CI, permission rules, `AGENTS.md`), tests that were weakened or deleted, gates skipped by a label (`vendor-update`, `coverage-drop`), dependencies, migrations, and size over the line budget | A person reading 2,000 lines starts where a mistake costs most |
-| **A person approves with `/approve`**, only a member of `workspace.yaml` `team` who holds one of the gate's roles ([`ENT-09`](../domain/merge-gate.md), [the team](../../modules/workspace/team.md)); the team changes by PR | A green pipeline is not a decision, and the one who owns a gate decides it |
+| **A person approves with `/approve`**, only a member of `workspace.yaml` `team` who holds one of the roles that approve that step ([`ENT-24`](../domain/team-role.md#the-roles), [the team](../../modules/workspace/team.md)); the team changes by PR | A green pipeline is not a decision, and the one who owns the work decides it |
 | **Every new push asks to approve again** | What was approved is the commit that was read |
 | **An agent never approves**: its settings deny the command | An agent approving its own change is the problem OpenPEDD exists for (`P-05`) |
 
-Every PR to the base needs it. In the full cycle it is the approval of `acceptance-merge`; on a
+Every PR to the base needs it. In the full cycle it is the approval of the merge ([`ARCH-06`](branches.md#the-pull-request-to-the-base)); on a
 `fix`, `chore` or `hotfix` it is the person in the loop.
 
 ## The judges in CI [#the-judges-in-ci]

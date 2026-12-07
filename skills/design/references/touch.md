@@ -2,7 +2,7 @@
 
 The rules are [gestures](../../../spec/foundations/rules/gestures.md) (RULE-42 to RULE-45) and
 [mobile](../../../spec/foundations/rules/mobile.md) (RULE-46, RULE-47); their values live there. This is
-how to build them, and how the sweep measures them ([ARCH-27](../../../spec/foundations/architecture/touch-checks.md)).
+how to build them, and how the sweep measures them ([ARCH-31](../../../spec/foundations/architecture/touch-checks.md)).
 
 ## A gesture, in code
 
@@ -53,7 +53,7 @@ has none, as a `proposal` delta.
 
 ## Measured
 
-Each gesture of a screen has the five actions of [ARCH-27](../../../spec/foundations/architecture/touch-checks.md#what-each-gesture-proves)
+Each gesture of a screen has the five actions of [ARCH-31](../../../spec/foundations/architecture/touch-checks.md#what-each-gesture-proves)
 in `design-sweep.json`; the sweep runs them at 390 px with real touch events, with motion and under
 reduced motion, and loads every screen there in each theme. What only a phone shows (the keyboard, the
 safe areas, the vibration, the installed app) is checked by hand on one, or reported *not run*.

@@ -2,8 +2,8 @@
 title: "DEC-20 · A client defines in a conversation that runs until the definition is complete"
 description: The definition chat asks in conversation, against a list computed first, and stops on a counted completeness
 owner: Kevin
-version: "1.0"
-updated: "2026-11-19"
+version: "1.1"
+updated: "2026-12-03"
 ---
 
 # DEC-20 · A client defines in a conversation that runs until the definition is complete
@@ -15,7 +15,7 @@ The person who defines a product is often a client who is not technical. For the
 
 | Part | Decided |
 |---|---|
-| The questions | **Computed first**, from the minimum the scope needs, by the same finders as the sweep ([`ARCH-16`](../foundations/architecture/sweep.md)). Asked in conversation: two or three per turn, on one topic, each with its options and a recommendation where there is one |
+| The questions | **Computed first**, from the minimum the scope needs ([`ARCH-18`](../foundations/architecture/definition.md)). Asked in conversation: two or three per turn, on one topic, each with its options and a recommendation where there is one |
 | Notes | Written as the client speaks, in the client's words |
 | Completeness | Each required item is **answered**, **assumed** (the recommendation, accepted), **deferred** (a `Q` with its owner) or **missing**. Shown as a count: *9 of 14 · missing: payments, roles* |
 | Stop | Nothing is **missing**, or the client stops it, and is told what is still missing |

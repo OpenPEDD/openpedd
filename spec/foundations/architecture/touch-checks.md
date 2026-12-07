@@ -1,12 +1,12 @@
 ---
 title: Measuring touch
-description: ARCH-27 · How the sweep measures a screen with a finger - a phone context, real touch events, each gesture's five cases with motion and under reduced motion, and what only a device shows
+description: ARCH-31 · How the sweep measures a screen with a finger - a phone context, real touch events, each gesture's five cases with motion and under reduced motion, and what only a device shows
 owner: Kevin
-version: "1.0"
-updated: "2026-12-03"
+version: "1.1"
+updated: "2026-12-07"
 ---
 
-# ARCH-27 · Measuring touch
+# ARCH-31 · Measuring touch
 
 The [sweep](screen-checks.md#the-sweep) measures what the [gesture rules](../rules/gestures.md) and
 the [mobile rules](../rules/mobile.md) require, in a phone context. Surveyed in

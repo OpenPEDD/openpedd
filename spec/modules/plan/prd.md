@@ -2,12 +2,14 @@
 title: plan
 description: Stage 4 · Translates the merged spec into atomic tasks, failing tests and a context pack per task
 owner: Kevin
-version: "1.15"
-updated: "2026-11-29"
+version: "1.16"
+updated: "2026-12-03"
 status: draft
 ---
 
 # Stage 4 · `plan`
+
+> **Now the start of `build`** ([`DEC-48`](../../decisions/DEC-48-lean-cycle.md)): the tasks and the red tests from the criteria are written there, in the same session. The `analyze-judge` is a check in `pedd check`: each criterion has a test named with its ID.
 
 **Mode:** delegated · **Gate:** none
 

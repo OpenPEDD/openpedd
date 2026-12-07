@@ -2,8 +2,8 @@
 title: Market
 description: How market documents are written — outside facts that expire
 owner: Kevin
-version: "1.28"
-updated: "2026-12-03"
+version: "1.29"
+updated: "2026-12-07"
 ---
 
 **Market holds what we measured outside**: competitors, tools, market size, studies, prices others
@@ -49,6 +49,7 @@ a market document carries the date it was surveyed and is reviewed when it goes 
 | [Touch, gestures and the phone](touch-and-mobile.md) | `MKT-35` | How Apple, Material and Android, WCAG, Vaul, use-gesture, Ionic, Hoober, NN/g, MDN, WebKit and Playwright handle gestures and their thresholds, targets, the bottom bar, haptics, the phone's frame and testing touch |
 | [Layout stability, design fidelity and agents in parallel](layout-stability.md) | `MKT-36` | Loading without jumps, comparing with a design, splitting a build among agents |
 | [Drawers, their address and navigation motion](navigation-and-drawers.md) | `MKT-37` | A drawer or a page, an overlay's address, unsaved work, navigation motion |
+| [Screens before requirements](screen-first.md) | `MKT-38` | How OOUX, story mapping, breadboards, IA and tree testing put screens or objects before requirements |
 
 ## How a market document is written
 

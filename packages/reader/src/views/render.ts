@@ -10,11 +10,12 @@ export interface OpenAt { kind?: string; id?: string | null; depth?: number }
 export interface RenderViewsOptions { open?: OpenAt | null; sourceBase?: string; live?: boolean; locale?: string | null }
 
 const require = createRequire(import.meta.url);
-let parts: { page: string; app: string; names: string; css: string; elk: string } | undefined;
+let parts: { page: string; app: string; names: string; uml: string; css: string; elk: string } | undefined;
 const load = () => (parts ??= {
   page: readFileSync(new URL('./page.html', import.meta.url), 'utf8'),
   app: readFileSync(new URL('./mount.js', import.meta.url), 'utf8').replace(/^import .*$/gm, '').replace(/^export function /m, 'function '),
   names: readFileSync(new URL('./names.js', import.meta.url), 'utf8').replace(/^export /gm, ''),
+  uml: readFileSync(new URL('./uml.js', import.meta.url), 'utf8').replace(/^export /gm, ''),
   css: readFileSync(new URL('./views.css', import.meta.url), 'utf8'),
   elk: readFileSync(require.resolve('elkjs/lib/elk.bundled.js'), 'utf8'),
 });
@@ -34,7 +35,7 @@ const script = (s: string): string => s.replace(/<\/script/gi, '<\\/script');
  * @param opts.locale     the locale the page shows the spec's names in, by their Glossary label (FR-VEW-26).
  */
 export function renderViews(data: ViewsData, opts: RenderViewsOptions = {}): string {
-  const { page, app, names, elk, css } = load();
+  const { page, app, names, uml, elk, css } = load();
   const options = { open: opts.open ?? null, sourceBase: opts.sourceBase ?? '../../', live: !!opts.live, ...(opts.locale ? { locale: opts.locale } : {}) };
   const title = `${data.product ? `${data.product} · ` : ''}Project views`;
   return page
@@ -43,6 +44,7 @@ export function renderViews(data: ViewsData, opts: RenderViewsOptions = {}): str
     .replace('/*__ELK__*/', () => script(elk))
     .replace('/*__SCOPE__*/', () => script(scopeView.toString()))
     .replace('/*__NAMES__*/', () => script(names))
+    .replace('/*__UML__*/', () => script(uml))
     .replace('/*__APP__*/', () => script(app))
     .replace('"__DATA__"', () => inline(data))
     .replace('"__OPTIONS__"', () => inline(options));
