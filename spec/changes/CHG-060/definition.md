@@ -2,8 +2,8 @@
 title: "CHG-060 · Screen or drawer, and navigation that moves: definition"
 description: The request — a rule that decides what is a screen and what a drawer over one, how a drawer keeps its address and what was typed, navigation with motion, and checks that fail when a drawer has no address, Back does not close it, or closing loses work
 owner: Kevin
-version: "0.1"
-updated: "2026-12-03"
+version: "0.2"
+updated: "2026-12-07"
 status: draft
 prds: [modules/design/prd.md]
 ---
@@ -30,6 +30,8 @@ OpenPEDD decide it on its own, with rules, a step in design and build, and check
 | The sweep: drawers, redirects, how each navigation moves ([`ARCH-29`](../../foundations/architecture/navigation-checks.md)) | done | "checks que lo verifiquen" |
 | The rollout list marks screen or drawer; the shared part and the brief carry the drawer and the motion ([the style](../../modules/design/style.md)) | done | "en build" |
 | One name: *drawer*, where the touch rules said *sheet* | done | — |
+| The account and the settings open from the avatar at the foot of the side navigation, the team a section of Settings ([`RULE-58`](../../foundations/rules/navigation.md#rule-58)), surveyed ([`MKT-37`](../../foundations/market/navigation-and-drawers.md#the-account-and-the-settings)) | done | "equipo va dentro de configuración y configuración dentro de un dropdown que salga cuando aprieto el avatar del sidebar abajo de todo, como tienen todas las apps" |
+| The sweep checks the account menu: the avatar at the sidebar's foot opens it, and Settings holds the team | open | — |
 
 ## Summary
 
@@ -37,4 +39,5 @@ Creating or editing what belongs to a screen is a drawer over it, with an addres
 question before losing what was typed; a page is kept for long work and growing lists. A detail enters
 from the right, Back from the left, a destination rises, and the first load does not move. The sweep
 opens each drawer from its screen and its address, follows the old pages, and measures each
-navigation's direction.
+navigation's direction. The account and the settings open from the avatar at the foot of the side
+navigation, and the team is a section of Settings.

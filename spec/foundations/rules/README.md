@@ -2,8 +2,8 @@
 title: Rules
 description: How rules are written
 owner: Kevin
-version: "1.15"
-updated: "2026-12-03"
+version: "1.16"
+updated: "2026-12-07"
 ---
 
 A rule is something **every module, stage or document follows**. A rule of a single module lives in
@@ -20,7 +20,7 @@ its PRD; a rule about an entity's states lives in the entity.
 | [mobile.md](mobile.md) | `RULE-46`, `RULE-47` | How a phone screen puts what is done under the thumb, and fits the phone's frame: safe areas, heights, the keyboard, the installed app |
 | [stability.md](stability.md) | `RULE-48`, `RULE-49` | How a screen holds its size and place while it loads, decides its frame before the first paint, and answers a tap at once |
 | [fidelity.md](fidelity.md) | `RULE-50` | How an approved style reaches every screen, proven against its design |
-| [navigation.md](navigation.md) | `RULE-51` to `RULE-53` | When something is a screen and when a drawer over one, how a drawer keeps its address and what was typed, and how navigating moves |
+| [navigation.md](navigation.md) | `RULE-51` to `RULE-53`, `RULE-58` | When something is a screen and when a drawer over one, how a drawer keeps its address and what was typed, how navigating moves, and where the account and the settings live |
 
 In a product's spec, this is also where its cross-module **business rules** go: *"a trial falls to
 the free plan, it does not switch off"* applies to billing, the app and the emails at once.

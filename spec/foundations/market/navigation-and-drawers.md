@@ -1,9 +1,9 @@
 ---
 title: Drawers, their address and navigation motion
-description: MKT-37 · How Apple, NN/g, Atlassian, Polaris, Material, Base UI, Vaul, shadcn, Radix, Next.js, React Router, React, MDN, Chrome and 37signals decide a drawer or a page, keep an overlay's address, guard unsaved work and move between screens. Surveyed 2026-12-03
+description: MKT-37 · How Apple, NN/g, Atlassian, Polaris, Material, Base UI, Vaul, shadcn, Radix, Next.js, React Router, React, MDN, Chrome and 37signals decide a drawer or a page, keep an overlay's address, guard unsaved work and move between screens; where Slack, shadcn, Notion and Linear put the account and the settings. Surveyed 2026-12-03 and 2026-12-07
 owner: Kevin
-version: "1.0"
-updated: "2026-12-03"
+version: "1.1"
+updated: "2026-12-07"
 ---
 
 # MKT-37 · Drawers, their address and navigation motion
@@ -59,6 +59,18 @@ link: going back then leaves the product. RULE-52 goes back only for what this v
 | [NN/g, duration](https://www.nngroup.com/articles/animation-duration/) · purpose | 100 to 500 ms, a modal 200 to 300; entering longer than leaving. Motion shows the direction within a hierarchy |
 | [37signals, yellow fade](https://signalvnoise.com/archives/000558.php) | A changed area highlighted, fading "in a second or two" |
 
+## The account and the settings
+
+Surveyed on 2026-12-07 through a web search of each source's help or docs page; the pages themselves
+were not opened.
+
+| Source | What it says |
+|---|---|
+| [Slack, its new design](https://slack.com/help/articles/16764236868755-An-overview-of-Slacks-new-design) | The profile picture sits at the bottom left; its menu holds the profile, the status, the notifications and Preferences |
+| [shadcn/ui, Sidebar](https://ui.shadcn.com/docs/components/radix/sidebar) | `SidebarFooter`, the sidebar's sticky foot, is for "user menus, settings, or actions"; its example is the user's name, email and avatar opening a `DropdownMenu`, placed differently on a phone |
+| [Notion, workspace settings](https://www.notion.com/help/workspace-settings) | Settings open from the sidebar; the members and their roles are a tab of Settings, and a member sees only the settings they may change |
+| [Linear, inviting members](https://linear.app/docs/invite-members) | Members are invited and managed under Settings › Administration › Members; Settings opens from the workspace's menu, at the top left |
+
 ## What OpenPEDD takes
 
 | Decision | From | Ours |
@@ -68,4 +80,5 @@ link: going back then leaves the product. RULE-52 goes back only for what this v
 | The screen behind | Vaul 93.3 %, Base UI 98 %; none blurs | 92 %, dimmed, unblurred |
 | The desktop panel | Atlassian's medium | 480 px, at most the viewport |
 | The address | Next.js by path | A parameter over its screen, so the screen behind stays a route |
+| Where the account and the settings live | Slack, shadcn and Notion at the sidebar's foot; Linear at its top; all four keep the team inside Settings | The avatar at the foot opens the menu; Settings holds the team as one of its sections (RULE-58) |
 | Motion | Material's 30 dp and 300 ms; Next.js tabs crossfade | 2 rem, 300 ms; a destination fades rising 8 px in 200 ms; the direction from the click or `popstate`, so the browser's Back moves too |

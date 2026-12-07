@@ -1,9 +1,9 @@
 ---
 title: Navigation rules
-description: When something is a screen and when a drawer over one, how a drawer keeps its address, stacks and asks before losing work, and how navigating moves
+description: When something is a screen and when a drawer over one, how a drawer keeps its address, stacks and asks before losing work, how navigating moves, and where the account and the settings live
 owner: Kevin
-version: "1.0"
-updated: "2026-12-03"
+version: "1.1"
+updated: "2026-12-07"
 ---
 
 # Navigation rules
@@ -58,3 +58,18 @@ phone, its detail is a screen. The inventory marks each route screen or drawer, 
 | The direction comes from what navigated (a tab, Back, the browser's back) in the last second; with none, nothing moves | A Back that only closed a drawer does not move the next screen |
 | The route is read from the router, not from the address bar | The address changes after the screen is drawn |
 | Only `transform` and `opacity` move; under reduced motion, a fade ([`RULE-35`](interface.md#rule-35)) | The layout never moves ([`RULE-48`](stability.md#rule-48)) |
+
+## RULE-58 · The account and the settings open from the avatar at the foot of the side navigation [#rule-58]
+
+The main navigation holds the product's work. Who signed in and how the product is set up open from
+their avatar, where people already look for them ([`MKT-37`](../market/navigation-and-drawers.md#the-account-and-the-settings)).
+
+| Part | What it is |
+|---|---|
+| The avatar | At the foot of the side navigation: the person's avatar and name, and the organization's when they belong to several. A button that opens a menu above it |
+| Its menu, in order | My account (a drawer, [`RULE-51`](#rule-51)) · **Settings** · the theme · Help · Sign out, last, apart from the rest |
+| Settings | A screen whose sections are a side list inside it, each with its address (`/settings/team`): General, **Team** (the members, their roles, the invitations), Billing, Integrations, Notifications, as the product has them |
+| The team | A section of Settings. The main navigation keeps the product's work |
+| A section a role cannot change | Left out of the list, as [`Roles & Permissions`](../domain/foundation.md) says |
+| On a phone | The avatar at the top right of the header; its menu opens as a drawer from the bottom ([`RULE-46`](mobile.md#rule-46)), with the same entries |
+| As a control | A menu button: Enter, Space or a click opens it, the arrows move through it, Escape closes it and gives focus back to the avatar |

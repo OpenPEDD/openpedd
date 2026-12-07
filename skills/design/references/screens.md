@@ -22,6 +22,7 @@ code with the real pieces; the box drawing is only for talking it through.
 | Entries are named with the `Glossary`'s words, the ones the person uses | A menu in the team's words is a menu nobody finds |
 | At most two levels in the main navigation; a third lives inside the page, as tabs or a side list | Every level is one more place to get lost |
 | The current place is always visible: the selected entry, and a breadcrumb past the second level | The person always knows where they are and how to go back |
+| The account and the settings open from the avatar at the foot of the side navigation; the team is a section of Settings (RULE-58) | That is where people look for them; the main navigation keeps the product's work |
 | A new entry is confirmed with the person before building (design PRD, step 3) | Navigation is what gets rebuilt when decided late |
 | Every screen has a URL; filters, tabs, sorting and the page go in it | A link can be shared, and Back works |
 
