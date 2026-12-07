@@ -58,7 +58,8 @@ the client accept it in the summary. **Team**: never ask the client; list it for
 | How it is paid for | Client |
 | The one number that says it works (north-star metric) | Proposed, from the goal |
 | The brand, only if there are screens: *I have one* (a link, files), *make one* (the branding change: a brief, then two or three directions to pick from), or *later* (the UI library's default theme, `Brand System` marked `pending`) | Client. Right after the business context, before any module (DEC-52) |
-| Its parts (modules), one line each | Client; read the list back |
+| The screen map, only if there are screens: the menu's sections, the screens in each and the tabs inside, who opens each, and where each role lands. **Walk each role's day through it** ("you open the app at 7: what first?"); a step with nowhere to happen is a missing screen. Two roles with to-do lists → a task list of its own. Show it as a clickable shell before going on | Proposed from the processes and the roles; the client clicks it and confirms (DEC-54) |
+| Its parts (modules), one line each: **one screen, one module; one tab, one PRD**; a thing two parts use (contacts, settings) is a part of its own | Proposed from the screen map; read the list back |
 | The things it handles and the states they go through | Client, in words; you name them |
 | The roles, and what each can do | Client |
 | Personal data: which, why, for how long | Client; how long is proposed. Only if there is personal data |

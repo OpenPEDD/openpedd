@@ -2,8 +2,8 @@
 title: What OpenPEDD can do
 description: Every capability, procedure and tool of the framework in one place, for whoever wants to use it
 owner: Kevin
-version: "2.3"
-updated: "2026-12-03"
+version: "2.4"
+updated: "2026-12-06"
 ---
 
 # What OpenPEDD can do
@@ -25,6 +25,8 @@ this page defines nothing. **The core keeps what someone reads to decide or a ch
 | Keep the client out of the how | `specify` talks in the client's words; `architect` runs with the team only when the change has an outside service, something asynchronous, a new entity or a tighter `NFR` | [architect](modules/architect/prd.md#when-it-runs) |
 | Write a PRD with only what is read | Frame, flows, functional and non-functional requirements, criteria, permissions; contracts and variations when they apply | [Modules](modules/README.md#the-sections-of-a-prd-in-order) |
 | See the spec as maps | `pedd view`: entities and their states, each process in swimlanes, each integration's sequence, security, context, each PRD, the glossary and where the work stands | [views](modules/views/prd.md) |
+| Cut the modules from the screens | Before any PRD, the screen map: section, screen, module, tabs, permission, where each role lands; each role's day walked through it, and the client clicks it on a prototype of the shell. One screen, one module; one tab, one PRD; `pedd check` crosses the map with the modules | [`DEC-54`](decisions/DEC-54-screen-map-before-prds.md), [screen map](foundations/architecture/screens.md) |
+| Run CI's checks before pushing | `pedd init` installs a pre-push hook that runs `pedd check` against the base, and keeps text in LF | [`DEC-54`](decisions/DEC-54-screen-map-before-prds.md) |
 | Catch what is left unconnected | `pedd check` fails on an entity no module uses, a requirement no flow carries, an ID defined nowhere | [Loose items](modules/views/prd.md#loose-items) |
 | Know a criterion is proved | `pedd check` fails on a criterion of a requirement being built with no test named with its ID | [`RULE-17`](foundations/rules/cycle.md#rule-17) |
 | Let agents work without bending the spec unseen | Every spec edit is listed in the pull request's `Spec` section, read before the merge | [`RULE-10`](foundations/rules/cycle.md#rule-10) |
@@ -93,7 +95,7 @@ One branch and one pull request per change ([Branches](foundations/architecture/
 | `pedd install` | Sets up whoever clones the project |
 | `pedd update` | Refreshes the framework's files; `--dry-run` previews |
 | `pedd doctor` | What the project has and lacks |
-| `pedd check` | Runs the checks: frontmatter, links, size (a warning), status, criteria with their tests, locked tests, loose items; a flow that needs a sequence and has none is a warning |
+| `pedd check` | Runs the checks: frontmatter, links, size (a warning), status, criteria with their tests, locked tests, loose items, the screen map against the modules; a flow that needs a sequence and has none is a warning |
 | `pedd lock` | Locks the test files that name a criterion in `tests.lock`, at the end of `build·tests` |
 | `pedd view` | The spec as maps; `<kind> <id>` scopes it, `--watch`, `--format mermaid`, `--locale` |
 | `pedd status` | Where the product stands: requirements by status, criteria without a test |

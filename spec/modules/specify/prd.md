@@ -2,8 +2,8 @@
 title: specify
 description: Stage 1 · Defines what is built and why, maps what exists, in the client's words; opens the change's pull request
 owner: Kevin
-version: "1.14"
-updated: "2026-12-03"
+version: "1.15"
+updated: "2026-12-06"
 status: draft
 ---
 
@@ -28,6 +28,12 @@ assumptions in the middle.** It also takes in what were stages of their own
 **The brand comes before any PRD** of a product with screens: with no `Brand System`, `specify` asks it
 first, *I have one*, *make one* or *later*, and `/design-brand` takes the first two ([`DEC-52`](../../decisions/DEC-52-brand-before-prds.md)).
 
+**The screen map comes before any PRD** of a product with screens: section, screen, module, tabs,
+permission and where each role lands, each role's day walked through it, and the client clicks it on a
+prototype of the shell. Modules are cut from it: one screen, one module; one tab, one PRD
+([`DEC-54`](../../decisions/DEC-54-screen-map-before-prds.md), [`ARCH-30`](../../foundations/architecture/screens.md)). A PRD whose
+module is in no screen is not `specified`.
+
 The how is not asked here: when the change meets one of [`architect`'s tests](../architect/prd.md#when-it-runs), `specify` says so at the end and the team takes it there ([`DEC-50`](../../decisions/DEC-50-architect-and-locked-tests.md)).
 
 ## Inputs
@@ -39,7 +45,7 @@ The how is not asked here: when the change meets one of [`architect`'s tests](..
 
 ## Context pack
 
-`Business Context` · `Domain Model` (the entities in scope) · `Glossary` · `Roles & Permissions` ·
+`Business Context` · `Domain Model` (the entities in scope) · `Glossary` · `Roles & Permissions` · `Screen map` ·
 `Tracking Plan` · `Privacy` · the current PRD for a change. Budget: **12,000 tokens**.
 
 ## Procedure
@@ -53,7 +59,7 @@ The how is not asked here: when the change meets one of [`architect`'s tests](..
 7. **Criteria.** At least one `AC` per `FR`, in `Given / When / Then` ([`ENT-04`](../../foundations/domain/acceptance-criterion.md)). Each becomes a test named with its ID.
 8. **Variations**, when a flag, a plan or an A/B test exists.
 9. **What `architect` needs.** It checks [`architect`'s tests](../architect/prd.md#when-it-runs) against the change and says which one each flow meets: an outside service, anything asynchronous, a new entity. A technical question the client raises is noted for the team, not answered here.
-10. **The `spec-judge`**, and back to whichever step it points to.
+10. **The `spec-judge`**, and back to whichever step it points to. Then the **sweep against the prototype**: every screen and tab the PRD adds is in the screen map and the prototype, and `pedd check` (`screens`) is green ([`RULE-57`](../../foundations/rules/definition.md#rule-57)).
 11. **Opens the pull request** with every edit listed in its `Spec` section, and a person approves the definition there.
 
 If an entity or a cross-module rule needs defining along the way, **it goes in the foundations, not

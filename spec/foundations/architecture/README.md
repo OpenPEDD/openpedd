@@ -2,8 +2,8 @@
 title: Architecture
 description: How architecture documents are written
 owner: Kevin
-version: "1.18"
-updated: "2026-12-03"
+version: "1.19"
+updated: "2026-12-06"
 ---
 
 Architecture says **how the product is built and run**. What it is and what it must do live in the
@@ -31,6 +31,7 @@ domain and the modules; a technical choice with options is an `ADR` in `decision
 | [The map of a definition](definition-map.md) | `ARCH-24` | Every level of a definition, from the business to the data model, in order, and where each lives |
 | [Measuring screens](screen-checks.md) | `ARCH-25` | How every screen is opened in every state, role, width and theme, measured, compared with the base, and reported as the closing checklist |
 | [Reviewing the framework](framework-review.md) | `ARCH-27` | Which piece to keep, improve or remove: the kinds of piece, the rule of each, drills and where the data comes from |
+| [The screen map](screens.md) | `ARCH-30` | Section, screen, module, tabs, permission and where each role lands; the format `pedd check` reads, and how the client approves it |
 | [Research with people](research.md) | `ARCH-26` | When a change researches with the people who use the product, the method for each question, the size of a study, its record, and what an agent may do in it |
 
 Retired, their IDs never reused ([`RULE-03`](../rules/writing.md#rule-03)): Freshness, Traceability, Sweep, Landing, Code index and Weight ([`DEC-49`](../../decisions/DEC-49-lean-records.md)).
