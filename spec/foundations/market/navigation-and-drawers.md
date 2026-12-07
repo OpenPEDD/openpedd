@@ -2,7 +2,7 @@
 title: Drawers, their address and navigation motion
 description: MKT-37 · How Apple, NN/g, Atlassian, Polaris, Material, Base UI, Vaul, shadcn, Radix, Next.js, React Router, React, MDN, Chrome and 37signals decide a drawer or a page, keep an overlay's address, guard unsaved work and move between screens; where Slack, shadcn, Notion and Linear put the account and the settings. Surveyed 2026-12-03 and 2026-12-07
 owner: Kevin
-version: "1.1"
+version: "1.2"
 updated: "2026-12-07"
 ---
 
@@ -58,6 +58,9 @@ link: going back then leaves the product. RULE-52 goes back only for what this v
 | MDN · [Chrome](https://developer.chrome.com/docs/web-platform/view-transitions/same-document) | `startViewTransition({ types })` and `:active-view-transition-type()`; reduced motion is not no motion |
 | [NN/g, duration](https://www.nngroup.com/articles/animation-duration/) · purpose | 100 to 500 ms, a modal 200 to 300; entering longer than leaving. Motion shows the direction within a hierarchy |
 | [37signals, yellow fade](https://signalvnoise.com/archives/000558.php) | A changed area highlighted, fading "in a second or two" |
+| [Material, motion system](https://material.io/design/motion/the-motion-system.html), 2026-12-07 | A persistent element starts and ends on screen; fade through avoids "overlapping partially transparent elements" |
+| Chrome, view transitions, 2026-12-07 | A header with its own `view-transition-name` stays as one piece, morphing its size, while the page under it changes |
+| A product's recording, 2026-12-07 | A screen faded in with its dark header: the header read gray for about 100 ms, a flash |
 
 ## The account and the settings
 
@@ -81,4 +84,4 @@ were not opened.
 | The desktop panel | Atlassian's medium | 480 px, at most the viewport |
 | The address | Next.js by path | A parameter over its screen, so the screen behind stays a route |
 | Where the account and the settings live | Slack, shadcn and Notion at the sidebar's foot; Linear at its top; all four keep the team inside Settings | The avatar at the foot opens the menu; Settings holds the team as one of its sections (RULE-58) |
-| Motion | Material's 30 dp and 300 ms; Next.js tabs crossfade | 2 rem, 300 ms; a destination fades rising 8 px in 200 ms; the direction from the click or `popstate`, so the browser's Back moves too |
+| Motion | Material's 30 dp, 300 ms and persistent elements; Chrome's header group | The colored header never fades; its text and the content under it move in (RULE-53); the direction from the click or `popstate` |

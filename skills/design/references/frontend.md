@@ -96,10 +96,11 @@ The rules are [RULE-51 to RULE-53](../../../spec/foundations/rules/navigation.md
 
 | Navigation motion | How |
 |---|---|
-| The wrapper | A client component in the layout around `children`, `data-pedd-screen`, keyed by the router's pathname; it animates only `transform` and `opacity` |
+| What moves | The screen's colored header stays opaque: never animate the opacity of a block that holds it. Its text animates, and so does the content under it, which carries `data-pedd-screen`; both only `transform` and `opacity` |
+| The header's height | Keep the last header's height in module state. On mount with motion, paint its ground on a layer as tall as the larger of the two, clipped to the old height (`clip-path: inset(0 0 calc(100% - <old>px) 0 round <radius>)`), and transition the clip to the new one; the box itself has its new height from the first frame |
 | The direction | Set by what navigated, with its time: a tab's click, Back's click, `popstate`. Used only if under 1 s old; else no motion. A Back that only closed a drawer changes the pathname of nothing, so nothing moves |
 | The first render | No motion on mount, nor when the same pathname renders again (loading to loaded) |
-| The values | Detail: `translateX(2rem)` and opacity 0 to rest, 300 ms; Back: `-2rem`; a bar destination: `translateY(8px)`, 200 ms; `motion.ease.out`. Under `prefers-reduced-motion`, opacity only |
+| The values | The header's clip: 260 ms. A detail: its text `translateX(16px)` in 200 ms, the content `translateX(24px)` in 240 ms, 40 ms later; Back: negative. A destination: the text `translateY(4px)` in 160 ms, the content `translateY(6px)` in 200 ms, 60 ms later. All from opacity 0, `motion.ease.out`. Under `prefers-reduced-motion`: no clip, opacity only ([`RULE-53`](../../../spec/foundations/rules/navigation.md#rule-53)) |
 | The bar's marker | Moves on the click, from local state, before the route changes (RULE-49) |
 | View Transitions | Optional, the same values as `::view-transition-*` with a type per direction. React and Next.js skip them on `popstate`, so the browser's Back does not animate: the wrapper above is the default |
 

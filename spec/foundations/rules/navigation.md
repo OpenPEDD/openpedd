@@ -2,7 +2,7 @@
 title: Navigation rules
 description: When something is a screen and when a drawer over one, how a drawer keeps its address, stacks and asks before losing work, how navigating moves, and where the account and the settings live
 owner: Kevin
-version: "1.1"
+version: "1.2"
 updated: "2026-12-07"
 ---
 
@@ -44,20 +44,27 @@ phone, its detail is a screen. The inventory marks each route screen or drawer, 
 | Reading | Its body has its loaded shape ([`RULE-48`](stability.md#rule-48)) |
 | A page it replaced | Redirects on the server to the screen with the drawer open, keeping the rest of the address |
 
-## RULE-53 · Navigating shows where it went [#rule-53]
+## RULE-53 · Navigating shows where it went, and the header stays [#rule-53]
 
-| Navigation | Motion |
-|---|---|
-| Opening a detail | The screen enters from the right: 2 rem and a fade, 300 ms, `motion.ease.out` |
-| Back: the arrow, a breadcrumb, the browser's | It enters from the left, the same |
-| Another destination of the bottom bar | Its content rises 8 px in 200 ms; the bar's marker moves to the touched one at once, before the screen arrives ([`RULE-49`](stability.md#rule-49)) |
-| The first load; the same route drawn again (loading to loaded); tabs inside a screen | Nothing |
+A screen's colored header (the hero) never fades: half transparent over the ground, a dark header reads
+gray, a flash ([`MKT-37`](../market/navigation-and-drawers.md#navigation-motion)). It stays, as a persistent
+element, and what changes moves inside it and under it.
+
+| Navigation | The header | Its text | The content under it |
+|---|---|---|---|
+| Opening a detail | Stays opaque; goes from the old height to the new in 260 ms | Enters from the right 16 px, fading in, 200 ms | Enters from the right 24 px, fading in, 240 ms, 40 ms later |
+| Back: the arrow, a breadcrumb, the browser's | The same | From the left | From the left |
+| Another destination: the side navigation, the bottom bar | The same; the marker moves to the touched one at once, before the screen arrives ([`RULE-49`](stability.md#rule-49)) | Fades in rising 4 px, 160 ms | Rises 6 px fading in, 200 ms, 60 ms later |
+| The first load; the same route drawn again (loading to loaded); tabs inside a screen | Nothing | Nothing | Nothing |
 
 | Rule | Why |
 |---|---|
 | The direction comes from what navigated (a tab, Back, the browser's back) in the last second; with none, nothing moves | A Back that only closed a drawer does not move the next screen |
 | The route is read from the router, not from the address bar | The address changes after the screen is drawn |
-| Only `transform` and `opacity` move; under reduced motion, a fade ([`RULE-35`](interface.md#rule-35)) | The layout never moves ([`RULE-48`](stability.md#rule-48)) |
+| Only `transform`, `opacity` and the header's clip move: its new height is a clip over its ground, never its box | The layout never moves ([`RULE-48`](stability.md#rule-48)) |
+| A screen without a colored header: its content moves as the content column says | One motion for every screen |
+| Under reduced motion the header takes its height at once; its text and the content fade, without moving ([`RULE-35`](interface.md#rule-35)) | Reduced motion is not no motion |
+| Every value uses `motion.ease.out` | One curve for arriving |
 
 ## RULE-58 · The account and the settings open from the avatar at the foot of the side navigation [#rule-58]
 

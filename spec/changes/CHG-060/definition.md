@@ -2,7 +2,7 @@
 title: "CHG-060 · Screen or drawer, and navigation that moves: definition"
 description: The request — a rule that decides what is a screen and what a drawer over one, how a drawer keeps its address and what was typed, navigation with motion, and checks that fail when a drawer has no address, Back does not close it, or closing loses work
 owner: Kevin
-version: "0.2"
+version: "0.3"
 updated: "2026-12-07"
 status: draft
 prds: [modules/design/prd.md]
@@ -26,7 +26,7 @@ OpenPEDD decide it on its own, with rules, a step in design and build, and check
 | Drawers, modality, the address of an overlay, unsaved changes, navigation motion, surveyed ([`MKT-37`](../../foundations/market/navigation-and-drawers.md)) | done | "sin duplicar lo que ya exista" |
 | Screen or drawer, with its table; a list's detail beside it on a desktop ([`RULE-51`](../../foundations/rules/navigation.md#rule-51)) | done | "una regla para decidir" |
 | A drawer: on each device, its address, stacked, asks before losing work, marks what it saved, old pages redirect ([`RULE-52`](../../foundations/rules/navigation.md#rule-52)) | done | "cómo se comporta un drawer" |
-| Navigating moves: a detail from the right, Back from the left, a destination rises; never the first load ([`RULE-53`](../../foundations/rules/navigation.md#rule-53)) | done | "navegar con movimiento" |
+| Navigating moves: the colored header stays and never fades; a detail from the right, Back from the left, a destination rises; never the first load ([`RULE-53`](../../foundations/rules/navigation.md#rule-53)) | done | "navegar con movimiento"; "no me convence la animación… es como un flash" |
 | The sweep: drawers, redirects, how each navigation moves ([`ARCH-29`](../../foundations/architecture/navigation-checks.md)) | done | "checks que lo verifiquen" |
 | The rollout list marks screen or drawer; the shared part and the brief carry the drawer and the motion ([the style](../../modules/design/style.md)) | done | "en build" |
 | One name: *drawer*, where the touch rules said *sheet* | done | — |
