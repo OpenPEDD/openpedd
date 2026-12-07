@@ -259,3 +259,17 @@ test('the template as the package carries it: its gitignore is written back as .
     rmSync(carried, { recursive: true, force: true });
   }
 });
+
+test('CI\'s checks before each push: the pre-push hook, git pointed at it, text kept in LF (DEC-54)', async () => {
+  const dir = folder();
+  sh(dir, 'init', '--quiet');
+  const r = await init(dir, ['--yes', '--json', '--project', 'acme']);
+  assert.equal(r.code, 0, r.err);
+  const report = JSON.parse(r.out);
+  assert.equal(report.hooks, '.githooks');
+  assert.match(read(dir, '.githooks/pre-push'), /pedd check --against "origin\/\$base"/);
+  assert.match(read(dir, '.gitattributes'), /^\* text=auto eol=lf$/m);
+  assert.equal(execFileSync('git', ['-C', dir, 'config', '--get', 'core.hooksPath'], { encoding: 'utf8' }).trim(), '.githooks');
+  if (process.platform !== 'win32') assert.ok(statSync(join(dir, '.githooks/pre-push')).mode & 0o111, 'the hook can be run');
+  assert.match(read(dir, 'package.json'), /core\.hooksPath \.githooks/);
+});

@@ -2,18 +2,22 @@
 title: Architecture
 description: How architecture documents are written
 owner: <owner>
-version: "1.4"
-updated: "2026-12-03"
-source: spec/foundations/architecture/README.md@1.18
+version: "1.5"
+updated: "2026-12-06"
+source: spec/foundations/architecture/README.md@1.19
 ---
 
 Architecture says **how the product is built and run**. What it is and what it must do live in the
 domain and the modules; a technical choice with options is an `ADR` in `decisions/`.
 
-**Empty.** No architecture document is written yet ([`ENT-02`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/foundation.md)).
+A product with screens draws its [screen map](screen-map.md) here before any PRD: its modules are cut from it
+([`ARCH-30`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/screens.md)).
+
+**Empty.** No other architecture document is written yet ([`ENT-02`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/foundation.md)).
 
 | Document | ID | Holds |
 |---|---|---|
+| [Screen map](screen-map.md) | — | Section, screen, module, tabs, permission, and where each role lands |
 
 ## How an architecture document is written
 

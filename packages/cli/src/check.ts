@@ -8,6 +8,8 @@
 //   locked        each test locked in tests.lock at the end of build·tests is as it was locked (DEC-50)
 //   diagrams      a flow that names an outside service or something asynchronous and has no sequence: a
 //                 warning, never a failure (ARCH-24, DEC-50)
+//   screens       the screen map against the modules (ARCH-30, DEC-54): each module has a screen, each
+//                 screen a module, each tab its PRD, each permission is in the matrix, each role lands
 //   loose         nothing stands alone (RULE-27): fails on each loose item the change adds or touches,
 //                 lists the rest as pressure (modules/views, loose items)
 //
@@ -45,7 +47,7 @@ export interface LockedTest { path: string; hash: string; now: string | null }
 /** What each check is handed. */
 interface Context { root: string; spec: string; budgets: Record<string, number>; before: (path: string) => string | null | undefined; loose: LooseInput | null; tests: string[] | null; locked: LockedTest[] | null }
 
-export const CHECKS = ['frontmatter', 'links', 'size', 'status', 'criteria', 'locked', 'diagrams', 'loose'];
+export const CHECKS = ['frontmatter', 'links', 'size', 'status', 'criteria', 'locked', 'diagrams', 'screens', 'loose'];
 
 /** Every test file under `root`, with its text, skipping what is installed or built. */
 export function testFiles(root: string, dir = '', out: { path: string; text: string }[] = []): { path: string; text: string }[] {
@@ -234,6 +236,72 @@ function diagramsCheck(model: Spec) {
   return { failures: [], warnings };
 }
 
+/** Where a product keeps its screen map (ARCH-30). */
+export const SCREEN_MAP = 'foundations/architecture/screen-map.md';
+
+/** The rows of the table under a `## <heading>`, each as its trimmed cells, with its line. */
+function tableUnder(text: string, heading: string): { cells: string[]; line: number }[] {
+  const lines = text.split(/\r?\n/);
+  const start = lines.findIndex((l) => l.replace(/^##\s+/, '').trim().toLowerCase() === heading.toLowerCase() && l.startsWith('## '));
+  if (start < 0) return [];
+  const rows: { cells: string[]; line: number }[] = [];
+  let header = false;
+  for (let i = start + 1; i < lines.length && !/^#{1,2}\s/.test(lines[i]); i++) {
+    const l = lines[i].trim();
+    if (!l.startsWith('|')) { if (header) break; continue; }
+    if (!header) { header = true; continue; }
+    if (/^\|[\s|:-]+\|$/.test(l)) continue;
+    rows.push({ cells: l.slice(1, -1).split('|').map((c) => c.trim()), line: i + 1 });
+  }
+  return rows;
+}
+
+const codes = (cell: string): string[] => [...cell.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+const plain = (cell: string): string => cell.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[`*_]/g, '').trim();
+const none = (cell: string): boolean => ['', '—', '-'].includes(plain(cell));
+
+/**
+ * ARCH-30: the screen map crossed with the modules. With no map nothing is asked: a product with no
+ * screens has none.
+ */
+function screensCheck(model: Spec, { spec }: Context) {
+  const failures: Finding[] = [];
+  const path = `${spec}/${SCREEN_MAP}`;
+  const map = model.documents.find((d) => d.path === path);
+  if (!map) return { failures, warnings: [] };
+  // Each module, with the PRD files that are not deprecated: `prd`, `receiving`…
+  const modules = new Map<string, string[]>();
+  for (const prd of model.prds) {
+    const file = posix.basename(prd.path, '.md');
+    if (!prd.module || file === 'README') continue;
+    modules.set(prd.module, [...(modules.get(prd.module) ?? []), ...(prd.status === 'deprecated' ? [] : [file])]);
+  }
+  // The permission matrix, when the spec has one: a document whose file name says permissions.
+  const matrix = model.documents.filter((d) => d.path.startsWith(`${spec}/`) && /permissions?[^/]*\.md$/i.test(d.path)).map((d) => d.text).join('\n');
+  const shown = new Set<string>(), screens = new Set<string>();
+  for (const { cells, line } of tableUnder(map.text, 'Screens')) {
+    const [, screen = '', module = '', tabs = '', permission = ''] = cells;
+    const label = none(screen) ? 'a row with no screen' : plain(screen);
+    if (!none(screen)) screens.add(plain(screen).toLowerCase());
+    if (none(module)) continue;
+    const link = module.match(/\]\(([^)#\s]+)/)?.[1];
+    const name = link ? posix.normalize(posix.join(posix.dirname(path), link)).slice(`${spec}/modules/`.length).split('/')[0] : (codes(module)[0] ?? plain(module));
+    if (!modules.has(name)) { failures.push({ path, line, message: `${label}: its module ${plain(module)} has no PRD in modules/ (ARCH-30)` }); continue; }
+    shown.add(name);
+    const files = modules.get(name) as string[];
+    for (const tab of codes(tabs)) if (!files.includes(tab.replace(/\.md$/, ''))) failures.push({ path, line, message: `${label}: tab \`${tab}\` is no PRD of ${name} that is not deprecated (RULE-54)` });
+    const perm = codes(permission)[0];
+    if (perm && matrix && !matrix.includes(`\`${perm}\``)) failures.push({ path, line, message: `${label}: permission \`${perm}\` is not in the permission matrix (ARCH-30)` });
+  }
+  for (const [name, files] of modules) if (files.length && !shown.has(name)) failures.push({ path, message: `module ${name} is on no screen: add its row, or one with Screen — when it has none (RULE-54)` });
+  for (const { cells, line } of tableUnder(map.text, 'Landing')) {
+    const [role = '', lands = ''] = cells;
+    if (none(lands)) failures.push({ path, line, message: `${plain(role)} lands nowhere (RULE-55)` });
+    else if (!screens.has(plain(lands).toLowerCase())) failures.push({ path, line, message: `${plain(role)} lands on ${plain(lands)}, which is no screen of the map (RULE-55)` });
+  }
+  return { failures, warnings: [] };
+}
+
 /** The key of a loose item that stays the same when only its line moves. */
 export const looseKey = (l: Loose): string => `${l.view}|${l.kind}|${l.id}|${l.at}|${l.message}`;
 
@@ -257,7 +325,7 @@ function looseCheck(model: Spec, { loose }: Context) {
   return { failures, warnings };
 }
 
-const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; warnings: Finding[] }> = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck, status: statusCheck, criteria: criteriaCheck, locked: lockedCheck, diagrams: diagramsCheck, loose: looseCheck };
+const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; warnings: Finding[] }> = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck, status: statusCheck, criteria: criteriaCheck, locked: lockedCheck, diagrams: diagramsCheck, screens: screensCheck, loose: looseCheck };
 
 /**
  * Runs the checks on a model.

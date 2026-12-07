@@ -43,6 +43,8 @@ export interface InitReport {
   gaps: string[];
   notRun: NotRun[];
   branch: string | null;
+  /** The folder git runs hooks from, once init pointed it there (DEC-54); null when it did not. */
+  hooks: string | null;
   next: 'map' | 'specify' | null;
   dryRun: boolean;
   diff: string[];
@@ -133,8 +135,11 @@ function hasGit(): boolean { try { execFileSync('git', ['--version'], { stdio: '
 
 // ---- what it writes --------------------------------------------------------------------------
 
+/** The pre-push hook that runs CI's checks before a push (DEC-54); git is pointed at its folder. */
+export const HOOK = '.githooks/pre-push';
+
 /** On a running product, the template's spec part (init.md, What it installs). */
-const SPEC_PART = (p: string, specDir: string) => p.startsWith(`${specDir}/`) || p === 'workspace.yaml' || ['scripts/check-links.mjs', 'scripts/check-size.mjs', 'scripts/lib.mjs', '.github/workflows/pedd.yml'].includes(p);
+const SPEC_PART = (p: string, specDir: string) => p.startsWith(`${specDir}/`) || p === 'workspace.yaml' || ['scripts/check-links.mjs', 'scripts/check-size.mjs', 'scripts/lib.mjs', '.github/workflows/pedd.yml', HOOK, '.gitattributes'].includes(p);
 
 /** One Glossary column per locale after en: each table whose last column is en gets the others. */
 export function glossaryColumns(text: string, locales: string[]): string {
@@ -197,7 +202,7 @@ const slug = (s: string) => s.toLowerCase().replace(/^@[^/]+\//, '').replace(/[^
 export async function init(opts: InitOptions, ask: Ask | null): Promise<InitReport> {
   const root = resolve(opts.root);
   const tpl = opts.template ?? templateDir();
-  const report: InitReport = { situation: situationOf(root), components: [], workspace: [], written: [], kept: [], gaps: [], notRun: [], branch: null, next: null, dryRun: Boolean(opts.dryRun), diff: [] };
+  const report: InitReport = { situation: situationOf(root), components: [], workspace: [], written: [], kept: [], gaps: [], notRun: [], branch: null, hooks: null, next: null, dryRun: Boolean(opts.dryRun), diff: [] };
   const prompt: Ask = async (q, proposal) => (opts.yes || !ask ? proposal : ((await ask(q, proposal)).trim() || proposal));
 
   if (report.situation === 'split') throw new InitError('this folder holds several repos and is not one: `split` is not supported yet. Run pedd init inside the repo that will hold the spec', 3);
@@ -278,6 +283,7 @@ export async function init(opts: InitOptions, ask: Ask | null): Promise<InitRepo
   // The tooling a running product lacks is a recommended gap, never installed here (baseline).
   if (!newProduct) {
     for (const [file, what] of [['pnpm-workspace.yaml', 'pnpm'], ['turbo.json', 'Turborepo']] as const) if (!existsSync(join(root, file))) report.gaps.push(`${what} (${file}): the monorepo's tooling is recommended for an adopted product (ARCH-03, The tooling)`);
+    if (!/hooksPath/.test(String(scripts.prepare ?? ''))) report.gaps.push(`package.json has no "prepare" that points git at .githooks: add it, so whoever clones the repo runs CI's checks before each push (DEC-54)`);
     if (!scripts.check) report.gaps.push('package.json has no "check" script: add "check": "node scripts/check-links.mjs && node scripts/check-size.mjs"');
   }
   report.notRun.push(
@@ -304,7 +310,14 @@ export async function init(opts: InitOptions, ask: Ask | null): Promise<InitRepo
       copyFileSync(target, backup);
     }
     mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, w.after);
+    writeFileSync(target, w.after, w.path.startsWith('.githooks/') ? { mode: 0o755 } : undefined);
+  }
+  // Git runs the pre-push hook from .githooks, unless the project already set a hooks folder of its own.
+  if (existsSync(join(root, HOOK)) && hasGit() && git(root, ['rev-parse', '--is-inside-work-tree'])?.trim() === 'true') {
+    const set = git(root, ['config', '--get', 'core.hooksPath'])?.trim();
+    if (!set) { git(root, ['config', 'core.hooksPath', '.githooks']); report.hooks = '.githooks'; }
+    else if (set === '.githooks') report.hooks = set;
+    else report.gaps.push(`git runs hooks from ${set}: call .githooks/pre-push from there, so CI's checks run before each push`);
   }
   const backups = join(root, '.pedd', 'backups');
   if (existsSync(backups)) for (const old of readdirSync(backups).sort().slice(0, -5)) rmSync(join(backups, old), { recursive: true, force: true });
@@ -336,6 +349,7 @@ export function reportText(r: InitReport): string[] {
   }
   if (r.kept.length) out.push(`Kept as they are (${r.kept.length}): ${r.kept.slice(0, 12).join(', ')}${r.kept.length > 12 ? ', …' : ''}`);
   if (r.gaps.length) out.push('', 'What it lacks, to plan:', ...r.gaps.map((g) => `  · ${g}`));
+  if (r.hooks) out.push('', `Before each push, git runs CI's checks (${r.hooks}/pre-push).`);
   out.push('', 'Not run:', ...r.notRun.map((n) => `  · ${n.step}: ${n.why}`));
   out.push('', `The spec belongs on ${r.branch}: commit what init wrote there and push it (whether init does it is Q-24).`);
   out.push(`Next step: ${r.next === 'map' ? '/specify --map, to read the code into the spec' : '/specify, to define the product'}.`);

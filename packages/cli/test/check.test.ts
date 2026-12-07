@@ -55,6 +55,29 @@ test('criteria: a criterion of a requirement being built fails with no test name
   assert.deepEqual(run('building', null), [], 'without the tests, the check does not run');
 });
 
+test('screens: the screen map is crossed with the modules (ARCH-30, DEC-54)', () => {
+  const prd = (status = 'draft') => `${fm(`status: ${status}\n`)}\n# x\n`;
+  const map = (rows: string, landing: string) => `${fm()}\n# Screen map\n\n## Screens\n\n| Section | Screen | Module | Tabs | Permission |\n|---|---|---|---|---|\n${rows}\n\n## Landing\n\n| Role | Lands on | Its day |\n|---|---|---|\n${landing}\n`;
+  const spec = (rows: string, landing = '| Partner | Stock | x |') => ({
+    'spec/modules/stock/prd.md': prd(), 'spec/modules/stock/receiving.md': prd(), 'spec/modules/stock/old.md': prd('deprecated'),
+    'spec/modules/contacts/prd.md': prd(), 'spec/modules/gone/prd.md': prd('deprecated'),
+    'spec/foundations/architecture/permissions.md': `${fm()}\n| Action | Partner |\n|---|---|\n| \`stock.view\` | yes |\n`,
+    'spec/foundations/architecture/screen-map.md': map(rows, landing),
+  });
+  const ok = '| Inventory | Stock | [`stock`](../../modules/stock/prd.md) | `prd` · `receiving` | `stock.view` |\n| Admin | Contacts | `contacts` | `prd` | — |';
+  assert.deepEqual(failures(spec(ok), 'screens'), []);
+  assert.deepEqual(failures(spec('| Inventory | Stock | `stock` | `prd` · `old` · `count` | `stock.edit` |\n| — | — | `ghost` | — | — |'), 'screens'), [
+    'Stock: tab `old` is no PRD of stock that is not deprecated (RULE-54)',
+    'Stock: tab `count` is no PRD of stock that is not deprecated (RULE-54)',
+    'Stock: permission `stock.edit` is not in the permission matrix (ARCH-30)',
+    'a row with no screen: its module ghost has no PRD in modules/ (ARCH-30)',
+    'module contacts is on no screen: add its row, or one with Screen — when it has none (RULE-54)',
+  ]);
+  assert.deepEqual(failures(spec(ok, '| Partner | Tasks | x |\n| Seller | — | x |'), 'screens'), ['Partner lands on Tasks, which is no screen of the map (RULE-55)', 'Seller lands nowhere (RULE-55)']);
+  // A product with no map is asked nothing: it may have no screens.
+  assert.deepEqual(failures({ 'spec/modules/stock/prd.md': prd() }, 'screens'), []);
+});
+
 test('pedd check passes on this repository and on the template', async () => {
   const out: string[] = [];
   const io = { out: (s: string) => out.push(s), err: (s: string) => out.push(s) };

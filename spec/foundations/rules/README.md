@@ -2,8 +2,8 @@
 title: Rules
 description: How rules are written
 owner: Kevin
-version: "1.10"
-updated: "2026-11-28"
+version: "1.11"
+updated: "2026-12-06"
 ---
 
 A rule is something **every module, stage or document follows**. A rule of a single module lives in
@@ -13,7 +13,7 @@ its PRD; a rule about an entity's states lives in the entity.
 |---|---|---|
 | [writing.md](writing.md) | `RULE-01` to `RULE-09`, `RULE-27`, `RULE-29`, `RULE-31` | How every document is written, linked, and modeled as the industry does |
 | [cycle.md](cycle.md) | `RULE-10` to `RULE-26`, `RULE-28` | How every stage works, how agents talk to people, and how they back a claim |
-| [definition.md](definition.md) | `RULE-30` | In what order a product is defined |
+| [definition.md](definition.md) | `RULE-30`, `RULE-54` to `RULE-57` | In what order a product is defined, and how its modules are cut from its screens |
 | [interface.md](interface.md) | `RULE-32`, `RULE-33` | What every stage that designs, builds or reviews a screen follows |
 
 In a product's spec, this is also where its cross-module **business rules** go: *"a trial falls to

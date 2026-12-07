@@ -2,8 +2,8 @@
 title: Market
 description: How market documents are written — outside facts that expire
 owner: Kevin
-version: "1.21"
-updated: "2026-12-01"
+version: "1.22"
+updated: "2026-12-06"
 ---
 
 **Market holds what we measured outside**: competitors, tools, market size, studies, prices others
@@ -41,6 +41,7 @@ a market document carries the date it was surveyed and is reviewed when it goes 
 | [How scaffolding tools get their template](template-delivery.md) | `MKT-27` | Bundled or fetched, tied to the tool's version or not, and what a project records for a later update |
 | [Building a TypeScript library](typescript-build.md) | `MKT-28` | How a TypeScript library is compiled, run and published, and which tools keep up with TypeScript 7 |
 | [Measuring effort](effort-measurement.md) | `MKT-29` | How tools count a person's hours, and how the industry sizes software by its functional pieces |
+| [Screens before requirements](screen-first.md) | `MKT-38` | How OOUX, story mapping, breadboards, IA and tree testing put screens or objects before requirements |
 
 ## How a market document is written
 

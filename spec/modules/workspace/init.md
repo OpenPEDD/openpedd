@@ -2,8 +2,8 @@
 title: pedd init
 description: Stage 0 · What pedd init installs in each kind of folder, and its requirements with their criteria, slice by slice
 owner: Kevin
-version: "1.1"
-updated: "2026-12-03"
+version: "1.2"
+updated: "2026-12-06"
 status: draft
 ---
 
@@ -17,8 +17,8 @@ This document is what `init` installs in each kind of folder, and its requiremen
 
 | The folder | Gets from the [template](baseline.md#the-project-template), each file only if missing | Kept as it is |
 |---|---|---|
-| **Empty**: a new product | Everything: `spec/`, `workspace.yaml`, `AGENTS.md` and `CLAUDE.md`, the apps and packages, the root's config, the check scripts, the workflow. The package scope `@project/` becomes the project's | — |
-| **A running product**: code, maybe its own docs and agents' instructions | **The spec's part**: `spec/`, `workspace.yaml`, OpenPEDD's block in the agents' instructions, `scripts/check-links.mjs`, `check-size.mjs` and `lib.mjs`, `.github/workflows/pedd.yml` | Its root `package.json`, lockfile, workspace config, apps and packages, and its own docs (`docs/`, `openspec/`), unconverted. The monorepo's tooling is a recommended gap ([baseline](baseline.md#what-a-project-starts-with)): the report lists it, with the scripts to add to `package.json` |
+| **Empty**: a new product | Everything: `spec/`, `workspace.yaml`, `AGENTS.md` and `CLAUDE.md`, the apps and packages, the root's config, the check scripts, the workflow, the pre-push hook that runs CI's checks before a push, with git pointed at it, and `.gitattributes` with text in LF ([`DEC-54`](../../decisions/DEC-54-screen-map-before-prds.md)). The package scope `@project/` becomes the project's | — |
+| **A running product**: code, maybe its own docs and agents' instructions | **The spec's part**: `spec/`, `workspace.yaml`, OpenPEDD's block in the agents' instructions, `scripts/check-links.mjs`, `check-size.mjs` and `lib.mjs`, `.github/workflows/pedd.yml`, the pre-push hook `.githooks/pre-push` with git pointed at it, and `.gitattributes` ([`DEC-54`](../../decisions/DEC-54-screen-map-before-prds.md)) | Its root `package.json`, lockfile, workspace config, apps and packages, and its own docs (`docs/`, `openspec/`), unconverted. The monorepo's tooling is a recommended gap ([baseline](baseline.md#what-a-project-starts-with)): the report lists it, with the scripts to add to `package.json` |
 | **Already on OpenPEDD**: `workspace.yaml` and its spec there | Nothing | Everything. `doctor` and `update` are what it runs ([main flow](prd.md#main-flow), step 1) |
 
 Where the template comes from, and how its version is recorded, is [`DEC-42`](../../decisions/DEC-42-pedd-carries-its-template.md).
