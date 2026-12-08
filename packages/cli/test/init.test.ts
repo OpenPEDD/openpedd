@@ -10,7 +10,7 @@ import { join, relative, sep } from 'node:path';
 import { readSpec } from '@openpedd/reader';
 import { readFiles } from '@openpedd/reader/files';
 import { main } from '../dist/cli.js';
-import { init as initFolder } from '../dist/init.js';
+import { init as initFolder, protectionCommands, reportText } from '../dist/init.js';
 import { readWorkspace } from '../dist/workspace.js';
 import { sh, write } from './helpers.ts';
 
@@ -345,4 +345,18 @@ test('CI\'s checks before each push: the pre-push hook, git pointed at it, text 
   assert.equal(execFileSync('git', ['-C', dir, 'config', '--get', 'core.hooksPath'], { encoding: 'utf8' }).trim(), '.githooks');
   if (process.platform !== 'win32') assert.ok(statSync(join(dir, '.githooks/pre-push')).mode & 0o111, 'the hook can be run');
   assert.match(read(dir, 'package.json'), /core\.hooksPath \.githooks/);
+});
+
+test('pedd init prints the base\'s protection and runs none of it: merge commits only, head branches deleted, no linear history (DEC-55)', () => {
+  const [put, patch] = protectionCommands('dev');
+  assert.match(put, /^echo '\{.*\}' \| gh api -X PUT repos\/\{owner\}\/\{repo\}\/branches\/dev\/protection --input -$/);
+  const rules = JSON.parse(put.match(/^echo '(.*)' \|/)![1]);
+  assert.deepEqual(rules.required_status_checks.contexts, ['Branch check', 'Spec checks']);
+  assert.equal(rules.required_pull_request_reviews.dismiss_stale_reviews, true);
+  assert.equal(rules.required_linear_history, false);
+  assert.equal(rules.allow_force_pushes, false);
+  assert.equal(rules.allow_deletions, false);
+  assert.match(patch, /allow_merge_commit=true -F allow_squash_merge=false -F allow_rebase_merge=false -F delete_branch_on_merge=true/);
+  const text = reportText({ situation: 'new', components: [], workspace: [], written: [], kept: [], gaps: [], notRun: [], branch: 'dev', hooks: null, next: 'specify', team: { members: [], recommended: [], uncovered: [] }, dryRun: false, diff: [] } as any).join('\n');
+  assert.match(text, /Then protect dev on GitHub \(ARCH-06\).*Not run; review and run:\n  echo '/s);
 });

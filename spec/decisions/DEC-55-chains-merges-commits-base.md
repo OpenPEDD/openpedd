@@ -21,5 +21,5 @@ commit titles other than a task's took any shape; and nothing said what protects
 | **Every commit title has a type**: `<type>(<module or area>): <what changed>`, with commitlint's conventional types plus `spec`; a request's first commit is `CHG-nnn · request: <slug>`. `pedd check` checks it on the PR ([`ARCH-06`](../foundations/architecture/branches.md#commit-titles)) | One shape reads in `git log` and feeds release tools; GitHub holds a message pattern only on Enterprise |
 | **The base is protected by the classic branch rules**: a PR to merge, the `pedd` check required, `/approve` asked again on each push, no force push or deletion, head branches deleted on merge, no linear history. `pedd init` prints the commands and runs none ([`ARCH-06`](../foundations/architecture/branches.md#protecting-the-base)) | Rulesets need a public repo on the Free plan. Deleting the head branch is what retargets a chain; linear history would forbid the merge commit. Printing follows `Q-24`'s proposal: what touches the remote is reviewed first |
 
-**Not built yet:** `pedd branch change --on`, the branch check accepting a chain, the commit-title
-check, and `pedd init` printing the protection.
+Built in `@openpedd/cli` 0.21.0: `pedd branch change --on`, the branch check accepting a chain, the
+`commits` check of `pedd check`, and `pedd init` printing the protection.

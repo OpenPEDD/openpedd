@@ -6,7 +6,7 @@ import { readSpec, viewData } from '@openpedd/reader';
 import type { Loose as LooseItem, Spec } from '@openpedd/reader';
 type Loose = LooseItem[];
 import { readFiles } from '@openpedd/reader/files';
-import { BranchError, cutChange, cutChild, cutEdit, renameChange } from './branch.js';
+import { BranchError, cutChange, cutEdit, renameChange } from './branch.js';
 import { checkBranch } from './branch-check.js';
 import { CHECKS, LOCK, lockTests, readLock, readTests, runChecks, testFiles } from './check.js';
 import { Git } from './git.js';
@@ -77,7 +77,8 @@ const HELP = `pedd ${VERSION}
       The spec checks. --against: the commit the change is compared with (default HEAD): a loose item
       fails if the change adds or touches it; a document over budget is a warning; a criterion of a
       requirement being built or later fails with no test named with its ID; a test locked in
-      tests.lock fails if it changed; a flow that needs a sequence and has none is a warning.
+      tests.lock fails if it changed; a flow that needs a sequence and has none is a warning; each
+      commit since --against, merges aside, fails without a typed title (type(area): what changed).
 
   pedd lock [--root <dir>]
       At the end of build·tests: every test file that names a criterion, with its hash, in tests.lock.
@@ -98,16 +99,15 @@ const HELP = `pedd ${VERSION}
       It installs the human clock too: the UserPromptSubmit hook in .claude/settings.json,
       .pedd/hooks/human.mjs and the union merge for .pedd/trace/events.jsonl.
 
-  pedd branch change <slug> [--track full|story|fix|chore|hotfix]    (also: pedd branch request <slug>)
-      A change's branch, from the base (a hotfix: from production), numbered CHG-nnn, holding only
-      its changes/<CHG>/definition.md, pushed.
-  pedd branch design <change>          design/{slug}, from the change branch
-  pedd branch architecture <change>    arch/{slug}, from the change branch
-  pedd branch implementation <change>  impl/{slug}, from the change branch; returned as it is when it exists.
-      Every task is one commit on it, never a branch or a PR of its own (also: pedd branch impl)
+  pedd branch change <slug> [--track full|fix|chore] [--urgent] [--on <change>]    (also: pedd branch request <slug>)
+      A change's one branch, from the base, numbered CHG-nnn, holding only its changes/<CHG>/definition.md,
+      pushed. Its stages and its tasks commit on it: a task is a commit, never a branch or a PR.
+      --urgent: a fix from production, merged there and back into the base (ARCH-08).
+      --on <change>: chained on a change not yet merged, from its branch; the PR targets that branch,
+      names the chain, and is retargeted to the base when that one merges (DEC-55).
   pedd branch edit <change>            edit/{change}-{n}, from the change branch of an agreed request
   pedd branch rename <change> --track <track> [--key <issue key>]
-      The rename at spec-approval: feat/automations → feat/rec-412-automations.
+      The rename at approval: feat/automations → feat/rec-412-automations.
   pedd branch check [--head <branch>] [--target <branch>] [--sha <commit>]
       The CI branch check: the head's name, its target and where it was cut from.
 
@@ -165,6 +165,15 @@ function looseState(root: string, ws: Workspace, files: Map<string, string>, mod
   return { now, base, changed: changedPaths(root, against) };
 }
 
+/** The commits on HEAD that `against` lacks, merges aside, each with its title; none when against is HEAD. */
+function commitsSince(root: string, against: string): { sha: string; title: string }[] {
+  if (against === 'HEAD') return [];
+  try {
+    const log = execFileSync('git', ['log', '--no-merges', '--format=%h%x09%s', `${against}..HEAD`], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    return log.split('\n').filter(Boolean).map((l) => { const [sha, ...t] = l.split('\t'); return { sha, title: t.join('\t') }; });
+  } catch { return []; }
+}
+
 async function check(args: string[], { cwd, out }: Io): Promise<number> {
   const { opts } = options(args, ['json']);
   const root = resolve(cwd, opts.root || '.');
@@ -179,7 +188,8 @@ async function check(args: string[], { cwd, out }: Io): Promise<number> {
   const loose = only.includes('loose') ? looseState(root, ws, files, model, against) : null;
   const tests = only.includes('criteria') ? readTests(root) : null;
   const locked = only.includes('locked') ? readLock(root) : null;
-  const results = runChecks(model, { root, spec: ws.spec, budgets: ws.budgets, before, only, loose, tests, locked, team: ws.data.team });
+  const commits = only.includes('commits') ? commitsSince(root, against) : null;
+  const results = runChecks(model, { root, spec: ws.spec, budgets: ws.budgets, before, only, loose, tests, locked, team: ws.data.team, commits });
   if (opts.json) {
     out(JSON.stringify({ against, checks: results }, null, 2));
     return results.some((r) => r.failures.length) ? 1 : 0;
@@ -238,7 +248,7 @@ async function view(args: string[], { cwd, out, err }: Io): Promise<number> {
 }
 
 function branch(args: string[], { cwd, out }: Io): number {
-  const { opts, rest } = options(args, ['no-push']);
+  const { opts, rest } = options(args, ['no-push', 'urgent']);
   const [sub, ...params] = rest;
   const git = new Git(cwd, opts.remote || 'origin');
   const root = git.run(['rev-parse', '--show-toplevel'])!;
@@ -246,18 +256,19 @@ function branch(args: string[], { cwd, out }: Io): number {
   const push = !opts['no-push'];
   const report = (r: Cut) => {
     out(r.branch);
-    out(`  from ${r.from}${r.id ? ` · ${r.id}` : ''}${r.existed ? ` · already on ${git.remote}: commit each task on it` : r.pushed === false ? ' · not pushed (--no-push)' : ` · pushed to ${git.remote}`}`);
+    out(`  from ${r.from}${r.id ? ` · ${r.id}` : ''}${r.pushed === false ? ' · not pushed (--no-push)' : ` · pushed to ${git.remote}`}`);
     if (r.clashed?.length) out(`  numbering clashed with ${r.clashed.join(', ')} on another branch; took the next`);
+    if (r.on) out(`  chained: its PR targets ${r.from} and says "Chain: ${r.on} → ${r.id}", merged after ${r.on}`);
     return 0;
   };
   switch (sub) {
     case 'change':
-    case 'request': return report(cutChange(git, ws, { slug: params.join(' '), track: opts.track, push }));
+    case 'request': return report(cutChange(git, ws, { slug: params.join(' '), track: opts.track, urgent: Boolean(opts.urgent), on: opts.on, push }));
     case 'design':
-    case 'architecture': return report(cutChild(git, ws, { kind: sub, change: need(params[0], `pedd branch ${sub} <change>`), push }));
+    case 'architecture':
     case 'impl':
-    case 'implementation': return report(cutChild(git, ws, { kind: 'implementation', change: need(params[0], 'pedd branch implementation <change>'), push }));
-    case 'task': throw new BranchError('a task has no branch: it is one commit on the implementation branch (ARCH-06). pedd branch implementation <change>');
+    case 'implementation': throw new BranchError(`a change has one branch (DEC-48): ${sub} commits on the change branch itself, through its one PR`);
+    case 'task': throw new BranchError('a task has no branch of its own: it is one commit on the change branch (ARCH-06)');
     case 'edit': return report(cutEdit(git, ws, { change: need(params[0], 'pedd branch edit <change>'), push }));
     case 'rename': {
       const r = renameChange(git, ws, { change: need(params[0], 'pedd branch rename <change> --track <track>'), track: opts.track, key: opts.key, push });
@@ -276,9 +287,9 @@ function branch(args: string[], { cwd, out }: Io): number {
       if (r.fix) out(`  fix: ${r.fix}`);
       return 1;
     }
-    case undefined: throw new BranchError('pedd branch change|design|architecture|implementation|edit|rename|check … (pedd help)');
+    case undefined: throw new BranchError('pedd branch change|edit|rename|check … (pedd help)');
     default:
-      throw new BranchError(`pedd branch ${sub}: cutting a branch from a tracker issue needs the tracker adapter (ARCH-15), not built yet. Name the kind: pedd branch change|design|architecture|implementation|edit …`);
+      throw new BranchError(`pedd branch ${sub}: cutting a branch from a tracker issue needs the tracker adapter (ARCH-15), not built yet. Name the kind: pedd branch change|edit …`);
   }
 }
 

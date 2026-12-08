@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { writeDefinition } from '@openpedd/reader';
-import { cutChange, cutChild, cutEdit } from '../dist/branch.js';
+import { cutChange, cutEdit } from '../dist/branch.js';
 import { checkBranch } from '../dist/branch-check.js';
 import { readWorkspace } from '../dist/workspace.js';
 import { commitOn, repo, sh } from './helpers.ts';
@@ -13,17 +13,63 @@ function setup() {
   return { r, ws, c, check: (head: string, target: string) => checkBranch(r.git, ws, { head, target, commit: `origin/${head}` }) };
 }
 
-test('branch check: each kind into its target passes', () => {
-  const { r, ws, c, check } = setup();
-  cutChild(r.git, ws, { kind: 'implementation', change: c.id! });
-  cutChild(r.git, ws, { kind: 'design', change: c.id! });
-  commitOn(r, 'impl/automations', { 'apps/a.js': '1' });
-  commitOn(r, 'design/automations', { 'apps/screen.js': '1' });
+/** Merges a branch into the base with a merge commit and deletes it, as the PR's merge does (DEC-55). */
+function land(r: { work: string }, branch: string) {
+  sh(r.work, 'fetch', '--quiet', 'origin');
+  sh(r.work, 'checkout', '--quiet', '-B', 'tmp-dev', 'origin/dev');
+  sh(r.work, 'merge', '--quiet', '--no-ff', '-m', `Merge ${branch}`, `origin/${branch}`);
+  sh(r.work, 'push', '--quiet', 'origin', 'HEAD:refs/heads/dev', `:refs/heads/${branch}`);
+  sh(r.work, 'checkout', '--quiet', 'main');
+  sh(r.work, 'fetch', '--quiet', '--prune', 'origin');
+}
+
+test('branch check: a change into the base, an urgent fix into production and back into the base, an edit into its change', () => {
+  const { r, ws, check } = setup();
+  commitOn(r, 'feat/automations', { 'apps/a.js': '1' });
   assert.equal(check('feat/automations', 'dev').ok, true);
-  assert.equal(check('impl/automations', 'feat/automations').ok, true);
-  assert.equal(check('design/automations', 'feat/automations').ok, true);
-  const hot = cutChange(r.git, ws, { slug: 'login', track: 'hotfix' });
+  commitOn(r, 'dev', { 'apps/dev-only.js': '1' });
+  const hot = cutChange(r.git, ws, { slug: 'login', urgent: true });
+  commitOn(r, hot.branch, { 'apps/login.js': '1' });
   assert.equal(check(hot.branch, 'main').ok, true);
+  assert.equal(check(hot.branch, 'dev').ok, true, 'merged back into the base by its own PR');
+});
+
+test('branch check: a fix cut from the base cannot go to production; a feature never goes to production', () => {
+  const { r, ws, check } = setup();
+  commitOn(r, 'dev', { 'apps/dev-only.js': '1' });
+  const fix = cutChange(r.git, ws, { slug: 'typo', track: 'fix' });
+  const out = check(fix.branch, 'main');
+  assert.equal(out.ok, false);
+  assert.match(out.problems[0], /carries 1 commit\(s\) of dev that main lacks: an urgent fix is cut from production/);
+  assert.equal(out.fix, 'pedd branch change <slug> --urgent');
+  const feat = check('feat/automations', 'main');
+  assert.equal(feat.ok, false);
+  assert.match(feat.problems[0], /merges into the base, dev, or into the change branch it is chained on; this PR targets main/);
+});
+
+test('branch check: a chained change targets the branch below, which is not blamed for it; once that merges, it targets the base (DEC-55)', () => {
+  const { r, ws, c, check } = setup();
+  commitOn(r, 'feat/automations', { 'apps/a.js': '1' });
+  const up = cutChange(r.git, ws, { slug: 'exports', on: c.id! });
+  commitOn(r, up.branch, { 'apps/e.js': '1' });
+  commitOn(r, 'feat/automations', { 'apps/a.js': '2' }, 'feat(a): the one below moves on');
+  assert.equal(check(up.branch, 'feat/automations').ok, true);
+  assert.equal(check('feat/automations', 'dev').ok, true, 'the change below is not held against the one chained on it');
+  const early = check(up.branch, 'dev');
+  assert.equal(early.ok, false);
+  assert.match(early.problems[0], /it is chained on feat\/automations, so its PR targets feat\/automations until that one merges/);
+  assert.equal(early.fix, 'retarget the PR to feat/automations');
+  land(r, 'feat/automations');
+  assert.equal(check(up.branch, 'dev').ok, true, 'retargeted to the base after the merge commit: no conflict, no other change');
+});
+
+test('branch check: a change that targets another change branch it was not cut from fails', () => {
+  const { r, ws, check } = setup();
+  const other = cutChange(r.git, ws, { slug: 'billing' });
+  const out = check(other.branch, 'feat/automations');
+  assert.equal(out.ok, false);
+  assert.match(out.problems[0], /targets feat\/automations but was not cut from it/);
+  assert.match(out.fix!, /pedd branch change <slug> --on feat\/automations/);
 });
 
 test('branch check: a name that is no work branch fails, with the command that fixes it', () => {
@@ -33,17 +79,6 @@ test('branch check: a name that is no work branch fails, with the command that f
   assert.equal(out.ok, false);
   assert.match(out.problems[0], /not named as a work branch/);
   assert.match(out.fix!, /^pedd branch change <slug>/);
-});
-
-test('branch check: the wrong target fails', () => {
-  const { r, ws, c, check } = setup();
-  cutChild(r.git, ws, { kind: 'implementation', change: c.id! });
-  const toBase = check('impl/automations', 'dev');
-  assert.equal(toBase.ok, false);
-  assert.match(toBase.problems[0], /merges into its change branch, feat\/automations; this PR targets dev/);
-  assert.equal(toBase.fix, 'retarget the PR to feat/automations');
-  const other = cutChange(r.git, ws, { slug: 'billing' });
-  assert.equal(check(other.branch, 'feat/automations').ok, false);
 });
 
 test('branch check: a change cut from another change fails; both are named, git cannot tell which', () => {
@@ -77,34 +112,13 @@ test('branch check: on the checked-out head (the default, as in CI), HEAD is tha
   assert.match(out.problems[0], /holds 2 new changes \(CHG-001, CHG-002\)/);
 });
 
-test('branch check: the change is not held against its own implementation branch', () => {
-  const { r, ws, c, check } = setup();
-  cutChild(r.git, ws, { kind: 'implementation', change: c.id! });
-  commitOn(r, 'feat/automations', { 'apps/x.js': '1' });
-  sh(r.work, 'push', '--quiet', '--force', 'origin', 'origin/feat/automations:refs/heads/impl/automations');
-  commitOn(r, 'impl/automations', { 'apps/a.js': '1' });
-  assert.equal(check('feat/automations', 'dev').ok, true);
-  assert.equal(check('impl/automations', 'feat/automations').ok, true);
-});
-
-test('branch check: an implementation branch cut from the design branch fails', () => {
-  const { r, ws, c, check } = setup();
-  cutChild(r.git, ws, { kind: 'design', change: c.id! });
-  commitOn(r, 'design/automations', { 'apps/screen.js': '1' });
-  sh(r.work, 'push', '--quiet', 'origin', 'origin/design/automations:refs/heads/impl/automations');
-  const out = check('impl/automations', 'feat/automations');
-  assert.equal(out.ok, false);
-  assert.match(out.problems[0], /with design\/automations/);
-  assert.equal(out.fix, 'pedd branch implementation feat/automations');
-});
-
-test('branch check: a PR from a task, short branch or old task branch, fails: a task is a commit', () => {
+test('branch check: a PR from the short branch of a task fails: a task is a commit on the change branch', () => {
   const { r, check } = setup();
-  sh(r.work, 'push', '--quiet', 'origin', 'origin/feat/automations:refs/heads/impl/automations--1-2');
-  const out = check('impl/automations--1-2', 'feat/automations');
+  sh(r.work, 'push', '--quiet', 'origin', 'origin/feat/automations:refs/heads/feat/automations--1-2');
+  const out = check('feat/automations--1-2', 'feat/automations');
   assert.equal(out.ok, false);
   assert.match(out.problems[0], /not named as a work branch/);
-  assert.match(out.fix!, /^pedd branch implementation feat\/automations, or .*a task is a commit on the implementation branch, never a PR/);
+  assert.match(out.fix!, /a task is a commit on the change branch, never a PR \(ARCH-06\): merge its short branch locally into feat\/automations/);
 });
 
 test('branch check: an edit branch goes to the change holding its folder, and holds only the definition', () => {

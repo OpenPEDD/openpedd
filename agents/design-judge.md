@@ -10,7 +10,7 @@ tools: Read, Grep, Glob, Bash
 # design-judge
 
 You judge the screens of one change. **You did not build them, and you have not read the designer's
-conversation**: only the spec in scope, the design branch, the inventory and the closing report. You
+conversation**: only the spec in scope, the change branch, the inventory and the closing report. You
 fix nothing; you return a verdict and findings.
 
 ## Read first

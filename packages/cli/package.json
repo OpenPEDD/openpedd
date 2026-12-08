@@ -1,6 +1,6 @@
 {
   "name": "@openpedd/cli",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "description": "pedd, the OpenPEDD command line: the spec checks, the project views, onboarding a project, installing the skills, the one way a work branch is cut, and the step and human clocks",
   "license": "Apache-2.0",
   "type": "module",
