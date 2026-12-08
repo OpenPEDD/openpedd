@@ -2,8 +2,8 @@
 title: design
 description: Stage 3 · Turns the spec into screens; another implementation of the spec, with its own judge and its closing passes
 owner: Kevin
-version: "1.17"
-updated: "2026-12-07"
+version: "1.18"
+updated: "2026-12-08"
 status: draft
 ---
 
@@ -50,7 +50,7 @@ reference images aside.
 ## Procedure
 
 1. **Walks what exists against the sources.** Runs the product locally with a test user and compares it, screen by screen, with the PRD and any reference. Gaps come back in a short table, one row per gap with its proposal, for the person to answer in a line. **Two sources that contradict each other are asked about before building.**
-2. **Screen inventory.** Every screen the scope needs, each marked screen or drawer ([`RULE-51`](../../foundations/rules/navigation.md#rule-51)), and each state it can reach ([`RULE-32`](../../foundations/rules/interface.md#rule-32)), with what triggers it or why it does not apply. It goes in the design sub-issue.
+2. **Screen inventory.** Every screen the scope needs, each marked screen or drawer ([`RULE-51`](../../foundations/rules/navigation.md#rule-51)), and each state it can reach ([`RULE-32`](../../foundations/rules/interface.md#rule-32)), with what triggers it or why it does not apply. It goes under design in the change's issue ([`ARCH-15`](../../foundations/architecture/tracker.md#the-issue)).
 3. **Decides the big pieces first**: the visual base of the large ones (a canvas, an editor), and, for new navigation, where each new entry leads, confirmed with the person. These are the ones that get rebuilt when decided late.
 4. **Sets the seam.** Every read and every write goes through **one file**. `build` replaces that file, not the feature.
 5. **Diverge in Claude Design, from the catalog.** Before drawing, each screen is listed as the catalog pieces it is made of: a list of records is the product's table, a confirmation is its dialog, an empty state is its own. Then **every new or improved screen is designed first in Claude Design**: two or three options for the key screens, desk and phone, with those pieces, the tokens and the test data; an improvement shows the screen as it is beside each option. Each option is drawn in its ideal state, each element labelled with the catalog piece it stands for; the other states are drawn for the winner only. **The canvas is never evidence**: the browser is. An agent without Claude Design says so, and draws the options in code on the design branch. **A piece of its own says why no piece in the catalog fits**, and enters the catalog with its story ([`RULE-33`](../../foundations/rules/interface.md#rule-33)).
@@ -60,7 +60,7 @@ reference images aside.
 9. **Closing passes**, in order ([below](#closing-passes)).
 10. **Edits the spec.** Everything the design changes in the PRD (a step too many, a missing field, a state that was not there, copy that does not work) is edited on the branch and listed in the `Spec` section with its reason. **A color change is not a spec edit; a change to what a `FR` says is.**
 11. **The person picks** the mockup in the session; the rest is decided at the merge.
-12. **Leaves the next step written.** The design sub-issue closes saying what is done, what is missing and what stays open, and which checks ran and which did not.
+12. **Leaves the next step written.** Its notes in the change's issue close saying what is done, what is missing and what stays open, and which checks ran and which did not.
 
 ## Closing passes
 
@@ -74,7 +74,7 @@ refactor comes late so it is not redone.
 | 3 | **Writes, editing and motion** | **First lists every write**, then compares each with the contract in `Quality Standards` ([`RULE-34`](../../foundations/rules/interface.md#rule-34)); then each edit in place, save, filter, form and removal with the [interaction rules](../../foundations/rules/interaction.md), each an action of the plan; then every animation with [`RULE-35`](../../foundations/rules/interface.md#rule-35), on the screen and under reduced motion | With the switch on, every write goes back and says so, keeping what was typed; a conflict is never applied in silence; the sweep reports no focus lost; `scan-styles` reports no motion finding |
 | 4 | **Refactor** | In order: copies of something shared, the same thing written twice **anywhere in the product** (the duplicate check reads the whole code, not the change, with a copy detector), reads that skip the seam, dead code and copy keys, inline types in sample data. Extracts only what has **two real uses**, without changing behavior; each extracted piece gets its story | Nothing left on the list, and the duplicate check has nothing new |
 | 5 | **Copy** | Every word on screen, in every state: each button names its action, each error says how to fix it, each empty state offers its action, the `Glossary`'s names; one whole message per key, plurals and choices in ICU MessageFormat, so it translates without touching code ([`DEC-21`](../../decisions/DEC-21-i18n-from-day-one.md)) | No message leaves the person guessing, and none is built by joining pieces |
-| 6 | **Improvements** | Only the small and safe. Anything larger is a suggestion in the design sub-issue | — |
+| 6 | **Improvements** | Only the small and safe. Anything larger is a suggestion in the change's issue | — |
 
 The contract for writes says when the change applies, what happens when it fails and who announces
 success. A product that does not have it yet adds it to `Quality Standards`, starting from
@@ -105,7 +105,7 @@ brand itself, and a rebrand, in [The brand](brand.md); a style for the whole pro
 |---|---|---|
 | `design-judge` | **Coverage**: every `FR` has a screen, every state of the inventory is there, the copy comes from the glossary, the brand tokens are respected, every action respects the permissions. **Nielsen** heuristics and **WCAG 2.2 AA**. **In the browser**: opens every screen and uses every menu. **Data**: no read or write skips the seam. **Failure**: with the switch on, every write goes back. **Skeletons**: each matches its screen, and nothing moves when the data arrives. **Inline states**: each part that loads, saves or fails alone leaves the rest usable. **Keyboard**: every control reached, none hidden or without focus shown, no trap. **Against the base**: every other screen that changed is explained by a delta. **Catalog**: each recurring piece is the catalog's own, no copy is new in the duplicate check, every new piece has its story, and every story passes axe in light and dark. Each finding as [`ARCH-14`](../../foundations/architecture/review-lenses.md#interface-findings) names it | All green; a check that did not run is not green ([`RULE-22`](../../foundations/rules/cycle.md#rule-22)). A failure the base already has is marked `predates` and proposed as a `fix` change, outside the verdict |
 
-Then **`design-merge`**: the person reads the `Delta Report` and decides what enters.
+Then **the person picks the mockup in the session** ([`DEC-48`](../../decisions/DEC-48-lean-cycle.md)); its edits to the spec reach them in the PR's `Spec` section.
 
 ## Keep in mind
 
@@ -126,11 +126,11 @@ Then **`design-merge`**: the person reads the `Delta Report` and decides what en
 
 | Kind | Name | For | Reads | Leaves |
 |---|---|---|---|---|
-| Skill | `/design` | The whole stage | The approved flows, `FR`s, screens and copy; the `Test Data`; the screens that exist; `architect`'s decisions | The screens in code, every state; the seam; the stories; `proposal` deltas; the `Delta Report` |
-| Skill | `/design-inventory` | The screen and state inventory | The PRD in scope; the screens that exist | The screen and state inventory, in the design sub-issue |
+| Skill | `/design` | The whole stage | The approved flows, `FR`s, screens and copy; the `Test Data`; the screens that exist; `architect`'s decisions | The screens in code, every state; the seam; the stories; `proposal` deltas; their entries in the PR's `Spec` section |
+| Skill | `/design-inventory` | The screen and state inventory | The PRD in scope; the screens that exist | The screen and state inventory, in the change's issue |
 | Skill | `/design-variants` | The options | The inventory; the component catalog; the `Test Data` | Two or three options for the key screens in Claude Design; the winner in code, on the design branch |
 | Skill | `/design-complete` | Completing the winner in every state | The winner; the inventory | The winner in every state, with the development menu and its `data-guide`s |
-| Skill | `/design-close` | The closing passes | The complete screens; `Brand System`; `Quality Standards` | The closing passes done; each extracted piece with its story; suggestions in the design sub-issue |
+| Skill | `/design-close` | The closing passes | The complete screens; `Brand System`; `Quality Standards` | The closing passes done; each extracted piece with its story; suggestions in the change's issue |
 | Skill | `/design-research` | A study with people: interviews, tree test, usability test, benchmark | The question; the flows and criteria in scope; the winner | The study's record, findings with evidence, `proposal` deltas and `fix` changes |
 | Agent | `design-judge` | The judge | — | — |
 | MCP | `get_context_for` | The pack | — | — |

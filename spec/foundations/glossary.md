@@ -2,8 +2,8 @@
 title: Glossary
 description: What each thing is called, and the names no longer used
 owner: Kevin
-version: "1.32"
-updated: "2026-12-07"
+version: "1.33"
+updated: "2026-12-08"
 ---
 
 Every name used in the framework, with the one way to write it. Definitions live in the domain;
@@ -66,7 +66,7 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 | Branding change · rebrand | Writes the `Brand Guidelines`, then the `Brand System`, before the first screens; a rebrand changes them | [the brand](../modules/design/brand.md) |
 | Guided definition · minimum map · `/specify-interview` | A client's definition in a conversation; what each scope needs, item by item, with who answers it | [`ARCH-18`](architecture/definition.md) |
 | `pedd branch` · `/branch` · branch check | The one way to create a work branch, and the CI check that refuses one cut from elsewhere | [`ARCH-06`](architecture/branches.md#creating-a-branch) |
-| Parent issue · sub-issue | The change and its stages in the tracker | [`ARCH-15`](architecture/tracker.md) |
+| The change's issue | The change in the tracker: its tasks as a checklist, its stages' notes, its definition of done | [`ARCH-15`](architecture/tracker.md#the-issue) |
 | Anchor line | The `Spec: CHG-nn` line an issue carries, the key the tracker is searched by | [`ARCH-15`](architecture/tracker.md#created-once-by-one-hand) |
 | `tests.lock` | The path and hash of each test written red at the start of `build`; the pipeline rejects a change to them | [build](../modules/build/prd.md) |
 | Seam | The one file a mockup's data goes through; the start of `build` leaves its real version empty and its tasks fill it | [design](../modules/design/prd.md) |
@@ -132,7 +132,8 @@ Module codes: `CYC` cycle · `TRK` tracks · `WSP` workspace · `MAP` · `SPC` s
 | Changes (as a history) · `history/` · `history.jsonl` · History Entry | `git log`; the frontmatter's `version` stays; `changes/` holds a change's definition ([`DEC-49`](../decisions/DEC-49-lean-records.md)) |
 | Task branch · task PR · design, architecture and implementation branches | A commit on the change branch; one pull request per change ([`DEC-48`](../decisions/DEC-48-lean-cycle.md)) |
 | `map` · `architect` (and its modes) · `plan` · `accept` (stages) · mode `human` | `specify --map` and `--business`; an `ADR` inside `specify`; the start of `build`; the end of `verify` ([`DEC-48`](../decisions/DEC-48-lean-cycle.md)) |
-| `story` · `cover` · `hotfix` (tracks) | `full`; `full`; `fix --urgent` ([`DEC-48`](../decisions/DEC-48-lean-cycle.md)) |
+| `story` · `cover` · `hotfix` (tracks) · `hotfix/` branch | `full`; `full`; `fix --urgent`, on a `fix/` branch ([`DEC-48`](../decisions/DEC-48-lean-cycle.md)) |
+| Parent issue · sub-issue per stage · implementation PR | The change's one issue and its one PR ([`DEC-48`](../decisions/DEC-48-lean-cycle.md)) |
 | `cold-read-judge` · `prd-judge` · `confirm-judge` · `analyze-judge` · `map-judge` · `architecture-judge` · `freshness-judge` | `spec-judge`; the refuter of `verify-judge`; a check in `pedd check`; the last three, gone ([`DEC-48`](../decisions/DEC-48-lean-cycle.md)) |
 | Delta (`DLT-nnnn`) · delta type `proposal` · `finding` · decision `keep` · `change` · `reject` | An edit to the spec on the change branch, listed in the pull request's `Spec` section and approved at the merge ([`DEC-49`](../decisions/DEC-49-lean-records.md)) |
 | `Delta Report` · `Acceptance Report` · Merge Gate: `spec-approval` · `architecture-merge` · `design-merge` · `acceptance-merge` | The pull request's description and `verify`'s comment; approving the definition on it, and the merge after `verify` ([`DEC-49`](../decisions/DEC-49-lean-records.md)) |

@@ -15,7 +15,7 @@ fix nothing; you return a verdict and findings.
 
 ## Read first
 
-The flows, `FR`s and copy in scope; the screen × state inventory in the design sub-issue; the
+The flows, `FR`s and copy in scope; the screen × state inventory in the change's issue; the
 `Brand System` and its catalog; `Roles & Permissions`; the write contract in `Quality Standards`; the
 closing checklist of `/design-close`, which you run again cell by cell. Then [the findings guide](../skills/design/references/findings.md):
 every finding you write follows it, or it is not a finding.

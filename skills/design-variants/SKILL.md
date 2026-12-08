@@ -13,7 +13,7 @@ on the design branch.
 
 ## Before building
 
-1. **The inventory** is in the design sub-issue. Without it, stop: run `/design-inventory`.
+1. **The inventory** is in the change's issue. Without it, stop: run `/design-inventory`.
 2. **The system, before anything is drawn.** List the catalog's components (the Storybook MCP, or `node <design skill>/scripts/scan-pieces.mjs --list` without it), then read the docblock of each you may use; the tokens, and the `Brand System`'s patterns. Find the screens in the product most like the ones in scope, and read their code.
 3. **Read now, in full:** [../design/references/screens.md](../design/references/screens.md) and [../design/references/visual.md](../design/references/visual.md). Read [../design/references/frontend.md](../design/references/frontend.md) before writing the first component, [../design/references/accessibility.md](../design/references/accessibility.md) (*Build it in*) before the first interactive one, and [../design/references/copy.md](../design/references/copy.md) before writing the first string that the PRD does not already give.
 
@@ -41,7 +41,7 @@ the person picks.
 1. **In code, on the design branch**, made of catalog pieces and tokens (no raw value, no arbitrary class), on the `Test Data` through the seam, keyboard-operable, labelled and with contrast from the first commit, following the product's existing pattern wherever one exists.
 2. **Check it.** Run [../design/scripts/scan-styles.mjs](../design/scripts/scan-styles.mjs) and [../design/scripts/scan-pieces.mjs](../design/scripts/scan-pieces.mjs) over the files you touched: any raw color or arbitrary value, any local variant of a catalog piece and any raw element the catalog replaces is fixed, or explained in its delta. Open it at the narrowest and widest width beside its board.
 3. The person adjusts it with small prompts, with the product running; each round is one commit.
-4. **A style for the whole product** (the picked option changes how every screen looks, not only these): before more code, the **rollout list** in the design sub-issue, one row per route with how it takes the style and each "no" with why; then the boards of every screen, the shared part first and one session per area, as [the style](../../spec/modules/design/style.md#building-it-with-agents) splits it; each screen's board as its `reference` in the sweep's plan, and **Against the design** clean at 390 and 1280, light and dark, or each difference named. Each choice the design did not make is an `assumption` delta (RULE-50).
+4. **A style for the whole product** (the picked option changes how every screen looks, not only these): before more code, the **rollout list** in the change's issue, one row per route with how it takes the style and each "no" with why; then the boards of every screen, the shared part first and one session per area, as [the style](../../spec/modules/design/style.md#building-it-with-agents) splits it; each screen's board as its `reference` in the sweep's plan, and **Against the design** clean at 390 and 1280, light and dark, or each difference named. Each choice the design did not make is an `assumption` delta (RULE-50).
 
 ## Never
 

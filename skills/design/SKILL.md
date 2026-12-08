@@ -23,14 +23,14 @@ step it launched, and you follow that step's skill (RULE-24).
 | # | Step | Skill | Starts when | Delivers |
 |---|---|---|---|---|
 | 1 | Walk what exists against the sources | This one, below | The pack is read and the product runs locally with a test user | The gap table, answered by the person in one reply |
-| 2 | Inventory every screen and state | `/design-inventory` | The gaps are answered | The screen × state matrix, in the design sub-issue |
-| 3–5 | Big pieces, the seam, the options | `/design-variants` | The inventory is in the sub-issue | The seam; two or three options for the key screens **in Claude Design**, desk and phone |
+| 2 | Inventory every screen and state | `/design-inventory` | The gaps are answered | The screen × state matrix, in the change's issue |
+| 3–5 | Big pieces, the seam, the options | `/design-variants` | The inventory is in the change's issue | The seam; two or three options for the key screens **in Claude Design**, desk and phone |
 | 6 | The person picks, then it is built | The person, with you; `/design-variants` builds the winner | The canvas is shared | The winner in code with the catalog's pieces; one commit per round of adjustments |
 | 6b | Test with people | `/design-research` | The change brings a new flow (a usability test of the winner) or a new navigation (a tree test) | The study's record; findings with evidence, as deltas or back to the winner |
 | 7–8 | Complete the winner | `/design-complete` | A winner is picked | Every state of the inventory, reachable from the development menu |
 | 9 | Closing passes | `/design-close` | Every state is reachable | Mobile, skeletons and inline states, writes, refactor, copy, improvements, in that order, and the whole product against the base |
 | — | Judge | The `design-judge` agent, in another session | The closing passes delivered | Green, or interface findings |
-| 10–13 | Deltas, `Delta Report`, merge, next step | This one, below | The judge is green | `proposal` deltas; the `Delta Report`; the sub-issue closed with what is done and what is not |
+| 10–13 | Deltas, the PR's `Spec` section, next step | This one, below | The judge is green | `proposal` deltas, listed in the PR's `Spec` section; design's notes in the change's issue closed with what is done and what is not |
 
 **Step 1, walking what exists.** Open each screen the scope touches and compare it, screen by
 screen, with the PRD and any reference. One row per gap, with your proposal. Two sources that
@@ -39,7 +39,7 @@ contradict each other are asked about before building, in the same sheet (RULE-2
 **Steps 10 to 13.** Everything the design changed in what the PRD says (a step too many, a missing
 field, a state that was not there, copy that does not work) is a `proposal` delta with its reason. A
 color is not a delta; a change to what a `FR` says is. A new token, pattern or catalog piece is a
-delta to the `Brand System` (RULE-33). The `Delta Report` is what the person reads at `design-merge`.
+delta to the `Brand System` (RULE-33). The PR's `Spec` section is what the person reads before the merge.
 
 ## What to read for each question
 

@@ -2,8 +2,8 @@
 title: Backlog
 description: What was agreed or proposed for the framework and is not written in the spec yet
 owner: Kevin
-version: "1.9"
-updated: "2026-11-25"
+version: "1.10"
+updated: "2026-12-08"
 ---
 
 Agreed in conversation, waiting to be written. None of this governs
@@ -40,9 +40,9 @@ Adopting the framework's latest decisions in Reclee's own spec and code.
 | Component catalog in CI | `pnpm test:stories` and `test:stories:dark` as a required check, with Chromium in the job; screenshot baselines taken on the CI's Linux (scout#244) |
 | Extract the copies | The 21 class sets `check:duplicates` lists: the screen height under the Copilot bar (17 files), the CRM detail panes, the Copilot panel body |
 | Accessibility debt | The 38 stories still marked `a11y.test: "todo"`, each with its rule; `e2e/a11y-baseline.json` drops `ats` once the e2e confirm the new tokens |
-| Stage sub-issues | `/flujo` creates, at approval, the sub-issues of architecture, design and implementation, with their blocks and the `Spec:` anchor; it looks the anchor up first and reuses the story's issue as the parent |
-| Statuses from git | Linear's per-team workflow: draft PR → In progress, review requested → Pending approval, merge → Done. Stage PRs say `Closes`, the implementation PR `Part of`. The skills stop moving statuses by hand |
-| Definition of done | The template in the implementation sub-issue, ticked from the CI result |
+| The change's issue | `/flujo` creates, at approval, one issue per change with the `Spec:` anchor; it looks the anchor up first and reuses the story's issue ([`ARCH-15`](../foundations/architecture/tracker.md#the-issue)) |
+| Statuses from git | Linear's per-team workflow: draft PR → In progress, marked ready → Pending approval, merge → Release, or Done with no launch. The change's PR says `Part of`. The skills stop moving statuses by hand |
+| Definition of done | The template in the change's issue, ticked from the CI result |
 | `/tracker-tidy` | A first run over Reclee's backlog: the duplicates of each roadmap item marked as such, once Kevin approves the list |
 | Agents' context | A `test:agent` script in `scout` (vitest with the minimal reporter, pgTAP showing only failures), permission rules for migrations and generated code, and the read hook |
 | Cloud pilot | One small task in a cloud session once the weekly quota resets: setup time, Supabase in 16 GB, cost per task with a small pack |

@@ -28,7 +28,7 @@ steps were (build PRD, *Keep in mind*):
 | The change's branch | With no change, `feat/<name>` from the base (`origin/main` when `workspace.yaml` names none) |
 | `get_context_for <task>` | The task's PRD (its `FR`s and criteria), its red tests, and the files it names; with no PRD, the person's request quoted at the head of the report |
 | `pedd check` (locked tests) | `git diff <the commit that wrote tests.lock> -- <each file it lists>`: empty |
-| The sub-issue's tick | The report names the commit of each task |
+| The tick in the change's issue | The report names the commit of each task |
 
 ## Build
 
