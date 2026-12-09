@@ -415,24 +415,41 @@ export async function init(opts: InitOptions, ask: Ask | null): Promise<InitRepo
 
 /**
  * The commands that protect the base on GitHub (ARCH-06, protecting the base; DEC-55): classic branch
- * rules, since rulesets need a public repo on the Free plan. Printed, never run: what touches the remote
- * is reviewed first (Q-24). Until the pipeline counts `/approve` (FR-WSP-16), GitHub asks one approval,
- * dismissed on each push; none for a team of one, who cannot approve their own PR.
+ * rules otherwise, since rulesets need a public repo on the Free plan (DEC-56). Both hold the same rules.
+ * Printed, never run: what touches the remote is reviewed first (Q-24). Until the pipeline counts
+ * `/approve` (FR-WSP-16), GitHub asks one approval, dismissed on each push; none for a team of one, who
+ * cannot approve their own PR.
  */
-export function protectionCommands(base: string, people = 1): string[] {
-  const rules = {
-    required_status_checks: { strict: false, contexts: ['Branch check', 'Spec checks'] },
+export function protectionCommands(base: string, people = 1): { ruleset: string; classic: string; settings: string } {
+  const approvals = people > 1 ? 1 : 0;
+  const checks = ['Branch check', 'Spec checks'];
+  const ruleset = {
+    name: `${base} (ARCH-06)`,
+    target: 'branch',
+    enforcement: 'active',
+    bypass_actors: [],
+    conditions: { ref_name: { include: [`refs/heads/${base}`], exclude: [] } },
+    rules: [
+      { type: 'deletion' },
+      { type: 'non_fast_forward' },
+      { type: 'pull_request', parameters: { required_approving_review_count: approvals, dismiss_stale_reviews_on_push: true, require_code_owner_review: false, require_last_push_approval: false, required_review_thread_resolution: false, allowed_merge_methods: ['merge'] } },
+      { type: 'required_status_checks', parameters: { strict_required_status_checks_policy: false, required_status_checks: checks.map((context) => ({ context })) } },
+    ],
+  };
+  const classic = {
+    required_status_checks: { strict: false, contexts: checks },
     enforce_admins: true,
-    required_pull_request_reviews: { required_approving_review_count: people > 1 ? 1 : 0, dismiss_stale_reviews: true },
+    required_pull_request_reviews: { required_approving_review_count: approvals, dismiss_stale_reviews: true },
     restrictions: null,
     required_linear_history: false,
     allow_force_pushes: false,
     allow_deletions: false,
   };
-  return [
-    `echo '${JSON.stringify(rules)}' | gh api -X PUT repos/{owner}/{repo}/branches/${base}/protection --input -`,
-    'gh api -X PATCH repos/{owner}/{repo} -F allow_merge_commit=true -F allow_squash_merge=false -F allow_rebase_merge=false -F delete_branch_on_merge=true',
-  ];
+  return {
+    ruleset: `echo '${JSON.stringify(ruleset)}' | gh api -X POST repos/{owner}/{repo}/rulesets --input -`,
+    classic: `echo '${JSON.stringify(classic)}' | gh api -X PUT repos/{owner}/{repo}/branches/${base}/protection --input -`,
+    settings: 'gh api -X PATCH repos/{owner}/{repo} -F allow_merge_commit=true -F allow_squash_merge=false -F allow_rebase_merge=false -F delete_branch_on_merge=true',
+  };
 }
 
 /** The report, as a person reads it (FR-WSP-13). */
@@ -468,7 +485,10 @@ export function reportText(r: InitReport): string[] {
   if (r.branch) {
     const people = r.team.members.length;
     out.push('', `Then protect ${r.branch} on GitHub (ARCH-06): a PR to merge, the pedd checks required, ${people > 1 ? 'one approval, asked again on each push' : 'no approval (a team of one cannot approve its own PR)'}, no force push or deletion, merge commits only, head branches deleted on merge. Not run; review and run:`);
-    out.push(...protectionCommands(r.branch, people).map((l) => `  ${l}`));
+    const c = protectionCommands(r.branch, people);
+    out.push('  If the repository is public, or its plan allows rulesets (DEC-56), a ruleset:', `    ${c.ruleset}`,
+      '  Otherwise, the classic branch rules:', `    ${c.classic}`,
+      '  And in either case, the merge method and the head branches:', `    ${c.settings}`);
   }
   out.push(`Next step: ${r.next === 'map' ? '/specify --map, to read the code into the spec' : '/specify, to define the product'}.`);
   return out;

@@ -2,13 +2,13 @@
 title: "DEC-55 · A change may chain on another; a PR lands by a merge commit; every commit title has a type; the base is protected by the classic rules"
 description: Chained PRs retargeted when the branch below is deleted; merge commits only; commitlint's types plus spec, checked by pedd; classic branch protection with no linear history, printed by pedd init
 owner: Kevin
-version: "1.0"
-updated: "2026-12-08"
+version: "1.1"
+updated: "2026-12-09"
 ---
 
 # DEC-55 · A change may chain on another; a PR lands by a merge commit; every commit title has a type; the base is protected by the classic rules
 
-**Closes:** `Q-29`, `Q-30`, `Q-31`, `Q-32` · **Date:** 2026-12-08
+**Closes:** `Q-29`, `Q-30`, `Q-31`, `Q-32` · **Date:** 2026-12-08 · **Superseded in part by:** [`DEC-56`](DEC-56-urgent-fix-and-rulesets.md): a public repository protects its base with a ruleset
 
 The way a change used git was written for one change at a time. In practice changes were chained
 (CHG-058 on CHG-057), which the branch check refuses; PRs landed by merge commits, written nowhere;

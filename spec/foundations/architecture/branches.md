@@ -2,7 +2,7 @@
 title: Branches and tasks
 description: ARCH-06 · The one branch and one pull request of each change, chained or not, its tasks as commits, how it merges, commit titles, the base's protection, and its issue in the tracker
 owner: Kevin
-version: "1.12"
+version: "1.13"
 updated: "2026-12-09"
 ---
 
@@ -97,9 +97,11 @@ The check is what guarantees it; the command and the rule keep it from going red
 
 ## Protecting the base [#protecting-the-base]
 
-The base is protected by GitHub's **classic branch rules** ([`DEC-55`](../../decisions/DEC-55-chains-merges-commits-base.md)); rulesets need a public repo on
-the Free plan ([`MKT-39`](../market/branching-and-merging.md)). `pedd init` prints the commands and runs
-none ([`Q-24`](../../open/questions.md)).
+The base is protected by a GitHub **ruleset** where the repository is public or its plan allows them,
+and by the **classic branch rules** otherwise; rulesets need a public repo on the Free plan
+([`DEC-55`](../../decisions/DEC-55-chains-merges-commits-base.md), [`DEC-56`](../../decisions/DEC-56-urgent-fix-and-rulesets.md), [`MKT-39`](../market/branching-and-merging.md)).
+Both hold the same rules. `pedd init` prints both, the ruleset first, and runs neither
+([`Q-24`](../../open/questions.md)).
 
 | Rule | Why |
 |---|---|

@@ -2,8 +2,8 @@
 title: Release
 description: ARCH-08 · Environments, the difference between deploying and launching, and what happens when production breaks or a feature retires
 owner: Kevin
-version: "1.1"
-updated: "2026-12-08"
+version: "1.2"
+updated: "2026-12-09"
 ---
 
 # ARCH-08 · Release
@@ -64,10 +64,11 @@ The urgent fix is the `fix` track run with `--urgent`: it deploys first and veri
 
 1. `pedd branch` cuts it from the `public` environment's branch: `fix/{slug}` ([`ARCH-06`](branches.md#the-branch)).
 2. `build` writes the test that reproduces it, red, then fixes it.
-3. One person approves, and it merges into production and deploys.
-4. **It merges back into the base at once**, by its own PR. Its issue closes only when both PRs merged.
-5. `verify` runs on the bug's area, on the base.
-6. If the spec did not cover it, a `full` change follows.
+3. **Both PRs are opened before any merge**: `fix/{slug}` into production, and into the base ([`DEC-56`](../../decisions/DEC-56-urgent-fix-and-rulesets.md)).
+4. One person approves, and it merges into production and deploys.
+5. **The PR into the base merges at once.** If GitHub deleted the branch at the first merge, it is pushed again from the local copy and that PR is reopened. Its issue closes only when both PRs merged.
+6. `verify` runs on the bug's area, on the base.
+7. If the spec did not cover it, a `full` change follows.
 
 ## Migrations
 
