@@ -2,8 +2,8 @@
 title: "CHG-061 · Branching cleanup: definition"
 description: The request — the spec says one branch, one issue and one PR per change everywhere, the urgent fix is a fix, and how a change chains, merges, titles its commits and protects the base is decided
 owner: Kevin
-version: "0.2"
-updated: "2026-12-08"
+version: "0.3"
+updated: "2026-12-09"
 status: draft
 ---
 
@@ -29,6 +29,8 @@ already defined or has to be discussed; then, to fix what contradicts it and ope
 | How the PR merges into the base (`Q-30`, closed by [`DEC-55`](../../decisions/DEC-55-chains-merges-commits-base.md)) | done | "acepto las 4" |
 | The title of a commit that is not a task (`Q-31`, closed by [`DEC-55`](../../decisions/DEC-55-chains-merges-commits-base.md)) | done | "tema de commits" |
 | Which rules protect the base (`Q-32`, closed by [`DEC-55`](../../decisions/DEC-55-chains-merges-commits-base.md)) | done | "gates" |
+| How an urgent fix gets back to the base when its branch is deleted at the merge (`Q-33`) | open | "abrí las preguntas" |
+| Whether a public repository protects its base with rulesets (`Q-34`) | open | "abrí las preguntas" |
 
 ## Summary
 

@@ -2,8 +2,8 @@
 title: Branches and tasks
 description: ARCH-06 · The one branch and one pull request of each change, chained or not, its tasks as commits, how it merges, commit titles, the base's protection, and its issue in the tracker
 owner: Kevin
-version: "1.11"
-updated: "2026-12-08"
+version: "1.12"
+updated: "2026-12-09"
 ---
 
 # ARCH-06 · Branches and tasks
@@ -36,7 +36,7 @@ The prefix of the change branch follows the track: `feat/` for `full`, `fix/`, `
 1. **`specify` opens it as a draft** with the definition. Its `Spec` section lists every edit to `spec/`, each with its reason ([`RULE-10`](../rules/cycle.md#rule-10)).
 2. **A person approves the definition on the PR** before `build` starts.
 3. `design`, `build` and `verify` push to the same branch. An edit any of them makes to the spec is added to the `Spec` section; an edit the section does not list fails the check.
-4. Before `verify`, **the base is fetched by name and merged into the change branch**, and conflicts are solved there, never on the base. The pipeline runs again on the result.
+4. Before `verify`, **the PR's target is fetched by name and merged into the change branch**: the base, or the branch below for a chained change ([below](#a-chained-change)). Conflicts are solved there, never on the target. The pipeline runs again on the result.
 5. `verify` leaves its findings as a comment on the PR and marks it ready. **A person reads them, tries the change on its preview, and merges, or sends it back.**
 
 ## Merging into the base [#merging-into-the-base]
@@ -105,7 +105,7 @@ none ([`Q-24`](../../open/questions.md)).
 |---|---|
 | A PR to merge; no push straight to the base | Everything on the base went through the cycle |
 | The `pedd` check required | A red stays out by the rule, not by a person ([`ARCH-13`](review.md#the-judges-in-ci)) |
-| `/approve` from the team, asked again on each push ([`ARCH-13`](review.md#the-persons-last-step)) | What was approved is the commit that was read |
+| One approval on GitHub, dismissed on each push, while the pipeline does not count `/approve` yet ([`FR-WSP-16`](../../modules/workspace/team.md#next)); none when the team is one person | What was approved is the commit that was read. Until `/approve` is counted, the branch rule decides who approves; GitHub never lets a person approve their own PR |
 | No force push and no deletion | The base's history is what the task checklists name |
 | Merge commits only, no linear history | [Above](#merging-into-the-base) |
 | Head branches deleted on merge | It is what retargets a chained PR to the base |
@@ -131,7 +131,7 @@ branches:
 |---|---|
 | Nothing reaches the base before a person merges after `verify` | The base is always something a person accepted |
 | **One branch and one PR per change**; a task is a commit titled with its ID | A PR is a review; a task is not one ([`DEC-48`](../../decisions/DEC-48-lean-cycle.md)) |
-| The base is merged into the change branch before `verify` | Conflicts are found on the branch that caused them |
+| The PR's target is merged into the change branch before `verify` | Conflicts are found on the branch that caused them |
 | A chained change merges only after the one below | Its PR holds the commits of the one below until then |
 | A PR lands by a merge commit; every commit title has a type | The tasks stay commits on the base, and `git log` reads one way |
 | Every task commit and the PR carry their **Spec** section | It is how a person sees each edit to the spec, and the history is git ([`DEC-49`](../../decisions/DEC-49-lean-records.md)) |

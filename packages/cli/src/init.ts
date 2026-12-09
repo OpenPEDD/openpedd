@@ -416,13 +416,14 @@ export async function init(opts: InitOptions, ask: Ask | null): Promise<InitRepo
 /**
  * The commands that protect the base on GitHub (ARCH-06, protecting the base; DEC-55): classic branch
  * rules, since rulesets need a public repo on the Free plan. Printed, never run: what touches the remote
- * is reviewed first (Q-24).
+ * is reviewed first (Q-24). Until the pipeline counts `/approve` (FR-WSP-16), GitHub asks one approval,
+ * dismissed on each push; none for a team of one, who cannot approve their own PR.
  */
-export function protectionCommands(base: string): string[] {
+export function protectionCommands(base: string, people = 1): string[] {
   const rules = {
     required_status_checks: { strict: false, contexts: ['Branch check', 'Spec checks'] },
     enforce_admins: true,
-    required_pull_request_reviews: { required_approving_review_count: 0, dismiss_stale_reviews: true },
+    required_pull_request_reviews: { required_approving_review_count: people > 1 ? 1 : 0, dismiss_stale_reviews: true },
     restrictions: null,
     required_linear_history: false,
     allow_force_pushes: false,
@@ -465,8 +466,9 @@ export function reportText(r: InitReport): string[] {
   out.push('', 'Not run:', ...r.notRun.map((n) => `  · ${n.step}: ${n.why}`));
   out.push('', `The spec belongs on ${r.branch}: commit what init wrote there and push it (whether init does it is Q-24).`);
   if (r.branch) {
-    out.push('', `Then protect ${r.branch} on GitHub (ARCH-06): a PR to merge, the pedd checks required, approval asked again on each push, no force push or deletion, merge commits only, head branches deleted on merge. Not run; review and run:`);
-    out.push(...protectionCommands(r.branch).map((l) => `  ${l}`));
+    const people = r.team.members.length;
+    out.push('', `Then protect ${r.branch} on GitHub (ARCH-06): a PR to merge, the pedd checks required, ${people > 1 ? 'one approval, asked again on each push' : 'no approval (a team of one cannot approve its own PR)'}, no force push or deletion, merge commits only, head branches deleted on merge. Not run; review and run:`);
+    out.push(...protectionCommands(r.branch, people).map((l) => `  ${l}`));
   }
   out.push(`Next step: ${r.next === 'map' ? '/specify --map, to read the code into the spec' : '/specify, to define the product'}.`);
   return out;

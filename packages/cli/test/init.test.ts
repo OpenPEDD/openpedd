@@ -353,6 +353,9 @@ test('pedd init prints the base\'s protection and runs none of it: merge commits
   const rules = JSON.parse(put.match(/^echo '(.*)' \|/)![1]);
   assert.deepEqual(rules.required_status_checks.contexts, ['Branch check', 'Spec checks']);
   assert.equal(rules.required_pull_request_reviews.dismiss_stale_reviews, true);
+  assert.equal(rules.required_pull_request_reviews.required_approving_review_count, 0, 'a team of one cannot approve its own PR');
+  const team = JSON.parse(protectionCommands('dev', 2)[0].match(/^echo '(.*)' \|/)![1]);
+  assert.equal(team.required_pull_request_reviews.required_approving_review_count, 1, 'one approval while /approve is not counted (FR-WSP-16)');
   assert.equal(rules.required_linear_history, false);
   assert.equal(rules.allow_force_pushes, false);
   assert.equal(rules.allow_deletions, false);
