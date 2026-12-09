@@ -2,7 +2,7 @@
 title: "CHG-061 · Branching cleanup: definition"
 description: The request — the spec says one branch, one issue and one PR per change everywhere, the urgent fix is a fix, and how a change chains, merges, titles its commits and protects the base is decided
 owner: Kevin
-version: "0.4"
+version: "0.5"
 updated: "2026-12-09"
 status: draft
 ---
@@ -31,6 +31,10 @@ already defined or has to be discussed; then, to fix what contradicts it and ope
 | Which rules protect the base (`Q-32`, closed by [`DEC-55`](../../decisions/DEC-55-chains-merges-commits-base.md)) | done | "gates" |
 | How an urgent fix gets back to the base when its branch is deleted at the merge (`Q-33`, closed by [`DEC-56`](../../decisions/DEC-56-urgent-fix-and-rulesets.md)) | done | "las propuestas están bien" |
 | Whether a public repository protects its base with rulesets (`Q-34`, closed by [`DEC-56`](../../decisions/DEC-56-urgent-fix-and-rulesets.md)) | done | "las propuestas están bien" |
+| This repo's spec check job is named `Spec checks`, as the template's, so `pedd init`'s protection applies to it | done | "dale." |
+| Protect this repo's `main`: the ruleset and the merge settings `pedd init` prints ([`DEC-56`](../../decisions/DEC-56-urgent-fix-and-rulesets.md)). Needs an admin of the repository | open | "dale, aplicá la protección" |
+| Turn on secret scanning, push protection and Dependabot alerts on this repo; delete the 46 remote branches already merged into `main`; write `SECURITY.md`. The first needs an admin | open | "dale." |
+| Run the checks on the base, pin the actions and Dependabot, releases, a PR template (`Q-35` to `Q-38`) | open | "dale." |
 
 ## Summary
 
