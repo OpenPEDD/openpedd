@@ -1,6 +1,6 @@
 ---
 name: build-batch
-description: Build several tasks of an OpenPEDD change at once - only those with no blocker between them and no file in common - one session per task, each running /build on a short branch of its own, merged locally into the implementation branch in order. Use when a change has several independent tasks ready ("build the batch", "/build-batch", "corré las tareas en paralelo"). Opens no PR.
+description: Build several tasks of an OpenPEDD change at once - only those with no blocker between them and no file in common - one session per task, each running /build on a short branch of its own, merged locally into the change branch in order. Use when a change has several independent tasks ready ("build the batch", "/build-batch", "corré las tareas en paralelo"). Opens no PR.
 ---
 
 <!-- Source: OpenPEDD spec build PRD v1.16, ARCH-04, ARCH-06, ARCH-12 and RULE-24. Change those first, then this file. -->
@@ -13,7 +13,7 @@ of its own, never in yours.
 
 ## 1. Pick the batch
 
-From the implementation sub-issue's checklist, the tasks that are ready:
+From the checklist of the change's issue, the tasks that are ready:
 
 | A task enters the batch when | Checked by |
 |---|---|
@@ -25,7 +25,7 @@ A task that fails a row waits for the next batch. Say which, and why.
 
 ## 2. Launch
 
-For each task: a short branch from the implementation branch (`pedd branch` cuts it when it runs the
+For each task: a short branch from the change branch (`pedd branch` cuts it when it runs the
 stage), and **one session** with `/build` and that task's pack. As many at once as `runners.build.parallel`
 in `workspace.yaml` allows, never more.
 
@@ -33,9 +33,9 @@ in `workspace.yaml` allows, never more.
 
 As each session reports green and its commit carries its Spec section:
 
-1. Merge its short branch **locally** into the implementation branch, in the order the plan gives the tasks.
+1. Merge its short branch **locally** into the change branch, in the order the plan gives the tasks.
 2. Run the tests of what it touched, on the merged result. A conflict or a red that only appears together stops the batch: report both tasks and the file, and build the second one again on top of the first.
-3. Push the implementation branch once the batch is merged; the draft PR updates. No PR per task.
+3. Push the change branch once the batch is merged; the draft PR updates. No PR per task.
 
 ## Report
 

@@ -2,13 +2,13 @@
 title: "DEC-32 · One pull request per stage with a gate, never one per task"
 description: A change's tasks are commits on one implementation branch, merged by one PR when verify passes
 owner: Kevin
-version: "1.0"
-updated: "2026-11-25"
+version: "1.1"
+updated: "2026-12-08"
 ---
 
 # DEC-32 · One pull request per stage with a gate, never one per task
 
-**Date:** 2026-11-25
+**Date:** 2026-11-25 · **Superseded by:** [`DEC-48`](DEC-48-lean-cycle.md): one branch and one PR per change, with no stage branches; the tasks are commits on the change branch itself, and no `impl/` branch is cut
 
 **A change opens one pull request per stage with a gate, plus the one to the base: design,
 architecture, implementation, and the base. Its tasks are commits on one implementation branch,

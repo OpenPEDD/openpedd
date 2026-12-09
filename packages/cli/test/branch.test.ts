@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readDefinition, writeDefinition } from '@openpedd/reader';
-import { cutChange, cutChild, cutEdit, findChange, renameChange } from '../dist/branch.js';
+import { cutChange, cutEdit, findChange, renameChange } from '../dist/branch.js';
 import { readWorkspace } from '../dist/workspace.js';
 import { commitOn, repo, sh } from './helpers.ts';
 
@@ -29,15 +29,18 @@ test('pedd branch change: from the base, numbered past the base, its history and
   assert.throws(() => cutChange(r.git, ws, { slug: 'automations' }), /already exists/);
 });
 
-test('pedd branch change: the prefix follows the track; a hotfix is cut from production', () => {
+test('pedd branch change: the prefix follows the track; an urgent fix is cut from production; the retired tracks say what replaced them', () => {
   const r = repo(base);
   const ws = readWorkspace(r.work);
   assert.equal(cutChange(r.git, ws, { slug: 'typo', track: 'fix' }).branch, 'fix/typo');
-  const hot = cutChange(r.git, ws, { slug: 'login', track: 'hotfix' });
-  assert.equal(hot.branch, 'hotfix/login');
+  const hot = cutChange(r.git, ws, { slug: 'login', urgent: true });
+  assert.equal(hot.branch, 'fix/login');
   assert.equal(hot.from, 'main');
   assert.equal(hot.id, 'CHG-009');
-  assert.throws(() => cutChange(r.git, ws, { slug: 'x', track: 'cover' }), /no branch prefix/);
+  assert.throws(() => cutChange(r.git, ws, { slug: 'x', track: 'hotfix' }), /gone \(DEC-48\): --track fix --urgent/);
+  assert.throws(() => cutChange(r.git, ws, { slug: 'x', track: 'story' }), /gone \(DEC-48\): --track full/);
+  assert.throws(() => cutChange(r.git, ws, { slug: 'x', track: 'chore', urgent: true }), /--urgent is a fix/);
+  assert.throws(() => cutChange(r.git, ws, { slug: 'x', track: 'nope' }), /no branch prefix/);
 });
 
 test('pedd branch change: a clash on the number tries the next', () => {
@@ -56,23 +59,27 @@ test('pedd branch change: a clash on the number tries the next', () => {
   assert.equal(sh(r.work, 'ls-tree', '--name-only', 'origin/feat/mine', 'spec/changes/'), 'spec/changes/CHG-003\nspec/changes/CHG-009\nspec/changes/archive');
 });
 
-test('pedd branch design · architecture · implementation: from the change branch, found by its folder or its name', () => {
+test('pedd branch change --on: chained on a change not yet merged, cut from its branch (DEC-55)', () => {
   const r = repo(base);
   const ws = readWorkspace(r.work);
-  const c = cutChange(r.git, ws, { slug: 'automations' });
+  const below = cutChange(r.git, ws, { slug: 'automations' });
+  assert.deepEqual(findChange(r.git, ws, below.id!), { id: below.id, branch: 'feat/automations', kind: 'change', prefix: 'feat', slug: 'automations' });
+  commitOn(r, 'feat/automations', { 'apps/a.js': '1' });
   const tip = sh(r.work, 'rev-parse', 'origin/feat/automations');
-  assert.equal(cutChild(r.git, ws, { kind: 'design', change: c.id! }).branch, 'design/automations');
-  assert.equal(cutChild(r.git, ws, { kind: 'architecture', change: 'feat/automations' }).branch, 'arch/automations');
-  const t = cutChild(r.git, ws, { kind: 'implementation', change: c.id! });
-  assert.equal(t.branch, 'impl/automations');
-  for (const b of ['design/automations', 'arch/automations', 'impl/automations']) assert.equal(sh(r.work, 'rev-parse', `origin/${b}`), tip);
-  assert.throws(() => cutChild(r.git, ws, { kind: 'design', change: c.id! }), /already exists/);
-  commitOn(r, 'impl/automations', { 'apps/a.js': '1' });
-  const again = cutChild(r.git, ws, { kind: 'implementation', change: c.id! });
-  assert.equal(again.existed, true, 'one implementation branch per change: the second call returns it');
-  assert.equal(again.commit, sh(r.work, 'rev-parse', 'origin/impl/automations'));
-  assert.deepEqual(findChange(r.git, ws, c.id!), { id: c.id, branch: 'feat/automations', kind: 'change', prefix: 'feat', slug: 'automations' });
-  assert.throws(() => cutChild(r.git, ws, { kind: 'design', change: 'CHG-099' }), /no change branch/);
+  const up = cutChange(r.git, ws, { slug: 'exports', on: below.id! });
+  assert.equal(up.branch, 'feat/exports');
+  assert.equal(up.from, 'feat/automations');
+  assert.equal(up.on, below.id);
+  assert.equal(sh(r.work, 'rev-parse', 'origin/feat/exports^'), tip);
+  assert.equal(cutChange(r.git, ws, { slug: 'imports', on: 'feat/automations' }).from, 'feat/automations');
+  assert.throws(() => cutChange(r.git, ws, { slug: 'y', on: 'CHG-099' }), /no change branch/);
+  assert.throws(() => cutChange(r.git, ws, { slug: 'y', urgent: true, on: below.id! }), /never chained/);
+  // Once the one below is merged, a new change is cut from the base.
+  sh(r.work, 'checkout', '--quiet', '-B', 'tmp-dev', 'origin/dev');
+  sh(r.work, 'merge', '--quiet', '--no-ff', '-m', 'Merge feat/automations', 'origin/feat/automations');
+  sh(r.work, 'push', '--quiet', 'origin', 'HEAD:refs/heads/dev');
+  sh(r.work, 'checkout', '--quiet', 'main');
+  assert.throws(() => cutChange(r.git, ws, { slug: 'late', on: 'feat/automations' }), /already merged into dev/);
 });
 
 test('pedd branch edit: only for an agreed definition, numbered per change', () => {
@@ -90,13 +97,14 @@ test('pedd branch rename: the track\'s prefix and the issue key, once, before an
   const ws = readWorkspace(r.work);
   const c = cutChange(r.git, ws, { slug: 'automations' });
   const tip = sh(r.work, 'rev-parse', 'origin/feat/automations');
-  const out = renameChange(r.git, ws, { change: c.id!, track: 'story', key: 'REC-412' });
+  const out = renameChange(r.git, ws, { change: c.id!, track: 'full', key: 'REC-412' });
   assert.equal(out.branch, 'feat/rec-412-automations');
   assert.equal(sh(r.work, 'rev-parse', 'origin/feat/rec-412-automations'), tip);
   assert.equal(r.git.remoteSha('feat/automations'), null);
-  assert.equal(renameChange(r.git, ws, { change: c.id!, track: 'story', key: 'REC-412' }).renamed, false);
+  assert.equal(renameChange(r.git, ws, { change: c.id!, track: 'full', key: 'REC-412' }).renamed, false);
   const fix = renameChange(r.git, ws, { change: c.id!, track: 'fix' });
   assert.equal(fix.branch, 'fix/rec-412-automations');
-  cutChild(r.git, ws, { kind: 'design', change: c.id! });
-  assert.throws(() => renameChange(r.git, ws, { change: c.id!, track: 'chore' }), /before the rename/);
+  cutChange(r.git, ws, { slug: 'exports', on: c.id! });
+  assert.throws(() => renameChange(r.git, ws, { change: c.id!, track: 'chore' }), /before the rename: feat\/exports/);
+  assert.throws(() => renameChange(r.git, ws, { change: c.id!, track: 'story' }), /gone \(DEC-48\)/);
 });

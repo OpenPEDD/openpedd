@@ -13,6 +13,7 @@
 //   loose         nothing stands alone (RULE-27): fails on each loose item the change adds or touches,
 //                 lists the rest as pressure (modules/views, loose items)
 //   team          workspace.yaml `team`: each person holds one or more roles of ENT-24, one email each
+//   commits       each commit the change adds, merges aside, has a title with a type (ARCH-06, DEC-55)
 //
 // Each check gives { name, failures: [{ path, line?, message }], warnings: [...] }.
 import { createHash } from 'node:crypto';
@@ -43,15 +44,29 @@ export interface CheckOptions {
   tests?: string[] | null;
   /** For `locked`: each line of tests.lock with the file's hash now (null: the file is gone); null skips the check. */
   locked?: LockedTest[] | null;
+  /** For `commits`: the commits the change adds, merges aside; null skips the check. */
+  commits?: CommitTitle[] | null;
 }
+
+/** A commit and its title. */
+export interface CommitTitle { sha: string; title: string }
 
 /** One line of tests.lock, and the hash of its file now. */
 export interface LockedTest { path: string; hash: string; now: string | null }
 
 /** What each check is handed. */
-interface Context { root: string; spec: string; budgets: Record<string, number>; before: (path: string) => string | null | undefined; loose: LooseInput | null; tests: string[] | null; locked: LockedTest[] | null; team: unknown }
+interface Context { root: string; spec: string; budgets: Record<string, number>; before: (path: string) => string | null | undefined; loose: LooseInput | null; tests: string[] | null; locked: LockedTest[] | null; team: unknown; commits: CommitTitle[] | null }
 
-export const CHECKS = ['frontmatter', 'links', 'size', 'status', 'criteria', 'locked', 'diagrams', 'screens', 'loose', 'team'];
+export const CHECKS = ['frontmatter', 'links', 'size', 'status', 'criteria', 'locked', 'diagrams', 'screens', 'loose', 'team', 'commits'];
+
+/** The types a commit title starts with (ARCH-06, commit titles): commitlint's conventional ones, and `spec`. */
+export const COMMIT_TYPES = ['build', 'chore', 'ci', 'docs', 'feat', 'fix', 'perf', 'refactor', 'revert', 'spec', 'style', 'test'];
+
+const TYPED = new RegExp(`^(?:${COMMIT_TYPES.join('|')})(?:\\([^()\\s][^()]*\\))?!?: \\S`);
+const REQUEST = /^CHG-\d{3,} · request: [a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Whether a title has the shape ARCH-06 asks: `<type>(<area>): <what changed>`, or a request's first commit. */
+export const isCommitTitle = (title: string): boolean => TYPED.test(title) || REQUEST.test(title);
 
 /** Every test file under `root`, with its text, skipping what is installed or built. */
 export function testFiles(root: string, dir = '', out: { path: string; text: string }[] = []): { path: string; text: string }[] {
@@ -333,7 +348,15 @@ function teamCheck(_model: Spec, { team }: Context) {
   return { failures: teamOf(team).problems.map((message) => ({ path: 'workspace.yaml', message })), warnings: [] };
 }
 
-const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; warnings: Finding[] }> = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck, status: statusCheck, criteria: criteriaCheck, locked: lockedCheck, diagrams: diagramsCheck, screens: screensCheck, loose: looseCheck, team: teamCheck };
+function commitsCheck(_model: Spec, { commits }: Context) {
+  const failures: Finding[] = [];
+  for (const c of commits || []) {
+    if (!isCommitTitle(c.title)) failures.push({ path: c.sha, message: `"${c.title}": a title is <type>(<module or area>): <what changed>, with a type of ${COMMIT_TYPES.join(', ')}; or CHG-nnn · request: <slug> (ARCH-06). git commit --amend, or git rebase to reword it` });
+  }
+  return { failures, warnings: [] };
+}
+
+const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; warnings: Finding[] }> = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck, status: statusCheck, criteria: criteriaCheck, locked: lockedCheck, diagrams: diagramsCheck, screens: screensCheck, loose: looseCheck, team: teamCheck, commits: commitsCheck };
 
 /**
  * Runs the checks on a model.
@@ -344,12 +367,13 @@ const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; 
  * @param opts.before   path → its text at the commit to compare against, or null; for `size`.
  * @param opts.only     the checks to run; every one by default.
  * @param opts.team     for `team`: workspace.yaml's `team`, as parsed.
+ * @param opts.commits  for `commits`: the commits the change adds, merges aside.
  * @param opts.loose    for `loose`: { now, base, changed }, the loose items of the working tree and of the
  *                      base (null when there is none), and the paths changed against it.
  */
-export function runChecks(model: Spec, { root, spec = 'spec', budgets = {}, before = () => null, only = CHECKS, loose = null, tests = null, locked = null, team = null }: CheckOptions = {}): CheckResult[] {
+export function runChecks(model: Spec, { root, spec = 'spec', budgets = {}, before = () => null, only = CHECKS, loose = null, tests = null, locked = null, team = null, commits = null }: CheckOptions = {}): CheckResult[] {
   return only.map((name) => {
     if (!RUN[name]) throw new Error(`unknown check "${name}": ${CHECKS.join(', ')}`);
-    return { name, ...RUN[name](model, { root: root as string, spec, budgets, before, loose, tests, locked, team }) };
+    return { name, ...RUN[name](model, { root: root as string, spec, budgets, before, loose, tests, locked, team, commits }) };
   });
 }

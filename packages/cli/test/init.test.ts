@@ -10,7 +10,7 @@ import { join, relative, sep } from 'node:path';
 import { readSpec } from '@openpedd/reader';
 import { readFiles } from '@openpedd/reader/files';
 import { main } from '../dist/cli.js';
-import { init as initFolder } from '../dist/init.js';
+import { init as initFolder, protectionCommands, reportText } from '../dist/init.js';
 import { readWorkspace } from '../dist/workspace.js';
 import { sh, write } from './helpers.ts';
 
@@ -345,4 +345,36 @@ test('CI\'s checks before each push: the pre-push hook, git pointed at it, text 
   assert.equal(execFileSync('git', ['-C', dir, 'config', '--get', 'core.hooksPath'], { encoding: 'utf8' }).trim(), '.githooks');
   if (process.platform !== 'win32') assert.ok(statSync(join(dir, '.githooks/pre-push')).mode & 0o111, 'the hook can be run');
   assert.match(read(dir, 'package.json'), /core\.hooksPath \.githooks/);
+});
+
+test('pedd init prints the base\'s protection and runs none of it: merge commits only, head branches deleted, no linear history (DEC-55)', () => {
+  const { classic: put, settings: patch } = protectionCommands('dev');
+  assert.match(put, /^echo '\{.*\}' \| gh api -X PUT repos\/\{owner\}\/\{repo\}\/branches\/dev\/protection --input -$/);
+  const rules = JSON.parse(put.match(/^echo '(.*)' \|/)![1]);
+  assert.deepEqual(rules.required_status_checks.contexts, ['Branch check', 'Spec checks']);
+  assert.equal(rules.required_pull_request_reviews.dismiss_stale_reviews, true);
+  assert.equal(rules.required_pull_request_reviews.required_approving_review_count, 0, 'a team of one cannot approve its own PR');
+  const team = JSON.parse(protectionCommands('dev', 2).classic.match(/^echo '(.*)' \|/)![1]);
+  assert.equal(team.required_pull_request_reviews.required_approving_review_count, 1, 'one approval while /approve is not counted (FR-WSP-16)');
+  assert.equal(rules.required_linear_history, false);
+  assert.equal(rules.allow_force_pushes, false);
+  assert.equal(rules.allow_deletions, false);
+  assert.match(patch, /allow_merge_commit=true -F allow_squash_merge=false -F allow_rebase_merge=false -F delete_branch_on_merge=true/);
+  const text = reportText({ situation: 'new', components: [], workspace: [], written: [], kept: [], gaps: [], notRun: [], branch: 'dev', hooks: null, next: 'specify', team: { members: [], recommended: [], uncovered: [] }, dryRun: false, diff: [] } as any).join('\n');
+  assert.match(text, /Then protect dev on GitHub \(ARCH-06\).*Not run; review and run:\n  If the repository is public.*\n    echo .*rulesets --input -\n  Otherwise, the classic branch rules:\n    echo .*protection --input -\n  And in either case.*\n    gh api -X PATCH/s);
+});
+
+test('pedd init prints a ruleset first, for a public repository: the same rules, the merge method in the rule itself (DEC-56)', () => {
+  const one = JSON.parse(protectionCommands('dev').ruleset.match(/^echo '(.*)' \| gh api -X POST repos\/\{owner\}\/\{repo\}\/rulesets --input -$/)![1]);
+  assert.deepEqual(one.conditions.ref_name.include, ['refs/heads/dev']);
+  assert.deepEqual(one.bypass_actors, [], 'nobody bypasses it, admins included');
+  const rule = (r: any, type: string) => r.rules.find((x: any) => x.type === type);
+  assert.ok(rule(one, 'deletion') && rule(one, 'non_fast_forward'));
+  assert.deepEqual(rule(one, 'pull_request').parameters.allowed_merge_methods, ['merge']);
+  assert.equal(rule(one, 'pull_request').parameters.dismiss_stale_reviews_on_push, true);
+  assert.equal(rule(one, 'pull_request').parameters.required_approving_review_count, 0);
+  assert.deepEqual(rule(one, 'required_status_checks').parameters.required_status_checks.map((c: any) => c.context), ['Branch check', 'Spec checks']);
+  assert.equal(rule(one, 'required_linear_history'), undefined);
+  const team = JSON.parse(protectionCommands('dev', 3).ruleset.match(/^echo '(.*)' \|/)![1]);
+  assert.equal(rule(team, 'pull_request').parameters.required_approving_review_count, 1);
 });

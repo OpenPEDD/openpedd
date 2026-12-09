@@ -2,8 +2,8 @@
 title: Reviewing a change
 description: ARCH-13 · The layers a change goes through before it merges, who decides what blocks, the judges in CI and the person's last step
 owner: Kevin
-version: "1.3"
-updated: "2026-12-07"
+version: "1.4"
+updated: "2026-12-08"
 ---
 
 # ARCH-13 · Reviewing a change
@@ -46,7 +46,7 @@ The threshold is `review.blocking` in `workspace.yaml` (`high` by default), set 
 | **An agent never approves**: its settings deny the command | An agent approving its own change is the problem OpenPEDD exists for (`P-05`) |
 
 Every PR to the base needs it. In the full cycle it is the approval of the merge ([`ARCH-06`](branches.md#the-pull-request-to-the-base)); on a
-`fix`, `chore` or `hotfix` it is the person in the loop.
+`fix` or `chore`, urgent or not, it is the person in the loop.
 
 ## The judges in CI [#the-judges-in-ci]
 
