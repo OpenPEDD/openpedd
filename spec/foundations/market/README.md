@@ -2,8 +2,8 @@
 title: Market
 description: How market documents are written — outside facts that expire
 owner: Kevin
-version: "1.30"
-updated: "2026-12-08"
+version: "1.31"
+updated: "2026-12-09"
 ---
 
 **Market holds what we measured outside**: competitors, tools, market size, studies, prices others
@@ -51,6 +51,7 @@ a market document carries the date it was surveyed and is reviewed when it goes 
 | [Drawers, their address and navigation motion](navigation-and-drawers.md) | `MKT-37` | A drawer or a page, an overlay's address, unsaved work, navigation motion |
 | [Screens before requirements](screen-first.md) | `MKT-38` | How OOUX, story mapping, breadboards, IA and tree testing put screens or objects before requirements |
 | [Branching, merging and commit messages](branching-and-merging.md) | `MKT-39` | Stacked pull requests, the merge method, commit message formats and protecting the base, as GitHub, the stack tools, Conventional Commits and its release tools, and trunk-based development do them |
+| [Preview environments](preview-environments.md) | `MKT-40` | The preview each PR gets, as Vercel, Netlify, Render, Cloudflare Pages, Fly.io, Heroku and GitHub Environments make it, how Supabase, Neon and PlanetScale branch its data, and the traps |
 
 ## How a market document is written
 

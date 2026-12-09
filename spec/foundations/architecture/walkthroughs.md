@@ -2,8 +2,8 @@
 title: Walkthroughs
 description: ARCH-07 · How a product's assistant answers, points, takes the user there or acts, and why a Walkthrough cannot go stale unnoticed
 owner: Kevin
-version: "1.2"
-updated: "2026-12-03"
+version: "1.3"
+updated: "2026-12-09"
 ---
 
 # ARCH-07 · Walkthroughs
@@ -58,7 +58,7 @@ works the same. Only what a Walkthrough points at needs it: everything else is l
 | `plan` | The acceptance test locates by it |
 | `build` | Keeps it |
 | `verify` | Drafts the Walkthrough from the green tests' steps, and walks it in the browser |
-| The merge | The person tries it with the feature, on the preview, before merging |
+| The merge | The person tries it with the feature, on [the PR's preview](release.md#the-preview), before merging |
 | `publish` | Publishes it at launch |
 | Production | The assistant highlights `[data-guide="job-title"]` |
 

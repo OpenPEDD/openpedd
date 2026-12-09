@@ -2,7 +2,7 @@
 title: "CHG-062 · Delivery gaps: definition"
 description: The request — the preview a PR is tried on is defined with the environments, and what is still missing to deliver safely is asked
 owner: Kevin
-version: "0.1"
+version: "0.2"
 updated: "2026-12-09"
 status: draft
 ---
@@ -23,7 +23,7 @@ resolve the preview now and ask the rest, from another branch.
 
 | Item | State | Client's words |
 |---|---|---|
-| The preview the person tries a feature on before merging ([the walkthrough](../../foundations/architecture/walkthroughs.md)) is named by no environment: define it | open | "dale, mandemosle mecha nomas. desde otra rama." |
+| The preview the person tries a feature on before merging ([the walkthrough](../../foundations/architecture/walkthroughs.md)) is named by no environment: defined as the PR's preview ([`ARCH-08`](../../foundations/architecture/release.md#the-preview), [`MKT-40`](../../foundations/market/preview-environments.md)) | done | "dale, mandemosle mecha nomas. desde otra rama." |
 | Whether production's database is backed up before a migration, and a restore proven (`Q-39`) | open | "dale, mandemosle mecha nomas. desde otra rama." |
 | Which deterministic security checks run on every PR (`Q-40`) | open | "dale, mandemosle mecha nomas. desde otra rama." |
 | Whether the licenses of the dependencies are checked (`Q-41`) | open | "dale, mandemosle mecha nomas. desde otra rama." |
