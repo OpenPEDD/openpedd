@@ -73,6 +73,11 @@ export function checkBranch(git: Git, ws: Workspace, { head, target, commit = 'H
 
   // A chained change was cut from the branch it targets, and holds a change of its own (DEC-55).
   if (chained && baseSha) {
+    if (git.isAncestor(targetSha!, baseSha)) {
+      problems.push(`${target} is already merged into ${b.base}: a chained change targets the base once the one below merged`);
+      fix = `retarget the PR to ${b.base}`;
+      return result(me.kind);
+    }
     if (!chainedOn(git, ws, headSha!, targetSha!, baseSha)) {
       problems.push(`${head} targets ${target} but was not cut from it: a chained change is cut with pedd branch change <slug> --on ${target}`);
       fix = `retarget the PR to ${b.base}, or cut it again: pedd branch change <slug> --on ${target}`;
@@ -96,13 +101,13 @@ export function checkBranch(git: Git, ws: Workspace, { head, target, commit = 'H
     const onTarget = new Set(git.paths(targetSha!, `${ws.spec}/changes`).map(folderOf));
     const ids = [...new Set(git.paths(headSha!, `${ws.spec}/changes`).map(folderOf))].filter((d): d is string => /^CHG-\d+$/.test(d as string) && !onTarget.has(d));
     if (ids.length > 1) {
-      const below = baseSha ? git.remoteBranches().find((o) => o !== head && parseName(o, b)?.kind === 'change' && chainedOn(git, ws, headSha!, git.remoteSha(o)!, baseSha)) : undefined;
+      const below = baseSha ? git.remoteBranches().find((o) => o !== head && o !== target && parseName(o, b)?.kind === 'change' && chainedOn(git, ws, headSha!, git.remoteSha(o)!, baseSha)) : undefined;
       if (below) {
         problems.push(`${head} holds ${ids.length} new changes (${ids.join(', ')}): it is chained on ${below}, so its PR targets ${below} until that one merges`);
         fix = `retarget the PR to ${below}`;
       } else {
-        problems.push(`${head} holds ${ids.length} new changes (${ids.join(', ')}): it was cut from another change's branch, not from ${target}`);
-        fix = fixes.change();
+        problems.push(`${head} holds ${ids.length} new changes (${ids.join(', ')}) that ${target} lacks: a branch holds one change; give each its own, chained on the one it needs`);
+        fix = 'pedd branch change <slug> --on <change>';
       }
     }
   }

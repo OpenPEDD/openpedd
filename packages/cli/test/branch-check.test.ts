@@ -59,8 +59,12 @@ test('branch check: a chained change targets the branch below, which is not blam
   assert.equal(early.ok, false);
   assert.match(early.problems[0], /it is chained on feat\/automations, so its PR targets feat\/automations until that one merges/);
   assert.equal(early.fix, 'retarget the PR to feat/automations');
+  sh(r.work, 'push', '--quiet', 'origin', 'origin/feat/automations:refs/heads/feat/automations-kept');
   land(r, 'feat/automations');
   assert.equal(check(up.branch, 'dev').ok, true, 'retargeted to the base after the merge commit: no conflict, no other change');
+  const late = check(up.branch, 'feat/automations-kept');
+  assert.match(late.problems[0], /feat\/automations-kept is already merged into dev/);
+  assert.equal(late.fix, 'retarget the PR to dev');
 });
 
 test('branch check: a change that targets another change branch it was not cut from fails', () => {
@@ -132,4 +136,14 @@ test('branch check: an edit branch goes to the change holding its folder, and ho
   assert.equal(out.ok, false);
   assert.match(out.problems[0], /changes only spec\/changes\/CHG-001\/definition.md; it also changes apps\/z.js/);
   assert.equal(check(e.branch, 'dev').ok, false);
+});
+
+test('branch check: two changes on one chained branch fail as two changes, not as a retarget to the branch it already targets', () => {
+  const { r, ws, c, check } = setup();
+  const up = cutChange(r.git, ws, { slug: 'exports', on: c.id! });
+  commitOn(r, up.branch, { 'spec/changes/CHG-099/definition.md': 'x' });
+  const out = check(up.branch, 'feat/automations');
+  assert.equal(out.ok, false);
+  assert.match(out.problems[0], /holds 2 new changes \(CHG-002, CHG-099\) that feat\/automations lacks: a branch holds one change/);
+  assert.equal(out.fix, 'pedd branch change <slug> --on <change>');
 });
