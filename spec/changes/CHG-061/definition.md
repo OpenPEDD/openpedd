@@ -2,7 +2,7 @@
 title: "CHG-061 · Branching cleanup: definition"
 description: The request — the spec says one branch, one issue and one PR per change everywhere, the urgent fix is a fix, and how a change chains, merges, titles its commits and protects the base is decided
 owner: Kevin
-version: "0.5"
+version: "0.6"
 updated: "2026-12-09"
 status: draft
 ---
@@ -42,4 +42,5 @@ A change has one branch, one issue and one PR. Its tasks are commits on the bran
 the issue; the PR moves the issue. An urgent fix is cut from production, merges there, and merges back
 into the base at once. Chaining, the merge method, commit titles and the base's protection are
 decided: a change may chain on another, a PR lands by a merge commit, every commit title has a type,
-and the base is protected by the classic rules.
+and the base is protected by a ruleset where the repository is public, the classic rules otherwise
+([`DEC-56`](../../decisions/DEC-56-urgent-fix-and-rulesets.md)). An urgent fix opens both of its PRs before it merges.
