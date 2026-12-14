@@ -2,8 +2,8 @@
 title: Glossary
 description: What each thing is called, and the names no longer used
 owner: Kevin
-version: "1.32"
-updated: "2026-12-07"
+version: "1.33"
+updated: "2026-12-14"
 ---
 
 Every name used in the framework, with the one way to write it. Definitions live in the domain;
@@ -87,6 +87,7 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 | Blocking · advisory | Whether a finding stops the change, decided by `pedd`, never by the judge | [`ARCH-13`](architecture/review.md) |
 | `Context Pack` | What an agent reads | [`ENT-13`](domain/context-pack.md) |
 | `Foundations` · `Derived Artifacts` · `Records` | The three kinds of objects | [`ENT-02`](domain/foundation.md) · [`ENT-15`](domain/derived-artifact.md) |
+| Group · owner · held in · acts on | An entity people belong to (an organization, a team) · whose the rows of a table are: `person`, a group or `shared` · where a role counts: `everywhere` or in a group · the tables an action reads or changes | [`ENT-02`](domain/foundation.md#owners-and-roles) |
 
 ## Inside a PRD
 

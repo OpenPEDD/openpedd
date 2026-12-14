@@ -2,9 +2,9 @@
 title: Domain
 description: Every concept the product is made of, each defined once
 owner: <owner>
-version: "1.6"
-updated: "2026-12-07"
-source: spec/foundations/domain/index.md@1.6
+version: "1.7"
+updated: "2026-12-14"
+source: spec/foundations/domain/index.md@1.7
 ---
 
 The domain names every concept the product works with. A PRD that needs one of these references
@@ -34,6 +34,7 @@ keeps data, and that is told apart from others like it.**
 | A property of one: a name, an amount, a date | A field of that entity, with its type |
 | A link with no attributes of its own | A field of one of the two entities |
 | A role, or what a role may do | `Roles & Permissions` |
+| Whose the rows of a table are, where a role counts, and what an action acts on | `Security Policy`, its `Owner`; `Roles & Permissions`, its `Roles` and the `Acts on` of `Permissions` ([owners and roles](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/foundation.md#owners-and-roles)) |
 | A record only the system needs: a token, a branch, a cache | The data model, in architecture |
 | A screen, a step or a message | The PRD that has it |
 

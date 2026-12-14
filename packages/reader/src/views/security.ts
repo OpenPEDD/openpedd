@@ -23,6 +23,13 @@ interface TableRow { table: string; protectedBy: string; roles: string; rule: st
 interface ListedTable { table: string; path: string; line: number }
 interface Tables { rows: TableRow[]; listed: (TableRow | ListedTable)[]; path: string; anchor: string | null; line?: number; doc?: Doc }
 
+/** Whose a table's rows are, as written in `Security Policy` (ENT-02, owners and roles). */
+interface Owner { text: string; kind: string; field: string; line: number; path: string }
+/** Where a role counts, as `Roles & Permissions` writes it. */
+interface Held { text: string; line: number; path: string }
+/** What an action acts on, as the `Acts on` column of `Permissions` writes it. */
+interface Acts { text: string; tables: string[]; line: number; path: string }
+
 /** What a permissions file parses to: role → action → value. */
 type RoleActions = Record<string, Record<string, unknown>>;
 
@@ -49,12 +56,14 @@ export function permissionsOf(c: Prep): Permissions | null {
   // A short column is the role its legend names, so the views and the Glossary call it by its name.
   const short = abbreviationsOf(doc.text);
   const roleOf = (h: string) => short[clean(h)] ?? clean(h);
-  const roles = t.header.slice(1).map(roleOf);
+  // Every column after `Action` is a role, but `Acts on`, which says what the action acts on.
+  const cols = t.header.map((h, i) => ({ h, i })).slice(1).filter(({ h }) => !ACTS_ON.test(clean(h)));
+  const roles = cols.map(({ h }) => roleOf(h));
   const cells: Record<string, Record<string, string>> = {}, lines: Record<string, number> = {};
   for (const r of t.rows) {
     const action = clean(r.cells[0]);
     if (!action) continue;
-    cells[action] = Object.fromEntries(roles.map((role, i) => [role, clean(r.cells[i + 1]).toLowerCase()]));
+    cells[action] = Object.fromEntries(cols.map(({ i }, k) => [roles[k], clean(r.cells[i]).toLowerCase()]));
     lines[action] = r.line;
   }
   return { roles, actions: Object.keys(cells), cells, path: doc.path, anchor: t.section?.anchor ?? null, line: t.line, lines, roleOf };
@@ -122,11 +131,68 @@ function tablesOf(c: Prep): Tables | null {
   return { rows, listed: rows, path: doc!.path, anchor: t.section?.anchor ?? null, line: t.line, doc };
 }
 
+/** The `Owner` column of `Tables` in `Security Policy`, when written: table → its owner. Null when it is not. */
+function ownersOf(c: Prep): Map<string, Owner> | null {
+  const doc = c.foundation('Security Policy');
+  const t = doc && tableUnder(doc, 'Tables', ['Table', 'Owner']);
+  if (!doc || !t) return null;
+  const out = new Map<string, Owner>();
+  for (const r of rowsOf(t)) {
+    const text = clean(r.owner ?? ''), table = clean(r.table);
+    if (!table) continue;
+    const m = text.match(/^(.*?)\s*(?:\(([^)]*)\))?$/);
+    out.set(table, { text, kind: (m?.[1] ?? text).trim(), field: (m?.[2] ?? '').trim(), line: r.line, path: doc.path });
+  }
+  return out;
+}
+
+/** The `Roles` table of `Roles & Permissions`, when written: role → where it is held. Null when it is not. */
+function heldOf(c: Prep, roleOf: (h: string) => string): Map<string, Held> | null {
+  const doc = c.foundation('Roles & Permissions');
+  const t = doc && tableUnder(doc, 'Roles', ['Role', 'Held in']);
+  if (!doc || !t) return null;
+  return new Map(rowsOf(t).filter((r) => clean(r.role)).map((r) => [roleOf(r.role), { text: clean(r['held in'] ?? ''), line: r.line, path: doc.path }]));
+}
+
+/** A group, by its entity's ID or name: an entity people belong to (ENT-02, owners and roles). Its node is `ent-group:`, never `group:`, which a renderer uses for a folded group of nodes. */
+function groupOf(c: Prep, name: string): { id: string; name: string; path: string; line: number } | null {
+  const n = name.trim().toLowerCase();
+  for (const e of c.entities.values()) if (e.id.toLowerCase() === n || e.name.toLowerCase() === n) return { id: e.id, name: e.name, path: e.path, line: e.line };
+  return null;
+}
+
+/** The `Acts on` column of `Permissions`, when written: action → the tables it acts on. Null when it is not. */
+function actsOf(c: Prep): Map<string, Acts> | null {
+  const doc = c.foundation('Roles & Permissions');
+  const t = doc && (tableUnder(doc, 'Permissions') ?? doc.tables.find((x) => /^action$/i.test(clean(x.header[0]))));
+  const col = t ? t.header.findIndex((h) => ACTS_ON.test(clean(h))) : -1;
+  if (!doc || !t || col < 1) return null;
+  const out = new Map<string, Acts>();
+  for (const r of t.rows) {
+    const action = clean(r.cells[0]);
+    if (!action) continue;
+    const text = clean(r.cells[col] ?? '');
+    out.set(action, { text, tables: NONE.test(text) ? [] : text.split(/\s*[·,]\s*/).map((x) => x.replace(/`/g, '').trim()).filter(Boolean), line: r.line, path: doc.path });
+  }
+  return out;
+}
+
+/** The column of `Permissions` that is no role: the tables an action acts on (ENT-02, owners and roles). */
+const ACTS_ON = /^acts on$/i;
+/** An action that acts on no table: a dash. */
+const NONE = /^(—|-|–)$/;
+
+/** Whether an owner or a place a role is held names no group: `person`, `shared` and `everywhere` are not groups. */
+const PLAIN = /^(person|shared|everywhere)$/i;
+
 export function build(model: Spec, sources: ViewSources): { view: View; loose: Loose[] } {
   const c = prep(model, sources);
   const perms = permissionsOf(c);
   const tables = tablesOf(c);
   const policyDoc = c.foundation('Security Policy');
+  const owners = ownersOf(c);
+  const held = heldOf(c, perms?.roleOf ?? clean);
+  const acts = actsOf(c);
   const srcs = [perms?.path, tables?.path, policyDoc?.path].filter((x): x is string => !!x);
   if (!perms && !tables && !policyDoc) return { view: view({ sources: [`${c.root}/foundations/`], empty: { artifact: 'Roles & Permissions · Security Policy', fill: 'their `Permissions` and `Tables` tables, or the files `workspace.yaml` names under `views.security`' } }), loose: [] };
 
@@ -144,7 +210,7 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
     for (const r of tables.rows) (byTable.get(r.table) ?? byTable.set(r.table, []).get(r.table)!).push(r);
     for (const l of tables.listed) if (!byTable.has(l.table)) byTable.set(l.table, []);
     const names = [...byTable.keys()].sort();
-    if (names.length) matrix.push({ id: 'tables', title: 'What protects each table', group: 'tables', rows: names, cols: ['Protected by', 'Roles', 'Rule'], cells: names.map((n) => { const rs = byTable.get(n)!.filter((r) => r.protectedBy && r.protectedBy !== '—'); return [rs.map((r) => r.protectedBy).join(' · '), [...new Set(rs.map((r) => r.roles).filter(Boolean))].join(' · '), rs.map((r) => clean(r.rule)).filter(Boolean).join(' · ')]; }), at: at(tables.path, tables.anchor), line: tables.line ?? 1 });
+    if (names.length) matrix.push({ id: 'tables', title: 'What protects each table', group: 'tables', rows: names, cols: ['Protected by', 'Roles', 'Rule', ...(owners ? ['Owner'] : [])], cells: names.map((n) => { const rs = byTable.get(n)!.filter((r) => r.protectedBy && r.protectedBy !== '—'); return [rs.map((r) => r.protectedBy).join(' · '), [...new Set(rs.map((r) => r.roles).filter(Boolean))].join(' · '), rs.map((r) => clean(r.rule)).filter(Boolean).join(' · '), ...(owners ? [owners.get(n)?.text ?? ''] : [])]; }), at: at(tables.path, tables.anchor), line: tables.line ?? 1 });
     for (const n of names) {
       const first = (byTable.get(n)![0] ?? tables.listed.find((l) => l.table === n))!;
       nodes.push({ id: `table:${n}`, type: 'table', label: n, group: 'tables', at: at(first.path, tables.anchor), line: first.line });
@@ -154,6 +220,44 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
         edges.push({ from: `policy:${r.protectedBy}`, to: `table:${n}`, type: 'protects', label: r.roles || undefined, at: r.path, line: r.line });
       }
       if (!protectedBy.length) out.push(loose('security', 'unprotected', { id: `table:${n}`, says: n, path: first.path, line: first.line, message: 'nothing protects this table' }));
+      // Whose its rows are, once the column is written: every table says it (ENT-02, owners and roles).
+      if (!owners) continue;
+      const o = owners.get(n);
+      if (!o?.kind) { out.push(loose('security', 'unowned', { id: `table:${n}`, says: n, path: o?.path ?? first.path, line: o?.line ?? first.line, message: 'this table does not say whose its rows are' })); continue; }
+      if (PLAIN.test(o.kind)) continue;
+      const g = groupOf(c, o.kind);
+      if (!g) { out.push(loose('security', 'unknown-group', { id: `table:${n}`, says: o.kind, path: o.path, line: o.line, message: 'its owner names no entity' })); continue; }
+      nodes.push({ id: `ent-group:${g.id}`, type: 'group', label: g.name, group: 'groups', at: at(g.path, null), line: g.line });
+      edges.push({ from: `table:${n}`, to: `ent-group:${g.id}`, type: 'owned by', label: o.field || undefined, at: o.path, line: o.line });
+    }
+  }
+  // What each action acts on, once `Acts on` is written: every action says it, a table or a dash.
+  if (acts) {
+    const actions = perms?.actions.filter((a) => acts.has(a)) ?? [...acts.keys()];
+    const first = acts.values().next().value;
+    matrix.push({ id: 'actions', title: 'What each action acts on', group: 'actions', rows: actions, cols: ['Acts on'], cells: actions.map((a) => [acts.get(a)!.text]), at: at(first?.path ?? '', null), line: first?.line ?? 1 });
+    for (const a of actions) {
+      const x = acts.get(a)!;
+      if (!x.text) { out.push(loose('security', 'untargeted', { id: `action:${a}`, says: a, path: x.path, line: x.line, message: 'this action does not say what it acts on' })); continue; }
+      for (const t of x.tables) {
+        if (!nodes.some((n) => n.id === `table:${t}`)) { out.push(loose('security', 'unknown-table', { id: `action:${a}`, says: t, path: x.path, line: x.line, message: 'it acts on a table `Tables` does not list' })); continue; }
+        edges.push({ from: `action:${a}`, to: `table:${t}`, type: 'acts on', at: x.path, line: x.line });
+      }
+    }
+  }
+  // Where each role counts, once `Roles` is written: every role of the matrix says it.
+  if (held) {
+    const roles = [...new Set([...(perms?.roles ?? []), ...held.keys()])];
+    matrix.push({ id: 'roles', title: 'Where each role counts', group: 'roles', rows: roles, cols: ['Held in'], cells: roles.map((r) => [held.get(r)?.text ?? '']), at: at(held.values().next().value?.path ?? perms?.path ?? '', null), line: held.values().next().value?.line ?? 1 });
+    for (const r of roles) {
+      const h = held.get(r);
+      if (!h?.text) { out.push(loose('security', 'unheld', { id: `role:${r}`, says: r, path: h?.path ?? perms?.path ?? '', line: h?.line ?? perms?.line ?? 1, message: 'this role does not say where it is held' })); continue; }
+      if (!nodes.some((x) => x.id === `role:${r}`)) nodes.push({ id: `role:${r}`, type: 'role', label: r, group: 'roles', at: at(h.path, null), line: h.line });
+      if (PLAIN.test(h.text)) continue;
+      const g = groupOf(c, h.text);
+      if (!g) { out.push(loose('security', 'unknown-group', { id: `role:${r}`, says: h.text, path: h.path, line: h.line, message: 'it is held in no entity' })); continue; }
+      nodes.push({ id: `ent-group:${g.id}`, type: 'group', label: g.name, group: 'groups', at: at(g.path, null), line: g.line });
+      edges.push({ from: `role:${r}`, to: `ent-group:${g.id}`, type: 'held in', at: h.path, line: h.line });
     }
   }
   // The rules: one `SEC-nn` heading each, and what it cites.

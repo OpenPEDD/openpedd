@@ -2,8 +2,8 @@
 title: Review lenses
 description: ARCH-14 · What each hunter looks at, the default checklist of each lens, and how a project adds its own
 owner: Kevin
-version: "1.10"
-updated: "2026-12-07"
+version: "1.11"
+updated: "2026-12-14"
 ---
 
 # ARCH-14 · Review lenses
@@ -45,6 +45,7 @@ foundations of its lens, and nothing else. The defaults come from the correction
 | Data | Delete by ID, never by text; a changed function signature drops the old one |
 | Security | An uploaded file: its type checked on the server, an archive's size before unpacking, foreign markup sanitized |
 | Security | Private files have a policy per tenant; a personal document never has a public URL |
+| Security | Granting or removing a role is recorded, and a `SEC-nn` says what is kept ([owners and roles](../domain/foundation.md#owners-and-roles)) |
 | Security | No personal data in scripts, seeds, fixtures or logs; each setting exists in every environment |
 | Interface | Every branch of the screen opened, not only the happy path: empty, error, the one never mounted |
 | Interface | No text written in code, every key in every locale, no dead keys, one tone; third-party components get the copy too |
