@@ -2,8 +2,8 @@
 title: Foundation
 description: ENT-02 · A document every stage reads before working
 owner: Kevin
-version: "1.16"
-updated: "2026-12-14"
+version: "1.17"
+updated: "2026-12-15"
 ---
 
 # ENT-02 · Foundation
@@ -76,6 +76,9 @@ Whether or not a product writes them, three things mean the same in every produc
 *Protected by* and the owner answer different things: who reaches a table and how, and whose its rows are.
 A table only the server reaches may still hold a person's rows. A guest, who belongs to no group, needs
 nothing more: what they reach is `shared`, or theirs as a `person`.
+
+A table with several policies has a row for each, and one owner: one row that says it is enough, and two
+rows that say different owners are loose.
 
 All three are optional. A spec that writes none reads as before; one that writes a column, or the table,
 writes every row of it: a blank cell, a role of `Permissions` missing from `Roles`, a group no entity

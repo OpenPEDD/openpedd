@@ -24,7 +24,7 @@ interface ListedTable { table: string; path: string; line: number }
 interface Tables { rows: TableRow[]; listed: (TableRow | ListedTable)[]; path: string; anchor: string | null; line?: number; doc?: Doc }
 
 /** Whose a table's rows are, as written in `Security Policy` (ENT-02, owners and roles). */
-interface Owner { text: string; kind: string; field: string; line: number; path: string }
+interface Owner { text: string; kind: string; field: string; line: number; path: string; others: { text: string; line: number }[] }
 /** Where a role counts, as `Roles & Permissions` writes it. */
 interface Held { text: string; line: number; path: string }
 /** What an action acts on, as the `Acts on` column of `Permissions` writes it. */
@@ -131,7 +131,11 @@ function tablesOf(c: Prep): Tables | null {
   return { rows, listed: rows, path: doc!.path, anchor: t.section?.anchor ?? null, line: t.line, doc };
 }
 
-/** The `Owner` column of `Tables` in `Security Policy`, when written: table → its owner. Null when it is not. */
+/**
+ * The `Owner` column of `Tables` in `Security Policy`, when written: table → its owner. Null when it is not.
+ * A table with several policies has a row for each: one row that says the owner is enough, and the rows
+ * that say another are kept in `others`.
+ */
 function ownersOf(c: Prep): Map<string, Owner> | null {
   const doc = c.foundation('Security Policy');
   const t = doc && tableUnder(doc, 'Tables', ['Table', 'Owner']);
@@ -141,7 +145,13 @@ function ownersOf(c: Prep): Map<string, Owner> | null {
     const text = clean(r.owner ?? ''), table = clean(r.table);
     if (!table) continue;
     const m = text.match(/^(.*?)\s*(?:\(([^)]*)\))?$/);
-    out.set(table, { text, kind: (m?.[1] ?? text).trim(), field: (m?.[2] ?? '').trim(), line: r.line, path: doc.path });
+    const o: Owner = { text, kind: (m?.[1] ?? text).trim(), field: (m?.[2] ?? '').trim(), line: r.line, path: doc.path, others: [] };
+    const first = out.get(table);
+    if (!first?.kind) { out.set(table, o); continue; }
+    if (!o.kind) continue;
+    const same = first.kind.toLowerCase() === o.kind.toLowerCase() && (!first.field || !o.field || first.field === o.field);
+    if (!same) first.others.push({ text, line: r.line });
+    else if (!first.field && o.field) out.set(table, { ...o, others: first.others });
   }
   return out;
 }
@@ -224,6 +234,7 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
       if (!owners) continue;
       const o = owners.get(n);
       if (!o?.kind) { out.push(loose('security', 'unowned', { id: `table:${n}`, says: n, path: o?.path ?? first.path, line: o?.line ?? first.line, message: 'this table does not say whose its rows are' })); continue; }
+      for (const x of o.others) out.push(loose('security', 'owner-differs', { id: `table:${n}`, says: x.text, path: o.path, line: x.line, message: `another row of this table says its owner is "${o.text}"` }));
       if (PLAIN.test(o.kind)) continue;
       const g = groupOf(c, o.kind);
       if (!g) { out.push(loose('security', 'unknown-group', { id: `table:${n}`, says: o.kind, path: o.path, line: o.line, message: 'its owner names no entity' })); continue; }

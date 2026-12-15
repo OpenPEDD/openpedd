@@ -755,3 +755,23 @@ test('FR-VEW-39.AC3: what each action acts on joins it to its tables, the role c
   assert.deepEqual(s.matrix!.find((m) => m.id === 'actions')!.cells, [['job_posts'], ['applications'], [''], ['—']]);
   assert.deepEqual(kinds(d, 'security').sort(), ['unknown-table action:Apply', 'untargeted action:Pay']);
 });
+
+test('FR-VEW-39.AC4: a table with several policies says its owner once, and two owners are loose', () => {
+  const withRows = (rows: string) => {
+    const f = product();
+    f['spec/foundations/security/README.md'] = f['spec/foundations/security/README.md']
+      .replace('| Table | Protected by | Roles | Rule |\n|---|---|---|---|\n| `job_posts` | `posts_rls` | company | Only its company writes it |', `| Table | Protected by | Roles | Rule | Owner |\n|---|---|---|---|---|\n${rows}`);
+    return build(f);
+  };
+  const row = (policy: string, owner: string) => `| \`job_posts\` | \`${policy}\` | company | Its rule | ${owner} |`;
+  const owner = (d: ReturnType<typeof build>) => d.views.security.matrix!.find((m) => m.id === 'tables')!.cells[0][3];
+  for (const [a, b] of [['person (user_id)', ''], ['', 'person (user_id)'], ['person', 'person (user_id)'], ['person (user_id)', 'person (user_id)']]) {
+    const d = withRows(`${row('posts_read', a)}\n${row('posts_write', b)}`);
+    assert.equal(owner(d), 'person (user_id)', `${a} · ${b}`);
+    assert.deepEqual(kinds(d, 'security'), [], `${a} · ${b}`);
+  }
+  const d = withRows(`${row('posts_read', 'person (user_id)')}\n${row('posts_write', 'shared')}`);
+  assert.equal(owner(d), 'person (user_id)');
+  assert.deepEqual(kinds(d, 'security'), ['owner-differs table:job_posts']);
+  assert.deepEqual(kinds(withRows(`${row('posts_read', '')}\n${row('posts_write', '')}`), 'security'), ['unowned table:job_posts']);
+});
