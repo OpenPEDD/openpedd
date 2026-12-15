@@ -1,6 +1,6 @@
 ---
 name: build-findings
-description: Take the findings that came back to an OpenPEDD change from verify or the judges in CI, one at a time - fix the real ones with a test first, answer the wrong ones citing the code or a measurement, and stop on the ones where the spec is what is wrong - answering every finding in its thread. Use when verify or a CI judge left findings on the implementation PR ("fix the findings", "/build-findings", "resolvé lo que marcó verify").
+description: Take the findings that came back to an OpenPEDD change from verify or the judges in CI, one at a time - fix the real ones with a test first, answer the wrong ones citing the code or a measurement, and stop on the ones where the spec is what is wrong - answering every finding in its thread. Use when verify or a CI judge left findings on the change's PR ("fix the findings", "/build-findings", "resolvé lo que marcó verify").
 ---
 
 <!-- Source: OpenPEDD spec build PRD v1.17 (when findings come back), ARCH-13, ARCH-14 v1.4, ARCH-25 v1.3, RULE-21 and RULE-22. Change those first, then this file. -->
@@ -16,7 +16,7 @@ Read it as it is written, with its lens and the line it points at. Then decide w
 
 | The finding is | You |
 |---|---|
-| **Real, and fixable in the code** | Write the test that reproduces it, red; fix it; the test goes green. Commit on the implementation branch (`fix(<area>): <the finding, as a sentence>`, its Spec section naming the finding) and answer the thread with the commit. No PR of your own |
+| **Real, and fixable in the code** | Write the test that reproduces it, red; fix it; the test goes green. Commit on the change branch (`fix(<area>): <the finding, as a sentence>`, its Spec section naming the finding) and answer the thread with the commit. No PR of your own |
 | **Wrong** | Answer why, citing the code that proves it (`file:line`, RULE-21), or the measurement. The finding goes back to `confirm-judge`; you never close it |
 | **Real, but the spec or the architecture is what is wrong** | Stop on that finding: a `deviation` with the alternative, and the thread says so. A person decides it in `accept`. Do not fix around the spec |
 

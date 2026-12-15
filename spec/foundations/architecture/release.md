@@ -1,9 +1,9 @@
 ---
 title: Release
-description: ARCH-08 · Environments, the difference between deploying and launching, and what happens when production breaks or a feature retires
+description: ARCH-08 · Environments, the preview a PR is tried on, the difference between deploying and launching, and what happens when production breaks or a feature retires
 owner: Kevin
-version: "1.0"
-updated: "2026-11-11"
+version: "1.3"
+updated: "2026-12-09"
 ---
 
 # ARCH-08 · Release
@@ -24,11 +24,27 @@ environments:
 A project with no staging goes from the base straight to `main`. Each step between environments is
 promoted on its own.
 
+## The preview [#the-preview]
+
+Each PR has a **preview**: its last commit deployed on its own, where the person tries the feature
+before merging ([the walkthrough](walkthroughs.md)). It is not in the list above: it is born and dies
+with its PR ([`MKT-40`](../market/preview-environments.md)).
+
+| Rule | Why |
+|---|---|
+| Deployed on each push to the PR, its link posted on the PR | The person tries what will merge, not what was there before |
+| Access only for the team | Several hosts make a preview public by default |
+| Its own secrets, scoped to previews; a PR from a fork gets none until an approver comments `/pedd recheck` ([`ARCH-13`](review.md#the-judges-in-ci)) | A fork could read them |
+| Its own datastore, built from the migrations and filled by a seed with made-up data; never production's database, never a copy of its data | A preview on production's data writes to it; a copy carries real personal data |
+| Destroyed when the PR merges or closes, at the smallest size the host offers | What is left behind keeps billing |
+
+A product with nothing deployed yet tries the PR on the branch, run locally, with the same seed.
+
 ## The two moments of `publish`
 
 | Moment | When | What |
 |---|---|---|
-| **Prepare** | At `acceptance-merge`, on the base | Applies the deltas to the spec; writes help, Walkthrough and Release Note with `status: prepared`, unlisted. Requirements move to `accepted` |
+| **Prepare** | At the merge to the base, after `verify` ([`ARCH-06`](branches.md#the-pull-request-to-the-base)) | Applies the deltas to the spec; writes help, Walkthrough and Release Note with `status: prepared`, unlisted. Requirements move to `accepted` |
 | **Launch** | On the `public` environment, with a successful deploy and, if there is a flag, the flag on for everyone | Publishes what was prepared; requirements move to `live`; the change is archived |
 
 A launch is run by a person: `pedd launch` by hand, or the Cloud's Launch section. Launching several
@@ -57,15 +73,18 @@ In this order, because each step costs more than the one before:
 |---|---|---|
 | 1 | **Turn the flag off** | The feature has one: no deploy, seconds |
 | 2 | **Roll back the deploy** | A known good deploy exists and no migration ran since |
-| 3 | **Roll forward with a `hotfix`** | Anything else, and always after a migration |
+| 3 | **Roll forward with an urgent fix** | Anything else, and always after a migration |
 
-The `hotfix` track:
+The urgent fix is the `fix` track run with `--urgent`: it deploys first and verifies after
+([`DEC-48`](../../decisions/DEC-48-lean-cycle.md)).
 
-1. Branches from the `public` environment's branch: `hotfix/{slug}`.
+1. `pedd branch` cuts it from the `public` environment's branch: `fix/{slug}` ([`ARCH-06`](branches.md#the-branch)).
 2. `build` writes the test that reproduces it, red, then fixes it.
-3. `verify` on the bug's area. One person approves.
-4. Merges into production, and **merges back into the base at once**, as a sub-issue that blocks closing it.
-5. If the spec did not cover it, a `story` follows.
+3. **Both PRs are opened before any merge**: `fix/{slug}` into production, and into the base ([`DEC-56`](../../decisions/DEC-56-urgent-fix-and-rulesets.md)).
+4. One person approves, and it merges into production and deploys.
+5. **The PR into the base merges at once.** If GitHub deleted the branch at the first merge, it is pushed again from the local copy and that PR is reopened. Its issue closes only when both PRs merged.
+6. `verify` runs on the bug's area, on the base.
+7. If the spec did not cover it, a `full` change follows.
 
 ## Migrations
 
@@ -84,4 +103,4 @@ A retirement is a change with `REMOVED` deltas and a `DEC`; its requirements end
 | The Walkthrough | Deleted |
 | The API | Marked deprecated first, removed in a breaking version |
 | The data | Kept or deleted as the `Privacy` foundation says |
-| The tests | Removed; their lines leave `tests.lock` by decision in `accept` |
+| The tests | Removed; their lines leave `tests.lock` by decision in `verify` |

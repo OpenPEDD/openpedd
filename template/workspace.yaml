@@ -55,10 +55,7 @@ environments:                           # where code runs, in order; one marked 
 
 branches:                               # ARCH-06
   base: dev                             # where finished changes land
-  change: "{prefix}/{slug}"             # feat/, fix/ or chore/, by track
-  design: "design/{slug}"
-  architecture: "arch/{slug}"
-  implementation: "impl/{slug}"         # one per change; its tasks are commits
+  change: "{prefix}/{slug}"             # feat/, fix/ or chore/, by track; its stages and tasks are commits
   edit: "edit/{change}-{n}"             # one per edit to an agreed request
 
 models:

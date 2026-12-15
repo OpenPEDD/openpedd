@@ -34,7 +34,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
 
   check:
-    name: Spec checks and tests
+    name: Spec checks
     needs: branch
     runs-on: ubuntu-latest
     steps:

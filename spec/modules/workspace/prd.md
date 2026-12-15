@@ -2,8 +2,8 @@
 title: Workspace
 description: pedd init and the onboarding — a new or a running project, its repos, its documentation, its stack and the tools each stage needs
 owner: Kevin
-version: "1.20"
-updated: "2026-12-07"
+version: "1.21"
+updated: "2026-12-08"
 status: draft
 ---
 
@@ -122,7 +122,7 @@ missing tool never stops `init`.
 | `plan` · `verify` | Web platform guidance at a pinned version and browser policy, and its legacy scan over the files a change touches, as a warning ([`DEC-36`](../../decisions/DEC-36-modern-web-guidance.md)) | Recommended with screens | Agents write the patterns they learned, not the current ones, and browser support is checked by hand |
 | `verify` | Mutation testing | Recommended | Tests are not checked for being able to fail |
 | Pipeline | CI, and a preview per branch | Required | Tests are not protected; nothing to accept on |
-| Tracker | One with sub-issues | Required | No trace per stage |
+| Tracker | One whose issues hold a checklist and link to their PRs | Required | No trace of the change |
 | `publish` | A help generator | Required with users | Help is not published |
 | `measure` | Analytics | Required to measure | The stage does not run |
 | Launch | Feature flags | If the project has them | What is on the base launches together |
