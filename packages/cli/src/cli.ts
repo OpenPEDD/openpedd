@@ -78,7 +78,7 @@ const HELP = `pedd ${VERSION}
       fails if the change adds or touches it; a document over budget is a warning; a criterion of a
       requirement being built or later fails with no test named with its ID; a test locked in
       tests.lock fails if it changed; a flow that needs a sequence and has none is a warning; each
-      commit since --against, merges aside, fails without a typed title (type(area): what changed).
+      commit since --against, merges aside, is a warning without a typed title (type(area): what changed).
 
   pedd lock [--root <dir>]
       At the end of build·tests: every test file that names a criterion, with its hash, in tests.lock.

@@ -2,8 +2,8 @@
 title: Branches and tasks
 description: ARCH-06 · The one branch and one pull request of each change, chained or not, its tasks as commits, how it merges, commit titles, the base's protection, and its issue in the tracker
 owner: Kevin
-version: "1.13"
-updated: "2026-12-09"
+version: "1.14"
+updated: "2026-12-15"
 ---
 
 # ARCH-06 · Branches and tasks
@@ -69,7 +69,9 @@ are commitlint's conventional ones (`build`, `chore`, `ci`, `docs`, `feat`, `fix
 `revert`, `style`, `test`) plus `spec`, for an edit to the spec alone. A task's title also carries its ID
 first (`feat(automations): 1.1 triggers`), and a request's first commit is `CHG-nnn · request: <slug>`.
 The IDs a commit touches close the title in parentheses. Merge commits keep git's own title. `pedd check`
-checks each title of the PR ([`DEC-55`](../../decisions/DEC-55-chains-merges-commits-base.md)).
+warns on each title of the PR without one ([`DEC-55`](../../decisions/DEC-55-chains-merges-commits-base.md)):
+a new practice enters as recommended, and fails only from a later minor version
+([baseline](../../modules/workspace/baseline.md#the-version)).
 
 **Tasks in parallel**, which never touch the same files ([`ARCH-04`](agents.md#how-agents-work)), each
 work on a short branch, `feat/automations--1.2`, that never opens a PR. Done, the session **merges it
