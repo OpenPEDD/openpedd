@@ -2,8 +2,8 @@
 title: Architecture
 description: How architecture documents are written
 owner: Kevin
-version: "1.21"
-updated: "2026-12-08"
+version: "1.22"
+updated: "2026-12-09"
 ---
 
 Architecture says **how the product is built and run**. What it is and what it must do live in the
@@ -16,7 +16,7 @@ domain and the modules; a technical choice with options is an `ADR` in `decision
 | [Skills, agents and tools](agents.md) | `ARCH-04` | What each stage runs with, and the MCP tools |
 | [Branches and tasks](branches.md) | `ARCH-06` | The branch of each change and its one pull request, chained or not, how it merges, commit titles and the base's protection |
 | [Walkthroughs](walkthroughs.md) | `ARCH-07` | The levels of help inside the product, and how a Walkthrough stays fresh |
-| [Release](release.md) | `ARCH-08` | Environments, deploying and launching, the urgent fix, rollback, retiring |
+| [Release](release.md) | `ARCH-08` | Environments, the PR's preview, deploying and launching, the urgent fix, rollback, retiring |
 | [Feature flags](flags.md) | `ARCH-09` | OpenFeature, the flags table, and launching with one change |
 | [Testing](testing.md) | `ARCH-10` | Levels, permissions, contracts, languages, AI, measured quality |
 | [Pipeline](pipeline.md) | `ARCH-11` | What runs at each moment, selection by the spec, the checks that nothing went unrecorded, cost per change |

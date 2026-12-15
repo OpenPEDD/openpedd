@@ -2,7 +2,7 @@
 title: Open questions
 description: What is still to be decided. Each closes only with a DEC
 owner: Kevin
-version: "1.15"
+version: "1.16"
 updated: "2026-12-09"
 ---
 
@@ -28,3 +28,7 @@ Closed so far: `Q-01` to `Q-06`, `Q-10`, `Q-11`, `Q-20` and `Q-29` to `Q-34` (`D
 | Q-36 | Whether the template pins its GitHub Actions by commit SHA and ships a Dependabot config for the actions and npm, and how a branch a tool names, Dependabot's `dependabot/…` or Claude Code's `claude/…`, passes the branch check ([`ARCH-06`](../foundations/architecture/branches.md#the-branch)) | Both: a tag can be moved, and Dependabot keeps the pins current by PR. The branch check lets a `dependabot/` branch in as a `chore` that targets the base; a `claude/` branch is renamed to a change branch, by `git branch -m`, before its PR, since `pedd branch rename` finds only change branches | The template's workflow; the branch check |
 | Q-37 | How a package version is released: a tag and a GitHub release per version, and whether `@openpedd/cli` and `@openpedd/reader` are published to npm | A tag `<package>@<version>` and a release, from `CHANGELOG.md`, on each merge that changes a version; published to npm from CI with provenance once the MVP ships (`Q-14`) | Installing `pedd` outside this repo |
 | Q-38 | Whether the template ships a PR template with the `Spec` section ([`RULE-10`](../foundations/rules/cycle.md#rule-10)) and the `Chain:` line ([`ARCH-06`](../foundations/architecture/branches.md#a-chained-change)) | A PR template with both, and the `Chain:` line left out when the PR targets the base | The template |
+| Q-39 | Whether production's database is backed up right before each migration runs, and how a restore is proven ([`ARCH-08`](../foundations/architecture/release.md#migrations)) | The pipeline takes a backup, or a point-in-time mark, before it migrates, and keeps it for the watch window; a restore is rehearsed on a copy on a schedule set in `workspace.yaml` | Migrations; rolling forward after a migration |
+| Q-40 | Which deterministic security checks run on every PR, beside the security judge: static analysis, secrets in the commits, vulnerable dependencies ([the security finding](../foundations/architecture/review-lenses.md#security-findings), [`MKT-19`](../foundations/market/security-audit.md)) | Semgrep, or CodeQL where the plan allows it; a secret scan of the PR's commits; the package manager's audit. A critical or high finding fails the PR; a lower one goes to the judge | The template's workflow; the security judge |
+| Q-41 | Whether the licenses of a product's dependencies are checked, and against which list | A check that lists each dependency's license and fails on one outside the list kept in `workspace.yaml`: permissive licenses by default, a copyleft one asked of a person | The template; `pedd check` |
+| Q-42 | What is recorded after production breaks: what happened, why no check caught it, what is added ([`ARCH-08`](../foundations/architecture/release.md#when-production-breaks)) | A note in the urgent fix's issue, about the system and not a person: the timeline, the cause, the check that would have caught it. Each finding becomes a test, a rule or a `Q` before the issue closes | The urgent fix; the tracker |

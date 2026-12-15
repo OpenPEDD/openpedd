@@ -2,8 +2,8 @@
 title: Glossary
 description: What each thing is called, and the names no longer used
 owner: Kevin
-version: "1.34"
-updated: "2026-12-08"
+version: "1.35"
+updated: "2026-12-09"
 ---
 
 Every name used in the framework, with the one way to write it. Definitions live in the domain;
@@ -67,6 +67,7 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 | Guided definition · minimum map · `/specify-interview` | A client's definition in a conversation; what each scope needs, item by item, with who answers it | [`ARCH-18`](architecture/definition.md) |
 | `pedd branch` · `/branch` · branch check | The one way to create a work branch, and the CI check that refuses one cut from elsewhere | [`ARCH-06`](architecture/branches.md#creating-a-branch) |
 | Chained change | A change cut from another change's branch while that one's PR is open; its PR targets it and is retargeted to the base when it merges | [`ARCH-06`](architecture/branches.md#a-chained-change) |
+| Preview | A PR's last commit deployed on its own, with its own secrets and made-up data, where the person tries the feature before merging; destroyed with the PR | [`ARCH-08`](architecture/release.md#the-preview) |
 | The change's issue | The change in the tracker: its tasks as a checklist, its stages' notes, its definition of done | [`ARCH-15`](architecture/tracker.md#the-issue) |
 | Anchor line | The `Spec: CHG-nn` line an issue carries, the key the tracker is searched by | [`ARCH-15`](architecture/tracker.md#created-once-by-one-hand) |
 | `tests.lock` | The path and hash of each test written red at the start of `build`; the pipeline rejects a change to them | [build](../modules/build/prd.md) |
