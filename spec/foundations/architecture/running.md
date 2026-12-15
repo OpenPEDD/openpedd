@@ -2,8 +2,8 @@
 title: Running agents
 description: ARCH-12 · Where each stage's agents run, the quota guard, and keeping their context small
 owner: Kevin
-version: "1.5"
-updated: "2026-12-03"
+version: "1.6"
+updated: "2026-12-08"
 ---
 
 # ARCH-12 · Running agents
@@ -28,10 +28,10 @@ runners:
 
 To launch a cloud task, `pedd`:
 
-1. **Cuts or reuses the implementation branch and pushes it** ([`ARCH-06`](branches.md)): a cloud session sees only what is on the code host.
+1. **Checks the change branch is pushed** ([`ARCH-06`](branches.md)): a cloud session sees only what is on the code host.
 2. **Checks the quota** (below).
-3. **Launches one session per unblocked task**, up to `parallel`, and writes each session's link next to its task in the implementation sub-issue's checklist.
-4. **Opens the implementation PR as a draft from outside the session** on the first task's push, because the session's access to the code host may not open PRs. Each session works on its task's short branch, merges it locally into the implementation branch and pushes that; no task opens a PR ([`ARCH-06`](branches.md#the-tasks-are-commits)).
+3. **Launches one session per unblocked task**, up to `parallel`, and writes each session's link next to its task in the checklist of the change's issue ([`ARCH-15`](tracker.md#the-tasks)).
+4. **Each session works on its task's short branch**, merges it locally into the change branch and pushes that. No task opens a PR: the change's one PR is open since `specify` ([`ARCH-06`](branches.md#the-tasks-are-commits)).
 
 | Rule | Why |
 |---|---|

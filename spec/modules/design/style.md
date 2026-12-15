@@ -2,8 +2,8 @@
 title: A style across the product
 description: Stage 3 · How a style approved in the design canvas is drawn from every screen's real content, marks each route screen or drawer, is built on every screen it applies to, split among agents, and proven against its design
 owner: Kevin
-version: "1.1"
-updated: "2026-12-03"
+version: "1.2"
+updated: "2026-12-08"
 status: draft
 ---
 
@@ -25,7 +25,7 @@ it loads as it looks ([`RULE-48`](../../foundations/rules/stability.md#rule-48))
 
 ## The rollout list [#the-rollout-list]
 
-Before code, one row per route, in the design sub-issue:
+Before code, one row per route, under design in the change's issue ([`ARCH-15`](../../foundations/architecture/tracker.md#the-issue)):
 
 | Route | Screen or drawer | Summary (figure, chips) | Actions | Filters | Rows | Fits |
 |---|---|---|---|---|---|---|
@@ -50,6 +50,6 @@ What coordinates is a workflow script, never a model ([`ARCH-04`](../../foundati
 
 ## Reported [#reported]
 
-The design sub-issue closes ([design](prd.md#procedure), step 13) with: what was measured and with
+Design's notes in the change's issue close ([design](prd.md#procedure), step 13) with: what was measured and with
 what; what did not run ([`RULE-22`](../../foundations/rules/cycle.md#rule-22)); what may still move, and
 why; what still differs from the design, and why; what became a drawer and what stayed a screen, and why; the decisions and changes of behavior taken for the person, to confirm.

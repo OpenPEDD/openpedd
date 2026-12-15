@@ -2,7 +2,10 @@
 // to cut a branch and read back to check one.
 
 /** The prefix of a change branch by track (ARCH-06): `feat/` while the track is unknown. */
-export const TRACK_PREFIX: Record<string, string> = { full: 'feat', story: 'feat', fix: 'fix', chore: 'chore' };
+export const TRACK_PREFIX: Record<string, string> = { full: 'feat', fix: 'fix', chore: 'chore' };
+
+/** The tracks DEC-48 retired, and what each is now. */
+export const RETIRED_TRACKS: Record<string, string> = { story: '--track full', cover: '--track full', hotfix: '--track fix --urgent' };
 export const PREFIXES = [...new Set(Object.values(TRACK_PREFIX))];
 
 /** What each placeholder may hold. */
@@ -13,8 +16,8 @@ const PART: Record<string, string> = {
   n: '\\d+',
 };
 
-/** The kinds in the order a name is read: the most specific first. */
-export const KINDS = ['edit', 'design', 'architecture', 'implementation', 'hotfix', 'change'];
+/** The kinds in the order a name is read: the most specific first. A change has one branch (DEC-48). */
+export const KINDS = ['edit', 'change'];
 
 const escape = (s: string): string => s.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
 
@@ -41,7 +44,7 @@ export function formatName(pattern: string, values: Record<string, string | numb
 
 /**
  * What a branch name is: { kind, ...placeholders }, or null when it is no work branch. A task's short
- * branch (`impl/{slug}--{task}`, ARCH-06) is no work branch: it never opens a PR.
+ * branch (`feat/{slug}--{task}`, ARCH-06) is no work branch: it never opens a PR.
  */
 export function parseName(name: string, branches: Record<string, string>): ({ kind: string } & Record<string, string>) | null {
   for (const kind of KINDS) {

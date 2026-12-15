@@ -32,15 +32,14 @@ export interface Workspace {
   budgets: Record<string, number>;
 }
 
-/** The defaults of `branches` (ARCH-06, configuration). `hotfix` is the name ARCH-06 gives a hotfix. */
+/**
+ * The defaults of `branches` (ARCH-06, configuration). A change has one branch, chained or not, an
+ * urgent fix included (DEC-48, DEC-55); the stage branches and `hotfix/` are gone.
+ */
 export const BRANCH_DEFAULTS = {
   base: 'dev',
   change: '{prefix}/{slug}',
-  design: 'design/{slug}',
-  architecture: 'arch/{slug}',
-  implementation: 'impl/{slug}',
   edit: 'edit/{change}-{n}',
-  hotfix: 'hotfix/{slug}',
 };
 
 /** A line without its comment: a `#` outside quotes that starts the line or follows a space. */

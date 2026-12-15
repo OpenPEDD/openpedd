@@ -2,8 +2,8 @@
 title: The team
 description: Stage 0 · The roles a product needs, who holds each in workspace.yaml, how init recommends and asks them, the check that keeps it right, who approves each step, and human time by role
 owner: Kevin
-version: "1.2"
-updated: "2026-12-07"
+version: "1.3"
+updated: "2026-12-09"
 status: draft
 ---
 
@@ -85,4 +85,5 @@ question as not run.
 ## Next
 
 `/approve` is counted by the pipeline once it reads `team` (`FR-WSP-16`); until then the repository's
-branch rule decides who approves.
+branch rule decides who approves: one approval, dismissed on each push, none for a team of one
+([`ARCH-06`](../../foundations/architecture/branches.md#protecting-the-base)).

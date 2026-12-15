@@ -1,6 +1,6 @@
 ---
 name: design-inventory
-description: List every screen a change needs and every state each one can reach (initial, loading, empty, partial, populated, error, success, busy, disabled, no permission, no quota, offline), before any screen is drawn. Step 2 of OpenPEDD's design stage. Use when design starts on a change, when someone asks "what screens and states does this need", "inventario de pantallas", "qué estados faltan", or before building any screen from a PRD. Leaves the screen × state matrix in the design sub-issue; draws nothing.
+description: List every screen a change needs and every state each one can reach (initial, loading, empty, partial, populated, error, success, busy, disabled, no permission, no quota, offline), before any screen is drawn. Step 2 of OpenPEDD's design stage. Use when design starts on a change, when someone asks "what screens and states does this need", "inventario de pantallas", "qué estados faltan", or before building any screen from a PRD. Leaves the screen × state matrix in the change's issue; draws nothing.
 ---
 
 <!-- Source: OpenPEDD spec design PRD v1.10 (step 2), RULE-32 v1.0 and DEC-37 v1.0. Change those first, then this file. -->
@@ -12,7 +12,7 @@ its ideal state. You draw nothing and write no code.
 
 ## Steps
 
-**A small request has no PRD and no sub-issue.** The person's words are the scope: list the screens
+**A small request has no PRD and no issue.** The person's words are the scope: list the screens
 they name and those the request passes through, and write the matrix in
 `design-runs/<YYYY-MM-DD>-<name>/inventory.md`, the request quoted at its head. Every other step holds.
 
@@ -22,7 +22,7 @@ they name and those the request passes through, and write the matrix in
 4. **Per role.** For each role in `Roles & Permissions` that reaches the screen, note what it cannot see or do. Each "no" is a `no-permission` state, or an action that is not shown.
 5. **Volumes.** For `populated`, name the three volumes from the `Test Data`: one item, typical, maximum. If the `Test Data` lacks the maximum (the longest name, the most rows), say so: it is a gap for `specify`, written as a `proposal` delta.
 6. **Gaps.** A state the PRD does not say what to show for (what does the empty list say? what happens without permission?) is a question. Gather them all and ask once, each with its recommendation (RULE-26).
-7. **Write the matrix** in the design sub-issue (or the file above, with no sub-issue), and nothing else.
+7. **Write the matrix** in the change's issue (or the file above, with no issue), and nothing else.
 
 ## The matrix
 
