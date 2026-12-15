@@ -2,8 +2,8 @@
 title: views
 description: pedd view — every project's spec drawn as maps, generated on every change, and the check that fails on what is loose
 owner: Kevin
-version: "1.14"
-updated: "2026-12-03"
+version: "1.16"
+updated: "2026-12-15"
 status: draft
 ---
 
@@ -44,7 +44,7 @@ no other edit. What each source table holds is defined where its artifact is.
 |---|---|---|---|
 | `entities` · [`data-model`](data-model.md) | Each entity, its fields, relations, the modules whose PRDs cite it; its table | Entity files; schema | [Domain](../../foundations/domain/index.md#how-an-entity-is-written) |
 | `states` | One state machine per entity | The entity's `States` and `Transitions` | [Domain](../../foundations/domain/index.md#how-an-entity-is-written) |
-| `security` | Who does what, what guards each table; a short column is its legend's role | `Roles & Permissions`, `Security Policy`, or files `workspace.yaml` names | [`ENT-02`](../../foundations/domain/foundation.md#tables-the-views-read) |
+| `security` | Who does what, what guards each table; whose its rows are and where a role counts, when written; a short column is its legend's role | `Roles & Permissions`, `Security Policy`, or files `workspace.yaml` names | [`ENT-02`](../../foundations/domain/foundation.md#tables-the-views-read) |
 | `context` | The architecture, C4 levels 1 and 2: the system, who uses it, its parts, the services each talks to | `workspace.yaml` components, `.pedd/stack.json`, `Integrations` | [`ENT-02`](../../foundations/domain/foundation.md#tables-the-views-read), [`ENT-16`](../../foundations/domain/workspace.md) |
 | `prd` | **Modules and their PRDs**, each PRD with its requirements counted by status. **One PRD opens** to its flows, use cases, transitions, requirements and criteria | The module folders and each PRD | [Modules](../README.md#the-sections-of-a-prd-in-order) |
 | `glossary` · `activity` · `sequence` · `stages` | The business: names, processes in swimlanes, each integration's sequence, and where the work stands | The `Glossary`, the `Business Map`, the PRDs' flows and `#### Sequence` blocks, the ADRs | [the business's views](business.md) |
@@ -66,6 +66,7 @@ its view and listed by `pedd check`. **A module listed `unmapped` in the modules
 | A transition in a PRD's `States` that its entity does not have | `prd` · `states` |
 | A role or action in a PRD's `Permissions` that `Roles & Permissions` does not have | `security` · `prd` |
 | A table nothing protects, when the project lists its tables | `security` |
+| When `Owner`, `Roles` or `Acts on` is written: a blank cell (a table with several rows needs its owner in one), two owners for one table, a role of `Permissions` missing from `Roles`, a group no entity defines, or a table `Tables` does not list ([`ENT-02`](../../foundations/domain/foundation.md#owners-and-roles)) | `security` |
 | A to-be process with no mark, or taken by a module that does not exist; a module listed `unmapped` in the index exists | `business` |
 | When the as-is lists business use cases: a process no business use case holds, a `core` business use case with no business actor, a business use case naming a process that does not exist | `business` |
 | A Glossary name with no label in a declared locale | `glossary` |
@@ -122,6 +123,7 @@ its view and listed by `pedd check`. **A module listed `unmapped` in the modules
 | `FR-VEW-18` | When two `views.json` of one `format` are compared, the system shall give per kind the nodes and edges added, removed or changed, with their counts | `pedd view` and the Cloud mark the same changes | Team | `AC1` | F2 | `draft` |
 | `FR-VEW-19` | The system shall offer its renderer as a module an app mounts, taking links per node, live data by ID and a diff to mark | One renderer for every host ([`ARCH-22`](../../foundations/architecture/views.md#rendering)) | Team | `AC1` | F1 | `draft` |
 | `FR-VEW-20` | While the modules index lists a module as `unmapped`, the system shall take it as existing, and an entity another document cites as not loose for lack of a PRD | The PRDs come one at a time; the modules waiting are the plan, not a gap | Team | `AC1` | F3 | `draft` |
+| `FR-VEW-39` | When `Security Policy` writes an `Owner` column, or `Roles & Permissions` a `Roles` table or an `Acts on` column, the system shall show in `security` whose each table is, where each role is held and what each action acts on, join a table to the group that owns it, a role to the group it is held in and an action to the tables it acts on, and list as loose a blank cell, two owners for one table, a role missing from `Roles`, a group no entity defines and a table `Tables` does not list; when none is written, the view shall be as without them | Whose a row is answers whether there are groups, whether one sees another's and what *own* means, in one place; a product with one kind of user writes none of it ([`ENT-02`](../../foundations/domain/foundation.md#owners-and-roles)) | Team | `AC1` · `AC2` · `AC3` · `AC4` | F1 · F3 | `draft` |
 | `NFR-VEW-01` | The system shall give the same `views.json`, byte for byte, for the same files | The Cloud and a test can compare two builds | — | `AC1` | F1 | `draft` |
 | `NFR-VEW-02` | The system shall build every view of a 500-document spec in under 5 seconds on a laptop, and render them offline from one HTML file | It runs on every save and every PR | — | `AC1` | F1 | `draft` |
 
@@ -153,6 +155,10 @@ its view and listed by `pedd check`. **A module listed `unmapped` in the modules
 | `FR-VEW-18.AC1` | Two builds, the second with one entity more and one entity renamed | `diffViews` runs | `entities`: one node added and one changed; `security` changed where a rule cites the renamed entity; every other kind zero |
 | `FR-VEW-19.AC1` | An app that mounts the renderer with a link per node, a live state and a diff | A node is clicked | Its detail shows the app's link and the live state; added nodes are marked |
 | `FR-VEW-20.AC1` | A to-be process taken by `stock`, listed `unmapped` in the modules index with no folder, and an entity cited only by a decision | `pedd check` runs | Neither is loose; with `stock` gone from the index, both are |
+| `FR-VEW-39.AC1` | `job_posts` owned by `Company (company_id)`, `invoices` with a blank `Owner`, and `Roles` holding `company` in `Company` but not `candidate` | `pedd check` runs | `job_posts` joined to the group *Company*, `company` held in it; loose: the blank owner of `invoices` and `candidate` missing from `Roles` |
+| `FR-VEW-39.AC2` | The same spec with neither `Owner` nor `Roles` | `pedd check` runs | The `security` view as before, and nothing loose for either |
+| `FR-VEW-39.AC3` | `Permissions` with `Acts on`: *Publish a post* on `job_posts`, *Apply* on `applications`, which `Tables` does not list, *Pay* blank and *Sign out* `—` | `pedd check` runs | *Publish a post* joined to `job_posts`, *Sign out* to nothing, the role columns unchanged; loose: *Apply*'s table and *Pay*'s blank cell |
+| `FR-VEW-39.AC4` | `job_posts` with two policies, a row each, its owner in only one of them; then with a different owner in each | `pedd check` runs | The first is owned and nothing is loose; the second is loose, naming both owners |
 | `NFR-VEW-01.AC1` | The same commit | The views are built twice | The two `views.json` are identical |
 | `NFR-VEW-02.AC1` | A generated spec of 500 documents | `pedd view` runs, network off | Built in under 5 seconds, and the page renders |
 

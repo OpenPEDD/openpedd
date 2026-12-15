@@ -43,7 +43,9 @@ A view whose source is not given is `empty`, naming what fills it. Every node an
 items** (RULE-27) come in `loose`, each with the view that marks it, the item as written (`says`), its
 ID, its file and line, and what is loose: `undefined-id`, `cites-nothing`, `supersedes-unknown`,
 `supersedes-loop`, `not-cited`, `missing-end`, `no-flow`, `no-criterion`, `unknown-transition`,
-`unknown-role`, `unknown-action`, `unprotected`, `no-mark`, `unknown-module`. An ID linked to another
+`unknown-role`, `unknown-action`, `unprotected`, `unowned`, `owner-differs`, `unheld`, `unknown-group`, `untargeted`,
+`unknown-table`, `no-mark`,
+`unknown-module`. An ID linked to another
 spec (`[RULE-01](https://…)`) is defined there.
 
 **What cannot be read is reported, not read around.** `problems` lists each broken frontmatter (not
