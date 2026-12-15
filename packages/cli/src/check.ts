@@ -13,7 +13,8 @@
 //   loose         nothing stands alone (RULE-27): fails on each loose item the change adds or touches,
 //                 lists the rest as pressure (modules/views, loose items)
 //   team          workspace.yaml `team`: each person holds one or more roles of ENT-24, one email each
-//   commits       each commit the change adds, merges aside, has a title with a type (ARCH-06, DEC-55)
+//   commits       each commit the change adds, merges aside, has a title with a type (ARCH-06, DEC-55); a
+//                 warning, since a new practice enters as recommended (modules/workspace/baseline)
 //
 // Each check gives { name, failures: [{ path, line?, message }], warnings: [...] }.
 import { createHash } from 'node:crypto';
@@ -349,11 +350,11 @@ function teamCheck(_model: Spec, { team }: Context) {
 }
 
 function commitsCheck(_model: Spec, { commits }: Context) {
-  const failures: Finding[] = [];
+  const warnings: Finding[] = [];
   for (const c of commits || []) {
-    if (!isCommitTitle(c.title)) failures.push({ path: c.sha, message: `"${c.title}": a title is <type>(<module or area>): <what changed>, with a type of ${COMMIT_TYPES.join(', ')}; or CHG-nnn · request: <slug> (ARCH-06). git commit --amend, or git rebase to reword it` });
+    if (!isCommitTitle(c.title)) warnings.push({ path: c.sha, message: `"${c.title}": a title is <type>(<module or area>): <what changed>, with a type of ${COMMIT_TYPES.join(', ')}; or CHG-nnn · request: <slug> (ARCH-06). git commit --amend, or git rebase to reword it` });
   }
-  return { failures, warnings: [] };
+  return { failures: [], warnings };
 }
 
 const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; warnings: Finding[] }> = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck, status: statusCheck, criteria: criteriaCheck, locked: lockedCheck, diagrams: diagramsCheck, screens: screensCheck, loose: looseCheck, team: teamCheck, commits: commitsCheck };

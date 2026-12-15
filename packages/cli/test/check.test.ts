@@ -144,9 +144,10 @@ test('commits: each commit the change adds, merges aside, has a typed title (ARC
   for (const ok of ['feat(automations): 1.1 triggers', 'spec(cycle): a change may chain on another', 'fix: the date', 'chore(cli)!: drop the stage branches', 'CHG-061 · request: branching-cleanup']) assert.equal(isCommitTitle(ok), true, ok);
   for (const bad of ['The screen map comes before the PRDs', 'feature(x): y', 'feat(x):y', 'feat (x): y', 'CHG-61 · request: x', 'WIP']) assert.equal(isCommitTitle(bad), false, bad);
   const [r] = runChecks(readSpec({}), { only: ['commits'], commits: [{ sha: 'a1b2c3d', title: 'feat(x): y' }, { sha: 'e4f5a6b', title: 'wip' }] });
-  assert.deepEqual(r.failures.map((f) => f.path), ['e4f5a6b']);
-  assert.match(r.failures[0].message, /"wip": a title is <type>\(<module or area>\): <what changed>/);
-  assert.deepEqual(runChecks(readSpec({}), { only: ['commits'] })[0].failures, [], 'nothing to read, nothing to fail');
+  assert.deepEqual(r.failures, [], 'a new practice enters as a warning');
+  assert.deepEqual(r.warnings.map((f) => f.path), ['e4f5a6b']);
+  assert.match(r.warnings[0].message, /"wip": a title is <type>\(<module or area>\): <what changed>/);
+  assert.deepEqual(runChecks(readSpec({}), { only: ['commits'] })[0].warnings, [], 'nothing to read, nothing to warn of');
 });
 
 test('pedd check --against: the commits since the base are checked; merges and the base\'s own are not', async () => {
@@ -156,7 +157,7 @@ test('pedd check --against: the commits since the base are checked; merges and t
   sh(r.work, 'commit', '--quiet', '--allow-empty', '-m', 'untyped');
   const out: string[] = [];
   const io = { out: (s: string) => out.push(s), err: (s: string) => out.push(s), cwd: r.work };
-  assert.equal(await main(['check', '--only', 'commits', '--against', 'origin/dev'], io), 1);
+  assert.equal(await main(['check', '--only', 'commits', '--against', 'origin/dev'], io), 0, 'a warning does not fail the PR');
   assert.equal(out.filter((l) => l.includes('"untyped"')).length, 1, out.join('\n'));
   assert.ok(!out.some((l) => l.includes('"init"')), 'the base\'s commits are not the change\'s');
   out.length = 0;
