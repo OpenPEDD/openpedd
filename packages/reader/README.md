@@ -44,7 +44,7 @@ items** (RULE-27) come in `loose`, each with the view that marks it, the item as
 ID, its file and line, and what is loose: `undefined-id`, `cites-nothing`, `supersedes-unknown`,
 `supersedes-loop`, `not-cited`, `missing-end`, `no-flow`, `no-criterion`, `unknown-transition`,
 `unknown-role`, `unknown-action`, `unprotected`, `unowned`, `owner-differs`, `unheld`, `unknown-group`, `untargeted`,
-`unknown-table`, `no-mark`,
+`unknown-table`, `unknown-cell`, `unscoped`, `no-mark`,
 `unknown-module`. An ID linked to another
 spec (`[RULE-01](https://…)`) is defined there.
 
