@@ -2,8 +2,8 @@
 title: Branches and tasks
 description: ARCH-06 · The one branch and one pull request of each change, chained or not, its tasks as commits, how it merges, commit titles, the base's protection, and its issue in the tracker
 owner: Kevin
-version: "1.14"
-updated: "2026-12-15"
+version: "1.15"
+updated: "2026-12-16"
 ---
 
 # ARCH-06 · Branches and tasks
@@ -53,7 +53,7 @@ The PR names the chain and the order to merge (`Chain: CHG-057 → CHG-058`; `Me
 When the change below merges, its branch is deleted and GitHub retargets the PR to the base; its base is
 then merged in, as for any change. It merges only after the one below.
 
-From the base to production is a promotion, through the project's environments ([`ARCH-08`](release.md)).
+From the base to production is a promotion, through the project's environments ([`ARCH-08`](release.md#the-promotion)).
 
 ## The tasks are commits [#the-tasks-are-commits]
 
@@ -92,7 +92,7 @@ and CI refuses one cut from anywhere else.
 | Piece | Does |
 |---|---|
 | **`pedd branch <issue>`**, also as `/branch` | Reads the tracker and the change: a change or a request is cut from the base, numbered as [`ARCH-21`](requests.md#numbering) says; an edit branch from its change branch. A change branch that exists is returned as it is. It names it by `branches` in `workspace.yaml`, pushes it, and prints it |
-| **The branch check** in the CI action ([`ARCH-13`](review.md#the-judges-in-ci)) | Fails a PR whose target or merge-base does not match the table [above](#the-branch), a chained one included, and prints the `pedd branch` command that fixes it |
+| **The branch check** in the CI action ([`ARCH-13`](review.md#the-judges-in-ci)) | Fails a PR whose target or merge-base does not match the table [above](#the-branch), a chained one included, and prints the `pedd branch` command that fixes it. A [promotion](release.md#the-promotion) passes |
 | **A permission rule** installed by `pedd install` | Denies agents `git checkout -b`, `git switch -c` and `git branch <name>` for work branches; they run `pedd branch` ([`ARCH-12`](running.md#keeping-the-context-small)). A task's short branch is cut by `pedd` |
 
 The check is what guarantees it; the command and the rule keep it from going red.
