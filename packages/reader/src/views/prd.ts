@@ -1,7 +1,7 @@
 // prd: per PRD, its use cases (roles × actions), its flows as flowcharts, and the transitions it touches.
 import { at, clean, code, colOf, idsIn, isId, loose, view } from './common.js';
 import { prep } from './prep.js';
-import { permissionsOf } from './security.js';
+import { permissionsOf, unknownCells } from './security.js';
 import { prdDocument } from './prd-document.js';
 import { stateName } from './entities.js';
 import { stateId } from './states.js';
@@ -108,6 +108,8 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
         for (const role of roles.filter((x) => !perms.roles.includes(x))) out.push(loose('prd', 'unknown-role', { id: prd.path, says: prd.title || mod, path: prd.path, line: pt.line, message: `the role \`${role}\` is not in Roles & Permissions` }));
         for (const r of pt.rows) {
           const action = clean(r.cells[0]);
+          const unknown = unknownCells(roles, roles.map((_, i) => clean(r.cells[i + 1] ?? '').toLowerCase()));
+          if (unknown) out.push(loose('prd', 'unknown-cell', { id: prd.path, says: action, path: prd.path, line: r.line, message: unknown }));
           if (!perms.actions.includes(action)) out.push(loose('prd', 'unknown-action', { id: prd.path, says: prd.title || mod, path: prd.path, line: r.line, message: `the action \`${action}\` is not in Roles & Permissions` }));
         }
       }

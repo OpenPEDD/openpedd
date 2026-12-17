@@ -2,8 +2,8 @@
 title: Foundation
 description: ENT-02 · A document every stage reads before working
 owner: Kevin
-version: "1.17"
-updated: "2026-12-15"
+version: "1.18"
+updated: "2026-12-16"
 ---
 
 # ENT-02 · Foundation
@@ -45,9 +45,9 @@ copy** ([`RULE-01`](../rules/writing.md#rule-01)).
 
 | Foundation | Table | Columns | Or, from the code |
 |---|---|---|---|
-| `Roles & Permissions` | Permissions | `Action`, then one column per role; each cell `yes`, `own` or `no`; `Acts on` (optional): the tables of `Tables` the action reads or changes, or `—` ([owners and roles](#owners-and-roles)) | `security.permissions`: a TOML, YAML or JSON file of role → action → `yes` · `own` · `no`, or a script that prints it as JSON; `Acts on` is still written in the spec |
+| `Roles & Permissions` | Permissions | `Action`, then one column per role; each cell a [scope](#owners-and-roles), `yes`, `group`, `own` or `no`; `Acts on` (optional): the tables of `Tables` the action reads or changes, or `—` ([owners and roles](#owners-and-roles)) | `security.permissions`: a TOML, YAML or JSON file of role → action → scope, or a script that prints it as JSON; `Acts on` is still written in the spec |
 | `Roles & Permissions` | Roles (optional) | `Role` · `Held in`: `everywhere`, or a [group](#owners-and-roles) by its entity | — |
-| `Security Policy` | Tables | `Table` · `Protected by` · `Roles` · `Rule` · `Owner` (optional): `person`, a [group](#owners-and-roles) by its entity, or `shared`, with the field that holds it in brackets: `person (player_id)` | `security.policies`: the migrations, where each `CREATE POLICY … ON <table>` is a row; the `Owner` column is still written in the spec |
+| `Security Policy` | Tables | `Table` · `Protected by` · `Roles` · `Rule` · `Owner` (optional): `person`, a [group](#owners-and-roles) by its entity, both, or `shared`, each with the field that holds it in brackets: `Company (company_id) · person (author_id)` | `security.policies`: the migrations, where each `CREATE POLICY … ON <table>` is a row; the `Owner` column is still written in the spec |
 | `Security Policy` | Rules | One `SEC-nn` heading per rule, the rule as its title | — |
 | `Integrations` | Providers | `INT-nn` · `Provider` · `Used for` · `Used by` (the components) | — |
 
@@ -62,25 +62,33 @@ with one concept each; the framework names no organization, team or workspace:
 | Term | Means | Written |
 |---|---|---|
 | **Group** | An entity people belong to, whatever the product calls it: an organization, a team, a workspace, a clinic | Nowhere new: an entity of the `Domain Model`, named where it is used |
-| **Owner** | Whose the rows of a table are: `person` (the one who made it, or whom it is about), a group by its entity, or `shared` (nobody's: every row is for whoever may reach the table) | The `Owner` column of `Tables` in `Security Policy` |
+| **Owner** | Whose the rows of a table are: `person` (who made it, whom it is assigned to or about), a group by its entity, or both, when a row is of a person inside a group; or `shared`, alone (nobody's: every row is for whoever may reach the table) | The `Owner` column of `Tables` in `Security Policy` |
 | **Held in** | Where a role counts: `everywhere`, or in a group, which makes the role given per group: a person may hold it in one and not in another | The `Roles` table of `Roles & Permissions` |
 | **Acts on** | The tables an action reads or changes: what joins a role, through its actions, to the data it reaches | The `Acts on` column of `Permissions` |
 
-Whether or not a product writes them, three things mean the same in every product:
+A cell of the matrix is a **scope**, the rows the role does the action on. The four mean the same in every
+product, whether or not it writes the three ([`MKT-41`](../market/access-scopes.md)):
 
-- **Several roles:** a person may hold several, and may do what any of them permits.
-- ***Own*:** the rows whose owner is the person, or a group in which the person holds that role.
-- **Groups apart:** a group's rows are reached only through a role held in that group, unless a cell or a
-  rule says otherwise.
+| Scope | The rows |
+|---|---|
+| `yes` | Every row, of every person and group; also an action on no row, such as signing up |
+| `group` | Those of a group in which the person holds that role |
+| `own` | Those whose `person` is them; the rest of their group's are not |
+| `no` | None |
+
+A person may hold several roles, and may do what any of them permits. A group's rows are reached only
+through `group` in a role held in it, or through `yes`. Any other value is loose, in a PRD's matrix too:
+read as a `no`, it would hide what someone believed they had written.
 
 *Protected by* and the owner answer different things: who reaches a table and how, and whose its rows are.
 A table only the server reaches may still hold a person's rows. A guest, who belongs to no group, needs
 nothing more: what they reach is `shared`, or theirs as a `person`.
 
-A table with several policies has a row for each, and one owner: one row that says it is enough, and two
-rows that say different owners are loose.
+A table with several policies has a row for each: one that says its owners is enough, and two that say
+different ones are loose.
 
-All three are optional. A spec that writes none reads as before; one that writes a column, or the table,
-writes every row of it: a blank cell, a role of `Permissions` missing from `Roles`, a group no entity
-defines, or a table `Tables` does not list is loose ([`RULE-27`](../rules/writing.md#rule-27)). Roles each group makes for itself are not
+All three are optional. One that is written, a column or the table, is written in every row. Loose
+([`RULE-27`](../rules/writing.md#rule-27)): a blank cell; a role of `Permissions` missing from `Roles`; a
+group no entity defines; a table `Tables` does not list; `group` in a role held `everywhere`; `own` or
+`group` on tables whose `Owner` names no person, or no group. Roles each group makes for itself are not
 covered: `Permissions` names its roles.

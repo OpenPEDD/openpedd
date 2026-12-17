@@ -86,7 +86,7 @@ team: {}                                # who holds each role (ENT-24): per GitH
 
 views: {}                               # files in the code a view reads instead of a spec table (ENT-02)
 #  security:
-#    permissions: { path: <path>, format: toml }   # role → action → yes · own · no
+#    permissions: { path: <path>, format: toml }   # role → action → yes · group · own · no
 #    policies: { path: <migrations dir>, format: sql }  # each CREATE POLICY … ON <table>
 #  data-model: { path: supabase/schemas, format: sql, schemas: [public] }  # or database.types.ts, format: supabase-ts (DEC-39)
 

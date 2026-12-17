@@ -2,8 +2,8 @@
 title: Project views
 description: ARCH-22 · How the reader turns a project's spec into the data of every view, and how pedd view and the Cloud render it
 owner: Kevin
-version: "1.9"
-updated: "2026-12-14"
+version: "1.10"
+updated: "2026-12-16"
 ---
 
 # ARCH-22 · Project views
@@ -74,7 +74,7 @@ format has its own `format` number; a change to its shape is a major of the read
 | `decisions` (check only) | The header of each file in `decisions/`: `Status`, `Supersedes` | `Supersedes` → `supersedes`; every other ID the body cites → `cites`, grouped by the module that owns it |
 | `entities` · `states` | Each entity's `Fields`, `States`, `Transitions` | A field that names an entity → relation; a PRD that cites the entity → `used by` |
 | `data-model` | The schema `views.data-model` names, never the migrations in order ([`DEC-39`](../../decisions/DEC-39-data-model-read-from-schema.md)) | Foreign key → `references`; table → `is` → [its entity](../../modules/views/data-model.md#how-a-table-meets-its-entity) |
-| `security` | The matrix and tables of `Roles & Permissions` and `Security Policy`, their `Roles`, `Owner` and `Acts on` when written ([`ENT-02`](../domain/foundation.md#owners-and-roles)), or the files `workspace.yaml` names under `views.security` | Role → action; policy → table; `SEC-nn` → what it cites; action → the table it acts on; table → the group that owns it; role → the group it is held in |
+| `security` | The matrix and tables of `Roles & Permissions` and `Security Policy`, their `Roles`, `Owner` and `Acts on` when written ([`ENT-02`](../domain/foundation.md#owners-and-roles)), or the files `workspace.yaml` names under `views.security` | Role → action, with its scope; policy → table; `SEC-nn` → what it cites; action → the table it acts on; table → the group that owns it; role → the group it is held in |
 | `context` | `workspace.yaml` components, `.pedd/stack.json`, `Integrations` | Component → component from the workspace graph; component → provider from `Used by` |
 | `business` (check only) | `as-is.md` and `to-be.md` of the `Business Map` | Role → process; process → module |
 | `prd` | The module folders; then one PRD's `Permissions`, flows, `States`, requirements and criteria | Module → PRD; inside a PRD: step → next step; alternate flow → the step it leaves from; requirement → its flows and criteria |

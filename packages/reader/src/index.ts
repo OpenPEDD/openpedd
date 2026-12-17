@@ -29,4 +29,4 @@ export type { OpenAt, RenderViewsOptions } from './views/render.js';
 export type { MountData, MountOptions, Mounted, Navigation } from './views/mount.js';
 export type { Stages, Stage, StageRead, StageState, Piece as StagePiece, PieceState, Approval, ApprovedIn, Owner } from './views/stages.js';
 export type { PrdSection, Missing, Flow, FlowStep, AlternateFlow, DocumentRequirement, DocumentCriterion, Metric } from './views/prd-document.js';
-export const VERSION = '0.19.0';
+export const VERSION = '0.20.0';

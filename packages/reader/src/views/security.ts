@@ -6,7 +6,7 @@ import type { Doc, Loose, View, ViewEdge, ViewNode, ViewSources , Matrix } from 
 import type { Prep } from './prep.js';
 import type { Spec } from '../spec.js';
 
-/** Who does what: action → role → `yes` · `own` · `no`, and where it is written. */
+/** Who does what: action → role → `yes` · `group` · `own` · `no`, and where it is written. */
 export interface Permissions {
   roles: string[];
   actions: string[];
@@ -24,7 +24,9 @@ interface ListedTable { table: string; path: string; line: number }
 interface Tables { rows: TableRow[]; listed: (TableRow | ListedTable)[]; path: string; anchor: string | null; line?: number; doc?: Doc }
 
 /** Whose a table's rows are, as written in `Security Policy` (ENT-02, owners and roles). */
-interface Owner { text: string; kind: string; field: string; line: number; path: string; others: { text: string; line: number }[] }
+interface Owner { text: string; parts: OwnerPart[]; line: number; path: string; others: { text: string; line: number }[] }
+/** One of a table's owners: `person`, a group by its entity or `shared`, and the field that holds it. */
+interface OwnerPart { kind: string; field: string }
 /** Where a role counts, as `Roles & Permissions` writes it. */
 interface Held { text: string; line: number; path: string }
 /** What an action acts on, as the `Acts on` column of `Permissions` writes it. */
@@ -69,7 +71,7 @@ export function permissionsOf(c: Prep): Permissions | null {
   return { roles, actions: Object.keys(cells), cells, path: doc.path, anchor: t.section?.anchor ?? null, line: t.line, lines, roleOf };
 }
 
-/** role → action → yes · own · no, from a JSON, YAML or TOML file, or what a script printed as JSON. */
+/** role → action → yes · group · own · no, from a JSON, YAML or TOML file, or what a script printed as JSON. */
 function fromFile(path: string, format: string | undefined, text: string): Permissions {
   const data: RoleActions = /toml/i.test(format || path) ? toml(text) : /ya?ml/i.test(format || path) ? yaml(text) : JSON.parse(text);
   const roles = Object.keys(data).sort();
@@ -131,6 +133,20 @@ function tablesOf(c: Prep): Tables | null {
   return { rows, listed: rows, path: doc!.path, anchor: t.section?.anchor ?? null, line: t.line, doc };
 }
 
+/** The owners a cell names, `Company (company_id) · person (created_by)`: a `·` inside the brackets parts fields, not owners. */
+function ownerParts(text: string): OwnerPart[] {
+  return text.split(/\s*·\s*(?![^()]*\))/).filter(Boolean).map((x) => {
+    const m = x.match(/^(.*?)\s*(?:\(([^)]*)\))?$/);
+    return { kind: (m?.[1] ?? x).trim(), field: (m?.[2] ?? '').trim() };
+  });
+}
+
+/** Whether two rows of a table name the same owners: in any order, and a field only one of them says is no difference. */
+function sameOwners(a: OwnerPart[], b: OwnerPart[]): boolean {
+  const like = (x: OwnerPart, y: OwnerPart) => x.kind.toLowerCase() === y.kind.toLowerCase() && (!x.field || !y.field || x.field === y.field);
+  return a.length === b.length && a.every((x) => b.some((y) => like(x, y)));
+}
+
 /**
  * The `Owner` column of `Tables` in `Security Policy`, when written: table → its owner. Null when it is not.
  * A table with several policies has a row for each: one row that says the owner is enough, and the rows
@@ -141,17 +157,16 @@ function ownersOf(c: Prep): Map<string, Owner> | null {
   const t = doc && tableUnder(doc, 'Tables', ['Table', 'Owner']);
   if (!doc || !t) return null;
   const out = new Map<string, Owner>();
+  const fields = (o: Owner) => o.parts.filter((x) => x.field).length;
   for (const r of rowsOf(t)) {
     const text = clean(r.owner ?? ''), table = clean(r.table);
     if (!table) continue;
-    const m = text.match(/^(.*?)\s*(?:\(([^)]*)\))?$/);
-    const o: Owner = { text, kind: (m?.[1] ?? text).trim(), field: (m?.[2] ?? '').trim(), line: r.line, path: doc.path, others: [] };
+    const o: Owner = { text, parts: ownerParts(text), line: r.line, path: doc.path, others: [] };
     const first = out.get(table);
-    if (!first?.kind) { out.set(table, o); continue; }
-    if (!o.kind) continue;
-    const same = first.kind.toLowerCase() === o.kind.toLowerCase() && (!first.field || !o.field || first.field === o.field);
-    if (!same) first.others.push({ text, line: r.line });
-    else if (!first.field && o.field) out.set(table, { ...o, others: first.others });
+    if (!first?.parts.length) { out.set(table, o); continue; }
+    if (!o.parts.length) continue;
+    if (!sameOwners(first.parts, o.parts)) first.others.push({ text, line: r.line });
+    else if (fields(o) > fields(first)) out.set(table, { ...o, others: first.others });
   }
   return out;
 }
@@ -192,6 +207,16 @@ const ACTS_ON = /^acts on$/i;
 /** An action that acts on no table: a dash. */
 const NONE = /^(—|-|–)$/;
 
+/** What a cell of the matrix says: on which rows a role does an action (ENT-02, owners and roles). */
+export const SCOPE = /^(yes|group|own|no)$/;
+
+/** The cells of one action that say none of it, each value with its roles; null when every cell does. */
+export function unknownCells(roles: string[], cells: string[]): string | null {
+  const by = new Map<string, string[]>();
+  cells.forEach((v, i) => { if (!SCOPE.test(v)) (by.get(v) ?? by.set(v, []).get(v)!).push(roles[i]); });
+  return by.size ? `${[...by].map(([v, rs]) => `${v ? `\`${v}\`` : 'a blank cell'} for ${rs.join(', ')}`).join('; ')}: a cell is \`yes\`, \`group\`, \`own\` or \`no\`` : null;
+}
+
 /** Whether an owner or a place a role is held names no group: `person`, `shared` and `everywhere` are not groups. */
 const PLAIN = /^(person|shared|everywhere)$/i;
 
@@ -212,7 +237,10 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
     for (const r of perms.roles) nodes.push({ id: `role:${r}`, type: 'role', label: r, group: 'roles', at: at(perms.path, perms.anchor), line: perms.line });
     for (const a of perms.actions) {
       nodes.push({ id: `action:${a}`, type: 'action', label: a, group: 'actions', at: at(perms.path, perms.anchor), line: perms.lines[a] ?? perms.line });
-      for (const r of perms.roles) if (/^(yes|own)$/.test(perms.cells[a][r])) edges.push({ from: `role:${r}`, to: `action:${a}`, type: 'may', label: perms.cells[a][r] === 'own' ? 'own' : undefined, at: perms.path, line: perms.lines[a] ?? perms.line });
+      for (const r of perms.roles) if (/^(yes|group|own)$/.test(perms.cells[a][r])) edges.push({ from: `role:${r}`, to: `action:${a}`, type: 'may', label: perms.cells[a][r] === 'yes' ? undefined : perms.cells[a][r], at: perms.path, line: perms.lines[a] ?? perms.line });
+      // A value the matrix does not know is never read as a silent `no`.
+      const unknown = unknownCells(perms.roles, perms.roles.map((r) => perms.cells[a][r] ?? ''));
+      if (unknown) out.push(loose('security', 'unknown-cell', { id: `action:${a}`, says: a, path: perms.path, line: perms.lines[a] ?? perms.line, message: unknown }));
     }
   }
   if (tables) {
@@ -233,13 +261,18 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
       // Whose its rows are, once the column is written: every table says it (ENT-02, owners and roles).
       if (!owners) continue;
       const o = owners.get(n);
-      if (!o?.kind) { out.push(loose('security', 'unowned', { id: `table:${n}`, says: n, path: o?.path ?? first.path, line: o?.line ?? first.line, message: 'this table does not say whose its rows are' })); continue; }
+      if (!o?.parts.length) { out.push(loose('security', 'unowned', { id: `table:${n}`, says: n, path: o?.path ?? first.path, line: o?.line ?? first.line, message: 'this table does not say whose its rows are' })); continue; }
       for (const x of o.others) out.push(loose('security', 'owner-differs', { id: `table:${n}`, says: x.text, path: o.path, line: x.line, message: `another row of this table says its owner is "${o.text}"` }));
-      if (PLAIN.test(o.kind)) continue;
-      const g = groupOf(c, o.kind);
-      if (!g) { out.push(loose('security', 'unknown-group', { id: `table:${n}`, says: o.kind, path: o.path, line: o.line, message: 'its owner names no entity' })); continue; }
-      nodes.push({ id: `ent-group:${g.id}`, type: 'group', label: g.name, group: 'groups', at: at(g.path, null), line: g.line });
-      edges.push({ from: `table:${n}`, to: `ent-group:${g.id}`, type: 'owned by', label: o.field || undefined, at: o.path, line: o.line });
+      // A person and a group may own a row at once; `shared` is nobody's, so it goes alone, and each is named once.
+      const kinds = o.parts.map((x) => x.kind.toLowerCase());
+      if (new Set(kinds).size < kinds.length || (kinds.length > 1 && kinds.includes('shared'))) out.push(loose('security', 'owner-differs', { id: `table:${n}`, says: o.text, path: o.path, line: o.line, message: 'its owners contradict each other: each is named once, and `shared` goes alone' }));
+      for (const x of o.parts) {
+        if (PLAIN.test(x.kind)) continue;
+        const g = groupOf(c, x.kind);
+        if (!g) { out.push(loose('security', 'unknown-group', { id: `table:${n}`, says: x.kind, path: o.path, line: o.line, message: 'its owner names no entity' })); continue; }
+        nodes.push({ id: `ent-group:${g.id}`, type: 'group', label: g.name, group: 'groups', at: at(g.path, null), line: g.line });
+        edges.push({ from: `table:${n}`, to: `ent-group:${g.id}`, type: 'owned by', label: x.field || undefined, at: o.path, line: o.line });
+      }
     }
   }
   // What each action acts on, once `Acts on` is written: every action says it, a table or a dash.
@@ -270,6 +303,21 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
       nodes.push({ id: `ent-group:${g.id}`, type: 'group', label: g.name, group: 'groups', at: at(g.path, null), line: g.line });
       edges.push({ from: `role:${r}`, to: `ent-group:${g.id}`, type: 'held in', at: h.path, line: h.line });
     }
+  }
+  // A cell that reaches rows nobody is said to own: `group` in a role held everywhere, or `own` and `group`
+  // on tables whose `Owner` names no person, or no group.
+  if (perms) for (const a of perms.actions) {
+    const on = (acts?.get(a)?.tables ?? []).map((t) => owners?.get(t)).filter((o): o is Owner => !!o?.parts.length);
+    const has = { own: on.some((o) => o.parts.some((x) => /^person$/i.test(x.kind))), group: on.some((o) => o.parts.some((x) => !PLAIN.test(x.kind))) };
+    const why = new Map<string, string[]>();
+    for (const r of perms.roles) {
+      const v = perms.cells[a][r];
+      if (v !== 'own' && v !== 'group') continue;
+      const message = v === 'group' && /^everywhere$/i.test(held?.get(r)?.text ?? '') ? '`group`, in a role held everywhere and in no group'
+        : on.length && !has[v] ? `\`${v}\`, and no table it acts on says which ${v === 'own' ? 'person' : 'group'} owns its rows` : null;
+      if (message) (why.get(message) ?? why.set(message, []).get(message)!).push(r);
+    }
+    for (const [message, rs] of why) out.push(loose('security', 'unscoped', { id: `action:${a}`, says: a, path: perms.path, line: perms.lines[a] ?? perms.line, message: `${rs.join(', ')}: ${message}` }));
   }
   // The rules: one `SEC-nn` heading each, and what it cites.
   if (policyDoc) for (const h of policyDoc.headings) {
