@@ -2,15 +2,15 @@
 title: The screen map
 description: ARCH-30 · What a product's screen map holds — section, screen, module, tabs, permission, where each role lands — the format pedd check reads, and how it is approved
 owner: Kevin
-version: "1.0"
-updated: "2026-12-06"
+version: "1.1"
+updated: "2026-12-17"
 ---
 
 # ARCH-30 · The screen map
 
 The screen map is **the product as its users will find it**: the sections of its menu, the screens in
 each, the module behind each screen, the tabs inside it, the permission that opens it, and where each
-role lands when it signs in. It is drawn at level 7 of [the map of a definition](definition-map.md),
+role lands when it signs in. It is the *Screens and Navigation* item of [the map of a definition](definition-map.md),
 before any PRD, and the modules are cut from it ([`DEC-54`](../../decisions/DEC-54-screen-map-before-prds.md),
 [`RULE-54`](../rules/definition.md#rule-54)).
 

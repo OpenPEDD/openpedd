@@ -4,7 +4,7 @@ description: The product as its users find it — section, screen, module, tabs,
 owner: <owner>
 version: "0.1"
 updated: "2026-12-06"
-source: spec/foundations/architecture/screens.md@1.0
+source: spec/foundations/architecture/screens.md@1.1
 ---
 
 # Screen map

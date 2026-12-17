@@ -2,8 +2,8 @@
 title: Spec
 description: The specification of this product, and the order to read it in
 owner: <owner>
-version: "1.0"
-updated: "2026-11-20"
+version: "1.1"
+updated: "2026-12-17"
 source: spec/README.md
 ---
 
@@ -15,8 +15,8 @@ the format of [OpenPEDD](https://github.com/openpedd/openpedd).
 
 The hierarchy is **Product → Module → PRD → Requirement** ([`ENT-20`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/product.md)).
 Every kind of artifact, what it defines and how it is written, is in
-[**Artifacts**](foundations/artifacts.md). Every level of a definition, from the business to the data model, in
-order, what it means and where it lives, is in [**The map of a definition**](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/definition-map.md).
+[**Artifacts**](foundations/artifacts.md). The 18 items and 2 records a product is defined with, in four parts, what
+each answers and where it lives, are in [**The map of a definition**](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/definition-map.md).
 
 ## Reading order
 

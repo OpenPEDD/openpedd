@@ -2,8 +2,8 @@
 title: Screens before requirements
 description: MKT-38 · How OOUX, story mapping, Shape Up breadboards, information architecture and tree testing put the screens or the objects before the requirements, and what each catches. Surveyed 2026-12-06
 owner: Kevin
-version: "1.0"
-updated: "2026-12-06"
+version: "1.1"
+updated: "2026-12-17"
 ---
 
 # MKT-38 · Screens before requirements
@@ -29,4 +29,4 @@ a product whose modules were cut by entity had a third of its PRDs moved once it
 | Each role's day walked through the map | Story mapping | [`RULE-55`](../rules/definition.md#rule-55) |
 | A concept two modules use gets its own home | OOUX | [`RULE-56`](../rules/definition.md#rule-56) |
 | The client clicks the shell before approving | Tree testing, breadboarding | [`RULE-57`](../rules/definition.md#rule-57) |
-| Entities still decide what a module owns | DDD | Level 7 of [`ARCH-24`](../architecture/definition-map.md) |
+| Entities still decide what a module owns | DDD | *Modules* in [`ARCH-24`](../architecture/definition-map.md) |
