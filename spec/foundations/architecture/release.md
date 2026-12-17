@@ -2,8 +2,8 @@
 title: Release
 description: ARCH-08 · Environments, the preview a PR is tried on, the difference between deploying and launching, and what happens when production breaks or a feature retires
 owner: Kevin
-version: "1.3"
-updated: "2026-12-09"
+version: "1.4"
+updated: "2026-12-16"
 ---
 
 # ARCH-08 · Release
@@ -21,8 +21,19 @@ environments:
   - { name: production, branch: main, public: true }
 ```
 
-A project with no staging goes from the base straight to `main`. Each step between environments is
-promoted on its own.
+A project with no staging goes from the base straight to `main`.
+
+### The promotion [#the-promotion]
+
+**A promotion is a pull request from one environment's branch into the next one's**, the base first:
+`dev → release → main`. It carries every change finished since the last one, so no work branch is cut for it.
+
+| Rule | Why |
+|---|---|
+| One step at a time: the base never skips an environment | What reaches production was in staging first |
+| The branch check passes it only with commits already on that branch of this repository ([`ARCH-06`](branches.md#creating-a-branch)) | A fork can name any branch `dev` |
+| Nothing is promoted from the last environment; an urgent fix returns to the base by its own PR ([below](#when-production-breaks)) | Work goes one way |
+| An environment's branch is protected from deletion, as [the base](branches.md#protecting-the-base) is | Head branches are deleted on merge, and here the head is `dev` |
 
 ## The preview [#the-preview]
 

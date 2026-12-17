@@ -5,6 +5,7 @@
 //   change   into the base; a fix also into production, cut from it (ARCH-08); a chained change into
 //            the change branch it was cut from, until that one merges (DEC-55)
 //   edit     into the change branch of its agreed request (ARCH-21)
+//   promotion  from the base, or an environment's branch, into the next environment's (ARCH-08)
 import { chainedOn } from './branch.js';
 import { parseName } from './names.js';
 import type { Git } from './git.js';
@@ -30,6 +31,24 @@ function changeBranchOf(git: Git, ws: Workspace, me: Parsed): string | null {
 }
 
 /**
+ * A promotion (ARCH-08): the whole branch into the next environment's, one step at a time. It holds every
+ * change finished since the last, so what a change branch is asked does not apply.
+ */
+function checkPromotion(git: Git, ws: Workspace, { head, target, commit }: { head: string; target: string; commit: string }): BranchCheck {
+  const steps = ws.promotion, next = steps[steps.indexOf(head) + 1];
+  const result = (problem?: string, fix: string | null = null): BranchCheck => ({ ok: !problem, kind: 'promotion', head, target, problems: problem ? [problem] : [], fix });
+  if (target !== next) {
+    if (!next) return result(`${head} is the last environment: nothing is promoted from it; this PR targets ${target}`, 'an urgent fix reaches the base by its own PR: pedd branch change <slug> --urgent');
+    return result(`${head} is promoted to ${next}, one environment at a time (${steps.join(' → ')}); this PR targets ${target}`, `retarget the PR to ${next}`);
+  }
+  // The name alone proves nothing: a fork may call any branch by it.
+  const headSha = git.sha(commit), own = git.remoteSha(head);
+  if (!headSha || !own) return result(`the head "${head}" (${commit}) is not in this clone: check out with full history (fetch-depth: 0)`);
+  if (!git.isAncestor(headSha, own)) return result(`this PR's commit is not on this repository's ${head}: only what merged into ${head} is promoted`, `merge it into ${ws.branches.base} first, by its own PR`);
+  return result();
+}
+
+/**
  * Checks one pull request.
  *
  * @param head    the head branch's name.
@@ -44,6 +63,8 @@ export function checkBranch(git: Git, ws: Workspace, { head, target, commit = 'H
   const result = (kind: string | null): BranchCheck => ({ ok: problems.length === 0, kind, head, target, problems, fix: problems.length ? fix : null });
   const targetIsChange = parseName(target, b)?.kind === 'change';
   const me = parseName(head, b);
+
+  if (ws.promotion.includes(head)) return checkPromotion(git, ws, { head, target, commit });
 
   if (!me) {
     problems.push(`"${head}" is not named as a work branch: ${b.change.replace('{prefix}', 'feat|fix|chore')} · ${b.edit}`);

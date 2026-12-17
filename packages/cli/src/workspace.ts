@@ -29,6 +29,8 @@ export interface Workspace {
   spec: string;
   branches: Branches;
   production: string;
+  /** The branches a finished change goes through, in order: the base, then each environment's, production last (ARCH-08). */
+  promotion: string[];
   budgets: Record<string, number>;
 }
 
@@ -119,6 +121,12 @@ export function parseYaml(text: string | null | undefined): YamlValue {
   return lines.length ? block(indent(lines[0])) : {};
 }
 
+/** The base, then the environments' branches as listed. One that is also the base is where the list starts. */
+function promotionOf(base: string, envs: string[], production: string): string[] {
+  const listed = envs.length ? envs : [production];
+  return [...new Set([base, ...listed.slice(listed.indexOf(base) + 1)])];
+}
+
 /**
  * The workspace of a repository: workspace.yaml at its root, with the branch names filled from the
  * defaults, the spec's folder and the production branch (the environment marked `public`, ARCH-08).
@@ -127,13 +135,16 @@ export function readWorkspace(root: string): Workspace {
   const path = join(root, 'workspace.yaml');
   const data = (existsSync(path) ? parseYaml(readFileSync(path, 'utf8')) : {}) as WorkspaceData;
   const envs = Array.isArray(data.environments) ? data.environments : [];
+  const branches = { ...BRANCH_DEFAULTS, ...(data.branches || {}) };
   const pub = envs.find((e: any) => e && e.public === true) || envs[envs.length - 1];
+  const production = pub?.branch || 'main';
   return {
     data,
     found: existsSync(path),
     spec: data.paths?.spec || 'spec',
-    branches: { ...BRANCH_DEFAULTS, ...(data.branches || {}) },
-    production: pub?.branch || 'main',
+    branches,
+    production,
+    promotion: promotionOf(branches.base, envs.map((e: any) => e?.branch).filter(Boolean), production),
     budgets: data.budgets || {},
   };
 }

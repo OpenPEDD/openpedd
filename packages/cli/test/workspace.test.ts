@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BRANCH_DEFAULTS, parseYaml, readWorkspace } from '../dist/workspace.js';
 import type { WorkspaceData } from '../dist/workspace.js';
@@ -48,4 +50,17 @@ test('readWorkspace: this repository lands on main, its spec in spec/', () => {
   const ws = readWorkspace(REPO);
   assert.equal(ws.branches.base, 'main');
   assert.equal(ws.spec, 'spec');
+});
+
+test('readWorkspace: the promotion is the base, then the environments in order; a base that is production has none', () => {
+  const promotion = (yaml: string) => {
+    const dir = mkdtempSync(join(tmpdir(), 'pedd-ws-'));
+    writeFileSync(join(dir, 'workspace.yaml'), yaml);
+    return readWorkspace(dir).promotion;
+  };
+  const envs = 'environments:\n  - { name: staging, branch: release }\n  - { name: production, branch: main, public: true }\n';
+  assert.deepEqual(promotion(`branches:\n  base: dev\n${envs}`), ['dev', 'release', 'main']);
+  assert.deepEqual(promotion(`branches:\n  base: release\n${envs}`), ['release', 'main'], 'the base is the first environment');
+  assert.deepEqual(promotion('branches:\n  base: dev\n'), ['dev', 'main'], 'no environments written');
+  assert.deepEqual(promotion('branches:\n  base: main\n'), ['main']);
 });

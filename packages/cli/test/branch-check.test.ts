@@ -147,3 +147,44 @@ test('branch check: two changes on one chained branch fail as two changes, not a
   assert.match(out.problems[0], /holds 2 new changes \(CHG-002, CHG-099\) that feat\/automations lacks: a branch holds one change/);
   assert.equal(out.fix, 'pedd branch change <slug> --on <change>');
 });
+
+test('branch check: the base into production is a promotion, with every change it holds and others open (ARCH-08)', () => {
+  const { r, ws, check } = setup();
+  cutChange(r.git, ws, { slug: 'exports' });
+  land(r, 'feat/automations');
+  land(r, 'feat/exports');
+  cutChange(r.git, ws, { slug: 'billing' });
+  const out = check('dev', 'main');
+  assert.deepEqual(out, { ok: true, kind: 'promotion', head: 'dev', target: 'main', problems: [], fix: null });
+});
+
+test('branch check: with staging, a promotion goes one environment at a time', () => {
+  const { r, ws } = setup();
+  sh(r.work, 'push', '--quiet', 'origin', 'origin/dev:refs/heads/release');
+  const staged = { ...ws, promotion: ['dev', 'release', 'main'] };
+  const check = (head: string, target: string) => checkBranch(r.git, staged, { head, target, commit: `origin/${head}` });
+  assert.equal(check('dev', 'release').ok, true);
+  assert.equal(check('release', 'main').ok, true);
+  const skip = check('dev', 'main');
+  assert.equal(skip.ok, false);
+  assert.match(skip.problems[0], /dev is promoted to release, one environment at a time \(dev → release → main\); this PR targets main/);
+  assert.equal(skip.fix, 'retarget the PR to release');
+  assert.equal(check('release', 'dev').ok, false);
+});
+
+test('branch check: production is promoted nowhere, and the base does not go into a change branch', () => {
+  const { check } = setup();
+  const back = check('main', 'dev');
+  assert.equal(back.ok, false);
+  assert.match(back.problems[0], /main is the last environment/);
+  assert.equal(check('dev', 'feat/automations').ok, false);
+});
+
+test("branch check: a fork's branch called as the base is no promotion: its commit is not on this repository's", () => {
+  const { r, ws } = setup();
+  sh(r.work, 'checkout', '--quiet', '-B', 'fork-dev', 'origin/dev');
+  sh(r.work, 'commit', '--quiet', '--allow-empty', '-m', 'feat: from a fork');
+  const out = checkBranch(r.git, ws, { head: 'dev', target: 'main' });
+  assert.equal(out.ok, false);
+  assert.match(out.problems[0], /not on this repository's dev/);
+});
