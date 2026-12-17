@@ -2,9 +2,9 @@
 title: Modules
 description: How a module and its PRDs are written
 owner: <owner>
-version: "1.6"
-updated: "2026-12-07"
-source: spec/modules/README.md@2.1
+version: "1.7"
+updated: "2026-12-16"
+source: spec/modules/README.md@2.2
 ---
 
 Each folder here is a [`Module`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/module.md): a part of the product that
@@ -28,7 +28,7 @@ Six sections, two more only when they apply ([`DEC-46`](https://github.com/openp
 | Functional requirements | A table `ID` · `Requirement` · `Flows` · `Criteria` · `Status` | [`ENT-03`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/requirement.md); a requirement no flow carries is loose ([`RULE-27`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/rules/writing.md#rule-27)) |
 | Non-functional requirements | A table `ID` · `Quality` · `Requirement` · `Verified by` · `Status`. `Quality`: performance, availability, security, privacy, audit, accessibility or compatibility; `Requirement` with its number (*p95 under 800 ms with 50 users at once*); `Verified by`: a test, a load test, a monitor or a fitness function | Only what is this module's, or tighter than `Quality Standards`; a system-wide quality is cited there (`NFR-SYS-nn`), never copied |
 | Acceptance criteria | `Given / When / Then`, at least one per `FR`, and one per `NFR` verified by a test | [`ENT-04`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/acceptance-criterion.md); each one names a test ([`DEC-48`](https://github.com/openpedd/openpedd/blob/main/spec/decisions/DEC-48-lean-cycle.md)) |
-| Permissions | A matrix: `Action`, then one column per role; each cell `yes`, `own` or `no` | Roles and actions from `Roles & Permissions` ([`ENT-02`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/foundation.md#tables-the-views-read)) |
+| Permissions | A matrix: `Action`, then one column per role; each cell `yes`, `group`, `own` or `no` | Roles and actions from `Roles & Permissions` ([`ENT-02`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/foundation.md#tables-the-views-read)) |
 | Contracts | Input, output, errors of each action. **Only when** the module has an API or an integration | [`ENT-05`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/contract.md) |
 | Variations | Flags, plans, A/B tests where it behaves differently. **Only when** one exists | — |
 

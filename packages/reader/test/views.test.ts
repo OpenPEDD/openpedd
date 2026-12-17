@@ -775,3 +775,54 @@ test('FR-VEW-39.AC4: a table with several policies says its owner once, and two 
   assert.deepEqual(kinds(d, 'security'), ['owner-differs table:job_posts']);
   assert.deepEqual(kinds(withRows(`${row('posts_read', '')}\n${row('posts_write', '')}`), 'security'), ['unowned table:job_posts']);
 });
+
+/** The product with its `Roles & Permissions` matrix and `Tables` rewritten, and Company as an entity people belong to. */
+const scoped = (matrix: string, tables: string, roles = '') => {
+  const f = product();
+  const fm = (t: string) => `---\ntitle: ${t}\ndescription: ${t}\nowner: Ana\nversion: "1.0"\nupdated: "2026-12-16"\n---\n\n`;
+  f['spec/foundations/domain/index.md'] += '| `ENT-03` | [Company](company.md) |\n';
+  f['spec/foundations/domain/company.md'] = `${fm('Company')}# ENT-03 · Company\n\nWho publishes posts; its people belong to it.\n`;
+  f['spec/foundations/roles/README.md'] = f['spec/foundations/roles/README.md']
+    .replace('| Action | company | candidate |\n|---|---|---|\n| Publish a post | yes | no |\n| Apply | no | yes |\n| Pay | own | no |', matrix) + roles;
+  f['spec/foundations/security/README.md'] = f['spec/foundations/security/README.md']
+    .replace('| Table | Protected by | Roles | Rule |\n|---|---|---|---|\n| `job_posts` | `posts_rls` | company | Only its company writes it |', `| Table | Protected by | Roles | Rule | Owner |\n|---|---|---|---|---|\n${tables}`);
+  return build(f);
+};
+
+test('FR-VEW-39.AC5: a person and a group own a row at once, and `shared` goes alone', () => {
+  const owned = (owner: string) => scoped('| Action | company | candidate |\n|---|---|---|\n| Publish a post | yes | no |\n| Apply | no | yes |\n| Pay | yes | no |', `| \`job_posts\` | \`posts_rls\` | company | Its rule | ${owner} |`);
+  const d = owned('Company (company_id) · person (author_id · editor_id)');
+  assert.equal(d.views.security.matrix!.find((m) => m.id === 'tables')!.cells[0][3], 'Company (company_id) · person (author_id · editor_id)');
+  assert.deepEqual(d.views.security.edges.filter((e) => e.type === 'owned by').map((e) => [e.to, e.label]), [['ent-group:ENT-03', 'company_id']]);
+  assert.deepEqual(kinds(d, 'security'), []);
+  assert.deepEqual(kinds(owned('person · shared'), 'security'), ['owner-differs table:job_posts']);
+  assert.deepEqual(kinds(owned('person (a) · person (b)'), 'security'), ['owner-differs table:job_posts']);
+  assert.deepEqual(kinds(owned('person · Team'), 'security'), ['unknown-group table:job_posts']);
+  // Two policies may name them in another order, and only one of them the fields.
+  const two = (a: string, b: string) => scoped('| Action | company | candidate |\n|---|---|---|\n| Publish a post | yes | no |\n| Apply | no | yes |\n| Pay | yes | no |', `| \`job_posts\` | \`r\` | company | Reads | ${a} |\n| \`job_posts\` | \`w\` | company | Writes | ${b} |`);
+  assert.deepEqual(kinds(two('person · Company', 'Company (company_id) · person (author_id)'), 'security'), []);
+  assert.deepEqual(kinds(two('person', 'Company · person'), 'security'), ['owner-differs table:job_posts']);
+});
+
+test('FR-VEW-40.AC1: a cell the matrix does not know is loose, never a silent `no`', () => {
+  const d = scoped('| Action | company | candidate |\n|---|---|---|\n| Publish a post | area | no |\n| Apply | | yes |\n| Pay | Own | no |', '| `job_posts` | `posts_rls` | company | Its rule | shared |');
+  assert.deepEqual(kinds(d, 'security'), ['unknown-cell action:Publish a post', 'unknown-cell action:Apply']);
+  assert.match(d.loose.find((l) => l.kind === 'unknown-cell')!.message, /^`area` for company: a cell is `yes`, `group`, `own` or `no`$/);
+  // The same in a PRD's own matrix.
+  const f = product();
+  const prd = Object.keys(f).find((p) => /^spec\/modules\/.*\.md$/.test(p) && /^\| Action \|/m.test(f[p]))!;
+  f[prd] = f[prd].replace(/(\| Action \|.*\n\|[-|]+\|\n\| [^|]+\|) [^|]+\|/, '$1 sometimes |');
+  assert.deepEqual(kinds(build(f), 'prd').filter((k) => k.startsWith('unknown-cell')).length, 1);
+});
+
+test('FR-VEW-40.AC2: `group` is told from `own`, and a cell reaching rows nobody owns is loose', () => {
+  const matrix = '| Action | company | candidate | Acts on |\n|---|---|---|---|\n| Publish a post | group | own | `job_posts` |\n| Apply | no | yes | — |\n| Pay | own | no | — |';
+  const roles = (candidate: string) => `\n## Roles\n\n| Role | Held in |\n|---|---|\n| company | Company |\n| candidate | ${candidate} |\n`;
+  const both = scoped(matrix, '| `job_posts` | `posts_rls` | company | Its rule | Company (company_id) · person (author_id) |', roles('everywhere'));
+  assert.deepEqual(both.views.security.edges.filter((e) => e.to === 'action:Publish a post').map((e) => [e.from, e.label]), [['role:candidate', 'own'], ['role:company', 'group']]);
+  assert.deepEqual(kinds(both, 'security'), []);
+  const message = (d: ReturnType<typeof build>) => d.loose.filter((l) => l.kind === 'unscoped').map((l) => l.message);
+  assert.deepEqual(message(scoped(matrix, '| `job_posts` | `posts_rls` | company | Its rule | Company |', roles('everywhere'))), ['candidate: `own`, and no table it acts on says which person owns its rows']);
+  assert.deepEqual(message(scoped(matrix, '| `job_posts` | `posts_rls` | company | Its rule | person |', roles('everywhere'))), ['company: `group`, and no table it acts on says which group owns its rows']);
+  assert.deepEqual(message(scoped(matrix.replace('| own | `job_posts`', '| group | `job_posts`'), '| `job_posts` | `posts_rls` | company | Its rule | Company |', roles('everywhere'))), ['candidate: `group`, in a role held everywhere and in no group']);
+});
