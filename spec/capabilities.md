@@ -2,8 +2,8 @@
 title: What OpenPEDD can do
 description: Every capability, procedure and tool of the framework in one place, for whoever wants to use it
 owner: Kevin
-version: "2.5"
-updated: "2026-12-07"
+version: "2.6"
+updated: "2026-12-17"
 ---
 
 # What OpenPEDD can do
@@ -20,7 +20,7 @@ this page defines nothing. **The core keeps what someone reads to decide or a ch
 | You can | How | Where |
 |---|---|---|
 | Keep one source of truth for the whole product | Product → Module → PRD → Requirement, with stable IDs | [Domain](foundations/domain/index.md) |
-| Know every level of a definition and where it lives | From the business context and its processes to the PRD's flows and the data model, in order | [Map of a definition](foundations/architecture/definition-map.md) |
+| Know every item of a definition and where it lives | The 18 items and 2 records in four parts, from the goal to the integrations, what each needs first and when it is done | [Map of a definition](foundations/architecture/definition-map.md) |
 | Know when a process or a flow needs a diagram | An activity for a process with hand-offs, decisions, loops or money; a sequence for a flow with outside services or anything asynchronous. `architect` proposes it and `pedd check` warns on a flow that needs one and has none | [When a diagram is drawn](foundations/architecture/definition-map.md#when-a-diagram-is-drawn) |
 | Keep the client out of the how | `specify` talks in the client's words; `architect` runs with the team only when the change has an outside service, something asynchronous, a new entity or a tighter `NFR` | [architect](modules/architect/prd.md#when-it-runs) |
 | Write a PRD with only what is read | Frame, flows, functional and non-functional requirements, criteria, permissions; contracts and variations when they apply | [Modules](modules/README.md#the-sections-of-a-prd-in-order) |

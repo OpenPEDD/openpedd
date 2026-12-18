@@ -2,8 +2,8 @@
 title: Architecture
 description: How architecture documents are written
 owner: Kevin
-version: "1.22"
-updated: "2026-12-09"
+version: "1.23"
+updated: "2026-12-17"
 ---
 
 Architecture says **how the product is built and run**. What it is and what it must do live in the
@@ -28,7 +28,7 @@ domain and the modules; a technical choice with options is an `ADR` in `decision
 | [Spec reader](reader.md) | `ARCH-20` | The package that reads a spec, shared by the CLI and the Cloud |
 | [A request's branch](requests.md) | `ARCH-21` | Numbering a change, the definition's status, editing once agreed, renaming at approval |
 | [Project views](views.md) | `ARCH-22` | How the reader makes the data of every view of a project, and how it is rendered |
-| [The map of a definition](definition-map.md) | `ARCH-24` | Every level of a definition, from the business to the data model, in order, and where each lives |
+| [The map of a definition](definition-map.md) | `ARCH-24` | The 18 items and 2 records a product is defined with, in four parts; the six questions each answers, and where each lives |
 | [Measuring screens](screen-checks.md) | `ARCH-25` | How every screen is opened in every state, role, width and theme, measured, compared with the base, and reported as the closing checklist |
 | [Reviewing the framework](framework-review.md) | `ARCH-27` | Which piece to keep, improve or remove: the kinds of piece, the rule of each, drills and where the data comes from |
 | [Measuring stability and fidelity](stability-checks.md) | `ARCH-28` | How the sweep records every frame of a load and a navigation, region by region, judges what moved, and compares the built screens with their design |

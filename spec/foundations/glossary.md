@@ -2,8 +2,8 @@
 title: Glossary
 description: What each thing is called, and the names no longer used
 owner: Kevin
-version: "1.37"
-updated: "2026-12-16"
+version: "1.38"
+updated: "2026-12-17"
 ---
 
 Every name used in the framework, with the one way to write it. Definitions live in the domain;
@@ -62,7 +62,7 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 | Business use case (`BUC`) · business actor · business worker · `core` · `supporting` · `management` | What the business does that yields a result of value to a business actor, outside it; `core` for an outside actor, `supporting` and `management` for itself; a business worker is a role inside that realizes it; `Includes` and `Extends` relate two of them | [`MKT-16`](market/analysis-order.md#a-business-use-case), [map](../modules/map/prd.md#business-mode) |
 | Discovery · industry glossary | The pieces every client answers, in order, before any PRD; the words of an industry, researched once in `industries/` and linked by each project | [`DEC-30`](../decisions/DEC-30-discovery-before-prds.md) |
 | Client stage | One of the five stages of the work with a client: industry, diagnosis, project, specification, construction; each read from the spec, its approvals in `foundations/business/stages.md` | [`DEC-31`](../decisions/DEC-31-client-stages.md) |
-| Map of a definition | Every level of a definition, from the business to the data model, in order | [`ARCH-24`](architecture/definition-map.md) |
+| Map of a definition | The 18 items and 2 records a product is defined with | [`ARCH-24`](architecture/definition-map.md) |
 | Branding change · rebrand | Writes the `Brand Guidelines`, then the `Brand System`, before the first screens; a rebrand changes them | [the brand](../modules/design/brand.md) |
 | Guided definition · minimum map · `/specify-interview` | A client's definition in a conversation; what each scope needs, item by item, with who answers it | [`ARCH-18`](architecture/definition.md) |
 | `pedd branch` · `/branch` · branch check | The one way to create a work branch, and the CI check that refuses one cut from elsewhere | [`ARCH-06`](architecture/branches.md#creating-a-branch) |
@@ -122,6 +122,22 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 Module codes: `CYC` cycle · `TRK` tracks · `WSP` workspace · `MAP` · `SPC` specify · `ARC` architect ·
 `DSG` design · `PLN` plan · `BLD` build · `VRF` verify · `PUB` publish · `MSR` measure · `TRC` trace. `ACC` (accept) stays dead.
 
+## The definition [#the-definition]
+
+The formal names of [the map of a definition](architecture/definition-map.md), with their Spanish pair ([`DEC-57`](../decisions/DEC-57-items-and-records.md)).
+
+| Name | `es` | Is |
+|---|---|---|
+| Item · Record · Part | Ítem · Registro · Parte | What stays alive; what is dated and never changes; one of the four groups |
+| Business · Domain · Product · Architecture | Negocio · Dominio · Producto · Arquitectura | The four parts |
+| Goal · Roles · Processes | Objetivo · Roles · Procesos | The items of Business |
+| Glossary · Rules · Entities | Glosario · Reglas · Entidades | The items of Domain |
+| General Requirements · Brand · Design System · Modules · Screens and Navigation · Permissions · PRD | Requisitos generales · Marca · Sistema de diseño · Módulos · Pantallas y navegación · Permisos · PRD | The items of Product |
+| System · Environments · Authentication · Data · Integrations | Sistema · Ambientes · Autenticación · Datos · Integraciones | The items of Architecture; *System* until it takes a name that is not the part's |
+| Initial Assessment · Seed Data | Diagnóstico inicial · Carga inicial | The two records |
+| Decision · Source · Transformation · Standard · View · Freshness | Decisión · Obtención · Transformación · Estandarización · Visualización · Vigencia | The six questions of an item |
+| `unanswered` · `answered` · `verifiable` · `controlled` | sin respuesta · respondida · comprobable · controlada | The level of an answer, 0 to 3 |
+
 ## Names no longer used
 
 | Old name | Now |
@@ -130,6 +146,7 @@ Module codes: `CYC` cycle · `TRK` tracks · `WSP` workspace · `MAP` · `SPC` s
 | `RF` · `RNF` | `FR` · `NFR` |
 | `TR` (transversal rule) | `RULE` |
 | `D` (decision) | `DEC` |
+| Level of a definition (fourteen of them) | Item, Record ([`DEC-57`](../decisions/DEC-57-items-and-records.md)) |
 | Especificación, Arquitectura, Diseño, Planificación, Desarrollo, Testing, Documentación | `specify`, `architect`, `design`, `plan`, `build`, `verify`, `publish` |
 | Testing (as a stage after development) | Tests are written red at the start of `build`; `verify` is the judge |
 | Changes (as a history) · `history/` · `history.jsonl` · History Entry | `git log`; the frontmatter's `version` stays; `changes/` holds a change's definition ([`DEC-49`](../decisions/DEC-49-lean-records.md)) |

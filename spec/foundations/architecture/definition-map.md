@@ -1,36 +1,114 @@
 ---
 title: The map of a definition
-description: ARCH-24 · Every level of a product's definition, from the business to the data model, in order — what each is, the question it answers, where it lives and who writes it; and when a process or a flow gets a diagram
+description: ARCH-24 · The 18 items and 2 records a product is defined with, in four parts; the six questions each item answers, the level of each answer, and when something is an item
 owner: Kevin
-version: "2.3"
-updated: "2026-12-06"
+version: "3.0"
+updated: "2026-12-17"
 ---
 
 # ARCH-24 · The map of a definition
 
-A product is defined from the business down to the code, each level as the industry defines it
-([`MKT-16`](../market/analysis-order.md), [`RULE-29`](../rules/writing.md#rule-29)). **When** each is
-written is [`RULE-30`](../rules/definition.md#rule-30); **who answers** each item,
-[`ARCH-18`](definition.md). The order is the common one; it is iterative, and a product with no
-organization to change starts at level 7, after its brand. **A level stays when someone reads it to decide or a check
-uses it** ([`DEC-46`](../../decisions/DEC-46-lean-definition.md)).
+A product is defined with **18 items in four parts, and 2 records** ([`DEC-57`](../../decisions/DEC-57-items-and-records.md)).
+An **item** stays alive: a later development may change it. A **record** is dated and never changes; it may not apply,
+said with its reason. This is the one list of what a project holds: the minimum to define
+([`ARCH-18`](definition.md)) and the client's stages ([`DEC-31`](../../decisions/DEC-31-client-stages.md)) are
+read from it. Each item has a page: what it is, what it needs first and when it is done. **Where it lives today** is
+where it is written now; nothing has moved.
 
-| # | Level: what it is | Answers | Lives in | Written by · stage | Feeds |
-|---|---|---|---|---|---|
-| 1 | **Business context**: the goal, the audience, the north star, and what is left out | Why it exists, for whom, and how far it goes | `foundations/business/`, `BIZ-nn` | Client, with the product engineer · `specify` | Everything below |
-| 2 | **Brand**, when the product has screens: the identity (logo, personality, the direction chosen among two or three), then the design system built from it (tokens, type, themes, the first components) and the voice; or postponed on purpose, marked `pending` ([`DEC-52`](../../decisions/DEC-52-brand-before-prds.md)) | How it looks and how it speaks | `foundations/brand/` (what was decided and why), `Voice & Tone`; in code, the tokens, `packages/ui/DESIGN.md` and the stories | The client decides; the product engineer builds it · `specify` asks, `/design-brand` builds | Every screen, the copy |
-| 3 | **Business processes**: the work the business does, start to end, and the roles that run it | How it is done, and by whom | `Business Map`, `Processes`, `PRC-nn` | Product engineer; each confirmed by the role that runs it · `specify --business` | Activities, the to-be, `Roles & Permissions` |
-| 4 | **Activities**: the steps of a process, by role and tool, the entity each leaves in a state, and the alternates that branch, loop back or run in parallel; **drawn only when** [below](#when-a-diagram-is-drawn) says so ([`MKT-14`](../market/modeling-standards.md#activity-diagram-uml)) | Who does each step, with what, and what it changes | `### PRC-nn`, `Step` · `Role` · `Does` · `Tool` · `Object`; alternates `Flow` · `From` · `If` · `What changes` · `Ends in` | Same | The `activity` view; the flows |
-| 5 | **Business entities**: the things processes handle, with their states and transitions | What it works with, and how each thing moves | `Domain Model`, `ENT-nn` | Derived from the map · `specify` | Every PRD, the data model |
-| 6 | **Business rules and glossary**: what always holds, from a law, a regulator, a contract or a policy; one name per thing, the industry's first | What must be true; what each word means | `Business Map`, `Rules and regulations`, then `rules/` (`RULE-nn`), `DEC-nn`; `Glossary`, linking the [industry glossary](../../../industries/README.md) | Product engineer from the sources and the web; client decides, `specify` writes | PRDs, screens |
-| 7 | **To-be, screen map and modules**: each process marked `kept` · `changed` · `taken`; then the **screen map**: section → screen → module → tabs → permission, and where each role lands, each role's day walked through it, clicked by the client on a prototype ([`ARCH-30`](screens.md), [`DEC-54`](../../decisions/DEC-54-screen-map-before-prds.md)). Modules are proposed from it, not asked: **one screen, one module; one tab, one PRD**; the entities each creates and keeps decide what it owns; a concept two modules use is a module of its own ([`RULE-54`](../rules/definition.md#rule-54) to [`RULE-57`](../rules/definition.md#rule-57)); first the module that creates what the others use, then what hurts most | What the system will change, where each user finds it, in what order | `Business Map` to-be; `foundations/architecture/screen-map.md`; `Modules` with the entities each owns, and `Order`; `stories.md` (`US-nn`); modules index (`unmapped`) | Product engineer, approved by the client on the prototype · `specify` | The roadmap; one PRD per tab; `pedd check` (`screens`) |
-| 8 | **System architecture**: the system in context and its containers, as C4 draws them, how roles and permissions are stored and enforced, how the running system is migrated to, and the qualities it must have (`Quality Standards`, `NFR-SYS-nn`); one `ADR` per choice with real options | How it is built, and how each piece of data is protected | `foundations/architecture/`, `ADR-nn`; the `context` view | Product engineer, approved by the team · `architect` | Every PRD; the data model |
-| 9 | **Flows**: a PRD's system use cases, `F<n>`, as steps tables; a **sequence diagram** in the flows [below](#when-a-diagram-is-drawn) says | What a user does with the system, and in what order the parts talk | `modules/<m>/prd.md`, `Flows`; `#### Sequence` | Client and `specify`, one module at a time | Requirements, criteria |
-| 10 | **Functional requirements**: what the system shall do | What exactly it must do | PRD, `FR-<MOD>-nn` | `specify` | Criteria, tests |
-| 11 | **Non-functional requirements**: a quality of this module, with its number and its check | How fast, how safe, how available, how audited | PRD, `NFR-<MOD>-nn`; system-wide ones in `Quality Standards`, `NFR-SYS-nn` | `specify` | Tests, monitors, fitness functions |
-| 12 | **Acceptance criteria**: Given · When · Then | How we know it works | PRD, `FR-…-nn.ACn` · `NFR-…-nn.ACn` | Proposed, confirmed by the client · `specify` | Tests written red in `build` |
-| 13 | **The rest of a PRD**: permissions; contracts when there is an API; variations when there is a flag or plan | Who may, what it returns, where it differs | PRD sections ([modules](../../modules/README.md)) | `specify` | Build |
-| 14 | **Data model**: tables, keys, policies | How it is stored | The schema in the code, drawn by the `data-model` view ([`DEC-39`](../../decisions/DEC-39-data-model-read-from-schema.md)); its decisions in `ADR-nn` | `architect`, `build` | Build |
+## The items [#the-items]
+
+| # | Item | Part | Answers | Lives in today |
+|---|---|---|---|---|
+| 1 | [Goal](items/goal.md) | Business | Why it exists, for whom, how far it goes and what it must achieve | `foundations/business/` (`Business Context`, `BIZ-nn`) |
+| 2 | [Roles](items/roles.md) | Business | Which functions there are, and what each answers for | `Roles & Permissions`, its `Roles` table |
+| 3 | [Processes](items/processes.md) | Business | How the work is done, by whom, and with what result | `foundations/business-map/to-be.md` (`PRC-nn`) |
+| 4 | [Glossary](items/glossary.md) | Domain | What each thing is called, on screen and in code | `foundations/glossary.md` |
+| 5 | [Rules](items/rules.md) | Domain | What always holds, and what happens when it does not | `foundations/rules/` (`RULE-nn`) |
+| 6 | [Entities](items/entities.md) | Domain | What is kept, and the states each thing goes through | `foundations/domain/` (`ENT-nn`, `Domain Model`) |
+| 7 | [General Requirements](items/general-requirements.md) | Product | How well it must perform, and how that is measured | `Quality Standards` (`NFR-SYS-nn`) |
+| 8 | [Brand](items/brand.md) | Product | How it is recognized and how it speaks | `foundations/brand/` (`Brand Guidelines`), `Voice & Tone` |
+| 9 | [Design System](items/design-system.md) | Product | Which pieces every screen is built with | `Brand System`; in code, `packages/ui` and its stories |
+| 10 | [Modules](items/modules.md) | Product | Which areas there are, and what each owns | The module index, `modules/README.md` ([`ENT-21`](../domain/module.md)) |
+| 11 | [Screens and Navigation](items/screens-and-navigation.md) | Product | What each role opens, and how it gets there | `foundations/architecture/screen-map.md` ([`ARCH-30`](screens.md)) |
+| 12 | [Permissions](items/permissions.md) | Product | Who may do what, on which rows | `Roles & Permissions`, its `Permissions` table; each PRD's `Permissions` |
+| 13 | [PRD](items/prd.md) | Product | What the system does for each purpose, and how it is proved | `modules/<module>/prd.md` |
+| 14 | [System](items/system.md) | Architecture | Which blocks there are, and how they connect | `foundations/architecture/`, `Architecture Rules`, `ADR-nn` |
+| 15 | [Environments](items/environments.md) | Architecture | Which copies there are, where each runs, and how it recovers | `Delivery Pipeline` |
+| 16 | [Authentication](items/authentication.md) | Architecture | How each person gets in, through each access point | `Security Policy` |
+| 17 | [Data](items/data.md) | Architecture | Whose each row is, and what protects it | The schema in the code ([`DEC-39`](../../decisions/DEC-39-data-model-read-from-schema.md)); the `Tables` table of `Security Policy` |
+| 18 | [Integrations](items/integrations.md) | Architecture | Who it connects with, and what is exchanged | `Integrations` (`INT-nn`) |
+
+| Record | Part | Holds | Lives in today |
+|---|---|---|---|
+| [Initial Assessment](items/initial-assessment.md) | Business | How the work was done before the project: its processes, tools, pains and starting values | `foundations/business-map/as-is.md` |
+| [Seed Data](items/seed-data.md) | Architecture | What is brought in from before, how it is transformed, and who validates it | Nowhere yet |
+
+The order in which items are filled comes from what each needs first: an item opens when its sources hold
+their minimum, closes when it meets its criterion and someone confirms it, and reopens when a source changes.
+
+## Which part [#which-part]
+
+Asked in order; the first answer that fits decides.
+
+| # | Question | Answer | Part |
+|---|---|---|---|
+| 1 | Does it speak of the client's business, today or to come, and not of what the system does? | Yes, and says what for, who, or how the client works | **Business** |
+| | | Yes, and says what a thing is, or what must hold | **Domain** |
+| 2 | Would it stay the same if rebuilt with another technology? | Yes | **Product** |
+| | | No | **Architecture** |
+
+The client confirms Business, Domain and Product; the team confirms Architecture.
+
+## When something is an item [#when-something-is-an-item]
+
+It meets all six; failing one makes it something else.
+
+| # | Criterion | Checked by | Otherwise it is |
+|---|---|---|---|
+| 1 | It answers a question of its own | The question fits in one sentence, and no other item answers it | Part of another item |
+| 2 | It serves a decision of its own | The decision can be named | Information to drop |
+| 3 | It has elements of its own | They can be listed and counted | A field of an element |
+| 4 | It keeps what cannot be computed from the others | Deleting it loses information | A view |
+| 5 | It applies to any project | It can be filled, or marked *not applicable* with its reason | An element of that project |
+| 6 | It stays alive | A later development may change it | A record, dated |
+
+Two moments of the same thing are two versions of one item, not two items. A piece of data lives in the item
+where it is **decided**; the others link to it ([`RULE-01`](../rules/writing.md#rule-01)).
+
+## The six questions [#the-six-questions]
+
+Every item answers six. Used, an item goes from *Source* to *View*; designed, it starts from *Decision* and
+*Standard*: without the shape to reach, there is no saying how to transform.
+
+| Question | What is written | A good answer |
+|---|---|---|
+| **Decision** | What is decided with this item, and who decides | Names who decides, and its answer can change what is done |
+| **Source** | Where its data comes from, by which method, and who answers: a person, a document, other items or the code | Two people following the method reach the same data; each piece says its origin, and what was said is kept apart from what was assumed |
+| **Transformation** | The steps that turn that data into elements | Every piece ends in an element, discarded with its reason, or pending; no element appears without data behind it |
+| **Standard** | The criteria and fields each element must meet | Each criterion is answered yes or no; two people write the same element with the same fields; it says the minimum, what calls for more, that no element contradicts another, and who confirmed each |
+| **View** | How it is shown, to decide | One decides without opening another document; it shows what is missing too; it is drawn from the data, never by hand |
+| **Freshness** | Which fact makes it stale, and who checks it | Names the fact, who checks it and when; tells the current version from the planned one, each naming the development that made it |
+
+### Levels [#levels]
+
+Each answer has one. **The v1.0 target:** every answer at 2, and at 3 those a check can control without a person.
+
+| Level | Name | Means |
+|---|---|---|
+| 0 | `unanswered` | Not written |
+| 1 | `answered` | Written, but does not meet *a good answer* |
+| 2 | `verifiable` | Meets it, proved with a real project |
+| 3 | `controlled` | Besides, `pedd check` or `verify` controls it alone |
+
+## What a PRD holds [#what-a-prd-holds]
+
+| Piece | What it is | Written as |
+|---|---|---|
+| Flows | Its system use cases, as steps tables; a sequence where [below](#when-a-diagram-is-drawn) says | `F<n>`, `#### Sequence` |
+| Functional requirements | What the system shall do | `FR-<MOD>-nn` |
+| Non-functional requirements | A quality of this module, with its number and its check; system-wide ones are *General Requirements* | `NFR-<MOD>-nn` |
+| Acceptance criteria | Given · When · Then | `FR-…-nn.ACn` · `NFR-…-nn.ACn` |
+| The rest | Permissions; contracts when there is an API; variations when there is a flag or plan | PRD sections ([modules](../../modules/README.md)) |
 
 ## When a diagram is drawn [#when-a-diagram-is-drawn]
 
@@ -51,5 +129,5 @@ asynchronous and has none ([`DEC-50`](../../decisions/DEC-50-architect-and-locke
 | Question | Answer |
 |---|---|
 | Is a PRD a system use case? | **A PRD's flows are its system use cases.** A PRD holds more: frame, requirements, criteria, permissions, contracts, variations |
-| Where does a process become software? | Each step the to-be gives to a module becomes part of a flow of that module's PRD |
-| Where do the roles come from? | From the processes' `Roles`, into `Roles & Permissions`; no organization chart |
+| Where does a process become software? | Each step a process gives to a module becomes part of a flow of that module's PRD; the PRD links to the process and does not repeat it |
+| Where do the roles come from? | From the processes, into *Roles*; no organization chart |
