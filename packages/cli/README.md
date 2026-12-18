@@ -15,6 +15,7 @@ The spec checks, on the working tree. Fails (exit 1) on any failure; a warning d
 | `size` | A document over its budget ([RULE-04](../../spec/foundations/rules/writing.md#rule-04), `budgets` in `workspace.yaml`) grew against `--against <ref>` (default `HEAD`) |
 | `status` | A PRD's `status` is not that of its least advanced requirement, or a status is not one of [ENT-03](../../spec/foundations/domain/requirement.md#lifecycle) ([DEC-28](../../spec/decisions/DEC-28-requirement-status-column.md)) |
 | `history` | A line of `history.jsonl` is not JSON or lacks a field |
+| `business` | The goal, the roles or the processes contradict each other: two responsible roles, a role nobody declared, a planned version not above the current one. What is missing only warns ([DEC-58](../../spec/decisions/DEC-58-goal-roles-processes.md)) |
 | `loose` | A loose item ([RULE-27](../../spec/foundations/rules/writing.md#rule-27), [the list](../../spec/modules/views/prd.md#loose-items)) the change adds (it is not among the loose items of `--against`) or touches (its file changed since). The rest is listed as pressure. One on another change branch is that change's. Without git, every one fails |
 | `team` | `workspace.yaml` `team`: a person with no role, a role [ENT-24](../../spec/foundations/domain/team-role.md) does not list, or an email two people share |
 

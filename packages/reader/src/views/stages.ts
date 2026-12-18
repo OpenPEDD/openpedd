@@ -94,7 +94,7 @@ const headingLine = (c: Prep, path: string, text: string): number => c.docOf.get
 function piecesOf(model: Spec, sources: ViewSources, c: Prep): Piece[][] {
   const bm = model.businessMap;
   const dir = `${c.root}/foundations/business-map/`;
-  const asIsPath = bm?.asIs?.path ?? `${dir}as-is.md`, toBePath = bm?.toBe?.path ?? `${dir}to-be.md`;
+  const asIsPath = bm?.asIs?.path ?? `${dir}initial-assessment.md`, toBePath = bm?.toBe?.path ?? `${dir}processes.md`;
   const glossaryPath = `${c.root}/foundations/glossary.md`;
   const gdoc = c.docOf.get(glossaryPath);
   const gRows = (gdoc?.tables ?? []).filter((t) => colOf(t.header, /^old name$/i) < 0).flatMap((t) => t.rows);
@@ -117,14 +117,16 @@ function piecesOf(model: Spec, sources: ViewSources, c: Prep): Piece[][] {
   // What the business views find loose in the map and the glossary (RULE-27): the map does not hold together yet.
   const inMap = (l: Loose) => l.at.startsWith(dir) || l.at === glossaryPath;
   const mapLoose = [business, activity, useCases, glossary].flatMap((b) => b.build(model, sources).loose).filter(inMap);
-  const s1 = [
+  const wordsPiece = piece('glossary', 'The client\'s glossary', gRows.some((r) => !industryLink.test(r.cells.join(' '))) ? 'done' : 'missing', { at: glossaryPath, next: 'Write the client\'s own words in the `Glossary`, linking the industry\'s' });
+  // The business is born with the project: there is nothing to diagnose, and the file says why (DEC-58).
+  const s1 = asIs?.notApplicable ? [piece('not-applicable', 'Initial Assessment: not applicable', 'done', { at: asIsPath, detail: [asIs.notApplicable], next: '' }), wordsPiece] : [
     piece('processes', 'Processes, step by step', !procs.length ? 'missing' : noSteps.length ? 'partial' : 'done', { at: asIsPath, line: headingLine(c, asIsPath, 'Processes'), detail: noSteps, next: procs.length ? 'Write the steps of each process: `### PRC-nn` with `Step` · `Role` · `Does` · `Tool`' : 'List the processes, then the steps of each' }),
     piece('confirmed', 'Each process confirmed', !procs.length ? 'missing' : unconfirmed.length ? 'partial' : 'done', { at: asIsPath, line: headingLine(c, asIsPath, 'Processes'), detail: unconfirmed, next: 'Confirm each process with the role that runs it, in `Confirmed by`', owner: 'client' }),
     section('tools', 'Tools and spreadsheets', 'Tools and spreadsheets', asIs?.tools ?? [], 'List the tools and spreadsheets: what each holds, who writes it, which processes use it'),
     section('documents', 'Documents in and out', 'Documents', asIs?.documents ?? [], 'List the documents that come in and go out: `Document` · `Comes in from · goes out to` · `Processes` · `How many`'),
     section('rules', 'Rules and regulations', 'Rules and regulations', asIs?.rules ?? [], 'List the rules it must follow: `Rule` · `Comes from` · `Processes`'),
     section('pains', 'Pains', 'Pains', asIs?.pains ?? [], 'Write down what hurts, in the client\'s words, with who said it and its process'),
-    piece('glossary', 'The client\'s glossary', gRows.some((r) => !industryLink.test(r.cells.join(' '))) ? 'done' : 'missing', { at: glossaryPath, next: 'Write the client\'s own words in the `Glossary`, linking the industry\'s' }),
+    wordsPiece,
     piece('linked', 'The map holds together', asIs && !mapLoose.length ? 'done' : asIs ? 'partial' : 'missing', { at: mapLoose[0]?.at ?? asIsPath, line: mapLoose[0]?.line ?? 1, detail: [...new Set(mapLoose.map((l) => l.id))], next: 'Link what is loose in the map: `pedd check`' }),
   ];
 
@@ -149,7 +151,7 @@ function piecesOf(model: Spec, sources: ViewSources, c: Prep): Piece[][] {
   const s2 = [
     piece('business-context', 'Business context: goal, metric, what is left out', !bizDocs.length ? 'missing' : bizMissing.length ? 'partial' : 'done', { at: bizDocs[0]?.path ?? bizDir, detail: bizDocs.length ? bizMissing : [], next: 'Write the goal, the one metric that says it works, and what is left out, in `foundations/business/`', owner: 'client' }),
     piece('entities', 'Entities and their states', c.entities.size ? 'done' : 'missing', { at: `${c.root}/foundations/domain/`, next: 'Derive the entities the system keeps from what the processes and documents handle, each with its states' }),
-    piece('to-be', 'To-be: every process marked', !tb ? 'missing' : !tb.processes.length || unmarked.length ? 'partial' : 'done', { at: toBePath, line: tb ? headingLine(c, toBePath, 'Processes') : 1, detail: unmarked, next: 'Mark each process in the to-be: `kept`, `changed` or `taken`, and the module that takes it' }),
+    piece('to-be', 'To-be: every process marked', !tb ? 'missing' : !tb.processes.length || unmarked.length ? 'partial' : 'done', { at: toBePath, line: tb ? headingLine(c, toBePath, 'Processes') : 1, detail: unmarked, next: 'Mark each process in Processes: `kept`, `changed`, `taken` or `dropped`, and the module that takes it' }),
     piece('modules', 'Modules', tb?.modules.length && mods.length ? 'done' : tb?.modules.length || mods.length ? 'partial' : 'missing', { at: tb?.modules.length ? toBePath : `${c.root}/modules/README.md`, line: tb ? headingLine(c, toBePath, 'Modules') : 1, next: 'List the modules in the to-be and in the modules index, each `unmapped` until its PRD' }),
     piece('order', 'The order they are built in', tb?.order.length ? 'done' : 'missing', { at: toBePath, line: tb ? headingLine(c, toBePath, 'Order') : 1, next: 'Write the order the modules are built in, and why, in the to-be' }),
     piece('roles', 'Roles and permissions', rolesRows.length ? 'done' : 'missing', { at: roles?.path ?? `${c.root}/foundations/`, next: 'Derive `Roles & Permissions` from the people: one column per role, one row per action' }),

@@ -177,3 +177,12 @@ test('items: what others already use and nobody wrote is a warning, never a fail
   assert.ok(r.warnings.some((w) => w.message.startsWith('Permissions ')));
   assert.equal(run(files, ['permissions']).warnings.some((w) => w.message.startsWith('Permissions ')), false, 'the code holds it');
 });
+
+test('business: a contradiction fails, what is missing warns, a project from before is asked for nothing (DEC-58)', () => {
+  const run = (name: string, responsible: string) => runChecks(readSpec({ [`spec/foundations/business-map/${name}.md`]: `${fm()}## Processes\n\n| PRC | Process | Responsible | Roles |\n|---|---|---|---|\n| PRC-01 | Sell | ${responsible} | Seller · Keeper |\n` }), { only: ['business'] })[0];
+  assert.deepEqual(run('processes', 'Seller').failures, []);
+  assert.match(run('processes', 'Seller').warnings.map((w) => w.message).join(), /the result it leaves/);
+  assert.match(run('processes', 'Seller · Keeper').failures[0].message, /2 responsible roles/);
+  const old = run('to-be', 'Seller · Keeper');
+  assert.deepEqual([...old.failures, ...old.warnings], []);
+});

@@ -2,8 +2,8 @@
 title: views
 description: pedd view — every project's spec drawn as maps, generated on every change, and the check that fails on what is loose
 owner: Kevin
-version: "1.17"
-updated: "2026-12-16"
+version: "1.18"
+updated: "2026-12-18"
 status: draft
 ---
 
@@ -69,7 +69,7 @@ its view and listed by `pedd check`. **A module listed `unmapped` in the modules
 | `group` in a role held `everywhere`, or `own` or `group` on tables whose `Owner` names no person, or no group | `security` |
 | A table nothing protects, when the project lists its tables | `security` |
 | When `Owner`, `Roles` or `Acts on` is written: a blank cell (a table with several rows needs its owner in one), two rows of a table with different owners, `shared` beside another, a role of `Permissions` missing from `Roles`, a group no entity defines, or a table `Tables` does not list ([`ENT-02`](../../foundations/domain/foundation.md#owners-and-roles)) | `security` |
-| A to-be process with no mark, or taken by a module that does not exist; a module listed `unmapped` in the index exists | `business` |
+| A process that was assessed and has no mark in *Processes*, or one taken by a module that does not exist; a module listed `unmapped` in the index exists | `business` |
 | When the as-is lists business use cases: a process no business use case holds, a `core` business use case with no business actor, a business use case naming a process that does not exist | `business` |
 | A Glossary name with no label in a declared locale | `glossary` |
 

@@ -80,8 +80,8 @@ export function readItems(model: Spec, { inCode = [] }: ItemsOptions = {}): Item
   const read: Record<string, [boolean | null, string]> = {
     goal: [!!business, found(business, `${f}/business/`)],
     roles: [granted.length > 0 || people.length > 0 || (!!access && rows([access], /^role$/i).length > 0), found(access, `${f}/roles-and-permissions.md`)],
-    'initial-assessment': [orUnknown(!!asIs), asIs?.path ?? `${f}/business-map/as-is.md`],
-    processes: [(toBe?.processes.length ?? 0) > 0, toBe?.path ?? `${f}/business-map/to-be.md`],
+    'initial-assessment': [orUnknown(!!asIs), asIs?.path ?? `${f}/business-map/initial-assessment.md`],
+    processes: [(toBe?.processes.length ?? 0) > 0, toBe?.path ?? `${f}/business-map/processes.md`],
     glossary: [names.length > 0, `${f}/glossary.md`],
     rules: [!!rule || (asIs?.rules.length ?? 0) > 0, found(rule, `${f}/rules/`)],
     entities: [c.entities.size > 0, `${f}/domain/`],

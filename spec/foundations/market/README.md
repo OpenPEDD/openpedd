@@ -2,8 +2,8 @@
 title: Market
 description: How market documents are written — outside facts that expire
 owner: Kevin
-version: "1.32"
-updated: "2026-12-16"
+version: "1.33"
+updated: "2026-12-18"
 ---
 
 **Market holds what we measured outside**: competitors, tools, market size, studies, prices others
@@ -53,6 +53,7 @@ a market document carries the date it was surveyed and is reviewed when it goes 
 | [Branching, merging and commit messages](branching-and-merging.md) | `MKT-39` | Stacked pull requests, the merge method, commit message formats and protecting the base, as GitHub, the stack tools, Conventional Commits and its release tools, and trunk-based development do them |
 | [Preview environments](preview-environments.md) | `MKT-40` | The preview each PR gets, as Vercel, Netlify, Render, Cloudflare Pages, Fly.io, Heroku and GitHub Environments make it, how Supabase, Neon and PlanetScale branch its data, and the traps |
 | [Access scopes](access-scopes.md) | `MKT-41` | How far a role reaches: every row, a team's, one's own or none, and whose a row is, in Dataverse and HubSpot |
+| [Writing and showing goals, roles and processes](goals-roles-processes.md) | `MKT-42` | Starting values and targets, one role that answers, how a process is discovered and confirmed, and how each is drawn |
 
 ## How a market document is written
 

@@ -2,7 +2,7 @@
 title: Spec
 description: The specification of this product, and the order to read it in
 owner: <owner>
-version: "1.2"
+version: "1.3"
 updated: "2026-12-18"
 source: spec/README.md
 ---
@@ -28,8 +28,8 @@ not apply says so, with its reason. `/specify-interview` asks them in this order
 |---|---|---|---|---|---|
 | 1 | [Goal](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/goal.md) | Business | Why it exists, for whom, how far it goes and what it must achieve | — | `foundations/business/` |
 | 2 | [Roles](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/roles.md) | Business | Which functions there are, and what each answers for | Goal | `foundations/roles-and-permissions.md`, its `Roles` |
-| — | [Initial Assessment](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/initial-assessment.md) · record | Business | How the work was done before the project | Goal · Roles | `foundations/business-map/as-is.md` |
-| 3 | [Processes](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/processes.md) | Business | How the work is done, by whom, and with what result | Goal · Roles | `foundations/business-map/to-be.md` |
+| — | [Initial Assessment](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/initial-assessment.md) · record | Business | How the work was done before the project | Goal · Roles | `foundations/business-map/initial-assessment.md` |
+| 3 | [Processes](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/processes.md) | Business | How the work is done, by whom, and with what result | Goal · Roles | `foundations/business-map/processes.md` |
 | 4 | [Glossary](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/glossary.md) | Domain | What each thing is called, on screen and in code | Processes | [`foundations/glossary.md`](foundations/glossary.md) |
 | 5 | [Rules](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/rules.md) | Domain | What always holds, and what happens when it does not | Processes · Glossary | [`foundations/rules/`](foundations/rules/README.md) |
 | 6 | [Entities](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/entities.md) | Domain | What is kept, and the states each thing goes through | Processes · Glossary · Rules | [`foundations/domain/`](foundations/domain/index.md) |

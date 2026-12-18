@@ -257,7 +257,7 @@ export function mountViews(root: Element, data: MountData, opts?: MountOptions |
     };
     for (const d of diagrams) {
       const g = el('g', { class: `uml ${kind}`, transform: `translate(20,${H})` });
-      const head = d.title.replace(/^(as-is|to-be):/, (m, s) => `${s} · `);
+      const head = d.title.replace(/^(as-is|to-be|planned):/, (m, s) => `${s} · `);
       g.append(el('text', { class: 'uml-title', x: 0, y: 14, text: head }));
       const body = el('g', { transform: 'translate(0,26)' });
       for (const l of d.lanes) {

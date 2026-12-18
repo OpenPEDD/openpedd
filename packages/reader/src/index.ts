@@ -2,7 +2,9 @@
 // Every function works on the files the caller hands it, as path → text; none reads a disk except
 // `renderMap` and `renderViews`, which read the pages shipped inside this package (and ELK, its dependency).
 export { readSpec, readHistory, comparePaths, REQUIREMENT_STATUSES, leastAdvanced } from './spec.js';
-export { readBusinessMap, PROCESS_MARKS, USE_CASE_KINDS } from './business-map.js';
+export { readBusiness } from './business.js';
+export type { Business, BusinessFinding, Objective, RoleRead, ProcessRead } from './business.js';
+export { readBusinessMap, isOldMapFile, MAP_FILES, PROCESS_MARKS, USE_CASE_KINDS } from './business-map.js';
 export { readDefinition, writeDefinition, DEFINITION_STATUSES, ITEM_STATES } from './definition.js';
 export { nextChangeId, changeIds } from './changes.js';
 export { mapData, renderMap } from './map.js';
@@ -16,7 +18,7 @@ export * as markdown from './markdown.js';
 // The types of what the reader takes and gives, for a consumer that compiles against it (the Cloud).
 export type { Files, Spec, SpecDocument, SectionTable, Requirement, Prd, Module, UnmappedModule, HistoryLine, ReadProblem } from './spec.js';
 export type { Text, Table, Heading, FrontmatterValue, FrontmatterData, FrontmatterProblem } from './markdown.js';
-export type { BusinessMap, BusinessProcess, BusinessRow, AsIsFile, ToBeFile, MapProcess, ProcessTable, UseCase, UseCaseExtend } from './business-map.js';
+export type { BusinessMap, BusinessProcess, BusinessRow, AsIsFile, ToBeFile, MapProcess, PlannedVersion, ProcessTable, UseCase, UseCaseExtend } from './business-map.js';
 export type { Definition, DefinitionInput, DefinitionItem, Agreement } from './definition.js';
 export type { ChangeSource } from './changes.js';
 export type { MapData, MapStage, MapDoc, MapPiece, MapArtifact, MapSkill, MapGap, Piece, Block } from './map.js';
@@ -31,4 +33,4 @@ export type { MountData, MountOptions, Mounted, Navigation } from './views/mount
 export type { Item, ItemRead, ItemPart, ItemsOptions } from './items.js';
 export type { Stages, Stage, StageRead, StageState, Piece as StagePiece, PieceState, Approval, ApprovedIn, Owner } from './views/stages.js';
 export type { PrdSection, Missing, Flow, FlowStep, AlternateFlow, DocumentRequirement, DocumentCriterion, Metric } from './views/prd-document.js';
-export const VERSION = '0.21.0';
+export const VERSION = '0.22.0';

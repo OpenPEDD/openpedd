@@ -12,6 +12,7 @@
 //                 screen a module, each tab its PRD, each permission is in the matrix, each role lands
 //   items         an item of the definition that others already use and nobody wrote: a warning, never a
 //                 failure (ARCH-24, DEC-57)
+//   business      the objectives, roles and processes: a contradiction fails, what is still to write warns
 //   loose         nothing stands alone (RULE-27): fails on each loose item the change adds or touches,
 //                 lists the rest as pressure (modules/views, loose items)
 //   team          workspace.yaml `team`: each person holds one or more roles of ENT-24, one email each
@@ -22,7 +23,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { REQUIREMENT_STATUSES, leastAdvanced, markdown, readItems } from '@openpedd/reader';
+import { REQUIREMENT_STATUSES, leastAdvanced, markdown, readBusiness, readItems } from '@openpedd/reader';
 import type { Loose, Spec } from '@openpedd/reader';
 import { teamOf } from './team.js';
 
@@ -62,7 +63,7 @@ export interface LockedTest { path: string; hash: string; now: string | null }
 /** What each check is handed. */
 interface Context { root: string; spec: string; budgets: Record<string, number>; before: (path: string) => string | null | undefined; loose: LooseInput | null; tests: string[] | null; locked: LockedTest[] | null; team: unknown; commits: CommitTitle[] | null; inCode: string[] }
 
-export const CHECKS = ['frontmatter', 'links', 'size', 'status', 'criteria', 'locked', 'diagrams', 'screens', 'items', 'loose', 'team', 'commits'];
+export const CHECKS = ['frontmatter', 'links', 'size', 'status', 'criteria', 'locked', 'diagrams', 'screens', 'items', 'business', 'loose', 'team', 'commits'];
 
 /** The types a commit title starts with (ARCH-06, commit titles): commitlint's conventional ones, and `spec`. */
 export const COMMIT_TYPES = ['build', 'chore', 'ci', 'docs', 'feat', 'fix', 'perf', 'refactor', 'revert', 'spec', 'style', 'test'];
@@ -341,6 +342,17 @@ function itemsCheck(model: Spec, { inCode }: Context) {
   return { failures: [], warnings };
 }
 
+/**
+ * DEC-58: the objectives, the roles and the processes. Two pieces that contradict each other fail; what is
+ * still to write warns, since it is written over several conversations. A project whose files have their
+ * names from before is asked for nothing new.
+ */
+function businessCheck(model: Spec) {
+  const { findings } = readBusiness(model);
+  const of = (kind: string): Finding[] => findings.filter((x) => x.kind === kind).map(({ path, line, message }) => ({ path, line, message: `${message} (DEC-58)` }));
+  return { failures: of('contradiction'), warnings: of('missing') };
+}
+
 /** The key of a loose item that stays the same when only its line moves. */
 export const looseKey = (l: Loose): string => `${l.view}|${l.kind}|${l.id}|${l.at}|${l.message}`;
 
@@ -376,7 +388,7 @@ function commitsCheck(_model: Spec, { commits }: Context) {
   return { failures: [], warnings };
 }
 
-const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; warnings: Finding[] }> = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck, status: statusCheck, criteria: criteriaCheck, locked: lockedCheck, diagrams: diagramsCheck, screens: screensCheck, items: itemsCheck, loose: looseCheck, team: teamCheck, commits: commitsCheck };
+const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; warnings: Finding[] }> = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck, status: statusCheck, criteria: criteriaCheck, locked: lockedCheck, diagrams: diagramsCheck, screens: screensCheck, items: itemsCheck, business: businessCheck, loose: looseCheck, team: teamCheck, commits: commitsCheck };
 
 /**
  * Runs the checks on a model.

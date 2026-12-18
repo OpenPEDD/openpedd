@@ -2,8 +2,8 @@
 title: Glossary
 description: What each thing is called, and the names no longer used
 owner: Kevin
-version: "1.38"
-updated: "2026-12-17"
+version: "1.39"
+updated: "2026-12-18"
 ---
 
 Every name used in the framework, with the one way to write it. Definitions live in the domain;
@@ -58,7 +58,7 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 | `draft` · `confirmed` · `agreed` | A request's definition: being defined, confirmed by the client, taken by the builder and queued. `agreed` is not `accepted`, a requirement's status once merged | [`DEC-27`](../decisions/DEC-27-request-agreed.md) |
 | Edit branch · `edit/` | One edit to an agreed request, merged into its branch by the builder | [`ARCH-21`](architecture/requests.md#edit-branch) |
 | `@openpedd/reader` | The package that reads a spec, shared by the CLI and the Cloud | [`ARCH-20`](architecture/reader.md) |
-| Business Map · as-is · to-be · business mode · product engineer | How a client's organization works today and with the system; `specify --business`, which draws it; the person who runs it | [map](../modules/map/prd.md#business-mode) |
+| Business Map · business mode · product engineer | How a client's organization works today and with the system; `specify --business`, which draws it; the person who runs it | [map](../modules/map/prd.md#business-mode) |
 | Business use case (`BUC`) · business actor · business worker · `core` · `supporting` · `management` | What the business does that yields a result of value to a business actor, outside it; `core` for an outside actor, `supporting` and `management` for itself; a business worker is a role inside that realizes it; `Includes` and `Extends` relate two of them | [`MKT-16`](market/analysis-order.md#a-business-use-case), [map](../modules/map/prd.md#business-mode) |
 | Discovery · industry glossary | The pieces every client answers, in order, before any PRD; the words of an industry, researched once in `industries/` and linked by each project | [`DEC-30`](../decisions/DEC-30-discovery-before-prds.md) |
 | Client stage | One of the five stages of the work with a client: industry, diagnosis, project, specification, construction; each read from the spec, its approvals in `foundations/business/stages.md` | [`DEC-31`](../decisions/DEC-31-client-stages.md) |
@@ -112,7 +112,7 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 
 | Prefix | Is |
 |---|---|
-| `BIZ-nn` · `MKT-nn` · `MKG-nn` · `ENT-nn` · `RULE-nn` · `ARCH-nn` · `PRC-nn` · `BUC-nn` · `SEC-nn` · `INT-nn` · `EVT-nn` · `US-nn` | Foundations; `PRC` is a process of the `Business Map`, `US` one of its user stories, `BUC` one of its business use cases |
+| `BIZ-nn` · `MKT-nn` · `MKG-nn` · `ENT-nn` · `RULE-nn` · `ARCH-nn` · `OBJ-nn` · `PRC-nn` · `BUC-nn` · `SEC-nn` · `INT-nn` · `EVT-nn` · `US-nn` | Foundations; `OBJ` is an objective of the goal, `PRC` a process of the `Business Map`, `US` one of its user stories, `BUC` one of its business use cases |
 | `FR-<MOD>-nn` · `NFR-<MOD>-nn` · `FR-<MOD>-nn.ACn` | Requirements and criteria |
 | `DEC-nn` · `ADR-nn` | Decisions |
 | `Q-nn` | Open questions |
@@ -137,6 +137,9 @@ The formal names of [the map of a definition](architecture/definition-map.md), w
 | Initial Assessment · Seed Data | Diagnóstico inicial · Carga inicial | The two records |
 | Decision · Source · Transformation · Standard · View · Freshness | Decisión · Obtención · Transformación · Estandarización · Visualización · Vigencia | The six questions of an item |
 | `unanswered` · `answered` · `verifiable` · `controlled` | sin respuesta · respondida · comprobable · controlada | The level of an answer, 0 to 3 |
+| Objective · starting value · target | Objetivo específico · valor de partida · meta | What must be achieved, as a number on a date (`OBJ-nn`); how much it was before; how far it must get |
+| Responsible · takes part · `outside` | Responsable · participa · externo | The one role that answers for a process; the others in it; who is in it and not of the business |
+| `planned` · `current` | planificada · vigente | The version of a process approved and not proved yet; the one the work is done by |
 
 ## Names no longer used
 
@@ -146,6 +149,7 @@ The formal names of [the map of a definition](architecture/definition-map.md), w
 | `RF` · `RNF` | `FR` · `NFR` |
 | `TR` (transversal rule) | `RULE` |
 | `D` (decision) | `DEC` |
+| as-is · to-be, as files and items | Initial Assessment, Processes ([`DEC-58`](../decisions/DEC-58-goal-roles-processes.md)) |
 | Level of a definition (fourteen of them) | Item, Record ([`DEC-57`](../decisions/DEC-57-items-and-records.md)) |
 | Especificación, Arquitectura, Diseño, Planificación, Desarrollo, Testing, Documentación | `specify`, `architect`, `design`, `plan`, `build`, `verify`, `publish` |
 | Testing (as a stage after development) | Tests are written red at the start of `build`; `verify` is the judge |

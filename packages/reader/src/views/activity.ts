@@ -40,7 +40,11 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
       const steps = p.tables.find((t) => t.header.some((h) => /^step$/i.test(h)) && t.header.some((h) => /^does$/i.test(h)));
       if (!steps) continue;
       const row = f!.processes.find((x) => x.id === p.id && !x.tables.length);
-      withSteps.push({ side, file: f!, p, row, steps, alts: p.tables.find((t) => t.header.some((h) => /^flow$/i.test(h)) && t.header.some((h) => /^from$/i.test(h))) });
+      const altsOf = (ts: ProcessTable[]) => ts.find((t) => t.header.some((h) => /^flow$/i.test(h)) && t.header.some((h) => /^from$/i.test(h)));
+      withSteps.push({ side, file: f!, p, row, steps, alts: altsOf(p.tables) });
+      // The version planned next is drawn apart, beside the current one (DEC-58).
+      const next = p.planned?.tables.find((t) => t.header.some((h) => /^step$/i.test(h)) && t.header.some((h) => /^does$/i.test(h)));
+      if (next) { const fields = { ...p.fields, ...row?.fields, ...p.planned!.fields }; withSteps.push({ side: 'planned', file: f!, p: { ...p, fields }, row: { ...(row ?? p), fields }, steps: next, alts: altsOf(p.planned!.tables) }); }
     }
   }
   if (!withSteps.length) return { view: view({ sources: [dir], empty: { artifact: 'steps of a business process', fill: '`/specify --business`: under each `### PRC-nn · <name>`, a table `Step` · `Role` · `Does` · `Tool`' } }), loose: [] };

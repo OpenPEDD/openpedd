@@ -297,7 +297,8 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
       const h = held.get(r);
       if (!h?.text) { out.push(loose('security', 'unheld', { id: `role:${r}`, says: r, path: h?.path ?? perms?.path ?? '', line: h?.line ?? perms?.line ?? 1, message: 'this role does not say where it is held' })); continue; }
       if (!nodes.some((x) => x.id === `role:${r}`)) nodes.push({ id: `role:${r}`, type: 'role', label: r, group: 'roles', at: at(h.path, null), line: h.line });
-      if (PLAIN.test(h.text)) continue;
+      // `outside` is who takes part in a process and is not of the business: it holds no access (DEC-58).
+      if (PLAIN.test(h.text) || /^outside$/i.test(h.text)) continue;
       const g = groupOf(c, h.text);
       if (!g) { out.push(loose('security', 'unknown-group', { id: `role:${r}`, says: h.text, path: h.path, line: h.line, message: 'it is held in no entity' })); continue; }
       nodes.push({ id: `ent-group:${g.id}`, type: 'group', label: g.name, group: 'groups', at: at(g.path, null), line: g.line });
