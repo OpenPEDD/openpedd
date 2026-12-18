@@ -1,15 +1,17 @@
-// readBusinessMap: the `Business Map` foundation, `foundations/business-map/as-is.md` and `to-be.md`
-// (ENT-02, DEC-24; how it is drawn is `map`'s business mode).
+// readBusinessMap: the `Business Map` foundation, `foundations/business-map/initial-assessment.md` and
+// `processes.md` (DEC-58; how it is drawn is `map`'s business mode). A project from before names them
+// `as-is.md` and `to-be.md`, and reads the same: `asIs` is the Initial Assessment, `toBe` the Processes.
 //
 // Each file is read by its sections, the headings `map` writes:
 //
-//   as-is.md   ## People · ## Business use cases · ## Processes · ## Tools and spreadsheets · ## Documents
-//              ## Rules and regulations · ## Pains
-//   to-be.md   ## People · ## Processes · ## Modules · ## Order
+//   initial-assessment.md   ## People · ## Business use cases · ## Processes · ## Tools and spreadsheets · ## Documents
+//              ## Rules and regulations · ## Pains · ## Starting values
+//   processes.md            ## Processes · ## Modules · ## Order
 //
 // A process is a row whose first or `ID` column holds `PRC-nn`, or a `### PRC-nn · Name` heading
-// under Processes, with its tables. In the to-be, its mark (`kept` · `changed` · `taken`) and the
-// module that takes it come from the columns of those names, or of a `Field | Value` table.
+// under Processes, with its tables. In Processes, its mark (`kept` · `changed` · `taken` · `dropped`) and the
+// module that takes it come from the columns of those names, or of a `Field | Value` table. The version that
+// a development asked for and nobody built yet goes under the current one: `#### Version 2 · planned · CHG-nnn`.
 import { frontmatter, headings, stripCode, tables } from './markdown.js';
 import type { Heading, Table, Text } from './markdown.js';
 
@@ -17,22 +19,28 @@ import type { Heading, Table, Text } from './markdown.js';
 export type BusinessRow = Record<string, string>;
 /** A table of a process, its header cleaned and its rows keyed. */
 export interface ProcessTable { header: string[]; rows: BusinessRow[] }
-/** A process of the map: its ID, name, fields and own tables; in the to-be, its mark and module. */
-export interface MapProcess { id: string; name: string; fields: BusinessRow; tables: ProcessTable[]; mark?: string | null; module?: string | null }
+/** The next version of a process, approved and not built yet: what it changes, and the development that asks for it. */
+export interface PlannedVersion { version: number; change: string | null; fields: BusinessRow; tables: ProcessTable[] }
+/** A process of the map: its ID, name, fields and own tables; in Processes, its mark, its module and the version planned next. */
+export interface MapProcess { id: string; name: string; fields: BusinessRow; tables: ProcessTable[]; mark?: string | null; module?: string | null; planned?: PlannedVersion }
 export interface UseCaseExtend { id: string; when: string | null }
 /** A business use case (MKT-16). */
 export interface UseCase { id: string; name: string; kind: string | null; actors: string[]; processes: string[]; includes: string[]; extends: UseCaseExtend[] }
 interface MapFileBase { path: string; title: string | null; version: string | null; updated: string | null; status: string | null; headings: Heading[]; processes: MapProcess[]; missing: string[] }
-/** `as-is.md`, read. */
-export interface AsIsFile extends MapFileBase { people: BusinessRow[]; useCases: BusinessRow[]; tools: BusinessRow[]; documents: BusinessRow[]; rules: BusinessRow[]; pains: BusinessRow[] }
-/** `to-be.md`, read. A to-be lists no business use cases of its own section; `useCases` is read when present. */
+/** `initial-assessment.md`, read. `asOf`: the date it describes; `notApplicable`: why there is none, when there is none. */
+export interface AsIsFile extends MapFileBase { asOf: string | null; notApplicable: string | null; startingValues: BusinessRow[]; people: BusinessRow[]; useCases: BusinessRow[]; tools: BusinessRow[]; documents: BusinessRow[]; rules: BusinessRow[]; pains: BusinessRow[] }
+/** `processes.md`, read. It lists no business use cases of its own section; `useCases` is read when present. */
 export interface ToBeFile extends MapFileBase { people: BusinessRow[]; modules: BusinessRow[]; order: BusinessRow[]; useCases?: BusinessRow[] }
 /** A process across the two files. */
 export interface BusinessProcess { id: string; name: string | null; asIs: boolean; mark: string | null; module: string | null }
 /** The Business Map: what `readBusinessMap` gives. */
 export interface BusinessMap { asIs: AsIsFile | null; toBe: ToBeFile | null; processes: BusinessProcess[]; useCases: UseCase[] }
 
-export const PROCESS_MARKS = ['kept', 'changed', 'taken'];
+export const PROCESS_MARKS = ['kept', 'changed', 'taken', 'dropped'];
+/** The files of the map, by today's name and by the one a project from before gave them (DEC-58). */
+export const MAP_FILES = { asIs: ['initial-assessment.md', 'as-is.md'], toBe: ['processes.md', 'to-be.md'] };
+/** Whether a file of the map has its name from before: what is asked of the new ones is not asked of it. */
+export const isOldMapFile = (path: string): boolean => /\/(as-is|to-be)\.md$/.test(path);
 const PRC = /\bPRC-\d+\b/;
 const BUC = /\bBUC-\d+\b/;
 export const USE_CASE_KINDS = ['core', 'supporting', 'management'];
@@ -68,7 +76,7 @@ function useCaseOf(r: BusinessRow): UseCase | null {
 }
 
 const SECTIONS: Record<'asIs' | 'toBe', Record<string, string>> = {
-  asIs: { people: 'People', useCases: 'Business use cases', processes: 'Processes', tools: 'Tools and spreadsheets', documents: 'Documents', rules: 'Rules and regulations', pains: 'Pains' },
+  asIs: { people: 'People', useCases: 'Business use cases', processes: 'Processes', tools: 'Tools and spreadsheets', documents: 'Documents', rules: 'Rules and regulations', pains: 'Pains', startingValues: 'Starting values' },
   toBe: { people: 'People', processes: 'Processes', modules: 'Modules', order: 'Order' },
 };
 
@@ -100,6 +108,18 @@ function fieldsOf(md: string): BusinessRow {
   return t ? Object.fromEntries(t.rows.map((r) => [keyOf(r[0]), clean(r[1])])) : {};
 }
 
+const PLANNED = /^####\s+Version\s+(\d+)\s*·\s*planned\b(.*)$/im;
+const ownTables = (text: string): ProcessTable[] => tables(text).filter((x) => !(x.header.length === 2 && /^field$/i.test(clean(x.header[0])))).map((t) => ({ header: t.header.map(clean), rows: rowsOf(t) }));
+
+/** The planned version under a process's heading, apart from the text of the current one. */
+function splitPlanned(text: string): { now: string; planned: PlannedVersion | null } {
+  const m = text.match(PLANNED);
+  if (!m) return { now: text, planned: null };
+  const from = m.index!, rest = text.slice(from + m[0].length), end = rest.search(/^####\s/m);
+  const body = end < 0 ? rest : rest.slice(0, end);
+  return { now: text.slice(0, from) + (end < 0 ? '' : rest.slice(end)), planned: { version: Number(m[1]), change: m[2].match(/\bCHG-\d+\b/)?.[0] ?? null, fields: fieldsOf(body), tables: ownTables(body) } };
+}
+
 /** The processes under a Processes section: table rows with a `PRC` ID, then `### PRC-nn` headings. */
 function processesOf(md: string): MapProcess[] {
   const out: MapProcess[] = [];
@@ -113,12 +133,11 @@ function processesOf(md: string): MapProcess[] {
       out.push({ id, name: fields.name || fields.process || clean(r[idCol]).replace(PRC, '').replace(/^\s*[·:-]\s*/, ''), fields, tables: [] });
     });
   }
-  for (const [heading, text] of Object.entries(sectionsAt(md, 3))) {
+  for (const [heading, whole] of Object.entries(sectionsAt(md, 3))) {
     const id = heading.match(PRC)?.[0];
     if (!id) continue;
-    const fields = fieldsOf(text);
-    const rest = tables(text).filter((x) => !(x.header.length === 2 && /^field$/i.test(clean(x.header[0]))));
-    out.push({ id, name: clean(heading.replace(PRC, '').replace(/^\s*[·:-]\s*/, '')), fields, tables: rest.map((t) => ({ header: t.header.map(clean), rows: rowsOf(t) })) });
+    const { now, planned } = splitPlanned(whole);
+    out.push({ id, name: clean(heading.replace(PRC, '').replace(/^\s*[·:-]\s*/, '')), fields: fieldsOf(now), tables: ownTables(now), ...(planned ? { planned } : {}) });
   }
   return out;
 }
@@ -143,12 +162,19 @@ function readFile(path: string, text: string, kind: 'asIs' | 'toBe'): AsIsFile |
     if (key === 'processes') { file.processes = md == null ? [] : processesOf(md); continue; }
     file[key] = md == null ? [] : tables(md).flatMap(rowsOf);
   }
+  if (kind === 'asIs') {
+    file.asOf = fm.as_of || null;
+    const no = stripCode(text).match(/^\*\*Not applicable[.:]?\*\*:?[ \t]*(.*)$/mi);
+    file.notApplicable = no ? clean(no[1]) : null;
+  }
   if (kind === 'toBe') {
     file.processes = file.processes.map(marked);
     // The order may be a list instead of a table.
     if (!file.order.length && bySection.Order) file.order = bySection.Order.split('\n').map((l) => l.match(/^\s*(?:\d+\.|[-*])\s+(.*)$/)?.[1]).filter(Boolean).map((step, i) => ({ position: String(i + 1), step: clean(step) }));
   }
-  file.missing = Object.entries(SECTIONS[kind]).filter(([, h]) => !(h in bySection)).map(([, h]) => h);
+  // People, in Processes, is of a project from before: today the roles have one table of their own. The starting values are of today.
+  const asked = (key: string) => (isOldMapFile(path) ? key !== 'startingValues' : kind === 'asIs' || key !== 'people');
+  file.missing = Object.entries(SECTIONS[kind]).filter(([key, h]) => asked(key) && !(h in bySection)).map(([, h]) => h);
   return file as AsIsFile | ToBeFile;
 }
 
@@ -160,11 +186,12 @@ function readFile(path: string, text: string, kind: 'asIs' | 'toBe'): AsIsFile |
  */
 export function readBusinessMap(files: Map<string, string>, prefix: string = 'spec/'): BusinessMap | null {
   const dir = `${prefix}foundations/business-map/`;
-  const asIs = files.get(`${dir}as-is.md`), toBe = files.get(`${dir}to-be.md`);
-  if (asIs == null && toBe == null) return null;
+  const pathOf = (names: string[]) => names.map((n) => dir + n).find((p) => files.get(p) != null) ?? null;
+  const asIsPath = pathOf(MAP_FILES.asIs), toBePath = pathOf(MAP_FILES.toBe);
+  if (!asIsPath && !toBePath) return null;
   const map = {
-    asIs: asIs == null ? null : readFile(`${dir}as-is.md`, asIs, 'asIs'),
-    toBe: toBe == null ? null : readFile(`${dir}to-be.md`, toBe, 'toBe'),
+    asIs: asIsPath ? readFile(asIsPath, files.get(asIsPath)!, 'asIs') : null,
+    toBe: toBePath ? readFile(toBePath, files.get(toBePath)!, 'toBe') : null,
   } as BusinessMap;
   // Each as-is process with what the to-be does with it; a to-be process unknown to the as-is is kept too.
   const ids = [...new Set([...(map.asIs?.processes ?? []), ...(map.toBe?.processes ?? [])].map((p) => p.id))];

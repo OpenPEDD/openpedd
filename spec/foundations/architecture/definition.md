@@ -2,7 +2,7 @@
 title: Guided definition
 description: ARCH-18 · The minimum each scope needs to be defined, who answers each item, and the conversation that fills it until it is complete
 owner: Kevin
-version: "1.8"
+version: "1.9"
 updated: "2026-12-18"
 ---
 
@@ -28,10 +28,10 @@ is dropped, citing it. An item that stays unanswered is *deferred* on purpose, o
 
 | Item | What is asked | Answers |
 |---|---|---|
-| [Goal](items/goal.md) | The problem, the audience and its languages (`locales`, [`DEC-21`](../../decisions/DEC-21-i18n-from-day-one.md)), the job the product is hired for, what is left out, how it is paid for, and the north-star metric | Client; the metric is proposed, from the goal. Its targets close after the *Initial Assessment* |
+| [Goal](items/goal.md) | What [its form](items/goal.md#the-form) asks: the problem, the audience and its languages (`locales`, [`DEC-21`](../../decisions/DEC-21-i18n-from-day-one.md)), the job the product is hired for, what is left out, how it is paid for, and the north-star metric | Client; the metric is proposed, from the goal. Its targets close after the *Initial Assessment* |
 | [Roles](items/roles.md) | Who takes part, and what each one answers for | Client |
 | [Initial Assessment](items/initial-assessment.md) | How the organization works today: the pieces every client answers, in order ([`DEC-30`](../../decisions/DEC-30-discovery-before-prds.md)). *Not applicable* when the business is born with the project | A product engineer, from calls, documents and the industry's glossary |
-| [Processes](items/processes.md) | How the work will be done with the system: what starts each process, who does it, and the result it leaves | Proposed from the assessment; the client confirms |
+| [Processes](items/processes.md) | How the work will be done with the system: what starts each process, who answers for it and who takes part, the result it leaves and the objective it serves | Proposed from the assessment; the client confirms |
 | [Glossary](items/glossary.md) | What each thing is called | Client, in their words; the agent names them in code |
 | [Rules](items/rules.md) | What must always hold, where it comes from, and what happens when it does not | Client; those of the industry are proposed |
 | [Entities](items/entities.md) | The things it handles, and the states they go through | Client, in words; the agent models them |

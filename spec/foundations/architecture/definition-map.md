@@ -2,7 +2,7 @@
 title: The map of a definition
 description: ARCH-24 · The 18 items and 2 records a product is defined with, in four parts; the six questions each item answers, the level of each answer, and when something is an item
 owner: Kevin
-version: "3.1"
+version: "3.2"
 updated: "2026-12-18"
 ---
 
@@ -19,9 +19,9 @@ where it is written now; nothing has moved.
 
 | # | Item | Part | Answers | Lives in today |
 |---|---|---|---|---|
-| 1 | [Goal](items/goal.md) | Business | Why it exists, for whom, how far it goes and what it must achieve | `foundations/business/` (`Business Context`, `BIZ-nn`) |
+| 1 | [Goal](items/goal.md) | Business | Why it exists, for whom, how far it goes and what it must achieve | `foundations/business/` (`Business Context`, `BIZ-nn`), its objectives as `OBJ-nn` |
 | 2 | [Roles](items/roles.md) | Business | Which functions there are, and what each answers for | `Roles & Permissions`, its `Roles` table |
-| 3 | [Processes](items/processes.md) | Business | How the work is done, by whom, and with what result | `foundations/business-map/to-be.md` (`PRC-nn`) |
+| 3 | [Processes](items/processes.md) | Business | How the work is done, by whom, and with what result | `foundations/business-map/processes.md` (`PRC-nn`) |
 | 4 | [Glossary](items/glossary.md) | Domain | What each thing is called, on screen and in code | `foundations/glossary.md` |
 | 5 | [Rules](items/rules.md) | Domain | What always holds, and what happens when it does not | `foundations/rules/` (`RULE-nn`) |
 | 6 | [Entities](items/entities.md) | Domain | What is kept, and the states each thing goes through | `foundations/domain/` (`ENT-nn`, `Domain Model`) |
@@ -40,14 +40,16 @@ where it is written now; nothing has moved.
 
 | Record | Part | Holds | Lives in today |
 |---|---|---|---|
-| [Initial Assessment](items/initial-assessment.md) | Business | How the work was done before the project: its processes, tools, pains and starting values | `foundations/business-map/as-is.md` |
+| [Initial Assessment](items/initial-assessment.md) | Business | How the work was done before the project: its processes, tools, pains and starting values | `foundations/business-map/initial-assessment.md` |
 | [Seed Data](items/seed-data.md) | Architecture | What is brought in from before, how it is transformed, and who validates it | Nowhere yet |
 
 The order in which items are filled comes from what each needs first: an item opens when its sources hold
 their minimum, closes when it meets its criterion and someone confirms it, and reopens when a source changes. **`pedd check` warns, and
 never fails, when an item is written and one it needs first is not** (`items`): an older project still reads. It cannot
 tell a design system, a schema, a sign-in or an environment that lives only in the code, nor whether a record applies,
-so it says nothing of those.
+so it says nothing of those. **What the goal, the roles and the processes say is checked too** (`business`): a contradiction
+fails, what is missing warns ([`DEC-58`](../../decisions/DEC-58-goal-roles-processes.md)). A project whose files are still `as-is.md`
+and `to-be.md` reads the same, and is asked for nothing new.
 
 ## Which part [#which-part]
 

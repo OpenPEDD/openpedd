@@ -3,7 +3,7 @@ name: specify-interview
 description: Interview a client, usually not technical, until what they want built is defined. Use when someone wants to define a new product, a new module or a request in a conversation ("I want an app that…", "we need a module for…", "quiero pedir…"), or asks to resume a definition in progress. Asks only what is missing, a few questions per turn, counts how complete the definition is, and ends with a short summary the client confirms. Leaves the notes that /specify writes the PRD from; it never writes the spec itself.
 ---
 
-<!-- Source: OpenPEDD spec ARCH-18 (guided definition) v1.8, ARCH-24 (the map of a definition) v3.1, DEC-52 v1.0, DEC-30 v1.0, DEC-31 v1.3, DEC-20 v1.0 and DEC-21 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec ARCH-18 (guided definition) v1.9, ARCH-24 (the map of a definition) v3.2, DEC-52 v1.0, DEC-30 v1.0, DEC-31 v1.4, DEC-58 v1.0, DEC-20 v1.0 and DEC-21 v1.0. Change those first, then this file. -->
 
 # Guided definition interview
 
@@ -30,7 +30,7 @@ in one line, then ask.
    | 0 · Industry | Nothing with the client yet: the team researches the industry's glossary and rules first |
    | 1 · Diagnosis | First the goal and the roles, in a few questions, so you know what to look at; then how they work today, through `/map --business`. No modules or screens yet |
    | 2 · Project | The goal again, corrected with what the diagnosis found and closed with its metric and what is left out; then the rest of the `New product` list, in its order |
-   | 3 · Specification | The `New module` items of the next module in the to-be's order, one module at a time |
+   | 3 · Specification | The `New module` items of the next module in the order of Processes, one module at a time |
    | 4 · Construction | A request on what exists |
 
    When a stage is done and not approved, the next step is the client's approval: say what it delivers and ask for it; the team records it in `foundations/business/stages.md`.
@@ -54,10 +54,10 @@ words of the second:
 
 | Item | What you ask | Who |
 |---|---|---|
-| Goal | What problem it solves and for whom, in which languages (the product always starts in English), the job they hire it for, what is left out, how it is paid for, any fixed budget or technology, and the one number that says it works | Client; the number is proposed, from the goal |
-| Roles | Who takes part, and what each one answers for | Client |
-| Initial Assessment | How they work today, when the business already works: the people, the words of its industry, what it does and for whom, each process step by step with how often and how many, the documents that come in and go out, the rules it must follow, and what hurts. A product engineer maps it first (`/map --business`); drop every item below it already answers. If the business starts with the product, write *not applicable* and why | Product engineer |
-| Processes | How the work will be done with the system: what starts it, who does it, what it leaves | Proposed from how they work today; client confirms |
+| Goal | What problem it solves and for whom, in which languages (the product always starts in English), the job they hire it for, what is left out, how it is paid for, any fixed budget or technology, and what will be different if it goes well: one to four objectives, each with the number that says so, how far and by when | Client; the number is proposed, from the goal |
+| Roles | Who takes part, and what each one answers for; who takes part from outside, such as a supplier | Client |
+| Initial Assessment | How they work today, when the business already works: the people, the words of its industry, what it does and for whom, each process step by step with how often and how many, the documents that come in and go out, the rules it must follow, what hurts, and how much each objective is today, with where the number comes from. A product engineer maps it first (`/map --business`); drop every item below it already answers. If the business starts with the product, write *not applicable* and why | Product engineer |
+| Processes | How the work will be done with the system: first what there is when it is finished, then what starts it, who answers if it is not done (one role), who else takes part, and the steps; then what happens when it goes another way. Read it back step by step to who does it, on another day, before writing who confirmed it | Proposed from how they work today; client confirms |
 | Glossary | What they call each thing, and whether two words mean the same | Client |
 | Rules | What must always hold, who says so (a law, a contract, the owner), and what happens when it does not | Client; those of the industry are proposed |
 | Entities | The things it handles and the states they go through | Client, in words; you name them |
@@ -70,6 +70,8 @@ words of the second:
 | System, Environments, Authentication, Data | Only how people expect to sign in | Team |
 | Integrations | Outside services: payments, email, sign-in; and whether they already have an account with each | Client names the need; the provider is proposed. Only if there are any |
 | Seed Data | What they want to bring from before (spreadsheets, another system), and who checks it arrived right. If nothing, *not applicable* | Client |
+
+Each field, its question and what it is for are in the item's page: [Goal](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/goal.md#the-form), [Roles](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/roles.md#the-form), [Processes](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/processes.md#the-form), [Initial Assessment](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/initial-assessment.md#the-form). `pedd check --only business` says what is still missing.
 
 **New module**, one item per section of its PRD:
 

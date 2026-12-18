@@ -2,9 +2,9 @@
 title: Stages
 description: Who approved each stage of the work with the client, and when
 owner: <owner>
-version: "1.1"
+version: "1.2"
 updated: "2026-12-18"
-source: spec/decisions/DEC-31-client-stages.md@1.3
+source: spec/decisions/DEC-31-client-stages.md@1.4
 ---
 
 The work with a client runs in five stages: industry, diagnosis, project, specification, construction.

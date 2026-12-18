@@ -2,8 +2,8 @@
 title: Foundation
 description: ENT-02 · A document every stage reads before working
 owner: Kevin
-version: "1.18"
-updated: "2026-12-16"
+version: "1.19"
+updated: "2026-12-18"
 ---
 
 # ENT-02 · Foundation
@@ -15,7 +15,7 @@ includes.
 | Foundation | What it defines | Read by |
 |---|---|---|
 | `Business Context` | Product goal, audience, pricing, north-star metric, positioning: what we decided | `specify` |
-| `Business Map` | How the client's organization works today (**as-is**: people and roles, processes, tools and spreadsheets, pains) and how it will work with the system (**to-be**: what changes, which processes the system takes, the modules and their order). Required when the product changes how an organization works; optional otherwise ([`DEC-24`](../../decisions/DEC-24-business-map.md), [map](../../modules/map/prd.md#business-mode)) | `specify` · `map` |
+| `Business Map` | How the client's organization works today (the **Initial Assessment**: people and roles, processes, tools and spreadsheets, pains) and how it will work with the system (**Processes**: what changes, which processes the system takes, the modules and their order). Required when the product changes how an organization works; optional otherwise ([`DEC-24`](../../decisions/DEC-24-business-map.md), [map](../../modules/map/prd.md#business-mode)) | `specify` · `map` |
 | `Market` | Competitors, tools, market size, studies: what we measured outside, each with its survey date | `specify` |
 | `Domain Model` | Each entity (`ENT`), once: fields, states, transitions | All |
 | `Glossary` | What each thing is called in code (`Name`) and on screen, one column per locale headed by its code (`en`, `es`); names no longer used ([`DEC-33`](../../decisions/DEC-33-names-per-locale.md)) | All |
@@ -46,7 +46,7 @@ copy** ([`RULE-01`](../rules/writing.md#rule-01)).
 | Foundation | Table | Columns | Or, from the code |
 |---|---|---|---|
 | `Roles & Permissions` | Permissions | `Action`, then one column per role; each cell a [scope](#owners-and-roles), `yes`, `group`, `own` or `no`; `Acts on` (optional): the tables of `Tables` the action reads or changes, or `—` ([owners and roles](#owners-and-roles)) | `security.permissions`: a TOML, YAML or JSON file of role → action → scope, or a script that prints it as JSON; `Acts on` is still written in the spec |
-| `Roles & Permissions` | Roles (optional) | `Role` · `Held in`: `everywhere`, or a [group](#owners-and-roles) by its entity | — |
+| `Roles & Permissions` | Roles (optional) | `Role` · `Answers for` · `Held in`: `everywhere`, a [group](#owners-and-roles) by its entity, or `outside` | — |
 | `Security Policy` | Tables | `Table` · `Protected by` · `Roles` · `Rule` · `Owner` (optional): `person`, a [group](#owners-and-roles) by its entity, both, or `shared`, each with the field that holds it in brackets: `Company (company_id) · person (author_id)` | `security.policies`: the migrations, where each `CREATE POLICY … ON <table>` is a row; the `Owner` column is still written in the spec |
 | `Security Policy` | Rules | One `SEC-nn` heading per rule, the rule as its title | — |
 | `Integrations` | Providers | `INT-nn` · `Provider` · `Used for` · `Used by` (the components) | — |
@@ -63,7 +63,7 @@ with one concept each; the framework names no organization, team or workspace:
 |---|---|---|
 | **Group** | An entity people belong to, whatever the product calls it: an organization, a team, a workspace, a clinic | Nowhere new: an entity of the `Domain Model`, named where it is used |
 | **Owner** | Whose the rows of a table are: `person` (who made it, whom it is assigned to or about), a group by its entity, or both, when a row is of a person inside a group; or `shared`, alone (nobody's: every row is for whoever may reach the table) | The `Owner` column of `Tables` in `Security Policy` |
-| **Held in** | Where a role counts: `everywhere`, or in a group, which makes the role given per group: a person may hold it in one and not in another | The `Roles` table of `Roles & Permissions` |
+| **Held in** | Where a role counts: `everywhere`, or in a group, which makes the role given per group: a person may hold it in one and not in another. `outside`: who takes part in a process and is not of the business, such as a supplier; it holds no access | The `Roles` table of `Roles & Permissions` |
 | **Acts on** | The tables an action reads or changes: what joins a role, through its actions, to the data it reaches | The `Acts on` column of `Permissions` |
 
 A cell of the matrix is a **scope**, the rows the role does the action on. The four mean the same in every

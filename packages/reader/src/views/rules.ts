@@ -14,7 +14,7 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
   const rows = (asIs?.rules ?? []).filter((r) => clean(r.rule ?? Object.values(r)[0] ?? ''));
   const dir = `${c.root}/foundations/rules/`;
   const own = [...c.ids.defined].filter(([id, d]) => /^RULE-\d+$/.test(id) && d.path.startsWith(dir));
-  if (!rows.length && !own.length) return { view: view({ sources: [`${c.root}/foundations/business-map/as-is.md`, dir], empty: { artifact: 'Rules and regulations of the Business Map', fill: 'a `Rules and regulations` table `Rule` · `Comes from` · `Processes` · `Entities` in the as-is, or `RULE-nn` in `foundations/rules/`' } }), loose: [] };
+  if (!rows.length && !own.length) return { view: view({ sources: [`${c.root}/foundations/business-map/initial-assessment.md`, dir], empty: { artifact: 'Rules and regulations of the Business Map', fill: 'a `Rules and regulations` table `Rule` · `Comes from` · `Processes` · `Entities` in the as-is, or `RULE-nn` in `foundations/rules/`' } }), loose: [] };
 
   const nodes: ViewNode[] = [], edges: ViewEdge[] = [], out: Loose[] = [], table: { says: string; from: string; prcs: string[]; ents: string[] }[] = [];
   const processes = new Map((model.businessMap?.processes ?? []).map((p) => [p.id, p.name || p.id]));
@@ -23,7 +23,7 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
   const govern = (id: string, says: string, path: string, line: number, prcs: string[], ents: string[]) => {
     for (const p of prcs) {
       if (!processes.has(p)) { out.push(loose('rules', 'unknown-process', { id, says, path, line, message: `names \`${p}\`, a process the Business Map does not have` })); continue; }
-      nodes.push({ id: p, type: 'prc', label: processes.get(p), group: 'processes', at: asIs?.path ?? `${c.root}/foundations/business-map/as-is.md`, line: 1 });
+      nodes.push({ id: p, type: 'prc', label: processes.get(p), group: 'processes', at: asIs?.path ?? `${c.root}/foundations/business-map/initial-assessment.md`, line: 1 });
       edges.push({ from: id, to: p, type: 'governs', at: path, line });
     }
     for (const e of ents) {

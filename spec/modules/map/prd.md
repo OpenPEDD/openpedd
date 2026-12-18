@@ -2,8 +2,8 @@
 title: map
 description: Stage 0 · Reads an existing product and builds its spec, module by module, until every module has its PRD; in business mode, maps the organization a new system will change
 owner: Kevin
-version: "2.9"
-updated: "2026-12-03"
+version: "2.10"
+updated: "2026-12-18"
 status: draft
 ---
 
@@ -82,37 +82,38 @@ the client (their transcripts), the documents and spreadsheets the client shares
 conversation ([`ARCH-18`](../../foundations/architecture/definition.md)). It leaves the `Business Map`
 in `foundations/business-map/`, in three files. **What every client answers, in order, is fixed**
 ([`DEC-30`](../../decisions/DEC-30-discovery-before-prds.md)): goal, metric and what is left out go to
-`Business Context`, never to the map.
+`Business Context`, never to the map. **A project from before** names the first two `as-is.md` and `to-be.md`, with its
+roles in *People*: it reads the same ([`DEC-58`](../../decisions/DEC-58-goal-roles-processes.md)).
 
-| `as-is.md` | Holds |
+| `initial-assessment.md` | Holds. Its form is [its item's](../../foundations/architecture/items/initial-assessment.md#the-form); with `as_of`, the date it describes |
 |---|---|
 | People | A table `Role` · `How many` · `Reports to` · `Does`: roles, not names. **One role per job**, even when one person holds several today: say so in `How many` |
-| Business use cases | A table `BUC` · `Business use case` · `Kind` (`core` · `supporting` · `management`) · `Business actor` · `Processes`: what the business does, and for whom, as UML and RUP define it ([`MKT-16`](../../foundations/market/analysis-order.md#a-business-use-case)). A `core` one has a business actor outside the business; the work the business does for itself is `supporting` or `management`. **Every process belongs to at least one.** Optionally `Includes`: the business use cases it always runs, abstract parts with no actor of their own; and `Extends`: the one it adds to on a condition, `BUC-nn · when <condition>`, several separated by `;`. A step of one of its processes that names a process of another business use case (*runs the survey*) is an `«include»` too, when each process belongs to that business use case alone: a process several hold, like the accounts, says nothing about which includes which The to-be keeps them: what the business does rarely changes, how it does it does |
+| Business use cases | A table `BUC` · `Business use case` · `Kind` (`core` · `supporting` · `management`) · `Business actor` · `Processes`: what the business does, and for whom, as UML and RUP define it ([`MKT-16`](../../foundations/market/analysis-order.md#a-business-use-case)). A `core` one has a business actor outside the business; the work the business does for itself is `supporting` or `management`. **Every process belongs to at least one.** Optionally `Includes`: the business use cases it always runs, abstract parts with no actor of their own; and `Extends`: the one it adds to on a condition, `BUC-nn · when <condition>`, several separated by `;`. A step of one of its processes that names a process of another business use case (*runs the survey*) is an `«include»` too, when each process belongs to that business use case alone: a process several hold, like the accounts, says nothing about which includes which. *Processes* keeps them: what the business does rarely changes, how it does it does |
 | Processes | A table `PRC` · `Process` · `Starts with` · `Roles` · `Tools` · `How often` (how often **and how many**: *daily, 40 a month*) · `Confirmed by`, then each process's steps under `### PRC-nn · <name>`, as `Step` · `Role` · `Does` · `Tool`, and optionally `Object`: the business entity the step creates or changes and the state it leaves it in, `ENT-nn · <state>`, several separated by `;` (an object node, [`MKT-14`](../../foundations/market/modeling-standards.md#activity-diagram-uml)), and its alternates as a PRD's (`Flow` · `From` · `What changes` · `Ends in`). **Confirmed by** the role that runs it |
 | Tools and spreadsheets | Each one: what it holds, who writes it, which processes use it |
 | Documents | A table `Document` · `Comes in from · goes out to` · `Processes` · `How many`: the forms, PDFs and papers the business receives and issues. A sample of each is kept with the sources |
 | Rules and regulations | A table `Rule` · `Comes from` · `Processes` · `Entities` (optional): what always holds, from a law, a regulator, a contract or an internal policy. They become the product's rules and the PRDs' requirements |
 | Pains | Each with the client's own words, who said it and the process it sits in |
+| Starting values | A table `Objective` (`OBJ-nn`) · `Value` · `Measured on` · `How`: how much each objective of the goal was |
 
-| `to-be.md` | Holds. Each mark is the **gap** between as-is and to-be, and each gap goes to a module ([`MKT-15`](../../foundations/market/business-models.md#as-is-to-be-and-the-gap)) |
+| `processes.md` | Holds. Each mark is the **gap** between the assessment and version 1, and each gap goes to a module ([`MKT-15`](../../foundations/market/business-models.md#as-is-to-be-and-the-gap)) |
 |---|---|
-| People | The roles that appear, change or go |
-| Processes | A table `PRC` · `Mark` (`kept` · `changed` · `taken`) · `Module` · `Roles`: the module that takes it, and the roles that run it after |
+| Processes | A table `PRC` · `Process` · `Version` · `State` (`planned` · `current`) · `Starts with` · `Responsible` · `Roles` · `Result` · `Objective` · `Mark` (`kept` · `changed` · `taken` · `dropped`) · `Module` · `Confirmed by`, then the steps of each under its heading, and the version planned next under it ([its form](../../foundations/architecture/items/processes.md#the-form)). **The roles go in `Roles & Permissions`**, not here |
 | Modules | The modules that follow, each with the processes it takes and the pains it removes |
 | Order | The order they are built in, and why |
 
 | `stories.md` | Holds |
 |---|---|
-| One section per module | `## `<module>` · <what it does>`, in the order of the to-be, then a table `Story` (`US-nn`) · `As` · `I want` · `So that` · `Said` · `Source` · `Process`: what the client asked for, in Connextra's form, in the order it is built, with their own words and the call and line they come from ([`MKT-15`](../../foundations/market/business-models.md#user-stories)). Each becomes requirements of its module's PRD |
+| One section per module | `## `<module>` · <what it does>`, in the order of *Processes*, then a table `Story` (`US-nn`) · `As` · `I want` · `So that` · `Said` · `Source` · `Process`: what the client asked for, in Connextra's form, in the order it is built, with their own words and the call and line they come from ([`MKT-15`](../../foundations/market/business-models.md#user-stories)). Each becomes requirements of its module's PRD |
 
 0. **Reads the industry first**: its glossary in `industries/<industry>/`; if there is none, researches it on the web and adds it, each term with its source ([`DEC-30`](../../decisions/DEC-30-discovery-before-prds.md)). The project's `Glossary` links the terms it uses and writes only where the client differs.
-1. **Drafts the as-is** from the sources, top down: the people, the business use cases, then the processes that realize each ([`ARCH-24`](../../foundations/architecture/definition-map.md)), then the documents, the rules and the pains; a draft from transcripts is never final until its process is confirmed.
-2. **Draws the to-be** as a marked copy of the as-is, process by process, with **the later modules too**: what the client wants after the first version, each with the processes it will take and when ([`RULE-30`](../../foundations/rules/definition.md#rule-30)).
+1. **Drafts the assessment** from the sources, top down: the people, the business use cases, then the processes that realize each ([`ARCH-24`](../../foundations/architecture/definition-map.md)), then the documents, the rules and the pains; a draft from transcripts is never final until its process is confirmed.
+2. **Draws *Processes*** as a marked copy of the assessment, process by process, with **the later modules too**: what the client wants after the first version, each with the processes it will take and when ([`RULE-30`](../../foundations/rules/definition.md#rule-30)).
 3. **Derives**, never restating the map, for the first version and the later modules alike: roles to `Roles & Permissions`, the things processes, spreadsheets and documents handle to the `Domain Model`, the client's own words to the `Glossary`, the rules to the product's rules, goal, audience, metric and what is left out to `Business Context`, the modules to the index (each `unmapped` until its PRD), the order to the first roadmap ([open](../../open/README.md#the-roadmap)).
-4. **`map-judge`**: the tables are the ones the `business` view reads ([views](../views/prd.md#the-views)); every business use case its kind and, if `core`, its business actor, and every `Includes` and `Extends` an existing one; every rule and document the processes it touches; every process a business use case, its roles and a confirmation; every pain a source, every to-be process a mark, every module the processes it takes.
-5. **`spec-approval` is the client's**: they approve the as-is as true (the diagnosis) and the to-be as wanted (the project), each a row of `foundations/business/stages.md`. Where the client stands, stage by stage, is read from the map and the PRDs: [`DEC-31`](../../decisions/DEC-31-client-stages.md), the `stages` view.
+4. **`map-judge`**: the tables are the ones the `business` view reads ([views](../views/prd.md#the-views)); every business use case its kind and, if `core`, its business actor, and every `Includes` and `Extends` an existing one; every rule and document the processes it touches; every process a business use case, its roles and a confirmation; every pain a source, every process that was assessed a mark, every module the processes it takes.
+5. **`spec-approval` is the client's**: they approve the assessment as true (the diagnosis) and *Processes* as wanted (the project), each a row of `foundations/business/stages.md`. Where the client stands, stage by stage, is read from the map and the PRDs: [`DEC-31`](../../decisions/DEC-31-client-stages.md), the `stages` view.
 
-The PRDs come after, **one per module as it is defined**, in the order of the to-be ([`RULE-30`](../../foundations/rules/definition.md#rule-30)). Until then each module is `unmapped` in the index, and `pedd check` reads it as the list of what is still to define, not as loose ([views](../views/prd.md#loose-items)).
+The PRDs come after, **one per module as it is defined**, in the order of *Processes* ([`RULE-30`](../../foundations/rules/definition.md#rule-30)). Until then each module is `unmapped` in the index, and `pedd check` reads it as the list of what is still to define, not as loose ([views](../views/prd.md#loose-items)).
 
 ## Skills, agents and tools
 

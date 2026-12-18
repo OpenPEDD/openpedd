@@ -60,7 +60,7 @@ export interface View { sources: string[]; nodes: ViewNode[]; edges: ViewEdge[];
 export interface Loose { view: string; id: string; says: string; at: string; line: number; kind: string; message: string }
 
 /** The kinds of IDs a spec defines (artifacts.md). An `AC` hangs from its requirement: `FR-VEW-01.AC1`. */
-export const ID = /\b(?:N?FR-[A-Z]{2,6}-\d+(?:\.AC\d+)?|(?:BIZ|MKT|MKG|ENT|RULE|ARCH|DEC|ADR|Q|CHG|DLT|PRC|BUC|SEC|INT|EVT|US|RSK)-\d+)\b/g;
+export const ID = /\b(?:N?FR-[A-Z]{2,6}-\d+(?:\.AC\d+)?|(?:BIZ|MKT|MKG|ENT|RULE|ARCH|DEC|ADR|Q|CHG|DLT|OBJ|PRC|BUC|SEC|INT|EVT|US|RSK)-\d+)\b/g;
 const ONE_ID = new RegExp(`^${ID.source}$`);
 export const isId = (s: Text): boolean => ONE_ID.test(s || '');
 // An ID with a reference's prefix (`openpedd:ENT-20`) is that reference's, never this spec's (FR-VEW-11).
@@ -71,7 +71,7 @@ export const idsIn = (s: Text): string[] => [...new Set((s || '').replace(PREFIX
 export const familyOf = (id: string): string => (/\.AC\d+$/.test(id) ? 'ac' : id.match(/^(N?FR|[A-Z]+)-/)![1].toLowerCase());
 
 /** IDs written as rows of a table rather than as a heading: requirements, criteria, questions, processes, business use cases, providers, events, user stories. */
-const ROW_FAMILIES = new Set(['fr', 'nfr', 'ac', 'q', 'prc', 'buc', 'int', 'evt', 'us', 'rsk']);
+const ROW_FAMILIES = new Set(['obj', 'fr', 'nfr', 'ac', 'q', 'prc', 'buc', 'int', 'evt', 'us', 'rsk']);
 
 /** A cell as text: code ticks, bold and links dropped. */
 export const clean = (s: Text): string => (s ?? '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/`/g, '').replace(/\*\*/g, '').trim();
@@ -158,6 +158,8 @@ export function idIndex({ model, docs, byPath, sources = {} }: { model: Spec; do
     for (const t of doc.tables) for (const r of t.rows) {
       const first = clean(r.cells[0]);
       if (!isId(first) || !ROW_FAMILIES.has(familyOf(first))) continue;
+      // The starting value of an objective cites it: only the table whose first column is `OBJ` defines it.
+      if (familyOf(first) === 'obj' && !/^obj$/i.test(clean(t.header[0]))) continue;
       const label = clean(r.cells.find((c, i) => i > 0 && clean(c) && !isId(clean(c))) || first);
       define(first, { path: doc.path, line: r.line, label, anchor: t.section?.anchor ?? null });
     }

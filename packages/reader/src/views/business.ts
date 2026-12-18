@@ -5,6 +5,7 @@ import { clean, loose, readDoc, view } from './common.js';
 import { prep } from './prep.js';
 import type { Doc, Loose, View, ViewEdge, ViewNode, ViewSources , Matrix } from './common.js';
 import type { Spec } from '../spec.js';
+import { isOldMapFile } from '../business-map.js';
 import type { AsIsFile, ToBeFile } from '../business-map.js';
 
 const roleList = (s: string): string[] => clean(s).split(/\s*(?:·|,|;|\/)\s*/).filter(Boolean);
@@ -13,7 +14,7 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
   const c = prep(model, sources);
   const bm = model.businessMap;
   const dir = `${c.root}/foundations/business-map/`;
-  if (!bm) return { view: view({ sources: [dir], empty: { artifact: 'Business Map', fill: '`/map --business` draws it: `as-is.md` and `to-be.md`' } }), loose: [] };
+  if (!bm) return { view: view({ sources: [dir], empty: { artifact: 'Business Map', fill: '`/map --business` draws it: `initial-assessment.md` and `processes.md`' } }), loose: [] };
 
   const files = { asIs: bm.asIs && readDoc(bm.asIs.path, c.byPath.get(bm.asIs.path)?.text), toBe: bm.toBe && readDoc(bm.toBe.path, c.byPath.get(bm.toBe.path)?.text) };
   const lineIn = (doc: Doc | null, id: string) => (doc ? Math.max(1, doc.lines.findIndex((l) => l.includes(id)) + 1) : 1);
@@ -34,10 +35,11 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
     const doc = p.asIs ? files.asIs : files.toBe;
     // A process is read from the file it is in: `asIs` says which.
     const path = p.asIs ? bm.asIs!.path : bm.toBe!.path;
-    nodes.push({ id: p.id, type: 'prc', label: p.name || p.id, status: p.mark ?? (bm.toBe ? 'unmarked' : null) ?? undefined, group: p.module || 'processes', at: path, line: lineIn(doc, p.id) });
+    nodes.push({ id: p.id, type: 'prc', label: p.name || p.id, status: p.mark ?? (bm.toBe && (p.asIs || isOldMapFile(bm.toBe.path)) ? 'unmarked' : null) ?? undefined, group: p.module || 'processes', at: path, line: lineIn(doc, p.id) });
     if (!bm.toBe) continue;
     const tline = lineIn(files.toBe, p.id);
-    if (!p.mark) out.push(loose('business', 'no-mark', { id: p.id, says: p.name || p.id, path: bm.toBe.path, line: tline, message: 'the to-be gives it no mark: `kept`, `changed` or `taken`' }));
+    // A process born with the project was not assessed: there is nothing to mark it against (DEC-58).
+    if (!p.mark && (p.asIs || isOldMapFile(bm.toBe.path))) out.push(loose('business', 'no-mark', { id: p.id, says: p.name || p.id, path: bm.toBe.path, line: tline, message: 'Processes gives it no mark: `kept`, `changed`, `taken` or `dropped`' }));
     if (p.module) {
       const m = clean(p.module);
       if (!known.has(m)) out.push(loose('business', 'unknown-module', { id: p.id, says: p.name || p.id, path: bm.toBe.path, line: tline, message: `taken by \`${m}\`, a module that does not exist` }));
