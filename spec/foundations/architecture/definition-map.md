@@ -2,8 +2,8 @@
 title: The map of a definition
 description: ARCH-24 · The 18 items and 2 records a product is defined with, in four parts; the six questions each item answers, the level of each answer, and when something is an item
 owner: Kevin
-version: "3.0"
-updated: "2026-12-17"
+version: "3.1"
+updated: "2026-12-18"
 ---
 
 # ARCH-24 · The map of a definition
@@ -44,7 +44,10 @@ where it is written now; nothing has moved.
 | [Seed Data](items/seed-data.md) | Architecture | What is brought in from before, how it is transformed, and who validates it | Nowhere yet |
 
 The order in which items are filled comes from what each needs first: an item opens when its sources hold
-their minimum, closes when it meets its criterion and someone confirms it, and reopens when a source changes.
+their minimum, closes when it meets its criterion and someone confirms it, and reopens when a source changes. **`pedd check` warns, and
+never fails, when an item is written and one it needs first is not** (`items`): an older project still reads. It cannot
+tell a design system, a schema, a sign-in or an environment that lives only in the code, nor whether a record applies,
+so it says nothing of those.
 
 ## Which part [#which-part]
 

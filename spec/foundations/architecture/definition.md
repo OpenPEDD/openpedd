@@ -2,8 +2,8 @@
 title: Guided definition
 description: ARCH-18 · The minimum each scope needs to be defined, who answers each item, and the conversation that fills it until it is complete
 owner: Kevin
-version: "1.7"
-updated: "2026-12-03"
+version: "1.8"
+updated: "2026-12-18"
 ---
 
 # ARCH-18 · Guided definition
@@ -21,24 +21,31 @@ The map is **not a list of its own**: each item is something the spec already re
 who answers it. **Client**: asked. **Proposed**: the agent proposes, the client confirms it in the
 summary. **Team**: answered by the product engineer while `specify` writes the PRD, all at once with a recommendation each ([`RULE-26`](../rules/cycle.md#rule-26)), never asked of a client.
 
-**A product**, before its first module. When it changes how an organization works, its `Business Map`
-comes first (`/specify --business`, [map](../../modules/map/prd.md#business-mode)), and every item below it already answers is
-dropped, citing it:
+**A product**, before its first module: the items of [the map of a definition](definition-map.md#the-items), **in the
+order each one opens**. When the business already works, its `Business Map` is drawn right after the goal and the
+roles (`/specify --business`, [map](../../modules/map/prd.md#business-mode)), and every item below it already answers
+is dropped, citing it. An item that stays unanswered is *deferred* on purpose, or the ones that need it wait:
 
-| Item | Answers | Required by |
+| Item | What is asked | Answers |
 |---|---|---|
-| How the organization works today and will work with the system: the pieces every client answers, in order ([`DEC-30`](../../decisions/DEC-30-discovery-before-prds.md)) | A product engineer, from calls, documents and the industry's glossary | `Business Map`, when the product changes how an organization works |
-| Goal, audience, the job the product is hired for, and what is left out | Client | `Business Context` ([`ENT-02`](../domain/foundation.md)) |
-| How it is paid for | Client | `Business Context` |
-| The north-star metric | Proposed, from the goal | `Business Context` |
-| The brand: *I have one* (a link, files), *make one*, or *later* | Client; *make one* starts with a brief and ends in a direction the client picks ([`DEC-52`](../../decisions/DEC-52-brand-before-prds.md)) | `Brand System` and `Voice & Tone`, if there are screens; *later* marks it `pending` |
-| The modules, one line each | Client, read back as a list | [`ENT-21`](../domain/module.md) |
-| The things it handles, and the states they go through | Client, in words; the agent names them | `Domain Model` |
-| The roles, and what each one can do | Client | `Roles & Permissions` |
-| Personal data: which, why, for how long | Client; how long is proposed | `Privacy`, if there is personal data |
-| Outside services: payments, email, sign-in | Client names the need; the provider is proposed | `Integrations`, if there are any |
-| Languages besides English | Client | `locales` ([`DEC-21`](../../decisions/DEC-21-i18n-from-day-one.md)) |
-| `Architecture Rules`, `Security Policy`, `Quality Standards`, `Delivery Pipeline` | Team | `ENT-02` |
+| [Goal](items/goal.md) | The problem, the audience and its languages (`locales`, [`DEC-21`](../../decisions/DEC-21-i18n-from-day-one.md)), the job the product is hired for, what is left out, how it is paid for, and the north-star metric | Client; the metric is proposed, from the goal. Its targets close after the *Initial Assessment* |
+| [Roles](items/roles.md) | Who takes part, and what each one answers for | Client |
+| [Initial Assessment](items/initial-assessment.md) | How the organization works today: the pieces every client answers, in order ([`DEC-30`](../../decisions/DEC-30-discovery-before-prds.md)). *Not applicable* when the business is born with the project | A product engineer, from calls, documents and the industry's glossary |
+| [Processes](items/processes.md) | How the work will be done with the system: what starts each process, who does it, and the result it leaves | Proposed from the assessment; the client confirms |
+| [Glossary](items/glossary.md) | What each thing is called | Client, in their words; the agent names them in code |
+| [Rules](items/rules.md) | What must always hold, where it comes from, and what happens when it does not | Client; those of the industry are proposed |
+| [Entities](items/entities.md) | The things it handles, and the states they go through | Client, in words; the agent models them |
+| [General Requirements](items/general-requirements.md) | How many people and how much work at once, how long it may be down, and which personal data it keeps, why and for how long | Client; the numbers and how each is measured are proposed |
+| [Brand](items/brand.md) | *I have one* (a link, files), *make one*, or *later*; only with screens. It needs the goal alone, so it may be asked right after it | Client; *make one* starts with a brief and ends in a direction the client picks ([`DEC-52`](../../decisions/DEC-52-brand-before-prds.md)); *later* marks it `pending` |
+| [Design System](items/design-system.md) | Nothing: its base comes from the brand | Team |
+| [Modules](items/modules.md) | The areas, one line each | Proposed from the processes and the entities, read back as a list; **closed after the screens are walked** ([`DEC-54`](../../decisions/DEC-54-screen-map-before-prds.md)) |
+| [Screens and Navigation](items/screens-and-navigation.md) | What each role opens, and how it gets there; only with screens | Proposed; the client walks each role's day and clicks it ([`ARCH-30`](screens.md)) |
+| [Permissions](items/permissions.md) | What each role can do, on which rows | Client |
+| [System](items/system.md) · [Environments](items/environments.md) · [Authentication](items/authentication.md) · [Data](items/data.md) | How it is built. Of the client, only how people expect to sign in, and any technology or budget that is fixed | Team |
+| [Integrations](items/integrations.md) | Outside services: payments, email, sign-in, and whether there is access to each | Client names the need; the provider is proposed |
+| [Seed Data](items/seed-data.md) | What is brought in from before, and who validates it. *Not applicable* when there is nothing to bring | Client |
+
+The [PRD](items/prd.md) is the one item left: it is written one module at a time, with the items below.
 
 **A module**, one item per section of its PRD ([modules](../../modules/README.md)):
 

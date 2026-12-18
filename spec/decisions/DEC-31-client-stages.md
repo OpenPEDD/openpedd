@@ -2,8 +2,8 @@
 title: "DEC-31 · Every client goes through five stages, each read from the spec"
 description: The stages of the work with a client, what each delivers, when it is done, and who approves it and where
 owner: Kevin
-version: "1.2"
-updated: "2026-11-26"
+version: "1.3"
+updated: "2026-12-18"
 ---
 
 # DEC-31 · Every client goes through five stages, each read from the spec
@@ -29,6 +29,10 @@ the `Business Map` of [`DEC-24`](DEC-24-business-map.md).
 `Approved by` · `On` · `Notes`. The template ships it empty. Stages 3 and 4 need no row: each module's
 status already records its approval ([`ENT-03`](../foundations/domain/requirement.md)). An approval of a
 stage that is no longer done does not count until it is done again.
+
+**The goal and the roles open the diagnosis**, in a few questions: the assessment needs to know what to look at
+([`ARCH-24`](../foundations/architecture/definition-map.md)). What the client says then is corrected with what the
+diagnosis finds, and closes in stage 2 with the `Business Context`.
 
 | Option | Discarded, and why |
 |---|---|

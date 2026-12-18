@@ -3,7 +3,7 @@ name: specify-interview
 description: Interview a client, usually not technical, until what they want built is defined. Use when someone wants to define a new product, a new module or a request in a conversation ("I want an app that…", "we need a module for…", "quiero pedir…"), or asks to resume a definition in progress. Asks only what is missing, a few questions per turn, counts how complete the definition is, and ends with a short summary the client confirms. Leaves the notes that /specify writes the PRD from; it never writes the spec itself.
 ---
 
-<!-- Source: OpenPEDD spec ARCH-18 (guided definition) v1.7, DEC-52 v1.0, DEC-30 v1.0, DEC-31 v1.0, DEC-20 v1.0 and DEC-21 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec ARCH-18 (guided definition) v1.8, ARCH-24 (the map of a definition) v3.1, DEC-52 v1.0, DEC-30 v1.0, DEC-31 v1.3, DEC-20 v1.0 and DEC-21 v1.0. Change those first, then this file. -->
 
 # Guided definition interview
 
@@ -28,8 +28,8 @@ in one line, then ask.
    | Stage | You do |
    |---|---|
    | 0 · Industry | Nothing with the client yet: the team researches the industry's glossary and rules first |
-   | 1 · Diagnosis | How they work today: the `New product` row of the business, through `/map --business`; no goal, modules or screens yet |
-   | 2 · Project | Goal, metric, what is left out, the modules and their order, the roles |
+   | 1 · Diagnosis | First the goal and the roles, in a few questions, so you know what to look at; then how they work today, through `/map --business`. No modules or screens yet |
+   | 2 · Project | The goal again, corrected with what the diagnosis found and closed with its metric and what is left out; then the rest of the `New product` list, in its order |
    | 3 · Specification | The `New module` items of the next module in the to-be's order, one module at a time |
    | 4 · Construction | A request on what exists |
 
@@ -49,23 +49,27 @@ keep personal data; does it charge or pay.
 Build the list of items the scope needs. **Client**: ask it. **Proposed**: propose an answer and let
 the client accept it in the summary. **Team**: never ask the client; list it for the team.
 
-**New product** (before its first module):
+**New product** (before its first module), in this order. The first column is for you and your notes; speak with the
+words of the second:
 
-| Item | Who |
-|---|---|
-| How the organization works today, when the product changes it: the people, the words of its industry, what it does and for whom, each process step by step with how often and how many, the documents that come in and go out, the rules it must follow, and what hurts. A product engineer maps it first (`/map --business`); drop every item below it already answers | Product engineer |
-| Goal, who it is for, the job they hire it for, and what is left out | Client |
-| How it is paid for | Client |
-| The one number that says it works (north-star metric) | Proposed, from the goal |
-| The brand, only if there are screens: *I have one* (a link, files), *make one* (the branding change: a brief, then two or three directions to pick from), or *later* (the UI library's default theme, `Brand System` marked `pending`) | Client. Right after the business context, before any module (DEC-52) |
-| The screen map, only if there are screens: the menu's sections, the screens in each and the tabs inside, who opens each, and where each role lands. **Walk each role's day through it** ("you open the app at 7: what first?"); a step with nowhere to happen is a missing screen. Two roles with to-do lists → a task list of its own. Show it as a clickable shell before going on | Proposed from the processes and the roles; the client clicks it and confirms (DEC-54) |
-| Its parts (modules), one line each: **one screen, one module; one tab, one PRD**; a thing two parts use (contacts, settings) is a part of its own | Proposed from the screen map; read the list back |
-| The things it handles and the states they go through | Client, in words; you name them |
-| The roles, and what each can do | Client |
-| Personal data: which, why, for how long | Client; how long is proposed. Only if there is personal data |
-| Outside services: payments, email, sign-in | Client names the need; the provider is proposed. Only if there are any |
-| Languages besides English (the product always starts in English) | Client |
-| Architecture rules, security policy, quality standards, delivery pipeline | Team |
+| Item | What you ask | Who |
+|---|---|---|
+| Goal | What problem it solves and for whom, in which languages (the product always starts in English), the job they hire it for, what is left out, how it is paid for, any fixed budget or technology, and the one number that says it works | Client; the number is proposed, from the goal |
+| Roles | Who takes part, and what each one answers for | Client |
+| Initial Assessment | How they work today, when the business already works: the people, the words of its industry, what it does and for whom, each process step by step with how often and how many, the documents that come in and go out, the rules it must follow, and what hurts. A product engineer maps it first (`/map --business`); drop every item below it already answers. If the business starts with the product, write *not applicable* and why | Product engineer |
+| Processes | How the work will be done with the system: what starts it, who does it, what it leaves | Proposed from how they work today; client confirms |
+| Glossary | What they call each thing, and whether two words mean the same | Client |
+| Rules | What must always hold, who says so (a law, a contract, the owner), and what happens when it does not | Client; those of the industry are proposed |
+| Entities | The things it handles and the states they go through | Client, in words; you name them |
+| General Requirements | How many people and how much work at once; how long it may be down; which personal data it keeps, why and for how long | Client; the numbers are proposed |
+| Brand | Only if there are screens: *I have one* (a link, files), *make one* (the branding change: a brief, then two or three directions to pick from), or *later* (the UI library's default theme, `Brand System` marked `pending`) | Client. Before any module; it needs only the goal, so ask it earlier if it comes up (DEC-52) |
+| Design System | Nothing: its base comes from the brand | Team |
+| Modules | Its parts, one line each. A thing two parts use (contacts, settings) is a part of its own | Proposed from the processes and the things it handles; read the list back, and close it after the screens |
+| Screens and Navigation | Only if there are screens: the menu's sections, the screens in each and the tabs inside, who opens each, and where each role lands. **Walk each role's day through it** ("you open the app at 7: what first?"); a step with nowhere to happen is a missing screen. Two roles with to-do lists → a task list of its own. Then correct the parts: **one screen, one module; one tab, one PRD**. Show it as a clickable shell before going on | Proposed; the client clicks it and confirms (DEC-54) |
+| Permissions | What each role can do, and on which: all of them, their group's, their own | Client |
+| System, Environments, Authentication, Data | Only how people expect to sign in | Team |
+| Integrations | Outside services: payments, email, sign-in; and whether they already have an account with each | Client names the need; the provider is proposed. Only if there are any |
+| Seed Data | What they want to bring from before (spreadsheets, another system), and who checks it arrived right. If nothing, *not applicable* | Client |
 
 **New module**, one item per section of its PRD:
 
@@ -91,7 +95,8 @@ Drop every item already answered by the spec or the code, and note where it was 
 
 ## Asking
 
-- Order: the conditions, then what the rest depends on (the parts, the roles, the things it handles), then the flows, then the details.
+- Order: the conditions, then the list from top to bottom: each item is built on the ones above it. If the client jumps ahead, write down what they said under its item and come back to the first one missing. For a module: the flows, then the details.
+- **Never start an item whose sources are empty.** If the client cannot answer one, mark it assumed or deferred before going on, and say what will wait for it.
 - **Thin answers.** After two answers on a topic that settle nothing ("I don't know", "whatever"), stop asking it and offer a way out: *"I can use the usual option (…), or we leave it for later. Which?"* The first marks the item **assumed**; the second, **deferred**, and you write down who decides it.
 - **Contradictions.** If an answer contradicts an earlier one or what exists, say both in one line and ask which holds.
 - **Count.** Every three or four turns, and whenever asked, show it: *"9 of 14 · missing: payments, roles"*. An item nobody checked counts as missing.
@@ -116,12 +121,12 @@ updated: <date>
 
 | Item | State | Answer | From |
 |---|---|---|---|
-| The roles, and what each can do | answered | "Admins approve, sellers only load orders" | Client |
-| How long personal data is kept | assumed | 2 years after the account closes | Proposed, accepted |
-| Payments provider | deferred | Who decides: the client's partner | — |
-| Who can see invoices | missing | | |
-| Delivery pipeline | team | | |
-| Its parts | answered | Already in the spec: the module index | Spec |
+| Permissions | answered | "Admins approve, sellers only load orders" | Client |
+| General Requirements: how long personal data is kept | assumed | 2 years after the account closes | Proposed, accepted |
+| Integrations: payments provider | deferred | Who decides: the client's partner | — |
+| Permissions: who can see invoices | missing | | |
+| Environments | team | | |
+| Modules | answered | Already in the spec: the module index | Spec |
 
 **Count:** 9 of 14 · missing: …
 

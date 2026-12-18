@@ -10,6 +10,8 @@
 //                 warning, never a failure (ARCH-24, DEC-50)
 //   screens       the screen map against the modules (ARCH-30, DEC-54): each module has a screen, each
 //                 screen a module, each tab its PRD, each permission is in the matrix, each role lands
+//   items         an item of the definition that others already use and nobody wrote: a warning, never a
+//                 failure (ARCH-24, DEC-57)
 //   loose         nothing stands alone (RULE-27): fails on each loose item the change adds or touches,
 //                 lists the rest as pressure (modules/views, loose items)
 //   team          workspace.yaml `team`: each person holds one or more roles of ENT-24, one email each
@@ -20,7 +22,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { REQUIREMENT_STATUSES, leastAdvanced, markdown } from '@openpedd/reader';
+import { REQUIREMENT_STATUSES, leastAdvanced, markdown, readItems } from '@openpedd/reader';
 import type { Loose, Spec } from '@openpedd/reader';
 import { teamOf } from './team.js';
 
@@ -41,6 +43,8 @@ export interface CheckOptions {
   loose?: LooseInput | null;
   /** workspace.yaml's `team`, as parsed; for `team`. */
   team?: unknown;
+  /** For `items`: the keys of the items the code holds, from workspace.yaml's `views`. */
+  inCode?: string[];
   /** For `criteria`: the text of each test file of the code; null skips the check. */
   tests?: string[] | null;
   /** For `locked`: each line of tests.lock with the file's hash now (null: the file is gone); null skips the check. */
@@ -56,9 +60,9 @@ export interface CommitTitle { sha: string; title: string }
 export interface LockedTest { path: string; hash: string; now: string | null }
 
 /** What each check is handed. */
-interface Context { root: string; spec: string; budgets: Record<string, number>; before: (path: string) => string | null | undefined; loose: LooseInput | null; tests: string[] | null; locked: LockedTest[] | null; team: unknown; commits: CommitTitle[] | null }
+interface Context { root: string; spec: string; budgets: Record<string, number>; before: (path: string) => string | null | undefined; loose: LooseInput | null; tests: string[] | null; locked: LockedTest[] | null; team: unknown; commits: CommitTitle[] | null; inCode: string[] }
 
-export const CHECKS = ['frontmatter', 'links', 'size', 'status', 'criteria', 'locked', 'diagrams', 'screens', 'loose', 'team', 'commits'];
+export const CHECKS = ['frontmatter', 'links', 'size', 'status', 'criteria', 'locked', 'diagrams', 'screens', 'items', 'loose', 'team', 'commits'];
 
 /** The types a commit title starts with (ARCH-06, commit titles): commitlint's conventional ones, and `spec`. */
 export const COMMIT_TYPES = ['build', 'chore', 'ci', 'docs', 'feat', 'fix', 'perf', 'refactor', 'revert', 'spec', 'style', 'test'];
@@ -322,6 +326,21 @@ function screensCheck(model: Spec, { spec }: Context) {
   return { failures, warnings: [] };
 }
 
+/**
+ * ARCH-24: an item written before what it needs first. One warning per item nobody wrote, with those that
+ * already use it, so each line is one thing to write. A record may not apply, so none is asked for.
+ */
+function itemsCheck(model: Spec, { inCode }: Context) {
+  const items = readItems(model, { inCode });
+  const warnings: Finding[] = [];
+  for (const i of items) {
+    if (i.written !== false || i.record) continue;
+    const users = items.filter((x) => x.written && x.needs.includes(i.key)).map((x) => x.name);
+    if (users.length) warnings.push({ path: i.at, message: `${i.name} is not found, and ${users.join(', ')} ${users.length > 1 ? 'need' : 'needs'} it first (ARCH-24)` });
+  }
+  return { failures: [], warnings };
+}
+
 /** The key of a loose item that stays the same when only its line moves. */
 export const looseKey = (l: Loose): string => `${l.view}|${l.kind}|${l.id}|${l.at}|${l.message}`;
 
@@ -357,7 +376,7 @@ function commitsCheck(_model: Spec, { commits }: Context) {
   return { failures: [], warnings };
 }
 
-const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; warnings: Finding[] }> = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck, status: statusCheck, criteria: criteriaCheck, locked: lockedCheck, diagrams: diagramsCheck, screens: screensCheck, loose: looseCheck, team: teamCheck, commits: commitsCheck };
+const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; warnings: Finding[] }> = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck, status: statusCheck, criteria: criteriaCheck, locked: lockedCheck, diagrams: diagramsCheck, screens: screensCheck, items: itemsCheck, loose: looseCheck, team: teamCheck, commits: commitsCheck };
 
 /**
  * Runs the checks on a model.
@@ -368,13 +387,14 @@ const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; 
  * @param opts.before   path → its text at the commit to compare against, or null; for `size`.
  * @param opts.only     the checks to run; every one by default.
  * @param opts.team     for `team`: workspace.yaml's `team`, as parsed.
+ * @param opts.inCode   for `items`: the keys of the items the code holds.
  * @param opts.commits  for `commits`: the commits the change adds, merges aside.
  * @param opts.loose    for `loose`: { now, base, changed }, the loose items of the working tree and of the
  *                      base (null when there is none), and the paths changed against it.
  */
-export function runChecks(model: Spec, { root, spec = 'spec', budgets = {}, before = () => null, only = CHECKS, loose = null, tests = null, locked = null, team = null, commits = null }: CheckOptions = {}): CheckResult[] {
+export function runChecks(model: Spec, { root, spec = 'spec', budgets = {}, before = () => null, only = CHECKS, loose = null, tests = null, locked = null, team = null, commits = null, inCode = [] }: CheckOptions = {}): CheckResult[] {
   return only.map((name) => {
     if (!RUN[name]) throw new Error(`unknown check "${name}": ${CHECKS.join(', ')}`);
-    return { name, ...RUN[name](model, { root: root as string, spec, budgets, before, loose, tests, locked, team, commits }) };
+    return { name, ...RUN[name](model, { root: root as string, spec, budgets, before, loose, tests, locked, team, commits, inCode }) };
   });
 }

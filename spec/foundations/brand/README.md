@@ -2,8 +2,8 @@
 title: Brand System
 description: How a product's Brand System is written — what it declares, in which order, and the tool that checks each part
 owner: Kevin
-version: "1.5"
-updated: "2026-12-07"
+version: "1.6"
+updated: "2026-12-18"
 ---
 
 **The Brand System holds what a product's screens are made of** ([`ENT-02`](../domain/foundation.md)):
@@ -14,7 +14,7 @@ product's; how each part is built and checked is the framework's** ([`DEC-38`](.
 The tokens themselves live in code, in `packages/ui`, with its **`DESIGN.md`**, what an agent reads first;
 this folder holds what was decided and why ([`DEC-52`](../../decisions/DEC-52-brand-before-prds.md)).
 
-It is **level 2 of a definition**, right after the business context: built from the client's brand,
+It is the [Design System](../architecture/items/design-system.md) item of a definition, right after the brand: built from the client's brand,
 made in the branding change, or `pending` on purpose, which its frontmatter's `status` says.
 
 ## What it declares

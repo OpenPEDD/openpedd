@@ -163,3 +163,17 @@ test('pedd check --against: the commits since the base are checked; merges and t
   out.length = 0;
   assert.equal(await main(['check', '--only', 'commits'], io), 0, 'against HEAD: no commits to check');
 });
+
+test('items: what others already use and nobody wrote is a warning, never a failure (ARCH-24)', () => {
+  const run = (files: Record<string, string>, inCode: string[] = []) => runChecks(readSpec(files), { only: ['items'], inCode })[0];
+  assert.deepEqual(run({}).warnings, [], 'nothing started, nothing to warn of');
+  const files = { 'spec/foundations/domain/lot.md': '# ENT-01 · Lot\n\nA truck.\n', 'spec/foundations/business/context.md': '# BIZ-01 · Context\n', 'spec/modules/lots/prd.md': `${fm('status: draft\n')}# Lots\n` };
+  const r = run(files);
+  assert.deepEqual(r.failures, []);
+  const at = (path: string) => r.warnings.find((w) => w.path === path)?.message;
+  assert.equal(at('spec/foundations/glossary.md'), 'Glossary is not found, and Entities needs it first (ARCH-24)');
+  assert.equal(at('spec/foundations/rules/'), 'Rules is not found, and Entities, PRD need it first (ARCH-24)');
+  assert.equal(r.warnings.some((w) => /^(Goal|Brand|Initial Assessment|Screens and Navigation) /.test(w.message)), false, 'written, unused, a record, or unknown');
+  assert.ok(r.warnings.some((w) => w.message.startsWith('Permissions ')));
+  assert.equal(run(files, ['permissions']).warnings.some((w) => w.message.startsWith('Permissions ')), false, 'the code holds it');
+});
