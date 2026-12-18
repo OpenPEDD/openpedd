@@ -9,6 +9,7 @@ export { mapData, renderMap } from './map.js';
 export { viewData, renderViews, toMermaid, scopeView, firstView, KINDS, VIEWS_FORMAT } from './views/index.js';
 export { diffViews } from './views/diff.js';
 export { localizeViews, labelOf, namesLocales } from './views/names.js';
+export { readItems, ITEMS } from './items.js';
 export { readStages, STAGES, STAGE_STATES, PIECE_STATES } from './views/stages.js';
 export * as markdown from './markdown.js';
 
@@ -27,6 +28,7 @@ export type { Scope, ScopeInput } from './views/scope.js';
 export type { MermaidInput } from './views/mermaid.js';
 export type { OpenAt, RenderViewsOptions } from './views/render.js';
 export type { MountData, MountOptions, Mounted, Navigation } from './views/mount.js';
+export type { Item, ItemRead, ItemPart, ItemsOptions } from './items.js';
 export type { Stages, Stage, StageRead, StageState, Piece as StagePiece, PieceState, Approval, ApprovedIn, Owner } from './views/stages.js';
 export type { PrdSection, Missing, Flow, FlowStep, AlternateFlow, DocumentRequirement, DocumentCriterion, Metric } from './views/prd-document.js';
-export const VERSION = '0.20.0';
+export const VERSION = '0.21.0';

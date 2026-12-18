@@ -2,8 +2,8 @@
 title: Definition rules
 description: In what order a product is defined — its foundations for the whole road first, its screen map and modules from it, then each PRD when its module is next
 owner: Kevin
-version: "1.1"
-updated: "2026-12-06"
+version: "1.2"
+updated: "2026-12-18"
 ---
 
 These rules say **when** each part of a spec is written. How each part is written is in
@@ -21,7 +21,7 @@ one drawn for the whole road lets every PRD be written late, when its answers ex
 
 ## RULE-54 · Modules are cut from the screen map: one screen, one module; one tab, one PRD [#rule-54]
 
-Before any PRD, level 7 draws the [screen map](../architecture/screens.md): section, screen, module, tabs,
+Before any PRD, *Screens and Navigation* draws the [screen map](../architecture/screens.md): section, screen, module, tabs,
 permission, and where each role lands. **A module is what one screen shows**; each tab of that screen is
 one PRD in the module's folder. The entities a module creates and keeps still decide what it owns; when
 they pull one screen apart, the screen is split, never the module spread over two screens. A module

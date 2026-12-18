@@ -190,7 +190,10 @@ async function check(args: string[], { cwd, out }: Io): Promise<number> {
   const tests = only.includes('criteria') ? readTests(root) : null;
   const locked = only.includes('locked') ? readLock(root) : null;
   const commits = only.includes('commits') ? commitsSince(root, against) : null;
-  const results = runChecks(model, { root, spec: ws.spec, budgets: ws.budgets, before, only, loose, tests, locked, team: ws.data.team, commits });
+  // What workspace.yaml `views` reads from the code is not missing in the spec (ENT-02).
+  const security = ws.data.views?.security;
+  const inCode = [...(security?.permissions ? ['roles', 'permissions'] : []), ...(security?.policies || ws.data.views?.['data-model'] ? ['data'] : [])];
+  const results = runChecks(model, { root, spec: ws.spec, budgets: ws.budgets, before, only, loose, tests, locked, team: ws.data.team, commits, inCode });
   if (opts.json) {
     out(JSON.stringify({ against, checks: results }, null, 2));
     return results.some((r) => r.failures.length) ? 1 : 0;
