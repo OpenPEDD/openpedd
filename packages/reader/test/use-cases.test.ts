@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readSpec, readUseCases, sizeChange, sizeOf } from '../dist/index.js';
+import { readFileSync } from 'node:fs';
+import { flowForm, readSpec, readUseCases, sizeChange, sizeOf, viewData } from '../dist/index.js';
 
 const prd = (steps: string[], more = '', name = 'Sell a box') => `---\nstatus: draft\n---\n# Sales\n\n## Flows\n\n### F1 · ${name}\n\n| Step | Role | Does |\n|---|---|---|\n${steps.map((s, i) => `| ${i + 1} | Seller | ${s} |`).join('\n')}\n${more}`;
 const paths = (...p: string[]) => `\n### Alternate flows\n\n| Flow | From | What changes | Ends in |\n|---|---|---|---|\n${p.map((x) => `| Alternate · ${x} | F1.2 | ${x} | F1.3 |`).join('\n')}\n`;
@@ -78,4 +79,48 @@ test('sizeChange: a sequence drawn for the first time, or changed, is one more',
   assert.equal(sizeChange(plain, drawn).points, 2);
   assert.equal(sizeChange(drawn, drawn).points, 0);
   assert.equal(sizeChange(drawn, read({ [P]: prd(steps, SEQ.replace('charge', 'refund')) })).points, 2);
+});
+
+/** The example of `spec/modules/README.md`, as a project would write it. */
+const FORM = readFileSync(new URL('../../../spec/modules/README.md', import.meta.url), 'utf8').match(/```markdown\r?\n([\s\S]*?)```/)![1].replace(/\r/g, '');
+const formed = (x: string) => `---\nstatus: draft\n---\n# Sales\n\n## Flows\n\n${x}\n`;
+
+test('a use case in its form: the fields, and each path with its own steps and end', () => {
+  const form = flowForm(FORM)!;
+  assert.deepEqual([form.goal, form.primary, form.secondary, form.end?.how], ['The client takes the goods today and pays later', 'Seller', 'None', 'success']);
+  assert.deepEqual(form.paths.map((p) => [p.id, p.kind, p.step, p.steps.map((s) => s.n).join(), p.end?.how, p.end?.step]), [['1a', 'alternate', '1', '1a1,1a2', 'returns', '2'], ['3a', 'exception', '3', '3a1,3a2', 'failure', null]]);
+  assert.equal(form.variations.length, 1);
+  const r = read({ [P]: formed(FORM) });
+  assert.deepEqual(r.findings, [], 'the example lacks nothing');
+  assert.deepEqual(r.useCases.map((u) => [u.steps.length, u.paths.length, u.points]), [[4, 2, 2]], 'a path counts one, whatever its steps');
+  assert.equal(flowForm('### F1 · Sell\n\n| Step | Role | Does |\n|---|---|---|\n| 1 | Seller | Picks |\n'), null, 'a flow written before has no form');
+});
+
+test('a use case in its form says what it lacks and what contradicts it', () => {
+  const says = (x: string, more = {}) => read({ [P]: formed(x), ...more }).findings.map((f) => `${f.kind}: ${f.message}`).join('\n');
+  assert.match(says(FORM.replace(/\| Goal .*\n/, '').replace('| Secondary actors | None |', '| Secondary actors | — |')), /missing: .*does not say its goal, its secondary actors/);
+  assert.match(says(FORM.replace('Ends in failure: nothing is stored.', '')), /does not say, of 3a, how it ends/);
+  assert.match(says(FORM.replace('Exception 3a', 'Alternative 3a')), /3a, which ends in failure: it is an exception/);
+  assert.match(says(FORM.replace('Exception 3a', 'Exception 1a')), /contradiction: .*two paths 1a/);
+  assert.match(says(FORM, { 'spec/foundations/roles-and-permissions.md': '---\ntitle: Roles & Permissions\n---\n\n| Role | Answers for |\n|---|---|\n| Owner | All |\n' }), /contradiction: .*primary actor Seller/);
+});
+
+test('sizeChange: rewriting a flow in the form is no work; a step added to an exception is', () => {
+  const old = `### F1 · Sell on credit\n\n${FORM.match(/\| Step[\s\S]*?\n\n/)![0]}| Flow | From | If | What changes | Ends in |\n|---|---|---|---|---|\n| Alternate | F1.1 | The client is new | Writes it | F1.2 |\n| Exception | F1.3 | The sale goes over the client's limit | Says so | Nothing stored |\n`;
+  const before = read({ [P]: formed(old) }), now = read({ [P]: formed(FORM) });
+  assert.equal(before.points, now.points);
+  assert.equal(sizeChange(before, now).points, 0);
+  const longer = read({ [P]: formed(FORM.replace('| 3a2 | Seller | Leaves the sale |', '| 3a2 | Seller | Leaves the sale |\n| 3a3 | System | Tells the owner |')) });
+  assert.deepEqual(sizeChange(now, longer).changes.map((c) => [c.pieces, c.points]), [[1, 1]]);
+});
+
+test('the views draw each path with its steps, and say a step that does not exist', async () => {
+  const { build } = await import('../dist/views/use-cases.js');
+  const drawn = build(readSpec({ [P]: formed(FORM) }), {}).view;
+  const { views } = viewData(readSpec({ [P]: formed(FORM) }));
+  const edges = views.prd.edges.map((e) => `${e.from}>${e.to}`);
+  for (const e of ['sales:F1.1>sales:F1.1a', 'sales:F1.1a>sales:F1.1a1', 'sales:F1.1a2>sales:F1.2', 'sales:F1.3>sales:F1.3a']) assert.ok(edges.includes(e), e);
+  assert.deepEqual(drawn.edges.filter((e) => e.type === '«extend»').map((e) => e.label), ['at F1.1', 'at F1.3']);
+  assert.ok(!drawn.nodes.some((n) => n.label === 'None'));
+  assert.match(viewData(readSpec({ [P]: formed(FORM.replace('Returns to step 2', 'Returns to step 9')) })).loose.map((l) => l.message).join(), /returns to `F1.9`/);
 });

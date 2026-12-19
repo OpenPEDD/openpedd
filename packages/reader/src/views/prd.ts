@@ -3,6 +3,7 @@ import { at, clean, code, colOf, idsIn, isId, loose, view } from './common.js';
 import { prep } from './prep.js';
 import { permissionsOf, unknownCells } from './security.js';
 import { prdDocument } from './prd-document.js';
+import { endText, flowForm, flowText } from '../flow-form.js';
 import { stateName } from './entities.js';
 import { stateId } from './states.js';
 import type { Loose, View, ViewEdge, ViewNode, ViewSources , Matrix } from './common.js';
@@ -53,7 +54,28 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
           : { from: nid(`${f.id}.${f.steps[i - 1].n}`), to: nid(`${f.id}.${s.n}`), type: 'next', at: prd.path, line: s.line });
       });
     }
-    // Alternate and exception flows: one table `Flow · From · What changes · Ends in`.
+    // The alternatives and exceptions of a use case with its form (DEC-59): each with its own steps, back to the step it returns to.
+    for (const f of flows.values()) {
+      const has = (n: string | null) => f.steps.some((s) => s.n === n);
+      for (const p of flowForm(flowText(doc.lines, f.line))?.paths ?? []) {
+        const id = nid(`${f.id}.${p.id}`), where = { at: at(prd.path, f.anchor), line: f.line + p.line };
+        const tell = (message: string) => out.push(loose('prd', 'missing-end', { id: `${f.id}.${p.id}`, says: p.name || `${f.id}.${p.id}`, path: prd.path, line: where.line, message }));
+        nodes.push({ id, type: p.kind, label: `${p.id} · ${p.name}`, group, ...where, changes: p.steps.map((s) => s.does).join(' · '), ends: endText(p.end) });
+        edges.push({ from: nid(`${f.id}.${p.step}`), to: id, type: 'leaves', at: prd.path, line: where.line });
+        if (!has(p.step)) tell(`leaves from \`${f.id}.${p.step}\`, a step no flow has`);
+        let last = id;
+        for (const [i, s] of p.steps.entries()) {
+          const step = nid(`${f.id}.${s.n}`);
+          nodes.push({ id: step, type: 'step', label: clean(s.does), role: s.role && s.role !== '—' ? s.role : null, group, ...where });
+          edges.push({ from: last, to: step, type: i ? 'next' : 'starts', at: prd.path, line: where.line });
+          last = step;
+        }
+        if (p.end?.how !== 'returns') continue;
+        if (has(p.end.step)) edges.push({ from: last, to: nid(`${f.id}.${p.end.step}`), type: 'next', at: prd.path, line: where.line });
+        else tell(`returns to \`${f.id}.${p.end.step}\`, a step no flow has`);
+      }
+    }
+    // Alternate and exception flows written before: one table `Flow · From · What changes · Ends in`.
     const alt = doc.tables.find((t) => colOf(t.header, /^flow$/i) === 0 && colOf(t.header, /^from$/i) >= 0);
     alt?.rows.forEach((r, i) => {
       const name = clean(r.cells[0]), from = clean(r.cells[colOf(alt.header, /^from$/i)]);

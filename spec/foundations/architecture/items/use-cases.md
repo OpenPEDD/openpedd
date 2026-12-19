@@ -28,7 +28,7 @@ Each at its [level](../definition-map.md#levels).
 | Source | [Goal](goal.md), [Roles](roles.md), [Processes](processes.md), [Rules](rules.md), [Entities](entities.md); once written, the flows of each PRD | `answered` |
 | Transformation | [Its four sources](#sources), walked in order. Steps are grouped by what one person finishes in one sitting | `answered` |
 | Standard | [The form](#the-form). A goal a person reaches, not a click nor a module; its size by [the rules below](#size) | `controlled` |
-| View | `pedd size`: each one with its steps, its other paths, its size and the total; and the `use-cases` view, who does what | `answered` |
+| View | `pedd size`: each one with its steps, its other paths, its size and the total; and the `prd` view, each one with its paths | `answered` |
 | Freshness | Its PRD is written: the size counted replaces the one expected. A development changes it: `pedd size --against` counts only what changed | `controlled` |
 
 ## Its four sources [#sources]
@@ -82,21 +82,10 @@ which says what a thing is and what must hold, with or without a system. It stay
 
 ## How each one is written [#writing]
 
-As in appendix A of [Anda](https://www.inf.ufpr.br/andrey/ci162/docs/Anda-Comparing_Effort_Estimates_Based_on_UCP.pdf), whose template follows Cockburn's: the same fields, in the same order
-(Kevin, 2026-12-19). UML draws the diagram and gives no template for the text. **Decided, not built yet**: until then a PRD's flow
-is written as [its sections say](../../../modules/README.md), and `pedd` reads that.
-
-| Field | Holds | In a flow today |
-|---|---|---|
-| Use case id and name | Its ID; a verb and its object | Its heading |
-| Scope and level | Of which system, and whether it is a person's goal or a part of one | Missing |
-| Goal in context | What the person gets | Missing |
-| Preconditions | What is true before it starts; *none* is said | Missing |
-| Primary actor | Who starts it | The role of its steps |
-| Secondary actors | Who or what else takes part, such as a bank; *none* is said | Missing |
-| Main scenario | The numbered steps, each said with its subject (*System shows…*, *Seller picks…*), to the end in success | The steps table |
-| Alternatives | Each with the step it leaves and a letter: `3a`, its condition; then `3a1`, `3a2`, to its end, in success or failure | The table of alternate and exception flows, with no steps of their own |
-| Variations | What changes in a detail, with no path of its own | Missing |
+In its module's PRD, as in appendix A of [Anda](https://www.inf.ufpr.br/andrey/ci162/docs/Anda-Comparing_Effort_Estimates_Based_on_UCP.pdf), whose template
+follows Cockburn's: scope and level, goal, preconditions, actors, the main scenario, then each alternative and each exception with
+steps of its own, and the variations ([the form, with an example](../../../modules/README.md#use-case)). UML draws the diagram and gives no template for the text. One thing differs: the
+example ends its scenarios with a step, *the use case ends successfully*; here that is a line, so it weighs nothing.
 
 ## Size [#size]
 
@@ -113,7 +102,8 @@ in a published comparison it came 21% off, where groups of experts averaged 37%
 
 | Rule | Why |
 |---|---|
-| **A step is one action of one side**, the person or the system, as in [the example](#writing), whose six steps count as six. Typing three fields is one | Written finer, the same work would weigh more |
+| **A step is one action of one side**, the person or the system, as in [the form](#writing). Typing three fields is one | Written finer, the same work would weigh more |
+| **An alternative or an exception counts one**, whatever its steps | So one written with steps weighs as one written in a line before. Anda counts those steps too: to look at again with hours measured |
 | **The tool counts**, never a person. The count is fixed when the client confirms the PRD; a later change is another count | Both sides read the same number |
 | **In a change, only what is added, changed or removed counts**, one point at least for each use case touched | Most work after the first version is on what exists |
 | A flow another one includes counts once, where it is written | It is built once |

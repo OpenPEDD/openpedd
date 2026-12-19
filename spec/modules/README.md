@@ -2,8 +2,8 @@
 title: Modules
 description: How a module and its PRDs are written
 owner: Kevin
-version: "2.2"
-updated: "2026-12-16"
+version: "2.3"
+updated: "2026-12-19"
 ---
 
 Each folder here is a [`Module`](../foundations/domain/module.md): a part of the product that
@@ -27,7 +27,7 @@ Six sections, two more only when they apply ([`DEC-46`](../decisions/DEC-46-lean
 |---|---|---|
 | Frontmatter | `title`, `description`, `owner`, `version`, `updated`, `status` | `status` is moved by a stage ([`RULE-18`](../foundations/rules/cycle.md#rule-18)) |
 | Frame | Who, what triggers it, in what state it ends, the job the user hires it for; then a `Success metric` row (`baseline` · `target` · `review date` · the event that measures it) and `Out of scope` | One paragraph, one row, one list; `Out of scope` is the only text in the negative |
-| Flows | One `### F<n> · <name>` per flow, with a table `Step` · `Role` · `Does`; then the alternate and exception flows in one table `Flow` · `From` · `If` · `What changes` · `Ends in`, `From` the step they leave (`F1.3`), `Ends in` a state or the step they return to. A step whose `Does` names another flow (`F2`, or `organizations F1`) **includes** it. Under its heading a flow may name its [piece kind](../foundations/domain/trace-event.md#pieces), `Piece: form.compound`, and hold a `#### Sequence` in Mermaid when [the map of a definition](../foundations/architecture/definition-map.md#when-a-diagram-is-drawn) says | Each flow ends in a known state |
+| Flows | One `### F<n> · <name>` per flow, each [written as a use case](#use-case). A step whose `Does` names another flow (`F2`, or `organizations F1`) **includes** it. Under its heading a flow may name its [piece kind](../foundations/domain/trace-event.md#pieces), `Piece: form.compound`, and hold a `#### Sequence` in Mermaid when [the map of a definition](../foundations/architecture/definition-map.md#when-a-diagram-is-drawn) says | Each path ends in a known state |
 | Functional requirements | A table `ID` · `Requirement` · `Flows` · `Criteria` · `Status` | [`ENT-03`](../foundations/domain/requirement.md); a requirement no flow carries is loose ([`RULE-27`](../foundations/rules/writing.md#rule-27)) |
 | Non-functional requirements | A table `ID` · `Quality` · `Requirement` · `Verified by` · `Status`. `Quality`: performance, availability, security, privacy, audit, accessibility or compatibility; `Requirement` with its number (*p95 under 800 ms with 50 users at once*); `Verified by`: a test, a load test, a monitor or a fitness function | Only what is this module's, or tighter than `Quality Standards`; a system-wide quality is cited there (`NFR-SYS-nn`), never copied |
 | Acceptance criteria | `Given / When / Then`, at least one per `FR`, and one per `NFR` verified by a test | [`ENT-04`](../foundations/domain/acceptance-criterion.md); each one names a test ([`DEC-48`](../decisions/DEC-48-lean-cycle.md)) |
@@ -40,6 +40,68 @@ their copy and the test data live in the mockup and the seed, in code.
 
 A stage module (`specify`, `build`…) uses the stage sections instead
 ([`ENT-10`](../foundations/domain/stage.md)).
+
+## How a use case is written [#use-case]
+
+As in appendix A of [Anda](https://www.inf.ufpr.br/andrey/ci162/docs/Anda-Comparing_Effort_Estimates_Based_on_UCP.pdf), after Cockburn ([`DEC-59`](../decisions/DEC-59-use-cases.md)). An example:
+
+```markdown
+### F1 · Sell on credit
+
+| Field | Says |
+|---|---|
+| Scope and level | The shop · user goal |
+| Goal | The client takes the goods today and pays later |
+| Preconditions | The day is open |
+| Primary actor | Seller |
+| Secondary actors | None |
+
+| Step | Role | Does |
+|---|---|---|
+| 1 | Seller | Picks the client and the products |
+| 2 | System | Shows the total and what the client already owes |
+| 3 | Seller | Confirms |
+| 4 | System | Stores the sale and adds it to the client's account |
+
+Ends in success: the sale is stored, and the debt is the client's.
+
+#### Alternative 1a · The client is new
+
+| Step | Role | Does |
+|---|---|---|
+| 1a1 | Seller | Writes the name and the phone |
+| 1a2 | System | Stores the client |
+
+Returns to step 2.
+
+#### Exception 3a · The sale goes over the client's limit
+
+| Step | Role | Does |
+|---|---|---|
+| 3a1 | System | Says by how much, and offers to charge now |
+| 3a2 | Seller | Leaves the sale |
+
+Ends in failure: nothing is stored.
+
+#### Variations
+
+- With no phone, the client is stored and marked to complete.
+```
+
+| Part | Rule |
+|---|---|
+| Scope and level | Of which system; then `user goal`, what a person comes to do, or `part`, a piece other flows include |
+| Goal · Preconditions | What the person gets · what is already true. *None* is said, never left blank |
+| Primary · secondary actors | Who starts it, a role or the system · who or what else takes part, such as a bank; *none* is said |
+| The steps | The main scenario: one action of one side each, the person or the system, to the goal |
+| **Alternative** | Another way to the same goal. It ends in success, or returns to a step |
+| **Exception** | Something fails or is not allowed. It ends in failure, or returns to a step once solved |
+| Each of the two | Named by the step it leaves and a letter, `3a`, then its condition; the letters run on across both. Its own steps, `3a1`, `3a2`, and where it ends |
+| How it ends | One line under the steps: `Ends in success: …` · `Ends in failure: …` · `Returns to step 2`. It is not a step |
+| Variations | A detail that changes, with no path of its own. Left out when there is none |
+
+A flow written before, with its other paths in one table `Flow` · `From` · `If` · `What changes` · `Ends in`, still reads and is
+asked for nothing new; it takes this form the next time a change touches it.
 
 ## Rules for a PRD
 

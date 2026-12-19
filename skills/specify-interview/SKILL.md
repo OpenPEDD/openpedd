@@ -81,8 +81,8 @@ Each field, its question and what it is for are in the item's page: [Goal](https
 | Who uses it, what starts it, how it ends | Client |
 | The target that says it worked | Client; the event that measures it is proposed |
 | How much it is worth spending, and what is left out | Client |
-| The main flow, step by step | Client |
-| What happens when something goes wrong or takes another path | Proposed from the main flow; client confirms |
+| The main flow, step by step: what the person gets, what has to be true before, who starts it, who or what else takes part | Client |
+| What happens when it goes another way to the same goal, and, apart, when something fails or is not allowed: what the person and the system do, and where it ends | Proposed from the main flow; client confirms |
 | Who can do each action | Client |
 | What each screen shows | Client; the wording is proposed |
 | Examples that prove it works (become acceptance criteria) | Proposed from the flows, shown as concrete examples; client confirms |

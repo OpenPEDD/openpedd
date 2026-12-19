@@ -55,8 +55,8 @@ The [PRD](items/prd.md) is the one item left: it is written one module at a time
 | Frame: who, what starts it, how it ends | Client |
 | Metric: the target | Client; the event that measures it is proposed |
 | Appetite and `Out of scope` | Client |
-| Main flow | Client |
-| Alternate and exception flows | Proposed from the main flow; the client confirms |
+| Main flow: its goal, what is already true, who starts it and who else takes part | Client |
+| Alternate and exception flows, each with its steps and how it ends | Proposed from the main flow; the client confirms |
 | Who can do each action | Client |
 | What each screen shows | Client; the copy is proposed |
 | Acceptance criteria | Proposed from the flows, shown as examples; the client confirms |

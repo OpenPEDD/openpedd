@@ -14,6 +14,8 @@ export { localizeViews, labelOf, namesLocales } from './views/names.js';
 export { readItems, ITEMS } from './items.js';
 export { readUseCases, sizeChange, sizeOf, USE_CASE_POINTS } from './use-cases.js';
 export type { UseCases, SystemUseCase, UseCaseFinding, UseCaseSize, SizedChange } from './use-cases.js';
+export { flowForm } from './flow-form.js';
+export type { FlowForm, FormPath, FormStep, FormEnd } from './flow-form.js';
 export { readStages, STAGES, STAGE_STATES, PIECE_STATES } from './views/stages.js';
 export * as markdown from './markdown.js';
 

@@ -19,6 +19,7 @@ hands it, as path → text: it never reads the spec from a disk.
 | `scopeView(view, id, depth)` | One view, an ID, a group or a path | The part of it that ID reaches within `depth` edges; a group (a PRD's path, an entity's states, a requirement's chain) whole |
 | `readItems(model, { inCode })` · `ITEMS` | The model; the keys of the items the code holds | The 19 items and 2 records of a definition ([ARCH-24](../../spec/foundations/architecture/definition-map.md)), in the order they open: each `key`, `name`, `part`, `record`, `needs`, `written` (`null` when the spec alone cannot tell) and `at` |
 | `readBusiness(model)` | The model | The objectives, roles and processes joined ([DEC-58](../../spec/decisions/DEC-58-goal-roles-processes.md)): each objective with its `start`, `target`, `by` and the `processes` that serve it; each role with those it is `responsible` for and those it `participates` in; each process with its `version`, `state`, `planned` version and steps; and `findings`, what contradicts (`contradiction`) or lacks (`missing`) |
+| `flowForm(text)` | One `### F<n>` of a PRD, as text | Its fields, its end, its variations, and each alternative and exception with its steps and end ([the form](../../spec/modules/README.md#use-case)); null for a flow written before |
 | `readUseCases(model)` · `sizeChange(base, now)` · `sizeOf(n)` · `USE_CASE_POINTS` | The model; two readings | The use cases of `foundations/use-cases.md`, joined with the flows of the PRDs ([DEC-59](../../spec/decisions/DEC-59-use-cases.md)): `useCases` with `sized`, `size`, `sequence`, `points`, `steps` and `paths`, the total `points`, and `findings`. `sizeChange`: what is added, changed or removed, with its points |
 | `readStages(model, sources)` | The model | The stages of the work with a client ([DEC-31](../../spec/decisions/DEC-31-client-stages.md)): `current`, and per stage its `state`, `items` (each `key`, `state` `missing` · `partial` · `done` · `approved`, `at`, `detail`, `next`), `delivers`, `approver`, `approval` and `next`; what the `stages` view draws |
 | `firstView(data)` · `KINDS` | `views.json` | The view a page opens on: the first with loose items, or `context`; the ten kinds in order |
@@ -37,7 +38,7 @@ hands it, as path → text: it never reads the spec from a disk.
 | `code` | `sources.codeIndex`: each entry's `Where`, `IDs` and `Symbols` |
 | `business` | The `Business Map` |
 | `stages` | The five stages of the work with a client (DEC-31): the `Glossary`, the `Business Map`, the entities, `foundations/business/` and its `stages.md` approvals, `Roles & Permissions`, the modules and their statuses, the roadmap; a piece not written names `where` it goes instead of `at` |
-| `prd` | Each PRD's `### F<n> ·` flows, the alternate flows table, `Requirements`, `States`, `Permissions` and criteria |
+| `prd` | Each PRD's `### F<n> ·` flows with their alternatives and exceptions, or the table of other flows, `Requirements`, `States`, `Permissions` and criteria |
 | `trace` | `sources.specGraph` and `sources.traceEvents` |
 | `changes` | `changes/<CHG>/` in the spec and in `sources.branches` |
 

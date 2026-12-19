@@ -8,6 +8,7 @@ import { prep } from './views/prep.js';
 import { prdDocument } from './views/prd-document.js';
 import { readBusiness } from './business.js';
 import type { Spec } from './spec.js';
+import type { AlternateFlow, Flow } from './views/prd-document.js';
 
 export type UseCaseSize = 'small' | 'medium' | 'large';
 /** What one role, or the system alone, does with the product for one purpose. `steps` and `paths` are its text, compared to size a change. */
@@ -22,7 +23,12 @@ export interface SystemUseCase {
   /** It needs a sequence diagram: an outside service, something asynchronous, a failure halfway. */
   sequence: boolean;
   points: number | null;
-  steps: string[]; paths: string[]; sequenceText: string | null;
+  steps: string[];
+  /** Its alternatives and exceptions, each one text; `pathNames`, the condition of each. */
+  paths: string[]; pathNames: string[];
+  /** Written with its fields and the steps of each path, as DEC-59 has it. */
+  form: boolean;
+  sequenceText: string | null;
   flow: { id: string; prd: string } | null; at: string; line: number;
 }
 export interface UseCaseFinding { kind: 'missing' | 'contradiction'; id: string; path: string; line: number; message: string }
@@ -58,12 +64,34 @@ function sequences(text: string): Map<string, string> {
   return out;
 }
 
+/** What a use case written in its form leaves out, or says against itself (DEC-59). */
+function formFindings(f: Flow, others: AlternateFlow[], roles: string[], path: string, line: number): UseCaseFinding[] {
+  const out: UseCaseFinding[] = [], form = f.form!;
+  const tell = (kind: UseCaseFinding['kind'], what: string) => out.push({ kind, id: f.id, path, line, message: `"${f.name}" (${f.id}) ${what}` });
+  const lacks: string[] = ([['scope', 'its scope and level'], ['goal', 'its goal'], ['preconditions', 'its preconditions, or *none*'], ['primary', 'its primary actor'], ['secondary', 'its secondary actors, or *none*']] as const).filter(([k]) => !said(form[k])).map(([, x]) => x);
+  if (!form.end) lacks.push('how it ends');
+  if (lacks.length) tell('missing', `does not say ${lacks.join(', ')}`);
+  for (const r of names(form.primary)) if (roles.length && !SYSTEM.test(r) && !roles.some((x) => same(x, r))) tell('contradiction', `has the primary actor ${r}, which Roles does not have`);
+  const seen = new Set<string>();
+  for (const p of others) {
+    if (!p.id) { tell('missing', `has "${p.name}" in the table of other flows: in this form it has its own steps`); continue; }
+    if (seen.has(p.id)) tell('contradiction', `has two paths ${p.id}`);
+    seen.add(p.id);
+    const no = [!p.name && 'its condition', !p.steps!.length && 'its steps', !p.how && 'how it ends'].filter(Boolean);
+    if (no.length) tell('missing', `does not say, of ${p.id}, ${no.join(', ')}`);
+    if (p.steps!.some((s) => !s.n.startsWith(p.id!))) tell('missing', `numbers a step of ${p.id} apart from it: ${p.id}1, ${p.id}2`);
+    if (p.kind === 'alternate' && p.how === 'failure') tell('missing', `has the alternative ${p.id}, which ends in failure: it is an exception`);
+  }
+  return out;
+}
+
 export function readUseCases(model: Spec): UseCases {
   const c = prep(model);
   const path = `${c.root}/foundations/use-cases.md`;
   const findings: UseCaseFinding[] = [];
 
   const flows: (SystemUseCase & { module: string })[] = [];
+  const known = readBusiness(model).roles;
   for (const prd of model.prds) {
     const doc = c.docOf.get(prd.path);
     if (!doc || prd.status === 'deprecated') continue;
@@ -71,12 +99,16 @@ export function readUseCases(model: Spec): UseCases {
     const drawn = sequences(doc.text);
     for (const f of section?.flows ?? []) {
       const steps = f.steps.map((s) => `${clean(s.role)}: ${clean(s.does)}`);
-      const paths = (section!.alternates ?? []).filter((a) => a.from.match(/\bF\d+\b/)?.[0] === f.id).map((a) => `${a.name} (${clean(a.from)}): ${clean(a.changes)} → ${clean(a.ends)}`);
+      const others = (section!.alternates ?? []).filter((a) => a.from.match(/\bF\d+\b/)?.[0] === f.id);
+      // A path is one text with its steps: it counts one, as in a flow written before, and a step it gains changes it.
+      const paths = others.map((a) => (a.steps ? `${a.kind} · ${a.name}: ${a.steps.map((s) => `${clean(s.role)}: ${clean(s.does)}`).join(' · ')} → ${clean(a.ends)}` : `${a.name} (${clean(a.from)}): ${clean(a.changes)} → ${clean(a.ends)}`));
       const size = steps.length ? sizeOf(steps.length + paths.length) : null, sequence = drawn.has(f.id);
+      const line = Math.max(1, doc.lines.findIndex((l) => l.replace(/`/g, '').startsWith(`### ${f.id} `)) + 1);
+      if (f.form) findings.push(...formFindings(f, others, known.map((r) => r.name), prd.path, line));
       flows.push({
         id: null, name: f.name.replace(/\s*\[#.*\]$/, ''), module: prd.module, roles: [...new Set(f.steps.flatMap((s) => names(s.role)))], serves: [],
-        sized: size && 'counted', size, sequence, points: pointsOf(size, sequence), steps, paths, sequenceText: drawn.get(f.id)?.trim() ?? null,
-        flow: { id: f.id, prd: prd.path }, at: prd.path, line: Math.max(1, doc.lines.findIndex((l) => l.replace(/`/g, '').startsWith(`### ${f.id} `)) + 1),
+        sized: size && 'counted', size, sequence, points: pointsOf(size, sequence), steps, paths, pathNames: others.map((a) => clean(a.name).toLowerCase()), form: !!f.form, sequenceText: drawn.get(f.id)?.trim() ?? null,
+        flow: { id: f.id, prd: prd.path }, at: prd.path, line,
       });
     }
   }
@@ -100,7 +132,7 @@ export function readUseCases(model: Spec): UseCases {
       useCases.push({
         id, name, module, roles: names(cell(/^roles?$/i)), serves: cell(/^serves$/i).match(/\b(PRC|ENT|RULE|OBJ)-\d+\b/g) ?? [],
         sized: flow?.size ? 'counted' : size && 'expected', size, sequence, points: pointsOf(size, sequence),
-        steps: flow?.steps ?? [], paths: flow?.paths ?? [], sequenceText: flow?.sequenceText ?? null, flow: flow?.flow ?? null, at: path, line: r.line,
+        steps: flow?.steps ?? [], paths: flow?.paths ?? [], pathNames: flow?.pathNames ?? [], form: flow?.form ?? false, sequenceText: flow?.sequenceText ?? null, flow: flow?.flow ?? null, at: path, line: r.line,
       });
     }
   }
@@ -108,7 +140,7 @@ export function readUseCases(model: Spec): UseCases {
   const unlisted = flows.filter((f) => !taken.has(f));
 
   if (listed) {
-    const { objectives, processes, roles } = readBusiness(model);
+    const { objectives, processes } = readBusiness(model), roles = known;
     const written = new Set(flows.map((f) => f.module)), modules = new Set([...c.modules.keys(), ...c.unmapped.keys()]);
     const seen = new Set<string>();
     for (const u of useCases) {
@@ -162,7 +194,8 @@ export function sizeChange(base: UseCases, now: UseCases): { changes: SizedChang
     kept.add(old);
     // Its flow is written for the first time: the same use case, expected before and counted now.
     if (!old.flow && u.flow) { changes.push({ name: u.name, module: u.module, change: 'added', pieces: u.steps.length + u.paths.length, sequence: u.sequence, points: u.points ?? 0 }); continue; }
-    const pieces = touched(old.steps, u.steps) + touched(old.paths, u.paths);
+    // Rewritten in the form of a use case, it is the same work: only a path that was not there counts.
+    const pieces = touched(old.steps, u.steps) + (old.form === u.form ? touched(old.paths, u.paths) : touched(old.pathNames, u.pathNames));
     const sequence = u.sequence && old.sequenceText !== u.sequenceText;
     if (!pieces && !sequence && old.sequence === u.sequence) continue;
     changes.push({ name: u.name, module: u.module, change: 'changed', pieces, sequence, points: USE_CASE_POINTS[sizeOf(pieces)] + (sequence ? 1 : 0) });

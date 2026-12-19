@@ -96,7 +96,7 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 
 | Name | Is |
 |---|---|
-| `Main flow` · `Alternate flows` · `Exception flows` | The paths of a use case |
+| `Main flow` · `Alternate flows` · `Exception flows` | The paths of a use case: to its goal · to the same goal another way · when something fails or is not allowed ([how they are written](../modules/README.md#use-case)) |
 | `FR` · `NFR` | Functional and non-functional requirements ([`ENT-03`](domain/requirement.md)) |
 | `AC`, in `Given / When / Then` | An acceptance criterion ([`ENT-04`](domain/acceptance-criterion.md)) |
 | `Contract` | The interface of an action ([`ENT-05`](domain/contract.md)) |
