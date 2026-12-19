@@ -28,8 +28,8 @@ where it is written now; nothing has moved.
 | 7 | [General Requirements](items/general-requirements.md) | Product | How well it must perform, and how that is measured | `Quality Standards` (`NFR-SYS-nn`) |
 | 8 | [Brand](items/brand.md) | Product | How it is recognized and how it speaks | `foundations/brand/` (`Brand Guidelines`), `Voice & Tone` |
 | 9 | [Design System](items/design-system.md) | Product | Which pieces every screen is built with | `Brand System`; in code, `packages/ui` and its stories |
-| 10 | [Modules](items/modules.md) | Product | Which areas there are, and what each owns | The module index, `modules/README.md` ([`ENT-21`](../domain/module.md)) |
-| 11 | [Use Cases](items/use-cases.md) | Product | What each person can do with the system, from start to end | `foundations/use-cases.md` (`UC-nn`); each PRD's flows |
+| 10 | [Use Cases](items/use-cases.md) | Product | What each person can do with the system, from start to end | `foundations/use-cases.md` (`UC-nn`); each PRD's flows |
+| 11 | [Modules](items/modules.md) | Product | Which areas there are, and what each owns | The module index, `modules/README.md` ([`ENT-21`](../domain/module.md)) |
 | 12 | [Screens and Navigation](items/screens-and-navigation.md) | Product | What each role opens, and how it gets there | `foundations/architecture/screen-map.md` ([`ARCH-30`](screens.md)) |
 | 13 | [Permissions](items/permissions.md) | Product | Who may do what, on which rows | `Roles & Permissions`, its `Permissions` table; each PRD's `Permissions` |
 | 14 | [PRD](items/prd.md) | Product | What the system does for each purpose, and how it is proved | `modules/<module>/prd.md` |

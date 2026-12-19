@@ -13,7 +13,9 @@ export type UseCaseSize = 'small' | 'medium' | 'large';
 /** What one role, or the system alone, does with the product for one purpose. `steps` and `paths` are its text, compared to size a change. */
 export interface SystemUseCase {
   /** `UC-nn`; null for a flow the list does not name. */
-  id: string | null; name: string; module: string | null; roles: string[]; processes: string[];
+  id: string | null; name: string; module: string | null; roles: string[];
+  /** What it serves: the IDs of a process, an entity, a rule or an objective. */
+  serves: string[];
   /** `expected`, from the list, while no flow has its name; `counted`, from its flow; null when neither says it. */
   sized: 'expected' | 'counted' | null;
   size: UseCaseSize | null;
@@ -72,7 +74,7 @@ export function readUseCases(model: Spec): UseCases {
       const paths = (section!.alternates ?? []).filter((a) => a.from.match(/\bF\d+\b/)?.[0] === f.id).map((a) => `${a.name} (${clean(a.from)}): ${clean(a.changes)} → ${clean(a.ends)}`);
       const size = steps.length ? sizeOf(steps.length + paths.length) : null, sequence = drawn.has(f.id);
       flows.push({
-        id: null, name: f.name.replace(/\s*\[#.*\]$/, ''), module: prd.module, roles: [...new Set(f.steps.flatMap((s) => names(s.role)))], processes: [],
+        id: null, name: f.name.replace(/\s*\[#.*\]$/, ''), module: prd.module, roles: [...new Set(f.steps.flatMap((s) => names(s.role)))], serves: [],
         sized: size && 'counted', size, sequence, points: pointsOf(size, sequence), steps, paths, sequenceText: drawn.get(f.id)?.trim() ?? null,
         flow: { id: f.id, prd: prd.path }, at: prd.path, line: Math.max(1, doc.lines.findIndex((l) => l.replace(/`/g, '').startsWith(`### ${f.id} `)) + 1),
       });
@@ -96,7 +98,7 @@ export function readUseCases(model: Spec): UseCases {
       // Said in the list, it counts even while nobody drew it: the check asks for the drawing.
       const sequence = /^(yes|s[ií])$/i.test(cell(/^sequence$/i)) || !!flow?.sequence;
       useCases.push({
-        id, name, module, roles: names(cell(/^roles?$/i)), processes: cell(/^process(es)?$/i).match(/\bPRC-\d+\b/g) ?? [],
+        id, name, module, roles: names(cell(/^roles?$/i)), serves: cell(/^serves$/i).match(/\b(PRC|ENT|RULE|OBJ)-\d+\b/g) ?? [],
         sized: flow?.size ? 'counted' : size && 'expected', size, sequence, points: pointsOf(size, sequence),
         steps: flow?.steps ?? [], paths: flow?.paths ?? [], sequenceText: flow?.sequenceText ?? null, flow: flow?.flow ?? null, at: path, line: r.line,
       });
@@ -106,17 +108,20 @@ export function readUseCases(model: Spec): UseCases {
   const unlisted = flows.filter((f) => !taken.has(f));
 
   if (listed) {
-    const { processes, roles } = readBusiness(model);
+    const { objectives, processes, roles } = readBusiness(model);
     const written = new Set(flows.map((f) => f.module)), modules = new Set([...c.modules.keys(), ...c.unmapped.keys()]);
     const seen = new Set<string>();
     for (const u of useCases) {
       const tell = (kind: UseCaseFinding['kind'], what: string) => findings.push({ kind, id: u.id!, path: u.at, line: u.line, message: `"${u.name}" (${u.id}) ${what}` });
       if (seen.has(u.id!)) tell('contradiction', 'has the ID of another use case');
       seen.add(u.id!);
-      for (const p of u.processes) if (processes.length && !processes.some((x) => x.id === p)) tell('contradiction', `serves ${p}, which Processes does not have`);
+      for (const s of u.serves) {
+        const where = s.startsWith('PRC-') ? processes.length && !processes.some((x) => x.id === s) && 'Processes' : s.startsWith('OBJ-') ? objectives.length && !objectives.some((x) => x.id === s) && 'the goal' : null;
+        if (where) tell('contradiction', `serves ${s}, which ${where} does not have`);
+      }
       for (const r of u.roles) if (roles.length && !SYSTEM.test(r) && !roles.some((x) => same(x.name, r))) tell('contradiction', `names the role ${r}, which Roles does not have`);
       if (u.module && modules.size && !modules.has(u.module)) tell('contradiction', `is in the module ${u.module}, which does not exist`);
-      const lacks = [!u.name && 'its name', !u.roles.length && 'who does it', !u.processes.length && 'the process it serves', !u.module && 'its module', !u.size && !u.flow && 'the size expected'].filter(Boolean);
+      const lacks = [!u.name && 'its name', !u.roles.length && 'who does it', !u.serves.length && 'what it serves: a process, an entity, a rule or an objective', modules.size > 0 && !u.module && 'its module', !u.size && !u.flow && 'the size expected'].filter(Boolean);
       if (lacks.length) tell('missing', `does not say ${lacks.join(', ')}`);
       if (u.module && written.has(u.module) && !u.flow) tell('missing', `has no flow with its name in the PRD of ${u.module}`);
       const n = u.steps.length + u.paths.length;
@@ -125,7 +130,7 @@ export function readUseCases(model: Spec): UseCases {
       if (n > TOO_LARGE) tell('missing', `has ${n} steps and paths: over ${TOO_LARGE}, it is two use cases`);
     }
     for (const f of unlisted) findings.push({ kind: 'missing', id: f.flow!.id, path: f.at, line: f.line, message: `"${f.name}" (${f.flow!.id}) is a flow the list of use cases does not name` });
-    const served = new Set(useCases.flatMap((u) => u.processes));
+    const served = new Set(useCases.flatMap((u) => u.serves));
     for (const p of processes) if (p.mark !== 'dropped' && p.module && !served.has(p.id)) findings.push({ kind: 'missing', id: p.id, path: p.at, line: p.line, message: `"${p.name}" (${p.id}) goes to ${p.module} and no use case serves it` });
   }
 

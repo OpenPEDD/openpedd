@@ -7,7 +7,7 @@ const paths = (...p: string[]) => `\n### Alternate flows\n\n| Flow | From | What
 const SEQ = '\n#### Sequence\n\n```mermaid\nsequenceDiagram\n  App->>Bank: charge\n```\n';
 const read = (files: Record<string, string>) => readUseCases(readSpec(files));
 const P = 'spec/modules/sales/prd.md', L = 'spec/foundations/use-cases.md';
-const list = (...rows: string[]) => `# Use Cases\n\n| UC | Use case | Role | Process | Module | Size | Sequence |\n|---|---|---|---|---|---|---|\n${rows.join('\n')}\n`;
+const list = (...rows: string[]) => `# Use Cases\n\n| UC | Use case | Role | Serves | Module | Size | Sequence |\n|---|---|---|---|---|---|---|\n${rows.join('\n')}\n`;
 
 test('sizeOf: up to 3 is small, 4 to 7 medium, 8 or more large', () => {
   assert.deepEqual([1, 3, 4, 7, 8, 13].map(sizeOf), ['small', 'small', 'medium', 'medium', 'large', 'large']);
@@ -43,7 +43,13 @@ test('the list against the flows, the roles, the processes and the modules', () 
   });
   const says = (kind: string) => r.findings.filter((f) => f.kind === kind).map((f) => f.message).join('\n');
   for (const x of [/has the ID of another/, /serves PRC-09/, /role Boss/, /module stock/]) assert.match(says('contradiction'), x);
-  for (const x of [/"Sell boxes" \(UC-01\) has no flow/, /does not say the process it serves, the size expected/, /"Sell a box" \(F1\) is a flow the list/, /\(PRC-01\) goes to sales and no use case/]) assert.match(says('missing'), x);
+  for (const x of [/"Sell boxes" \(UC-01\) has no flow/, /does not say what it serves: .*, the size expected/, /"Sell a box" \(F1\) is a flow the list/, /\(PRC-01\) goes to sales and no use case/]) assert.match(says('missing'), x);
+});
+
+test('it may serve an entity, a rule or an objective; with no module cut yet, none is asked', () => {
+  const r = read({ [L]: list('| UC-01 | Add a client | Seller | ENT-02 | | small | |', '| UC-02 | See the month | Owner | OBJ-01 · RULE-03 | | small | |', '| UC-03 | Print | Seller | | | small | |') });
+  assert.deepEqual(r.useCases.map((u) => u.serves), [['ENT-02'], ['OBJ-01', 'RULE-03'], []]);
+  assert.deepEqual(r.findings.map((f) => f.id), ['UC-03']);
 });
 
 test('one step is a click, and over 12 steps and paths it is two', () => {

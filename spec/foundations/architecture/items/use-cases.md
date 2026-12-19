@@ -13,10 +13,10 @@ An item of **Product** in [the map of a definition](../definition-map.md).
 | | |
 |---|---|
 | **Answers** | What each person can do with the system, from start to end |
-| **Its elements** | Each use case: a verb and its object, who does it, the process it serves, its module and its size |
-| **Needs first** | [Roles](roles.md), [Processes](processes.md), [Modules](modules.md) |
-| **Opens** | From the steps each process gives to the system, before any screen. Once a module's [PRD](prd.md) is written, each of its flows is one of them, with the same name |
-| **Done when** | Every process that goes to a module has one, each says its size, and the client confirmed the list |
+| **Its elements** | Each use case: a verb and its object, who does it, what it serves and its size; later, its module |
+| **Needs first** | [Goal](goal.md), [Roles](roles.md), [Processes](processes.md), [Rules](rules.md), [Entities](entities.md) |
+| **Opens** | From [its four sources](#sources), before the modules and any screen. Once a module's [PRD](prd.md) is written, each of its flows is one of them, with the same name |
+| **Done when** | The four sources were walked, each use case says what it serves and its size, and the client confirmed the list |
 
 ## The six answers
 
@@ -25,29 +25,58 @@ Each at its [level](../definition-map.md#levels).
 | Question | Answer | Level |
 |---|---|---|
 | Decision | What is built, in which order, and how much fits in a month. Decided by: the client picks, the team sizes | `answered` |
-| Source | [Roles](roles.md), [Processes](processes.md), [Modules](modules.md); once written, the flows of each PRD | `answered` |
-| Transformation | Of each process, the steps the system takes part in are grouped by what one person finishes in one sitting. What the system does alone, on a schedule or a signal, is one too | `answered` |
+| Source | [Goal](goal.md), [Roles](roles.md), [Processes](processes.md), [Rules](rules.md), [Entities](entities.md); once written, the flows of each PRD | `answered` |
+| Transformation | [Its four sources](#sources), walked in order. Steps are grouped by what one person finishes in one sitting | `answered` |
 | Standard | [The form](#the-form). A goal a person reaches, not a click nor a module; its size by [the rules below](#size) | `controlled` |
 | View | `pedd size`: each one with its steps, its other paths, its size and the total; and the `use-cases` view, who does what | `answered` |
 | Freshness | Its PRD is written: the size counted replaces the one expected. A development changes it: `pedd size --against` counts only what changed | `controlled` |
+
+## Its four sources [#sources]
+
+Processes alone are not enough: in two real products, about a third of the use cases were in modules whose definition names no process: access, contacts, settings, notices and reports.
+
+| Walked | What is asked | It gives |
+|---|---|---|
+| Each [process](processes.md) | Which steps does the system take part in? | What the work needs |
+| Each [entity](entities.md) | Who creates it, sees it, changes it and ends it? A state nobody can reach is a missing use case ([matrix](https://condor.depaul.edu/jbernste/is315_CRUDmatrix.htm)) | Contacts, catalogs, settings |
+| Each [rule](rules.md) | What does the system do alone, on a schedule or a signal, so that it holds? What happens when it is broken? | Notices, and the other paths of the rest |
+| Each objective of the [goal](goal.md), and each [role](roles.md) | Who looks at whether it is met? How does each role get in? | Reports, access |
+
+## What it gives to the rest [#gives]
+
+| Item | Takes |
+|---|---|
+| [Modules](modules.md) | The groups: use cases that work on the same entities. Its `Module` is written then |
+| [Screens and Navigation](screens-and-navigation.md) | What has to happen on a screen: one with nowhere to happen is a missing screen |
+| [Permissions](permissions.md) | The first actions, and who does each |
+| [Integrations](integrations.md) | Which ones need an outside service, before any PRD |
+| [PRD](prd.md) | Its flows, named; their paths become its criteria |
+| The month's plan | What fits, and in which order |
+
+## Why Product
+
+It says what the system does, so it is not *Business*: how people work is in [Processes](processes.md). It is not *Domain*,
+which says what a thing is and what must hold, with or without a system. It stays the same with another technology, so it is not
+*Architecture* ([which part](../definition-map.md#which-part)).
 
 ## The form [#the-form]
 
 `foundations/use-cases.md`. A project with no list loses nothing: the flows of its PRDs are its use cases, and nothing is asked of it.
 
 ```markdown
-| UC | Use case | Role | Process | Module | Size | Sequence |
+| UC | Use case | Role | Serves | Module | Size | Sequence |
 |---|---|---|---|---|---|---|
 | `UC-01` | Sell a box | Seller | `PRC-01` | `sales` | medium | |
 | `UC-02` | Charge by card | Seller | `PRC-01` | `sales` | small | yes |
+| `UC-03` | Add a client | Seller | `ENT-02` | `contacts` | small | |
 ```
 
 | Field | Filled | What is asked |
 |---|---|---|
 | `Use case` | Proposed | — A verb and its object; the PRD's flow takes the same name |
 | `Role` | Proposed | Who does it? `System` when nobody does |
-| `Process` | Proposed | — The one its steps come from |
-| `Module` | Proposed | — |
+| `Serves` | Proposed | — The process, entity, rule or objective it comes from: `PRC-nn` · `ENT-nn` · `RULE-nn` · `OBJ-nn` |
+| `Module` | Proposed | — Empty until [Modules](modules.md) is cut |
 | `Size` | Proposed | — `small` · `medium` · `large`, as expected. The flow's own count replaces it |
 | `Sequence` | Proposed by the team | — `yes` when it meets [a test of a sequence](../definition-map.md#when-a-diagram-is-drawn) |
 

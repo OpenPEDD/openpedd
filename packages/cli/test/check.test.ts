@@ -193,7 +193,7 @@ test('use-cases: a contradiction fails, what is missing warns, no list is asked 
   const flow = { 'spec/modules/sales/prd.md': `${fm('status: draft\n')}# Sales\n\n## Flows\n\n### F1 · Sell\n\n| Step | Role | Does |\n|---|---|---|\n| 1 | Seller | Picks |\n| 2 | System | Cobra con un servicio externo |\n` };
   const run = (files: Record<string, string>, only = 'use-cases') => runChecks(readSpec(files), { only: [only] })[0];
   assert.deepEqual([...run(flow).failures, ...run(flow).warnings], []);
-  const r = run({ ...flow, 'spec/foundations/use-cases.md': `${fm()}| UC | Use case | Role | Process | Module | Size |\n|---|---|---|---|---|---|\n| UC-01 | Sell | Seller | PRC-01 | stock | small |\n` });
+  const r = run({ ...flow, 'spec/foundations/use-cases.md': `${fm()}| UC | Use case | Role | Serves | Module | Size |\n|---|---|---|---|---|---|\n| UC-01 | Sell | Seller | PRC-01 | stock | small |\n` });
   assert.match(r.failures[0].message, /module stock, which does not exist \(DEC-59\)/);
   assert.match(r.warnings.map((w) => w.message).join(), /a flow the list of use cases does not name/);
   assert.match(run(flow, 'diagrams').warnings[0].message, /servicio externo/, 'a steps table in Spanish');
