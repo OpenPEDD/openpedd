@@ -1,9 +1,9 @@
 ---
 title: Measuring effort
-description: MKT-29 · How tools count the hours a person worked, and how the industry sizes software by its functional pieces. Surveyed 2026-11-26
+description: MKT-29 · How tools count the hours a person worked, and how the industry sizes software by its functional pieces and its use cases. Surveyed 2026-11-26 and 2026-12-19
 owner: Kevin
-version: "1.0"
-updated: "2026-11-26"
+version: "1.1"
+updated: "2026-12-19"
 ---
 
 # MKT-29 · Measuring effort
@@ -28,6 +28,23 @@ survey; each row names the page to read again ([`RULE-22`](../rules/cycle.md#rul
 | **IFPUG function points** | Inputs, outputs, inquiries, internal and external files, each low, average or high | Hours per point, from the team's own history | IFPUG, *Function Point Counting Practices Manual* |
 | **COSMIC** | Data movements: entry, exit, read, write | The same, per COSMIC function point | ISO/IEC 19761 |
 | **Story points** | A team's relative guess per story | Velocity per sprint | Scrum and XP practice |
+
+## Sizing by use cases [#use-case-points]
+
+Surveyed on 2026-12-19; every source was read, unless the row says otherwise.
+
+| Question | Answer | Source |
+|---|---|---|
+| What it is | Use case points, by Gustav Karner, 1993. Each use case is simple, average or complex, and weighs 5, 10 or 15 | [Wikipedia](https://en.wikipedia.org/wiki/Use_case_points) |
+| What decides the size | Its **transactions**: an event between an actor and the system, done entirely or not at all. Up to 3, 4 to 7, more than 7; those of the alternative flows count | Anda et al., [*Experiences from Industry*](https://web-backend.simula.no/sites/default/files/publications/SE.5.Anda.2001.a.pdf), 2001 |
+| How they are counted in practice | One step, one transaction. Cohn counts the steps of the extensions too, though Karner left them out | [Cohn, *Methods & Tools*](https://www.methodsandtools.com/archive/archive.php?id=25) |
+| What is added | Actors, 1 to 3 each; then 13 technical and 8 environment factors that multiply the total | Same |
+| Points into hours | Karner, 20 hours a point; field reports, 15 to 30; better, the team's own history | [Cohn, part 3](https://www.methodsandtools.com/archive/archive.php?id=25p3) |
+| How close it gets | One project: 21% off, where 11 groups of experts averaged 37%. Three industrial projects: up to 30% under | Anda, [*Comparing Effort Estimates*](https://www.inf.ufpr.br/andrey/ci162/docs/Anda-Comparing_Effort_Estimates_Based_on_UCP.pdf); Anda et al., 2001 |
+| **Where it fails** | **For one use case alone**: in one project, its transactions did not predict its hours. The sum of many does better than each | Anda et al., 2001 |
+| What can be dropped | The actors. Counting transactions alone is an early alternative; 14 projects | Ochodek, Nawrocki and Kwarciak, 2011, [its abstract](https://www.bohrium.com/paper-details/simplifying-effort-estimation-based-on-use-case-points/811708981058732039-2498) as indexed, not the paper |
+| What distorts it | Use cases written at different levels of detail. The right one is a goal a person reaches in one session | Cohn, part 1, after Cockburn |
+| What it does not size | Setting up environments and training: estimated apart | Anda et al., 2001 |
 
 ## What they agree on
 
