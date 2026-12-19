@@ -12,6 +12,10 @@ export { viewData, renderViews, toMermaid, scopeView, firstView, KINDS, VIEWS_FO
 export { diffViews } from './views/diff.js';
 export { localizeViews, labelOf, namesLocales } from './views/names.js';
 export { readItems, ITEMS } from './items.js';
+export { readUseCases, sizeChange, sizeOf, USE_CASE_POINTS } from './use-cases.js';
+export type { UseCases, SystemUseCase, UseCaseFinding, UseCaseSize, SizedChange } from './use-cases.js';
+export { flowForm } from './flow-form.js';
+export type { FlowForm, FormPath, FormStep, FormEnd } from './flow-form.js';
 export { readStages, STAGES, STAGE_STATES, PIECE_STATES } from './views/stages.js';
 export * as markdown from './markdown.js';
 
@@ -33,4 +37,4 @@ export type { MountData, MountOptions, Mounted, Navigation } from './views/mount
 export type { Item, ItemRead, ItemPart, ItemsOptions } from './items.js';
 export type { Stages, Stage, StageRead, StageState, Piece as StagePiece, PieceState, Approval, ApprovedIn, Owner } from './views/stages.js';
 export type { PrdSection, Missing, Flow, FlowStep, AlternateFlow, DocumentRequirement, DocumentCriterion, Metric } from './views/prd-document.js';
-export const VERSION = '0.22.0';
+export const VERSION = '0.23.0';

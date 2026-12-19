@@ -3,7 +3,7 @@ name: specify-interview
 description: Interview a client, usually not technical, until what they want built is defined. Use when someone wants to define a new product, a new module or a request in a conversation ("I want an app that…", "we need a module for…", "quiero pedir…"), or asks to resume a definition in progress. Asks only what is missing, a few questions per turn, counts how complete the definition is, and ends with a short summary the client confirms. Leaves the notes that /specify writes the PRD from; it never writes the spec itself.
 ---
 
-<!-- Source: OpenPEDD spec ARCH-18 (guided definition) v1.9, ARCH-24 (the map of a definition) v3.2, DEC-52 v1.0, DEC-30 v1.0, DEC-31 v1.4, DEC-58 v1.0, DEC-20 v1.0 and DEC-21 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec ARCH-18 (guided definition) v1.10, ARCH-24 (the map of a definition) v3.3, DEC-52 v1.0, DEC-30 v1.0, DEC-31 v1.4, DEC-58 v1.0, DEC-59 v1.0, DEC-20 v1.0 and DEC-21 v1.0. Change those first, then this file. -->
 
 # Guided definition interview
 
@@ -64,7 +64,8 @@ words of the second:
 | General Requirements | How many people and how much work at once; how long it may be down; which personal data it keeps, why and for how long | Client; the numbers are proposed |
 | Brand | Only if there are screens: *I have one* (a link, files), *make one* (the branding change: a brief, then two or three directions to pick from), or *later* (the UI library's default theme, `Brand System` marked `pending`) | Client. Before any module; it needs only the goal, so ask it earlier if it comes up (DEC-52) |
 | Design System | Nothing: its base comes from the brand | Team |
-| Modules | Its parts, one line each. A thing two parts use (contacts, settings) is a part of its own | Proposed from the processes and the things it handles; read the list back, and close it after the screens |
+| Use Cases | What each person will be able to do with the system, from start to end, as a list read back: *"The seller: sell a box, charge by card, close the day. What is missing?"* Never ask its size | Proposed from each process, each thing it handles, each role and each objective; client confirms the list. The size is the team's |
+| Modules | Its parts, one line each. A thing two parts use (contacts, settings) is a part of its own | Proposed by grouping what people do on the same things; read the list back, and close it after the screens |
 | Screens and Navigation | Only if there are screens: the menu's sections, the screens in each and the tabs inside, who opens each, and where each role lands. **Walk each role's day through it** ("you open the app at 7: what first?"); a step with nowhere to happen is a missing screen. Two roles with to-do lists → a task list of its own. Then correct the parts: **one screen, one module; one tab, one PRD**. Show it as a clickable shell before going on | Proposed; the client clicks it and confirms (DEC-54) |
 | Permissions | What each role can do, and on which: all of them, their group's, their own | Client |
 | System, Environments, Authentication, Data | Only how people expect to sign in | Team |
@@ -80,8 +81,8 @@ Each field, its question and what it is for are in the item's page: [Goal](https
 | Who uses it, what starts it, how it ends | Client |
 | The target that says it worked | Client; the event that measures it is proposed |
 | How much it is worth spending, and what is left out | Client |
-| The main flow, step by step | Client |
-| What happens when something goes wrong or takes another path | Proposed from the main flow; client confirms |
+| The main flow, step by step: what the person gets, what has to be true before, who starts it, who or what else takes part | Client |
+| What happens when it goes another way to the same goal, and, apart, when something fails or is not allowed: what the person and the system do, and where it ends | Proposed from the main flow; client confirms |
 | Who can do each action | Client |
 | What each screen shows | Client; the wording is proposed |
 | Examples that prove it works (become acceptance criteria) | Proposed from the flows, shown as concrete examples; client confirms |

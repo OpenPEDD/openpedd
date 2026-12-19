@@ -2,14 +2,14 @@
 title: What OpenPEDD can do
 description: Every capability, procedure and tool of the framework in one place, for whoever wants to use it
 owner: Kevin
-version: "2.8"
-updated: "2026-12-18"
+version: "2.9"
+updated: "2026-12-19"
 ---
 
 # What OpenPEDD can do
 
 **Pre-release:** all of this is specified. What runs today is `pedd check`, `pedd view`, `pedd init`,
-`pedd install`, `pedd branch`, `pedd lock`, `pedd step`, `pedd time` and `pedd pieces`. Each row points to where it is defined;
+`pedd install`, `pedd branch`, `pedd lock`, `pedd step`, `pedd time`, `pedd size` and `pedd pieces`. Each row points to where it is defined;
 this page defines nothing. **The core keeps what someone reads to decide or a check uses to verify**
 ([`DEC-46`](decisions/DEC-46-lean-definition.md) · [`DEC-47`](decisions/DEC-47-lean-views.md) ·
 [`DEC-48`](decisions/DEC-48-lean-cycle.md) · [`DEC-49`](decisions/DEC-49-lean-records.md) ·
@@ -20,7 +20,7 @@ this page defines nothing. **The core keeps what someone reads to decide or a ch
 | You can | How | Where |
 |---|---|---|
 | Keep one source of truth for the whole product | Product → Module → PRD → Requirement, with stable IDs | [Domain](foundations/domain/index.md) |
-| Know every item of a definition and where it lives | The 18 items and 2 records in four parts, from the goal to the integrations, what each needs first and when it is done | [Map of a definition](foundations/architecture/definition-map.md) |
+| Know every item of a definition and where it lives | The 19 items and 2 records in four parts, from the goal to the integrations, what each needs first and when it is done | [Map of a definition](foundations/architecture/definition-map.md) |
 | Know when a process or a flow needs a diagram | An activity for a process with hand-offs, decisions, loops or money; a sequence for a flow with outside services or anything asynchronous. `architect` proposes it and `pedd check` warns on a flow that needs one and has none | [When a diagram is drawn](foundations/architecture/definition-map.md#when-a-diagram-is-drawn) |
 | Keep the client out of the how | `specify` talks in the client's words; `architect` runs with the team only when the change has an outside service, something asynchronous, a new entity or a tighter `NFR` | [architect](modules/architect/prd.md#when-it-runs) |
 | Write a PRD with only what is read | Frame, flows, functional and non-functional requirements, criteria, permissions; contracts and variations when they apply | [Modules](modules/README.md#the-sections-of-a-prd-in-order) |
@@ -35,6 +35,7 @@ this page defines nothing. **The core keeps what someone reads to decide or a ch
 | Let a client define what they want, in a conversation | `/specify-interview`: asks only what is missing, ends with a summary to confirm | [Guided definition](foundations/architecture/definition.md) |
 | Turn a client's request into work at once | The request is a change branch holding its definition | [A request](foundations/architecture/requests.md) |
 | Know how many hours of people each stage and piece takes | `pedd step` and `pedd time`: by stage, person, role, piece kind and credit, from the messages each person typed, never their words | [Human time](foundations/domain/trace-event.md#human-time) |
+| Know how large a product or a change is | `pedd size`: use case points, from each flow's steps, other paths and sequence; `--against` counts only what a change touches | [Use Cases](foundations/architecture/items/use-cases.md#size) |
 | Know which piece of the framework to keep, improve or remove | Each by the rule of its kind: frequent by use, insurance by drills, reference by who reads it; `pedd pieces` | [Reviewing the framework](foundations/architecture/framework-review.md) |
 | Say who holds each role of the team, and have the definition and the merge approved by its roles | `workspace.yaml` `team` | [The team](modules/workspace/team.md) |
 | Start from zero | `pedd init` | [Workspace](modules/workspace/prd.md) |
@@ -104,6 +105,7 @@ One branch and one pull request per change ([Branches](foundations/architecture/
 | `pedd branch` | Creates a change's branch from the right base |
 | `pedd step start <stage>` · `deliver` · `pass` · `reject` | A step's clock, stamped by the tool ([steps](foundations/domain/trace-event.md#steps)) |
 | `pedd pieces` · `pedd pieces drill` | Each piece's uses, rounds and drills, and what they read as; records a drill ([reviewing the framework](foundations/architecture/framework-review.md)) |
+| `pedd size` | The use case points of the product, or with `--against` of a change ([size](foundations/architecture/items/use-cases.md#size)) |
 | `pedd time` | Hours of people by stage, person, role, piece kind and credit ([human time](foundations/domain/trace-event.md#human-time)) |
 
 ### Skills

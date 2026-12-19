@@ -5,8 +5,8 @@ import { ITEMS, readItems, readSpec } from '../dist/index.js';
 
 const PAGES = new URL('../../../spec/foundations/architecture/items/', import.meta.url);
 
-test('ITEMS: the 18 items and 2 records, each needing only what opens before it (DEC-57)', () => {
-  assert.equal(ITEMS.filter((i) => !i.record).length, 18);
+test('ITEMS: the 19 items and 2 records, each needing only what opens before it (DEC-57, DEC-59)', () => {
+  assert.equal(ITEMS.filter((i) => !i.record).length, 19);
   assert.equal(ITEMS.filter((i) => i.record).length, 2);
   ITEMS.forEach((i, n) => { for (const k of i.needs) assert.ok(ITEMS.findIndex((x) => x.key === k) < n && ITEMS.some((x) => x.key === k), `${i.key} needs ${k}`); });
 });

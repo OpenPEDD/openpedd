@@ -5,6 +5,7 @@
 // and the «include» and «extend» between them (FR-VEW-23).
 import { clean, colOf, loose, view } from './common.js';
 import { prep } from './prep.js';
+import { flowForm, flowText } from '../flow-form.js';
 import type { Doc, Loose, View, ViewEdge, ViewNode, ViewSources } from './common.js';
 import type { Prd, Spec } from '../spec.js';
 
@@ -58,14 +59,20 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
   const uc = (k: string) => `uc:${k}`;
   for (const [k, f] of flows) {
     nodes.push({ id: uc(k), type: 'usecase', label: `${f.n} · ${f.name}`, group: f.module, at: `${f.prd.path}#${f.anchor}`, line: f.line });
-    const roles = [...new Set(f.steps.flatMap((s) => roleList(s.role)))];
+    const form = flowForm(flowText(f.doc.lines, f.line)), none = /^(none|ningun[oa]?)$/i;
+    const roles = [...new Set([...roleList(form?.primary ?? ''), ...roleList(form?.secondary ?? ''), ...f.steps.flatMap((s) => roleList(s.role)), ...(form?.paths ?? []).flatMap((p) => p.steps.flatMap((s) => roleList(s.role)))])].filter((r) => !none.test(r));
+    // «extend»: each alternative or exception it writes with steps of its own (DEC-59).
+    for (const p of form?.paths ?? []) {
+      nodes.push({ id: `ext:${k}.${p.id}`, type: p.kind, label: p.name || p.id, group: f.module, at: f.prd.path, line: f.line + p.line });
+      edges.push({ from: `ext:${k}.${p.id}`, to: uc(k), type: '«extend»', label: `at ${f.n}.${p.step}`, at: f.prd.path, line: f.line + p.line });
+    }
     if (!roles.length) out.push(loose('use-cases', 'no-actor', { id: uc(k), says: `${f.n} · ${f.name}`, path: f.prd.path, line: f.line, message: 'no step names a role: the use case has no actor' }));
     for (const r of roles) {
       nodes.push({ id: `actor:${r}`, type: 'actor', label: r, group: 'actors', at: f.prd.path, line: f.line });
       edges.push({ from: `actor:${r}`, to: uc(k), type: 'uses', at: f.prd.path, line: f.line });
     }
     // «include»: a step whose `Does` names another flow, `F2` or `<module> F2`.
-    for (const s of f.steps) for (const m of clean(s.does).matchAll(/(?:\b([a-z][\w-]*)\s+)?\bF(\d+)\b/g)) {
+    for (const s of [...f.steps, ...(form?.paths ?? []).flatMap((p) => p.steps.map((x) => ({ ...x, line: f.line + p.line })))]) for (const m of clean(s.does).matchAll(/(?:\b([a-z][\w-]*)\s+)?\bF(\d+)\b/g)) {
       const mod = m[1] && c.modules.has(m[1]) ? m[1] : f.module;
       const target = `${mod}:F${m[2]}`;
       if (target === k) continue;

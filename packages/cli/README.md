@@ -16,6 +16,7 @@ The spec checks, on the working tree. Fails (exit 1) on any failure; a warning d
 | `status` | A PRD's `status` is not that of its least advanced requirement, or a status is not one of [ENT-03](../../spec/foundations/domain/requirement.md#lifecycle) ([DEC-28](../../spec/decisions/DEC-28-requirement-status-column.md)) |
 | `history` | A line of `history.jsonl` is not JSON or lacks a field |
 | `business` | The goal, the roles or the processes contradict each other: two responsible roles, a role nobody declared, a planned version not above the current one. What is missing only warns ([DEC-58](../../spec/decisions/DEC-58-goal-roles-processes.md)) |
+| `use-cases` | The list of use cases names a role, a process or a module that does not exist, or repeats an ID. One with no flow in its PRD, a flow the list does not name, one step alone or over 12 warns; a project with no list is asked for nothing ([DEC-59](../../spec/decisions/DEC-59-use-cases.md)) |
 | `loose` | A loose item ([RULE-27](../../spec/foundations/rules/writing.md#rule-27), [the list](../../spec/modules/views/prd.md#loose-items)) the change adds (it is not among the loose items of `--against`) or touches (its file changed since). The rest is listed as pressure. One on another change branch is that change's. Without git, every one fails |
 | `team` | `workspace.yaml` `team`: a person with no role, a role [ENT-24](../../spec/foundations/domain/team-role.md) does not list, or an email two people share |
 
@@ -99,6 +100,15 @@ Every skill of `skills/` goes to `.claude/skills/<name>`, without its tests, and
 same name that is not OpenPEDD's is kept, unless `--force`. A linked skill follows the checkout's
 branch: switching it changes what the project reads. The permission rules, the read hook and the MCP
 of [workspace](../../spec/modules/workspace/prd.md) are not installed yet, and the command says so.
+
+## `pedd size`
+
+The use case points of a product, from its spec alone ([size](../../spec/foundations/architecture/items/use-cases.md#size)).
+
+| Command | Gives |
+|---|---|
+| `pedd size [--json]` | Each use case with its steps, other paths, sequence, size and points, and the total; `expected` while its PRD is not written |
+| `pedd size --against <ref> [--json]` | Only what differs from that commit: the points of a change |
 
 ## `pedd step`, `pedd time` and the human clock
 

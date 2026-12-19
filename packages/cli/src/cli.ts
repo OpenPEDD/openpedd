@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { readSpec, viewData } from '@openpedd/reader';
+import { readSpec, readUseCases, sizeChange, viewData } from '@openpedd/reader';
 import type { Loose as LooseItem, Spec } from '@openpedd/reader';
 type Loose = LooseItem[];
 import { readFiles } from '@openpedd/reader/files';
@@ -22,6 +22,7 @@ import { ClockError, installClock } from './clock.js';
 import { StepError, appendEvent, closeStep, person, readEvents, startStep } from './steps.js';
 import { PIECES, formatPieces, piecesReport } from './pieces.js';
 import { formatTime, humanTime } from './time.js';
+import { formatChange, formatSize } from './size.js';
 import { rolesByEmail, teamOf } from './team.js';
 import { VERSION } from './version.js';
 import type { Workspace } from './workspace.js';
@@ -124,6 +125,10 @@ const HELP = `pedd ${VERSION}
   pedd time [--change CHG-nnn | --prd <path in the spec>] [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--json]
       Hours of people, from the messages each person typed (never their words), by stage, person,
       piece kind and credit (workspace.yaml pieces). 15 minutes between messages, 2 for the last.
+
+  pedd size [--against <ref>] [--json] [--root <dir>]
+      The points of the product, from its use cases: each one by its steps and other paths (1 to 3), one
+      more when it has a sequence. --against: only what the change adds, changes or removes since <ref>.
 
   pedd pieces [--window <n>] [--since YYYY-MM-DD] [--json]
       Which piece of the framework to keep, improve or remove (ARCH-27): stages and judges by their use
@@ -331,6 +336,20 @@ function timeCmd(args: string[], { cwd, out }: Io): number {
   return 0;
 }
 
+/** `pedd size`: the points of the product, or of what differs from --against (DEC-59). */
+function sizeCmd(args: string[], { cwd, out, err }: Io): number {
+  const { opts } = options(args, ['json']);
+  const root = projectRoot(cwd, opts);
+  const ws = readWorkspace(root);
+  const now = readUseCases(readSpec(readFiles(root), { root: ws.spec }));
+  if (!opts.against) { out(opts.json ? JSON.stringify(now, null, 2) : formatSize(now)); return 0; }
+  const files = filesAt(root, opts.against, [ws.spec]);
+  if (!files) { err(red(`✗ ${opts.against} is not a commit of this repository`)); return 2; }
+  const r = sizeChange(readUseCases(readSpec(files, { root: ws.spec })), now);
+  out(opts.json ? JSON.stringify(r, null, 2) : formatChange(r, opts.against));
+  return 0;
+}
+
 /** `pedd pieces`: which piece to keep, improve or remove; `pedd pieces drill <piece> caught|missed` records a drill (ARCH-27). */
 function piecesCmd(args: string[], { cwd, out, err }: Io): number {
   const { opts, rest } = options(args, ['json']);
@@ -401,6 +420,7 @@ export async function main(argv: string[], io: Io): Promise<number> {
       case 'lock': return lockCmd(args, io);
       case 'step': return stepCmd(args, io);
       case 'time': return timeCmd(args, io);
+      case 'size': return sizeCmd(args, io);
       case 'pieces': return piecesCmd(args, io);
       case 'install': return installCmd(args, io);
       case 'init': return await initCmd(args, io);

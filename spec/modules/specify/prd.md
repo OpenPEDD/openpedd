@@ -2,8 +2,8 @@
 title: specify
 description: Stage 1 · Defines what is built and why, maps what exists, in the client's words; opens the change's pull request
 owner: Kevin
-version: "1.15"
-updated: "2026-12-06"
+version: "1.16"
+updated: "2026-12-19"
 status: draft
 ---
 
@@ -51,7 +51,7 @@ The how is not asked here: when the change meets one of [`architect`'s tests](..
 ## Procedure
 
 1. **Frame.** Who, what triggers it, in what state it ends, the job the user hires the product for; the `Success metric` with `baseline`, `target`, `review date` and the `Tracking Plan` event; `Out of scope`. Then it **asks, in one sheet, everything the rest of the change still lacks**, each question with its options and a recommendation ([`RULE-26`](../../foundations/rules/cycle.md#rule-26)); the steps below write the answers.
-2. **Flows.** The `Main flow`, then the alternate and exception flows, each with where it returns or ends. A flow with three technical parties or more, anything asynchronous or auth between systems gets its sequence ([`DEC-46`](../../decisions/DEC-46-lean-definition.md)).
+2. **Flows.** Each [written as a use case](../README.md#use-case): its goal, preconditions and actors, the `Main flow`, then each alternative and each exception with its own steps and where it returns or ends. A flow with three technical parties or more, anything asynchronous or auth between systems gets its sequence ([`DEC-46`](../../decisions/DEC-46-lean-definition.md)).
 3. **Requirements.** From the flows: `FR` (what the user does or sees) and `NFR` (a quality with its number and how it is verified), in EARS ([`ENT-03`](../../foundations/domain/requirement.md)). Each one names **what it needs from another module**, in `depends_on`.
 4. **Permissions and data.** A matrix of role × action. **Who writes each field, and through which door**: the screen, the API, the assistant, a trigger or only the system. Which fields are personal, how long they are kept and how they are deleted, from `Privacy`.
 5. **States.** The transitions the flow touches, in the entity's `Transitions`, valid and invalid. **Also those that come from outside the flow**: a plan that goes down, a parent that closes, a subject that is deleted. Each with what happens to the work in progress.

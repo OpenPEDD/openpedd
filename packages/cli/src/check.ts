@@ -13,6 +13,8 @@
 //   items         an item of the definition that others already use and nobody wrote: a warning, never a
 //                 failure (ARCH-24, DEC-57)
 //   business      the objectives, roles and processes: a contradiction fails, what is still to write warns
+//   use-cases     the list of use cases against the roles, the processes, the modules and the PRDs' flows: a
+//                 contradiction fails, what is still to write warns (DEC-59); without a list, nothing
 //   loose         nothing stands alone (RULE-27): fails on each loose item the change adds or touches,
 //                 lists the rest as pressure (modules/views, loose items)
 //   team          workspace.yaml `team`: each person holds one or more roles of ENT-24, one email each
@@ -23,7 +25,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { REQUIREMENT_STATUSES, leastAdvanced, markdown, readBusiness, readItems } from '@openpedd/reader';
+import { REQUIREMENT_STATUSES, leastAdvanced, markdown, readBusiness, readItems, readUseCases } from '@openpedd/reader';
 import type { Loose, Spec } from '@openpedd/reader';
 import { teamOf } from './team.js';
 
@@ -63,7 +65,7 @@ export interface LockedTest { path: string; hash: string; now: string | null }
 /** What each check is handed. */
 interface Context { root: string; spec: string; budgets: Record<string, number>; before: (path: string) => string | null | undefined; loose: LooseInput | null; tests: string[] | null; locked: LockedTest[] | null; team: unknown; commits: CommitTitle[] | null; inCode: string[] }
 
-export const CHECKS = ['frontmatter', 'links', 'size', 'status', 'criteria', 'locked', 'diagrams', 'screens', 'items', 'business', 'loose', 'team', 'commits'];
+export const CHECKS = ['frontmatter', 'links', 'size', 'status', 'criteria', 'locked', 'diagrams', 'screens', 'items', 'business', 'use-cases', 'loose', 'team', 'commits'];
 
 /** The types a commit title starts with (ARCH-06, commit titles): commitlint's conventional ones, and `spec`. */
 export const COMMIT_TYPES = ['build', 'chore', 'ci', 'docs', 'feat', 'fix', 'perf', 'refactor', 'revert', 'spec', 'style', 'test'];
@@ -235,8 +237,8 @@ function lockedCheck(_model: Spec, { locked }: Context) {
   return { failures, warnings: [] };
 }
 
-/** What makes a flow need a sequence, in words a steps table uses (ARCH-24, when a diagram is drawn). */
-const NEEDS_SEQUENCE = /\b(webhooks?|callbacks?|queues?|queued|scheduled jobs?|cron|retr(?:y|ies|ied)|asynchronous(?:ly)?|async|third[- ]party|outside services?|external services?|payment provider|OAuth|signed tokens?)\b/i;
+/** What makes a flow need a sequence, in words a steps table uses, in English or Spanish (ARCH-24, when a diagram is drawn). */
+const NEEDS_SEQUENCE = /\b(webhooks?|callbacks?|queues?|queued|scheduled jobs?|cron|retr(?:y|ies|ied)|asynchronous(?:ly)?|async|third[- ]party|outside services?|external services?|payment provider|OAuth|signed tokens?|segundo plano|servicios? externos?|pasarela de pagos?|tareas? programadas?|as[ií]ncronic[oa]s?|as[ií]ncron[oa]s?)\b/i;
 
 function diagramsCheck(model: Spec) {
   const warnings: Finding[] = [];
@@ -353,6 +355,13 @@ function businessCheck(model: Spec) {
   return { failures: of('contradiction'), warnings: of('missing') };
 }
 
+/** DEC-59: the list of use cases. A project with no list is asked for nothing: its flows are its use cases. */
+function useCasesCheck(model: Spec) {
+  const { findings } = readUseCases(model);
+  const of = (kind: string): Finding[] => findings.filter((x) => x.kind === kind).map(({ path, line, message }) => ({ path, line, message: `${message} (DEC-59)` }));
+  return { failures: of('contradiction'), warnings: of('missing') };
+}
+
 /** The key of a loose item that stays the same when only its line moves. */
 export const looseKey = (l: Loose): string => `${l.view}|${l.kind}|${l.id}|${l.at}|${l.message}`;
 
@@ -388,7 +397,7 @@ function commitsCheck(_model: Spec, { commits }: Context) {
   return { failures: [], warnings };
 }
 
-const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; warnings: Finding[] }> = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck, status: statusCheck, criteria: criteriaCheck, locked: lockedCheck, diagrams: diagramsCheck, screens: screensCheck, items: itemsCheck, business: businessCheck, loose: looseCheck, team: teamCheck, commits: commitsCheck };
+const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; warnings: Finding[] }> = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck, status: statusCheck, criteria: criteriaCheck, locked: lockedCheck, diagrams: diagramsCheck, screens: screensCheck, items: itemsCheck, business: businessCheck, 'use-cases': useCasesCheck, loose: looseCheck, team: teamCheck, commits: commitsCheck };
 
 /**
  * Runs the checks on a model.

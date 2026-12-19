@@ -8,7 +8,7 @@ OpenPEDD is specified with OpenPEDD. This folder follows the format it defines, 
 
 The hierarchy is **Product → Module → PRD → Requirement** ([`ENT-20`](foundations/domain/product.md)).
 Every kind of artifact, what it defines and how it is written, is in
-[**Artifacts**](foundations/artifacts.md). The 18 items and 2 records a product is defined with, in four parts, what
+[**Artifacts**](foundations/artifacts.md). The 19 items and 2 records a product is defined with, in four parts, what
 each answers and where it lives, are in [**The map of a definition**](foundations/architecture/definition-map.md).
 
 **To see what the framework can do, start with [What OpenPEDD can do](capabilities.md).**

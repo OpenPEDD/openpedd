@@ -2,8 +2,8 @@
 title: Open questions
 description: What is still to be decided. Each closes only with a DEC
 owner: Kevin
-version: "1.16"
-updated: "2026-12-09"
+version: "1.18"
+updated: "2026-12-19"
 ---
 
 Each question closes only with a new `DEC` that names it ([`RULE-08`](../foundations/rules/writing.md#rule-08)).

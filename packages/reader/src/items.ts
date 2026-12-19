@@ -1,7 +1,8 @@
-// readItems: the 18 items and 2 records a product is defined with (ARCH-24, DEC-57), each with what it
+// readItems: the 19 items and 2 records a product is defined with (ARCH-24, DEC-57, DEC-59), each with what it
 // needs first and whether the spec holds it.
 import { clean, colOf, tableUnder } from './views/common.js';
 import { prep } from './views/prep.js';
+import { readUseCases } from './use-cases.js';
 import type { Doc } from './views/common.js';
 import type { Spec } from './spec.js';
 
@@ -27,15 +28,16 @@ export const ITEMS: Item[] = [
   { key: 'general-requirements', name: 'General Requirements', part: 'Product', needs: ['goal', 'roles', 'processes'] },
   { key: 'brand', name: 'Brand', part: 'Product', needs: ['goal'] },
   { key: 'design-system', name: 'Design System', part: 'Product', needs: ['brand'] },
-  { key: 'modules', name: 'Modules', part: 'Product', needs: ['processes', 'entities'] },
-  { key: 'screens-and-navigation', name: 'Screens and Navigation', part: 'Product', needs: ['roles', 'processes', 'entities', 'modules'] },
-  { key: 'permissions', name: 'Permissions', part: 'Product', needs: ['roles', 'processes', 'modules', 'screens-and-navigation'] },
+  { key: 'use-cases', name: 'Use Cases', part: 'Product', needs: ['goal', 'roles', 'processes', 'rules', 'entities'] },
+  { key: 'modules', name: 'Modules', part: 'Product', needs: ['processes', 'entities', 'use-cases'] },
+  { key: 'screens-and-navigation', name: 'Screens and Navigation', part: 'Product', needs: ['roles', 'processes', 'entities', 'modules', 'use-cases'] },
+  { key: 'permissions', name: 'Permissions', part: 'Product', needs: ['roles', 'processes', 'modules', 'use-cases', 'screens-and-navigation'] },
   { key: 'system', name: 'System', part: 'Architecture', needs: ['goal', 'processes', 'general-requirements', 'modules'] },
   { key: 'environments', name: 'Environments', part: 'Architecture', needs: ['goal', 'general-requirements', 'system'] },
   { key: 'authentication', name: 'Authentication', part: 'Architecture', needs: ['roles', 'system', 'environments'] },
-  { key: 'prd', name: 'PRD', part: 'Product', needs: ['processes', 'rules', 'entities', 'general-requirements', 'design-system', 'modules', 'screens-and-navigation', 'permissions'] },
+  { key: 'prd', name: 'PRD', part: 'Product', needs: ['processes', 'rules', 'entities', 'general-requirements', 'design-system', 'modules', 'use-cases', 'screens-and-navigation', 'permissions'] },
   { key: 'data', name: 'Data', part: 'Architecture', needs: ['entities', 'permissions', 'environments', 'prd'] },
-  { key: 'integrations', name: 'Integrations', part: 'Architecture', needs: ['processes', 'system'] },
+  { key: 'integrations', name: 'Integrations', part: 'Architecture', needs: ['processes', 'use-cases', 'system'] },
   { key: 'seed-data', name: 'Seed Data', part: 'Architecture', record: true, needs: ['initial-assessment', 'entities', 'data'] },
 ];
 
@@ -89,6 +91,8 @@ export function readItems(model: Spec, { inCode = [] }: ItemsOptions = {}): Item
     brand: [!!brand, found(brand, `${f}/brand/`)],
     'design-system': [orUnknown(filled(system)), found(system, `${f}/brand/`)],
     modules: [c.modules.size + c.unmapped.size > 0, `${c.root}/modules/README.md`],
+    // A PRD's flows are its use cases: a project from before the list has them there.
+    'use-cases': [readUseCases(model).useCases.length > 0, `${f}/use-cases.md`],
     'screens-and-navigation': [map ? screens.length > 0 : null, `${f}/architecture/screen-map.md`],
     permissions: [granted.length > 0, found(access, `${f}/roles-and-permissions.md`)],
     system: [!!architecture, found(architecture, `${f}/architecture/`)],

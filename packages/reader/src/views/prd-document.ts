@@ -2,12 +2,16 @@
 // what it lacks, so a viewer can show it whole and say, section by section, what is still to write.
 // What is missing comes as codes ({ code, id?, field? }): the viewer says them in the person's language.
 import { tables } from '../markdown.js';
+import { endText, flowForm } from '../flow-form.js';
+import type { FlowForm } from '../flow-form.js';
 
 /** What a section lacks, as a code the viewer says in the person's language. */
 export interface Missing { code: string; id?: string; field?: string }
 export interface FlowStep { n: string; role: string; does: string }
-export interface Flow { id: string; name: string; steps: FlowStep[] }
-export interface AlternateFlow { kind: 'exception' | 'alternate'; name: string; from: string; changes: string; ends: string }
+/** `form`: its fields, its end and its variations, when it is written as a use case (DEC-59); null in one written before. */
+export interface Flow { id: string; name: string; steps: FlowStep[]; form?: Omit<FlowForm, 'paths'> | null }
+/** `id` (`3a`) and `steps` only in a path with steps of its own; `changes` says them in one text. */
+export interface AlternateFlow { kind: 'exception' | 'alternate'; name: string; from: string; changes: string; ends: string; id?: string; steps?: FlowStep[]; how?: 'success' | 'failure' | 'returns' | null }
 export interface DocumentRequirement { id: string; kind: 'fr' | 'nfr'; statement: string; reason: string; roles: string[]; criteria: string[]; flows: string[]; status: string | null }
 export interface DocumentCriterion { id: string; given: string; when: string; then: string }
 export interface Metric { metric: string; baseline: string; target: string; reviewDate: string; measuredBy: string }
@@ -66,7 +70,7 @@ function sectionsOf(text: string | null | undefined): { title: string; line: num
 
 /** Each `### F<n> · <name>` with its steps, and the alternate and exception flows of the section. */
 function flowsOf(body: string): { flows: Flow[]; alternates: AlternateFlow[] } {
-  const flows: Flow[] = [];
+  const flows: Flow[] = [], own: AlternateFlow[] = [];
   const parts = body.split(/^###\s+/m).slice(1);
   for (const part of parts) {
     const head = part.split('\n')[0].replace(/`/g, '').trim();
@@ -74,14 +78,20 @@ function flowsOf(body: string): { flows: Flow[]; alternates: AlternateFlow[] } {
     if (!m) continue;
     const t = tables(part).find((x) => col(x.header, /^step$/i) >= 0);
     const steps = t ? t.rows.map((r) => ({ n: strip(cell(r, col(t.header, /^step$/i))), role: strip(cell(r, col(t.header, /^role$/i))), does: cell(r, col(t.header, /^does$/i)).trim() })) : [];
-    flows.push({ id: m[1], name: m[2], steps });
+    const form = flowForm(part);
+    if (form) {
+      const { paths, ...fields } = form;
+      flows.push({ id: m[1], name: m[2], steps, form: fields });
+      own.push(...paths.map((p): AlternateFlow => ({ kind: p.kind, name: p.name, from: `${m[1]}.${p.step}`, changes: p.steps.map((s) => s.does).join(' · '), ends: endText(p.end), id: p.id, steps: p.steps, how: p.end?.how ?? null })));
+    } else flows.push({ id: m[1], name: m[2], steps, form: null });
   }
   const alt = tables(body).find((x) => col(x.header, /^flow$/i) >= 0 && col(x.header, /^from$/i) >= 0);
   const alternates = alt ? alt.rows.map((r): AlternateFlow => {
     const name = strip(cell(r, col(alt.header, /^flow$/i)));
-    return { kind: /^exception/i.test(name) ? 'exception' : 'alternate', name: name.replace(/^(alternate|exception)\s*·\s*/i, ''), from: strip(cell(r, col(alt.header, /^from$/i))), changes: cell(r, col(alt.header, /what changes/i)).trim(), ends: cell(r, col(alt.header, /ends in/i)).trim() };
+    // A row that says only its kind is named by its condition.
+    return { kind: /^exception/i.test(name) ? 'exception' : 'alternate', name: (/^(alternate|exception)$/i.test(name) && strip(cell(r, col(alt.header, /^if$/i)))) || name.replace(/^(alternate|exception)\s*·\s*/i, ''), from: strip(cell(r, col(alt.header, /^from$/i))), changes: cell(r, col(alt.header, /what changes/i)).trim(), ends: cell(r, col(alt.header, /ends in/i)).trim() };
   }) : [];
-  return { flows, alternates };
+  return { flows, alternates: [...own, ...alternates] };
 }
 
 /** The `FR` and `NFR` of the requirements table, as written. */

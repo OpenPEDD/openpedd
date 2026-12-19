@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readSpec } from '@openpedd/reader';
 import { budgetOf, runChecks } from '../dist/check.js';
@@ -185,4 +187,25 @@ test('business: a contradiction fails, what is missing warns, a project from bef
   assert.match(run('processes', 'Seller · Keeper').failures[0].message, /2 responsible roles/);
   const old = run('to-be', 'Seller · Keeper');
   assert.deepEqual([...old.failures, ...old.warnings], []);
+});
+
+test('use-cases: a contradiction fails, what is missing warns, no list is asked for nothing (DEC-59)', () => {
+  const flow = { 'spec/modules/sales/prd.md': `${fm('status: draft\n')}# Sales\n\n## Flows\n\n### F1 · Sell\n\n| Step | Role | Does |\n|---|---|---|\n| 1 | Seller | Picks |\n| 2 | System | Cobra con un servicio externo |\n` };
+  const run = (files: Record<string, string>, only = 'use-cases') => runChecks(readSpec(files), { only: [only] })[0];
+  assert.deepEqual([...run(flow).failures, ...run(flow).warnings], []);
+  const r = run({ ...flow, 'spec/foundations/use-cases.md': `${fm()}| UC | Use case | Role | Serves | Module | Size |\n|---|---|---|---|---|---|\n| UC-01 | Sell | Seller | PRC-01 | stock | small |\n` });
+  assert.match(r.failures[0].message, /module stock, which does not exist \(DEC-59\)/);
+  assert.match(r.warnings.map((w) => w.message).join(), /a flow the list of use cases does not name/);
+  assert.match(run(flow, 'diagrams').warnings[0].message, /servicio externo/, 'a steps table in Spanish');
+});
+
+test('pedd size: the product, and only what differs from --against (DEC-59)', async () => {
+  const prd = (n: number) => `${fm('status: draft\n')}# Sales\n\n## Flows\n\n### F1 · Sell\n\n| Step | Role | Does |\n|---|---|---|\n${Array.from({ length: n }, (_, i) => `| ${i + 1} | Seller | Does ${i} |`).join('\n')}\n`;
+  const dir = repo({ 'spec/modules/sales/prd.md': prd(8) }).work;
+  const run = async (...args: string[]) => { const out: string[] = []; const code = await main(['size', ...args], { cwd: dir, out: (l) => out.push(l), err: (l) => out.push(l) }); return [code, out.join('\n')] as [number, string]; };
+  assert.match((await run())[1], /^3 point\(s\) in 1 use case/);
+  assert.match((await run('--against', 'HEAD'))[1], /^0 points/);
+  writeFileSync(join(dir, 'spec/modules/sales/prd.md'), prd(9));
+  assert.match((await run('--against', 'HEAD'))[1], /^1 point\(s\)/);
+  assert.equal((await run('--against', 'nope'))[0], 2);
 });
