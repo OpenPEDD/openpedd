@@ -22,6 +22,7 @@ Each one lives in [questions.md](questions.md) with its ID, and closes there wit
 | Item | Proposal |
 |---|---|
 | The model per task | Mechanical tasks (types, enums, a REST route) on a cheaper model. Kept on the selected model for now |
+| The form of a use case in a PRD | The template, the reader, the views and `pedd size` take the form of [Use Cases](../foundations/architecture/items/use-cases.md#writing); flows written before still read, and keep their size |
 | Hours per point in `pedd time` | Once a whole cycle is measured, `pedd time` reads hours per use case point, and the `pieces` weights of `workspace.yaml` go ([`DEC-59`](../decisions/DEC-59-use-cases.md)) |
 
 ## For Reclee

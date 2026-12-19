@@ -80,6 +80,24 @@ which says what a thing is and what must hold, with or without a system. It stay
 | `Size` | Proposed | — `small` · `medium` · `large`, as expected. The flow's own count replaces it |
 | `Sequence` | Proposed by the team | — `yes` when it meets [a test of a sequence](../definition-map.md#when-a-diagram-is-drawn) |
 
+## How each one is written [#writing]
+
+As in appendix A of [Anda](https://www.inf.ufpr.br/andrey/ci162/docs/Anda-Comparing_Effort_Estimates_Based_on_UCP.pdf), whose template follows Cockburn's: the same fields, in the same order
+(Kevin, 2026-12-19). UML draws the diagram and gives no template for the text. **Decided, not built yet**: until then a PRD's flow
+is written as [its sections say](../../../modules/README.md), and `pedd` reads that.
+
+| Field | Holds | In a flow today |
+|---|---|---|
+| Use case id and name | Its ID; a verb and its object | Its heading |
+| Scope and level | Of which system, and whether it is a person's goal or a part of one | Missing |
+| Goal in context | What the person gets | Missing |
+| Preconditions | What is true before it starts; *none* is said | Missing |
+| Primary actor | Who starts it | The role of its steps |
+| Secondary actors | Who or what else takes part, such as a bank; *none* is said | Missing |
+| Main scenario | The numbered steps, each said with its subject (*System shows…*, *Seller picks…*), to the end in success | The steps table |
+| Alternatives | Each with the step it leaves and a letter: `3a`, its condition; then `3a1`, `3a2`, to its end, in success or failure | The table of alternate and exception flows, with no steps of their own |
+| Variations | What changes in a detail, with no path of its own | Missing |
+
 ## Size [#size]
 
 In **use case points**. Why this measure, and where it fails: [`MKT-29`](../../market/effort-measurement.md#use-case-points);
@@ -95,7 +113,7 @@ in a published comparison it came 21% off, where groups of experts averaged 37%
 
 | Rule | Why |
 |---|---|
-| **A step is one whole exchange**: someone does something and the system answers, or the system does something alone. Typing three fields is one | Written finer, the same work would weigh more |
+| **A step is one action of one side**, the person or the system, as in [the example](#writing), whose six steps count as six. Typing three fields is one | Written finer, the same work would weigh more |
 | **The tool counts**, never a person. The count is fixed when the client confirms the PRD; a later change is another count | Both sides read the same number |
 | **In a change, only what is added, changed or removed counts**, one point at least for each use case touched | Most work after the first version is on what exists |
 | A flow another one includes counts once, where it is written | It is built once |

@@ -18,6 +18,7 @@ updated: "2026-12-19"
 | **The size is in use case points**: up to 3 steps and paths, 1; 4 to 7, 2; 8 or more, 3 | A client recognizes what they can do with the system and can check it. Published comparisons put it closer than experts' guesses ([Anda](https://www.inf.ufpr.br/andrey/ci162/docs/Anda-Comparing_Effort_Estimates_Based_on_UCP.pdf), [`MKT-29`](../foundations/market/effort-measurement.md#use-case-points)) |
 | **One point more when it needs a sequence** ([`ARCH-24`](../foundations/architecture/definition-map.md#when-a-diagram-is-drawn)) | An outside service, a queue or a failure halfway is work its steps do not show, and that test already existed |
 | **A change counts only what it adds, changes or removes**, one point at least for each use case touched | Most work after the first version is on what exists |
+| **Each is [written](../foundations/architecture/items/use-cases.md#writing) as in appendix A of that study**, after Cockburn's template; to build | It is the form its count was made on, and it says what a flow leaves out: the goal, the preconditions, the other actors |
 | **`pedd size` counts**, for the product or with `--against` for a change; `pedd check` compares the list with the roles, the processes, the modules and the flows | A person counting would argue the number |
 | **A project with no list is asked for nothing** | Its flows are read as they are |
 
