@@ -1,14 +1,14 @@
 ---
 title: The map of a definition
-description: ARCH-24 · The 18 items and 2 records a product is defined with, in four parts; the six questions each item answers, the level of each answer, and when something is an item
+description: ARCH-24 · The 19 items and 2 records a product is defined with, in four parts; the six questions each item answers, the level of each answer, and when something is an item
 owner: Kevin
-version: "3.2"
-updated: "2026-12-18"
+version: "3.3"
+updated: "2026-12-19"
 ---
 
 # ARCH-24 · The map of a definition
 
-A product is defined with **18 items in four parts, and 2 records** ([`DEC-57`](../../decisions/DEC-57-items-and-records.md)).
+A product is defined with **19 items in four parts, and 2 records** ([`DEC-57`](../../decisions/DEC-57-items-and-records.md), [`DEC-59`](../../decisions/DEC-59-use-cases.md)).
 An **item** stays alive: a later development may change it. A **record** is dated and never changes; it may not apply,
 said with its reason. This is the one list of what a project holds: the minimum to define
 ([`ARCH-18`](definition.md)) and the client's stages ([`DEC-31`](../../decisions/DEC-31-client-stages.md)) are
@@ -29,14 +29,15 @@ where it is written now; nothing has moved.
 | 8 | [Brand](items/brand.md) | Product | How it is recognized and how it speaks | `foundations/brand/` (`Brand Guidelines`), `Voice & Tone` |
 | 9 | [Design System](items/design-system.md) | Product | Which pieces every screen is built with | `Brand System`; in code, `packages/ui` and its stories |
 | 10 | [Modules](items/modules.md) | Product | Which areas there are, and what each owns | The module index, `modules/README.md` ([`ENT-21`](../domain/module.md)) |
-| 11 | [Screens and Navigation](items/screens-and-navigation.md) | Product | What each role opens, and how it gets there | `foundations/architecture/screen-map.md` ([`ARCH-30`](screens.md)) |
-| 12 | [Permissions](items/permissions.md) | Product | Who may do what, on which rows | `Roles & Permissions`, its `Permissions` table; each PRD's `Permissions` |
-| 13 | [PRD](items/prd.md) | Product | What the system does for each purpose, and how it is proved | `modules/<module>/prd.md` |
-| 14 | [System](items/system.md) | Architecture | Which blocks there are, and how they connect | `foundations/architecture/`, `Architecture Rules`, `ADR-nn` |
-| 15 | [Environments](items/environments.md) | Architecture | Which copies there are, where each runs, and how it recovers | `Delivery Pipeline` |
-| 16 | [Authentication](items/authentication.md) | Architecture | How each person gets in, through each access point | `Security Policy` |
-| 17 | [Data](items/data.md) | Architecture | Whose each row is, and what protects it | The schema in the code ([`DEC-39`](../../decisions/DEC-39-data-model-read-from-schema.md)); the `Tables` table of `Security Policy` |
-| 18 | [Integrations](items/integrations.md) | Architecture | Who it connects with, and what is exchanged | `Integrations` (`INT-nn`) |
+| 11 | [Use Cases](items/use-cases.md) | Product | What each person can do with the system, from start to end | `foundations/use-cases.md` (`UC-nn`); each PRD's flows |
+| 12 | [Screens and Navigation](items/screens-and-navigation.md) | Product | What each role opens, and how it gets there | `foundations/architecture/screen-map.md` ([`ARCH-30`](screens.md)) |
+| 13 | [Permissions](items/permissions.md) | Product | Who may do what, on which rows | `Roles & Permissions`, its `Permissions` table; each PRD's `Permissions` |
+| 14 | [PRD](items/prd.md) | Product | What the system does for each purpose, and how it is proved | `modules/<module>/prd.md` |
+| 15 | [System](items/system.md) | Architecture | Which blocks there are, and how they connect | `foundations/architecture/`, `Architecture Rules`, `ADR-nn` |
+| 16 | [Environments](items/environments.md) | Architecture | Which copies there are, where each runs, and how it recovers | `Delivery Pipeline` |
+| 17 | [Authentication](items/authentication.md) | Architecture | How each person gets in, through each access point | `Security Policy` |
+| 18 | [Data](items/data.md) | Architecture | Whose each row is, and what protects it | The schema in the code ([`DEC-39`](../../decisions/DEC-39-data-model-read-from-schema.md)); the `Tables` table of `Security Policy` |
+| 19 | [Integrations](items/integrations.md) | Architecture | Who it connects with, and what is exchanged | `Integrations` (`INT-nn`) |
 
 | Record | Part | Holds | Lives in today |
 |---|---|---|---|
@@ -133,6 +134,6 @@ asynchronous and has none ([`DEC-50`](../../decisions/DEC-50-architect-and-locke
 
 | Question | Answer |
 |---|---|
-| Is a PRD a system use case? | **A PRD's flows are its system use cases.** A PRD holds more: frame, requirements, criteria, permissions, contracts, variations |
+| Is a PRD a system use case? | **A PRD's flows are its system use cases**, named in [Use Cases](items/use-cases.md) before it is written. A PRD holds more: frame, requirements, criteria, permissions, contracts, variations |
 | Where does a process become software? | Each step a process gives to a module becomes part of a flow of that module's PRD; the PRD links to the process and does not repeat it |
 | Where do the roles come from? | From the processes, into *Roles*; no organization chart |

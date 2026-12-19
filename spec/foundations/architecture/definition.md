@@ -2,8 +2,8 @@
 title: Guided definition
 description: ARCH-18 · The minimum each scope needs to be defined, who answers each item, and the conversation that fills it until it is complete
 owner: Kevin
-version: "1.9"
-updated: "2026-12-18"
+version: "1.10"
+updated: "2026-12-19"
 ---
 
 # ARCH-18 · Guided definition
@@ -39,6 +39,7 @@ is dropped, citing it. An item that stays unanswered is *deferred* on purpose, o
 | [Brand](items/brand.md) | *I have one* (a link, files), *make one*, or *later*; only with screens. It needs the goal alone, so it may be asked right after it | Client; *make one* starts with a brief and ends in a direction the client picks ([`DEC-52`](../../decisions/DEC-52-brand-before-prds.md)); *later* marks it `pending` |
 | [Design System](items/design-system.md) | Nothing: its base comes from the brand | Team |
 | [Modules](items/modules.md) | The areas, one line each | Proposed from the processes and the entities, read back as a list; **closed after the screens are walked** ([`DEC-54`](../../decisions/DEC-54-screen-map-before-prds.md)) |
+| [Use Cases](items/use-cases.md) | What each person does with the system, from start to end; the list is read back | Proposed from the processes; the client confirms the list, the team sizes it |
 | [Screens and Navigation](items/screens-and-navigation.md) | What each role opens, and how it gets there; only with screens | Proposed; the client walks each role's day and clicks it ([`ARCH-30`](screens.md)) |
 | [Permissions](items/permissions.md) | What each role can do, on which rows | Client |
 | [System](items/system.md) · [Environments](items/environments.md) · [Authentication](items/authentication.md) · [Data](items/data.md) | How it is built. Of the client, only how people expect to sign in, and any technology or budget that is fixed | Team |

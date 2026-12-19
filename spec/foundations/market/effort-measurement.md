@@ -2,7 +2,7 @@
 title: Measuring effort
 description: MKT-29 · How tools count the hours a person worked, and how the industry sizes software by its functional pieces and its use cases. Surveyed 2026-11-26 and 2026-12-19
 owner: Kevin
-version: "1.1"
+version: "1.2"
 updated: "2026-12-19"
 ---
 
@@ -45,6 +45,9 @@ Surveyed on 2026-12-19; every source was read, unless the row says otherwise.
 | What can be dropped | The actors. Counting transactions alone is an early alternative; 14 projects | Ochodek, Nawrocki and Kwarciak, 2011, [its abstract](https://www.bohrium.com/paper-details/simplifying-effort-estimation-based-on-use-case-points/811708981058732039-2498) as indexed, not the paper |
 | What distorts it | Use cases written at different levels of detail. The right one is a goal a person reaches in one session | Cohn, part 1, after Cockburn |
 | What it does not size | Setting up environments and training: estimated apart | Anda et al., 2001 |
+
+OpenPEDD keeps the count and the steps of the extensions, drops the actors and the factors, and adds one point for a
+sequence ([`DEC-59`](../../decisions/DEC-59-use-cases.md)).
 
 ## What they agree on
 

@@ -2,8 +2,8 @@
 title: Backlog
 description: What was agreed or proposed for the framework and is not written in the spec yet
 owner: Kevin
-version: "1.10"
-updated: "2026-12-08"
+version: "1.11"
+updated: "2026-12-19"
 ---
 
 Agreed in conversation, waiting to be written. None of this governs
@@ -22,6 +22,7 @@ Each one lives in [questions.md](questions.md) with its ID, and closes there wit
 | Item | Proposal |
 |---|---|
 | The model per task | Mechanical tasks (types, enums, a REST route) on a cheaper model. Kept on the selected model for now |
+| Hours per point in `pedd time` | Once a whole cycle is measured, `pedd time` reads hours per use case point, and the `pieces` weights of `workspace.yaml` go ([`DEC-59`](../decisions/DEC-59-use-cases.md)) |
 
 ## For Reclee
 

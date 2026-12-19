@@ -2,8 +2,8 @@
 title: Glossary
 description: What each thing is called, and the names no longer used
 owner: Kevin
-version: "1.39"
-updated: "2026-12-18"
+version: "1.40"
+updated: "2026-12-19"
 ---
 
 Every name used in the framework, with the one way to write it. Definitions live in the domain;
@@ -62,7 +62,8 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 | Business use case (`BUC`) · business actor · business worker · `core` · `supporting` · `management` | What the business does that yields a result of value to a business actor, outside it; `core` for an outside actor, `supporting` and `management` for itself; a business worker is a role inside that realizes it; `Includes` and `Extends` relate two of them | [`MKT-16`](market/analysis-order.md#a-business-use-case), [map](../modules/map/prd.md#business-mode) |
 | Discovery · industry glossary | The pieces every client answers, in order, before any PRD; the words of an industry, researched once in `industries/` and linked by each project | [`DEC-30`](../decisions/DEC-30-discovery-before-prds.md) |
 | Client stage | One of the five stages of the work with a client: industry, diagnosis, project, specification, construction; each read from the spec, its approvals in `foundations/business/stages.md` | [`DEC-31`](../decisions/DEC-31-client-stages.md) |
-| Map of a definition | The 18 items and 2 records a product is defined with | [`ARCH-24`](architecture/definition-map.md) |
+| Map of a definition | The 19 items and 2 records a product is defined with | [`ARCH-24`](architecture/definition-map.md) |
+| Use case (`UC`) · use case point · `expected` · `counted` | What one person does with the system from start to end, or the system alone; the measure of its size; the size before its PRD, and the one its flow gives | [Use Cases](architecture/items/use-cases.md#size) |
 | Branding change · rebrand | Writes the `Brand Guidelines`, then the `Brand System`, before the first screens; a rebrand changes them | [the brand](../modules/design/brand.md) |
 | Guided definition · minimum map · `/specify-interview` | A client's definition in a conversation; what each scope needs, item by item, with who answers it | [`ARCH-18`](architecture/definition.md) |
 | `pedd branch` · `/branch` · branch check | The one way to create a work branch, and the CI check that refuses one cut from elsewhere | [`ARCH-06`](architecture/branches.md#creating-a-branch) |
