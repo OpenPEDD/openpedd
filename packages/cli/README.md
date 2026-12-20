@@ -4,6 +4,8 @@
 [`@openpedd/reader`](../reader/README.md) ([DEC-26](../../spec/decisions/DEC-26-reader-package.md)).
 TypeScript, compiled by `tsc` to `dist/` with its types ([DEC-40](../../spec/decisions/DEC-40-typescript-on-node.md)); runs on Node 20 or later.
 
+`pedd` has no telemetry: it reports nothing about its use or your project (DEC-62).
+
 ## `pedd check`
 
 The spec checks, on the working tree. Fails (exit 1) on any failure; a warning does not fail.

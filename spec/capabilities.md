@@ -43,6 +43,7 @@ this page defines nothing. **The core keeps what someone reads to decide or a ch
 | Start a product as one monorepo | `spec/`, the app, the landing, the docs and the help, sharing one design system and one i18n package | [Workspace repos](foundations/architecture/workspace.md) |
 | Have the AI reviewed by something other than itself | Three judges, each in another session and model | [Judge](foundations/domain/judge.md) |
 | Review by lens, with few false alarms | Hunters in parallel, one per lens; each serious finding must survive a refuter | [Reviewing a change](foundations/architecture/review.md) |
+| Review all the code, not only a change (*specified*) | Fixed checks, then AI, for vulnerabilities and improvements; the last report stays in the spec | [Code review](foundations/architecture/code-review.md) |
 | Design with the real brand | A mockup in code, with real components and every state | [design](modules/design/prd.md) |
 | Define the brand before any PRD | Asked right after the business context: extracted from what the client has, made (a brief, two or three directions to pick from, a wordmark when there is no logo), or `pending` on purpose | [`DEC-52`](decisions/DEC-52-brand-before-prds.md) |
 | Create a brand, or rebrand | `/brand`: the promise and traits from the business, directions side by side, the logo, palette, type and icons in `packages/brand` with `brand-check` green, the guidelines a person reads; a rebrand audited touchpoint by touchpoint and shipped behind an opt-in | [The brand](modules/design/brand.md) |

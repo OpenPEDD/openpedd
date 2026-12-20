@@ -11,7 +11,8 @@ updated: "2026-12-20"
 The tracker mirrors the change ([`ARCH-06`](branches.md)): **one issue per change, its tasks as a
 checklist in it, named by the change's one pull request**. It holds who does what and when. What the
 change is lives in the spec, and what is done lives in git: the tracker reads both and never repeats
-them ([`MKT-05`](../market/trackers.md)).
+them ([`MKT-05`](../market/trackers.md)). Linear is the one supported; Jira waits for a paying client who asks
+([`DEC-62`](../../decisions/DEC-62-project-open-to-others.md)).
 
 ## The issue [#the-issue]
 

@@ -28,6 +28,16 @@ pnpm install
 pnpm check
 ```
 
+## Contributing
+
+Issues and pull requests are welcome, with no contract to sign: read [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[code of conduct](CODE_OF_CONDUCT.md).
+
+## No telemetry
+
+`pedd` reports nothing about its use or your project, to us or to anyone. What it measures, it writes in your project's `.pedd/` folder
+([`DEC-62`](spec/decisions/DEC-62-project-open-to-others.md)).
+
 ## License
 
 The framework code: Apache-2.0. The spec and the format: CC BY 4.0

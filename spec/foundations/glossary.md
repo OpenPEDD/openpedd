@@ -88,6 +88,7 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 | Team role: `product-designer`… | Work done in a team; one holds several | [`ENT-24`](domain/team-role.md) |
 | Lens · hunter · refuter | What one judge session looks at · a judge session on one lens · the session of `verify-judge` that tries to prove a finding wrong | [`ARCH-13`](architecture/review.md) |
 | Review signals · `/approve` · `/pedd recheck` · `/pedd override` | What a person reads first on a PR · a person's approval · rerun the judges · let one commit through | [`ARCH-13`](architecture/review.md) |
+| Code review · its report | The review of all the code that exists, by fixed checks and then by AI · `reports/code-review.md`, the last one | [`ARCH-32`](architecture/code-review.md) |
 | Blocking · advisory | Whether a finding stops the change, decided by `pedd`, never by the judge | [`ARCH-13`](architecture/review.md) |
 | `Context Pack` | What an agent reads | [`ENT-13`](domain/context-pack.md) |
 | `Foundations` · `Derived Artifacts` · `Records` | The three kinds of objects | [`ENT-02`](domain/foundation.md) · [`ENT-15`](domain/derived-artifact.md) |
