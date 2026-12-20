@@ -3,13 +3,13 @@
 // Every branch is cut from what the remote has, named by `branches` in workspace.yaml, pushed, and
 // printed. Where it is cut from follows from its kind, never from a choice:
 //
-//   change · request   the base, numbered CHG-nnn, holding changes/<CHG>/definition.md; an urgent fix
+//   change · request   the base, numbered DEV-nnn, holding changes/<DEV>/definition.md; an urgent fix
 //                      (--urgent) from production; a chained change (--on) from the change branch below,
 //                      while that one is not merged (DEC-55)
 //   edit               the change branch of an agreed request
 //
 // A change has one branch (DEC-48): its stages and its tasks commit on it.
-import { nextChangeId, readDefinition, writeDefinition } from '@openpedd/reader';
+import { isChangeId, nextChangeId, readDefinition, writeDefinition } from '@openpedd/reader';
 import { RETIRED_TRACKS, TRACK_PREFIX, formatName, parseName, slugify } from './names.js';
 import type { Git } from './git.js';
 import type { Workspace } from './workspace.js';
@@ -39,9 +39,9 @@ function branchesHolding(git: Git, ws: Workspace, id: string): string[] {
   return git.remoteBranches().filter((b) => b !== ws.branches.base && b !== ws.production && git.paths(git.remoteSha(b)!, `${ws.spec}/changes/${id}`).length > 0);
 }
 
-/** The change branch of a change, given as `CHG-nnn` or as the branch's name, with its ID and slug. */
+/** The change branch of a change, given as `DEV-nnn` or as the branch's name, with its ID and slug. */
 export function findChange(git: Git, ws: Workspace, ref: string): ChangeRef {
-  if (/^CHG-\d+$/.test(ref)) {
+  if (isChangeId(ref)) {
     const base = git.remoteSha(ws.branches.base)!;
     const all = branchesHolding(git, ws, ref).filter((b) => parseName(b, ws.branches)?.kind === 'change');
     // A change chained on it holds its folder too: the change's branch is the one chained on none of them.
@@ -51,12 +51,12 @@ export function findChange(git: Git, ws: Workspace, ref: string): ChangeRef {
     return { id: ref, branch: holders[0], ...parseName(holders[0], ws.branches)! } as ChangeRef;
   }
   const parsed = parseName(ref, ws.branches);
-  if (!parsed || parsed.kind !== 'change') throw new BranchError(`"${ref}" is not a change branch name (${ws.branches.change}) nor a CHG-nnn`);
+  if (!parsed || parsed.kind !== 'change') throw new BranchError(`"${ref}" is not a change branch name (${ws.branches.change}) nor a DEV-nnn`);
   const sha = git.remoteSha(ref);
   if (!sha) throw new BranchError(`"${ref}" is not on ${git.remote}`);
   const base = git.remoteSha(ws.branches.base);
   const onBase = new Set(git.paths(base!, `${ws.spec}/changes`).map((p) => p.split('/')[2]));
-  const ids = [...new Set(git.paths(sha, `${ws.spec}/changes`).map((p) => p.slice(`${ws.spec}/changes/`.length).split('/')[0]))].filter((d) => /^CHG-\d+$/.test(d) && !onBase.has(d));
+  const ids = [...new Set(git.paths(sha, `${ws.spec}/changes`).map((p) => p.slice(`${ws.spec}/changes/`.length).split('/')[0]))].filter((d) => isChangeId(d) && !onBase.has(d));
   return { id: ids.length === 1 ? ids[0] : null, branch: ref, ...parsed } as ChangeRef;
 }
 
@@ -73,9 +73,9 @@ export function firstOwn(git: Git, head: string, base: string): string | null {
   return own.length ? own[own.length - 1] : null;
 }
 
-/** The changes/<CHG>/ folders a commit holds that `base` lacks. */
+/** The changes/<DEV>/ folders a commit holds that `base` lacks. */
 export function newChanges(git: Git, ws: Workspace, sha: string, base: string): Set<string> {
-  const ids = (c: string) => git.paths(c, `${ws.spec}/changes`).map((p) => p.slice(`${ws.spec}/changes/`.length).split('/')[0]).filter((d) => /^CHG-\d+$/.test(d));
+  const ids = (c: string) => git.paths(c, `${ws.spec}/changes`).map((p) => p.slice(`${ws.spec}/changes/`.length).split('/')[0]).filter((d) => isChangeId(d));
   const onBase = new Set(ids(base));
   return new Set(ids(sha).filter((d) => !onBase.has(d)));
 }
@@ -137,7 +137,7 @@ export function cutChange(git: Git, ws: Workspace, { slug: raw, track, urgent = 
 export function cutEdit(git: Git, ws: Workspace, { change, push = true }: { change: string; push?: boolean }): Cut {
   git.fetch();
   const c = findChange(git, ws, change);
-  if (!c.id) throw new BranchError(`${c.branch} holds no single changes/<CHG>/ folder`);
+  if (!c.id) throw new BranchError(`${c.branch} holds no single changes/<DEV>/ folder`);
   const commit = git.remoteSha(c.branch)!;
   const def = git.show(commit, `${ws.spec}/changes/${c.id}/definition.md`);
   if (def == null) throw new BranchError(`${c.branch} has no ${ws.spec}/changes/${c.id}/definition.md`);

@@ -55,12 +55,12 @@ working tree.
 
 | Command | Cuts | From |
 |---|---|---|
-| `pedd branch change <slug> [--track full\|fix\|chore] [--urgent] [--on <change>]`, or `request` | `feat/<slug>` (the track's prefix), numbered `CHG-nnn` past every ID on the base, its history and every branch, holding only `changes/<CHG>/definition.md` as `draft`. A clash takes the next number, up to three times. The change's one branch: its stages and tasks commit on it ([DEC-48](../../spec/decisions/DEC-48-lean-cycle.md)) | The base; `--urgent`, a fix from production; `--on`, the branch of a change not yet merged, its PR to target that branch ([DEC-55](../../spec/decisions/DEC-55-chains-merges-commits-base.md)) |
-| `pedd branch edit <change>` | `edit/<CHG>-<n>`, numbered per change; only for an `agreed` definition | The change branch |
+| `pedd branch change <slug> [--track full\|fix\|chore] [--urgent] [--on <change>]`, or `request` | `feat/<slug>` (the track's prefix), numbered `DEV-nnn` past every ID on the base, its history and every branch, holding only `changes/<DEV>/definition.md` as `draft`. A clash takes the next number, up to three times. The change's one branch: its stages and tasks commit on it ([DEC-48](../../spec/decisions/DEC-48-lean-cycle.md)) | The base; `--urgent`, a fix from production; `--on`, the branch of a change not yet merged, its PR to target that branch ([DEC-55](../../spec/decisions/DEC-55-chains-merges-commits-base.md)) |
+| `pedd branch edit <change>` | `edit/<DEV>-<n>`, numbered per change; only for an `agreed` definition | The change branch |
 | `pedd branch rename <change> --track <track> [--key <key>]` | The rename at approval: `feat/automations` → `feat/rec-412-automations`; refused once an edit branch or a chained change was cut from it | — |
 | `pedd branch check [--head <b>] [--target <b>] [--sha <commit>]` | Nothing: the CI branch check. A change goes into the base, a fix also into production when cut from it, a chained change into the branch it was cut from; an edit into its change. Fails when the head is not named as a work branch, targets the wrong branch, holds two new changes, or shares commits with another work branch that the target lacks, unless one is chained on the other; prints the command that fixes it, a retarget when it is chained | — |
 
-`<change>` is `CHG-nnn` (found by its folder `changes/<CHG>/` on the remote) or the change branch's
+`<change>` is `DEV-nnn` (found by its folder `changes/<DEV>/` on the remote) or the change branch's
 name. `--no-push` builds without pushing; `--remote <name>` picks the remote (default `origin`).
 `pedd branch <issue>`, read from the tracker, waits for the tracker adapter
 ([ARCH-15](../../spec/foundations/architecture/tracker.md)).
@@ -117,9 +117,9 @@ The step clock and human time ([ENT-23](../../spec/foundations/domain/trace-even
 
 | Command | Writes |
 |---|---|
-| `pedd step start <stage> [--change CHG-nnn] [--prd <path>] [--flow F<n>] [--piece a,b]` | A `step` event `started`, with the tool's time and git `user.email`; prints the step's ID. Its piece kinds: `--piece`, else the flow's `Piece:` line, else every one the PRD names |
+| `pedd step start <stage> [--change DEV-nnn] [--prd <path>] [--flow F<n>] [--piece a,b]` | A `step` event `started`, with the tool's time and git `user.email`; prints the step's ID. Its piece kinds: `--piece`, else the flow's `Piece:` line, else every one the PRD names |
 | `pedd step deliver\|pass\|reject [<step>]` | `delivered`, `passed` or `rejected`; without `<step>`, the person's open step |
-| `pedd time [--change CHG-nnn \| --prd <path>] [--since d] [--until d] [--json]` | Nothing: hours of people by stage, person, role, piece kind, kind × stage and credit (`workspace.yaml` `pieces`) |
+| `pedd time [--change DEV-nnn \| --prd <path>] [--since d] [--until d] [--json]` | Nothing: hours of people by stage, person, role, piece kind, kind × stage and credit (`workspace.yaml` `pieces`) |
 
 `pedd init` installs the human clock: [`hooks/human.mjs`](hooks/human.mjs) copied to `.pedd/hooks/`, its
 `UserPromptSubmit` entry in `.claude/settings.json` beside the hooks there, and the union merge for the

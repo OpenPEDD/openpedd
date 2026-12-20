@@ -6,6 +6,7 @@
 //            the change branch it was cut from, until that one merges (DEC-55)
 //   edit     into the change branch of its agreed request (ARCH-21)
 //   promotion  from the base, or an environment's branch, into the next environment's (ARCH-08)
+import { isChangeId } from '@openpedd/reader';
 import { chainedOn } from './branch.js';
 import { parseName } from './names.js';
 import type { Git } from './git.js';
@@ -117,10 +118,10 @@ export function checkBranch(git: Git, ws: Workspace, { head, target, commit = 'H
     }
   }
 
-  // A change branch holds one new changes/<CHG>/ folder: two mean it carries another change.
+  // A change branch holds one new changes/<DEV>/ folder: two mean it carries another change.
   if (me.kind === 'change') {
     const onTarget = new Set(git.paths(targetSha!, `${ws.spec}/changes`).map(folderOf));
-    const ids = [...new Set(git.paths(headSha!, `${ws.spec}/changes`).map(folderOf))].filter((d): d is string => /^CHG-\d+$/.test(d as string) && !onTarget.has(d));
+    const ids = [...new Set(git.paths(headSha!, `${ws.spec}/changes`).map(folderOf))].filter((d): d is string => isChangeId(d) && !onTarget.has(d));
     if (ids.length > 1) {
       const below = baseSha ? git.remoteBranches().find((o) => o !== head && o !== target && parseName(o, b)?.kind === 'change' && chainedOn(git, ws, headSha!, git.remoteSha(o)!, baseSha)) : undefined;
       if (below) {

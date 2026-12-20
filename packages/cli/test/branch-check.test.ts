@@ -99,21 +99,21 @@ test('branch check: a change cut from another change fails; both are named, git 
 
 test('branch check: a change branch holding two new changes was cut from another', () => {
   const { r, check } = setup();
-  commitOn(r, 'feat/automations', { 'spec/changes/CHG-002/definition.md': 'x' });
+  commitOn(r, 'feat/automations', { 'spec/changes/DEV-002/definition.md': 'x' });
   const out = check('feat/automations', 'dev');
   assert.equal(out.ok, false);
-  assert.match(out.problems[0], /holds 2 new changes \(CHG-001, CHG-002\)/);
+  assert.match(out.problems[0], /holds 2 new changes \(DEV-001, DEV-002\)/);
 });
 
 test('branch check: on the checked-out head (the default, as in CI), HEAD is that branch, not the remote\'s HEAD', () => {
   const { r, ws } = setup();
-  commitOn(r, 'feat/automations', { 'spec/changes/CHG-002/definition.md': 'x' });
+  commitOn(r, 'feat/automations', { 'spec/changes/DEV-002/definition.md': 'x' });
   sh(r.work, 'remote', 'set-head', 'origin', 'dev');
   sh(r.work, 'checkout', '--quiet', '-B', 'pr-head', 'origin/feat/automations');
   assert.equal(r.git.sha('HEAD'), sh(r.work, 'rev-parse', 'origin/feat/automations'));
   const out = checkBranch(r.git, ws, { head: 'feat/automations', target: 'dev' });
   assert.equal(out.ok, false);
-  assert.match(out.problems[0], /holds 2 new changes \(CHG-001, CHG-002\)/);
+  assert.match(out.problems[0], /holds 2 new changes \(DEV-001, DEV-002\)/);
 });
 
 test('branch check: a PR from the short branch of a task fails: a task is a commit on the change branch', () => {
@@ -134,17 +134,17 @@ test('branch check: an edit branch goes to the change holding its folder, and ho
   commitOn(r, e.branch, { 'apps/z.js': '1' });
   const out = check(e.branch, 'feat/automations');
   assert.equal(out.ok, false);
-  assert.match(out.problems[0], /changes only spec\/changes\/CHG-001\/definition.md; it also changes apps\/z.js/);
+  assert.match(out.problems[0], /changes only spec\/changes\/DEV-001\/definition.md; it also changes apps\/z.js/);
   assert.equal(check(e.branch, 'dev').ok, false);
 });
 
 test('branch check: two changes on one chained branch fail as two changes, not as a retarget to the branch it already targets', () => {
   const { r, ws, c, check } = setup();
   const up = cutChange(r.git, ws, { slug: 'exports', on: c.id! });
-  commitOn(r, up.branch, { 'spec/changes/CHG-099/definition.md': 'x' });
+  commitOn(r, up.branch, { 'spec/changes/DEV-099/definition.md': 'x' });
   const out = check(up.branch, 'feat/automations');
   assert.equal(out.ok, false);
-  assert.match(out.problems[0], /holds 2 new changes \(CHG-002, CHG-099\) that feat\/automations lacks: a branch holds one change/);
+  assert.match(out.problems[0], /holds 2 new changes \(DEV-002, DEV-099\) that feat\/automations lacks: a branch holds one change/);
   assert.equal(out.fix, 'pedd branch change <slug> --on <change>');
 });
 

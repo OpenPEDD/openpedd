@@ -2,8 +2,8 @@
 title: The tracker
 description: ARCH-15 · The one issue of a change, its tasks, who creates them without duplicates, what moves their status, and how the tracker is kept clean
 owner: Kevin
-version: "1.3"
-updated: "2026-12-08"
+version: "1.4"
+updated: "2026-12-20"
 ---
 
 # ARCH-15 · The tracker
@@ -32,7 +32,7 @@ when both of its PRs merged ([`ARCH-08`](release.md#when-production-breaks)).
 |---|---|
 | **Only `specify` creates the issue**, when the definition is approved. No other stage, skill or session does | Two hands creating the same work is where the duplicates come from |
 | **The issue is the one that already exists**: the story, or the roadmap item the change comes from. A new one only when there is none | A change created next to its own idea leaves two issues for one thing |
-| **The issue carries its anchor**: a `Spec: CHG-021` line in the description, with the PRD path | It is the key the tracker is searched by; a search by words finds what sounds alike, not what is the same |
+| **The issue carries its anchor**: a `Spec: DEV-nnn` line in the description, with the PRD path | It is the key the tracker is searched by; a search by words finds what sounds alike, not what is the same |
 | **Creating is idempotent**: before creating, `specify` looks up the anchor and updates what it finds | Running approval twice changes nothing |
 | **Then `specify` renames the change branch to carry the issue's key**, when the tracker links branches by key, as Linear does ([`ARCH-21`](requests.md#renamed-at-approval)) | The tracker links the branch and its PRs to the issue on its own |
 

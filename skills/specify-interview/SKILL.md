@@ -67,8 +67,8 @@ words of the second:
 | Use Cases | What each person will be able to do with the system, from start to end, as a list read back: *"The seller: sell a box, charge by card, close the day. What is missing?"* Never ask its size | Proposed from each process, each thing it handles, each role and each objective; client confirms the list. The size is the team's |
 | Modules | Its parts, one line each. A thing two parts use (contacts, settings) is a part of its own | Proposed by grouping what people do on the same things; read the list back, and close it after the screens |
 | Screens and Navigation | Only if there are screens: the menu's sections, the screens in each and the tabs inside, who opens each, and where each role lands. **Walk each role's day through it** ("you open the app at 7: what first?"); a step with nowhere to happen is a missing screen. Two roles with to-do lists → a task list of its own. Then correct the parts: **one screen, one module; one tab, one PRD**. Show it as a clickable shell before going on | Proposed; the client clicks it and confirms (DEC-54) |
-| Permissions | What each role can do, and on which: all of them, their group's, their own | Client |
-| System, Environments, Authentication, Data | Only how people expect to sign in | Team |
+| Permissions | What each role can do, and on which: all of them, those of their unit (team, area, branch; only if the product has them), their own | Client |
+| System Structure, Environments, Authentication, Data | Only how people expect to sign in | Team |
 | Integrations | Outside services: payments, email, sign-in; and whether they already have an account with each | Client names the need; the provider is proposed. Only if there are any |
 | Seed Data | What they want to bring from before (spreadsheets, another system), and who checks it arrived right. If nothing, *not applicable* | Client |
 
@@ -107,7 +107,7 @@ Drop every item already answered by the spec or the code, and note where it was 
 
 ## Notes, written as you go
 
-Write `changes/<CHG>/definition.md` after every turn, in the spec's language (`workspace.yaml`), so a
+Write `changes/<DEV>/definition.md` after every turn, in the spec's language (`workspace.yaml`), so a
 restart loses nothing. Keep the client's own words in quotes for anything they stated.
 
 ```markdown

@@ -49,7 +49,7 @@ once installed; run every command from the project's root):
 2. **No new markup outside the catalog** (RULE-33): wiring adds data, not pieces. A piece you need that does not exist is a `deviation`, not a local component.
 3. **Measure it again** on the task's screens, with the `Test Data` seeded into the local database, one test user per role, and the plan's `login` signing each in (credentials from the environment, ARCH-25):
    - `node <design skill>/scripts/sweep.mjs <the app's design-sweep.json> --only "<the task's screens>" --out <a temporary folder>`: every state confirmed, every action passing;
-   - against the design: `--shots-only --baseline <spec>/changes/<CHG>/evidence/design`, on the same machine that took them: pixels and accessibility trees (with no change, the `design-runs/` folder the design left);
+   - against the design: `--shots-only --baseline <spec>/changes/<DEV>/evidence/design`, on the same machine that took them: pixels and accessibility trees (with no change, the `design-runs/` folder the design left);
    - `scan-pieces`, `scan-styles` and `scan-copy` over the files you touched: nothing new.
 4. **What differs**: a defect is fixed; a difference that is not one (a real value longer than the test data) is a `deviation` with both screenshots.
 

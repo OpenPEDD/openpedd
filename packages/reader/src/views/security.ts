@@ -6,7 +6,7 @@ import type { Doc, Loose, View, ViewEdge, ViewNode, ViewSources , Matrix } from 
 import type { Prep } from './prep.js';
 import type { Spec } from '../spec.js';
 
-/** Who does what: action → role → `yes` · `group` · `own` · `no`, and where it is written. */
+/** Who does what: action → role → `yes` · `own unit` · `own` · `no`, and where it is written. */
 export interface Permissions {
   roles: string[];
   actions: string[];
@@ -65,18 +65,18 @@ export function permissionsOf(c: Prep): Permissions | null {
   for (const r of t.rows) {
     const action = clean(r.cells[0]);
     if (!action) continue;
-    cells[action] = Object.fromEntries(cols.map(({ i }, k) => [roles[k], clean(r.cells[i]).toLowerCase()]));
+    cells[action] = Object.fromEntries(cols.map(({ i }, k) => [roles[k], scopeOf(clean(r.cells[i]).toLowerCase())]));
     lines[action] = r.line;
   }
   return { roles, actions: Object.keys(cells), cells, path: doc.path, anchor: t.section?.anchor ?? null, line: t.line, lines, roleOf };
 }
 
-/** role → action → yes · group · own · no, from a JSON, YAML or TOML file, or what a script printed as JSON. */
+/** role → action → yes · own unit · own · no, from a JSON, YAML or TOML file, or what a script printed as JSON. */
 function fromFile(path: string, format: string | undefined, text: string): Permissions {
   const data: RoleActions = /toml/i.test(format || path) ? toml(text) : /ya?ml/i.test(format || path) ? yaml(text) : JSON.parse(text);
   const roles = Object.keys(data).sort();
   const actions = [...new Set(roles.flatMap((r) => Object.keys(data[r] || {})))].sort();
-  const cells = Object.fromEntries(actions.map((a) => [a, Object.fromEntries(roles.map((r) => [r, String(data[r]?.[a] ?? 'no').toLowerCase()]))]));
+  const cells = Object.fromEntries(actions.map((a) => [a, Object.fromEntries(roles.map((r) => [r, scopeOf(String(data[r]?.[a] ?? 'no').toLowerCase())]))]));
   const lines: Record<string, number> = {};
   text.split('\n').forEach((l, i) => { const k = l.match(/^\s*["']?([^"'=:\s]+)["']?\s*[=:]/)?.[1]; if (k && actions.includes(k) && !(k in lines)) lines[k] = i + 1; });
   return { roles, actions, cells, path, anchor: null, line: 1, lines, roleOf: (h: string) => clean(h) };
@@ -208,13 +208,16 @@ const ACTS_ON = /^acts on$/i;
 const NONE = /^(—|-|–)$/;
 
 /** What a cell of the matrix says: on which rows a role does an action (ENT-02, owners and roles). */
-export const SCOPE = /^(yes|group|own|no)$/;
+export const SCOPE = /^(yes|own unit|own|no)$/;
+
+/** A cell's scope. `group`, the name before DEC-60, still reads as `own unit`. */
+export const scopeOf = (cell: string): string => (cell === 'group' ? 'own unit' : cell);
 
 /** The cells of one action that say none of it, each value with its roles; null when every cell does. */
 export function unknownCells(roles: string[], cells: string[]): string | null {
   const by = new Map<string, string[]>();
   cells.forEach((v, i) => { if (!SCOPE.test(v)) (by.get(v) ?? by.set(v, []).get(v)!).push(roles[i]); });
-  return by.size ? `${[...by].map(([v, rs]) => `${v ? `\`${v}\`` : 'a blank cell'} for ${rs.join(', ')}`).join('; ')}: a cell is \`yes\`, \`group\`, \`own\` or \`no\`` : null;
+  return by.size ? `${[...by].map(([v, rs]) => `${v ? `\`${v}\`` : 'a blank cell'} for ${rs.join(', ')}`).join('; ')}: a cell is \`yes\`, \`own unit\`, \`own\` or \`no\`` : null;
 }
 
 /** Whether an owner or a place a role is held names no group: `person`, `shared` and `everywhere` are not groups. */
@@ -237,7 +240,7 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
     for (const r of perms.roles) nodes.push({ id: `role:${r}`, type: 'role', label: r, group: 'roles', at: at(perms.path, perms.anchor), line: perms.line });
     for (const a of perms.actions) {
       nodes.push({ id: `action:${a}`, type: 'action', label: a, group: 'actions', at: at(perms.path, perms.anchor), line: perms.lines[a] ?? perms.line });
-      for (const r of perms.roles) if (/^(yes|group|own)$/.test(perms.cells[a][r])) edges.push({ from: `role:${r}`, to: `action:${a}`, type: 'may', label: perms.cells[a][r] === 'yes' ? undefined : perms.cells[a][r], at: perms.path, line: perms.lines[a] ?? perms.line });
+      for (const r of perms.roles) if (/^(yes|own unit|own)$/.test(perms.cells[a][r])) edges.push({ from: `role:${r}`, to: `action:${a}`, type: 'may', label: perms.cells[a][r] === 'yes' ? undefined : perms.cells[a][r], at: perms.path, line: perms.lines[a] ?? perms.line });
       // A value the matrix does not know is never read as a silent `no`.
       const unknown = unknownCells(perms.roles, perms.roles.map((r) => perms.cells[a][r] ?? ''));
       if (unknown) out.push(loose('security', 'unknown-cell', { id: `action:${a}`, says: a, path: perms.path, line: perms.lines[a] ?? perms.line, message: unknown }));
@@ -305,16 +308,16 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
       edges.push({ from: `role:${r}`, to: `ent-group:${g.id}`, type: 'held in', at: h.path, line: h.line });
     }
   }
-  // A cell that reaches rows nobody is said to own: `group` in a role held everywhere, or `own` and `group`
+  // A cell that reaches rows nobody is said to own: `own unit` in a role held everywhere, or `own` and `own unit`
   // on tables whose `Owner` names no person, or no group.
   if (perms) for (const a of perms.actions) {
     const on = (acts?.get(a)?.tables ?? []).map((t) => owners?.get(t)).filter((o): o is Owner => !!o?.parts.length);
-    const has = { own: on.some((o) => o.parts.some((x) => /^person$/i.test(x.kind))), group: on.some((o) => o.parts.some((x) => !PLAIN.test(x.kind))) };
+    const has = { own: on.some((o) => o.parts.some((x) => /^person$/i.test(x.kind))), 'own unit': on.some((o) => o.parts.some((x) => !PLAIN.test(x.kind))) };
     const why = new Map<string, string[]>();
     for (const r of perms.roles) {
       const v = perms.cells[a][r];
-      if (v !== 'own' && v !== 'group') continue;
-      const message = v === 'group' && /^everywhere$/i.test(held?.get(r)?.text ?? '') ? '`group`, in a role held everywhere and in no group'
+      if (v !== 'own' && v !== 'own unit') continue;
+      const message = v === 'own unit' && /^everywhere$/i.test(held?.get(r)?.text ?? '') ? '`own unit`, in a role held everywhere and in no group'
         : on.length && !has[v] ? `\`${v}\`, and no table it acts on says which ${v === 'own' ? 'person' : 'group'} owns its rows` : null;
       if (message) (why.get(message) ?? why.set(message, []).get(message)!).push(r);
     }

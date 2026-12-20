@@ -101,7 +101,7 @@ const HELP = `pedd ${VERSION}
       .pedd/hooks/human.mjs and the union merge for .pedd/trace/events.jsonl.
 
   pedd branch change <slug> [--track full|fix|chore] [--urgent] [--on <change>]    (also: pedd branch request <slug>)
-      A change's one branch, from the base, numbered CHG-nnn, holding only its changes/<CHG>/definition.md,
+      A change's one branch, from the base, numbered DEV-nnn, holding only its changes/<DEV>/definition.md,
       pushed. Its stages and its tasks commit on it: a task is a commit, never a branch or a PR.
       --urgent: a fix from production, merged there and back into the base (ARCH-08).
       --on <change>: chained on a change not yet merged, from its branch; the PR targets that branch,
@@ -113,16 +113,16 @@ const HELP = `pedd ${VERSION}
       The CI branch check: the head's name, its target and where it was cut from. The base into the next
       environment's branch is a promotion, and passes (ARCH-08).
 
-      <change> is CHG-nnn or the change branch's name. --no-push builds the branch without pushing.
+      <change> is DEV-nnn or the change branch's name. --no-push builds the branch without pushing.
       --remote <name> (default origin).
 
-  pedd step start <stage> [--change CHG-nnn] [--prd <path in the spec>] [--flow F<n>] [--piece a,b]
+  pedd step start <stage> [--change DEV-nnn] [--prd <path in the spec>] [--flow F<n>] [--piece a,b]
       start_step: a step's clock, stamped by the tool, with the person's git user.email; prints the step's
       ID. Its piece kinds: --piece, else the flow's Piece: line, else every one the PRD names.
   pedd step deliver|pass|reject [<step>]
       deliver_step, and the judge's verdict. Without <step>: the person's open step. A rejected step opens again.
 
-  pedd time [--change CHG-nnn | --prd <path in the spec>] [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--json]
+  pedd time [--change DEV-nnn | --prd <path in the spec>] [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--json]
       Hours of people, from the messages each person typed (never their words), by stage, person,
       piece kind and credit (workspace.yaml pieces). 15 minutes between messages, 2 for the last.
 
@@ -134,7 +134,7 @@ const HELP = `pedd ${VERSION}
       Which piece of the framework to keep, improve or remove (ARCH-27): stages and judges by their use
       and rounds over the last <n> changes (10), views by how often they are opened, insurance pieces by
       their drills, never by their use.
-  pedd pieces drill <piece> caught|missed [--change CHG-nnn] [--note <what was planted>]
+  pedd pieces drill <piece> caught|missed [--change DEV-nnn] [--note <what was planted>]
       Records a drill: a known defect planted on purpose, and whether the piece caught it.
 
   pedd install [--from <OpenPEDD checkout>] [--link] [--force] [--root <dir>]
@@ -357,7 +357,7 @@ function piecesCmd(args: string[], { cwd, out, err }: Io): number {
   if (rest[0] === 'drill') {
     const [, piece, result] = rest;
     if (!PIECES.some((p) => p.id === piece) || !['caught', 'missed'].includes(result)) {
-      err(red(`usage: pedd pieces drill <piece> caught|missed [--change CHG-nnn] [--note <what was planted>]. Pieces: ${PIECES.map((p) => p.id).join(', ')}`));
+      err(red(`usage: pedd pieces drill <piece> caught|missed [--change DEV-nnn] [--note <what was planted>]. Pieces: ${PIECES.map((p) => p.id).join(', ')}`));
       return 2;
     }
     appendEvent(root, { at: new Date().toISOString(), kind: 'drill', piece, result, change: opts.change || null, note: opts.note || null, actor: person(root), source: 'cli' });

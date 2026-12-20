@@ -1,4 +1,4 @@
-// readDefinition · writeDefinition: a change's `changes/<CHG>/definition.md` (ARCH-18, the file).
+// readDefinition · writeDefinition: a change's `changes/<DEV>/definition.md` (ARCH-18, the file).
 //
 //   ---
 //   status: agreed              # draft · confirmed · agreed

@@ -19,7 +19,7 @@ it, every check that needs a browser is reported as not run (RULE-22).
 
 **First, the sweep** over the change's screens:
 `node <design skill>/scripts/sweep.mjs apps/app/design-sweep.json --only "<the change's screens>" --out <the evidence folder>`
-(`changes/<CHG>/evidence/design`, or `design-runs/<YYYY-MM-DD>-<name>/` with no change). `--only` takes
+(`changes/<DEV>/evidence/design`, or `design-runs/<YYYY-MM-DD>-<name>/` with no change). `--only` takes
 the screens' exact names.
 It measures every state, role, width and theme, walks the keyboard, and runs every action of the plan;
 run it again after each pass that changes the screens. **Then look at its screenshots**, pass by pass.

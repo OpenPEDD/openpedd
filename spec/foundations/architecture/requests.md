@@ -2,14 +2,14 @@
 title: A request's branch
 description: ARCH-21 · How a request's change branch is numbered, cut, edited once agreed, renamed at approval and dropped
 owner: Kevin
-version: "1.2"
-updated: "2026-12-03"
+version: "1.3"
+updated: "2026-12-20"
 ---
 
 # ARCH-21 · A request's branch [#a-request]
 
 **When a client asks for something, the change branch is cut from the base at once**, holding only
-`changes/<CHG>/definition.md`: what the client said, and the minimum map as it fills
+`changes/<DEV>/definition.md`: what the client said, and the minimum map as it fills
 ([`ARCH-18`](definition.md)). It is the input of `specify`, which writes the PRD or its edit on the same
 branch ([`DEC-23`](../../decisions/DEC-23-request-is-a-change.md)). `pedd branch` and OpenPEDD Cloud cut
 it the same way.
@@ -20,12 +20,12 @@ A request gets its ID when its branch is cut, possibly with other requests open 
 
 | Step | Does |
 |---|---|
-| 1 | Takes the highest `CHG-nnn` found in the base's `changes/` and `changes/archive/`, and in the `changes/` folder of every change branch on the remote |
-| 2 | Adds one, and creates the branch with `changes/<CHG>/definition.md` |
+| 1 | Takes the highest `DEV-nnn`, or `CHG-nnn` of before, found in the base's `changes/` and `changes/archive/`, and in the `changes/` folder of every change branch on the remote |
+| 2 | Adds one, and creates the branch with `changes/<DEV>/definition.md` |
 | 3 | If the branch name exists, or the same folder shows up on another branch at the next read, it is a clash: the next number is tried, up to three times |
 
-The count is `nextChangeId` of the reader ([`ARCH-20`](reader.md)). **A change is known by its folder
-`changes/<CHG>/`**, so a rename loses nothing.
+Both prefixes share one count: the next one after `CHG-065` is `DEV` number 066 ([`DEC-60`](../../decisions/DEC-60-names-and-code.md)). The count is `nextChangeId` of the reader ([`ARCH-20`](reader.md)). **A change is known by its folder
+`changes/<DEV>/`**, so a rename loses nothing.
 
 ## The definition's status
 
@@ -43,7 +43,7 @@ An agreed definition is changed only through a pull request the builder merges.
 
 | Branch | Cut from | Holds | Merges into |
 |---|---|---|---|
-| **Edit branch**: `edit/CHG-031-1` | The change branch | One edit to `definition.md` | The change branch, when the builder merges its PR |
+| **Edit branch**: `edit/DEV-nnn-1` | The change branch | One edit to `definition.md` | The change branch, when the builder merges its PR |
 
 `pedd branch` cuts it, numbering edits per change; the branch check allows it ([`ARCH-06`](branches.md#creating-a-branch)).
 Until where an edit is accepted is the product's call: OpenPEDD Cloud closes it at `designed`.

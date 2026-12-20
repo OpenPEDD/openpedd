@@ -2,8 +2,8 @@
 title: publish
 description: Optional · Prepares what outside people read when a change merges, and publishes it at launch
 owner: Kevin
-version: "1.3"
-updated: "2026-12-03"
+version: "1.4"
+updated: "2026-12-20"
 status: draft
 ---
 
@@ -24,7 +24,7 @@ MCP, Walkthroughs, Release Notes ([`DEC-49`](../../decisions/DEC-49-lean-records
 | What | From |
 |---|---|
 | The merged spec, and the pull request's `Spec` section | The merge after `verify` |
-| The whole change | Its pull request and `changes/<CHG>/` |
+| The whole change | Its pull request and `changes/<DEV>/` |
 
 ## Context pack
 

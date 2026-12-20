@@ -6,7 +6,7 @@
 //   openpedd-reader spec [root]                        → the model, as JSON
 //   openpedd-reader business-map [root]                → the Business Map, as JSON (null when absent)
 //   openpedd-reader problems [root]                    → what cannot be read: broken frontmatter, history lines; exits 1 when any
-//   openpedd-reader next-id [root]                     → the next CHG-nnn on this tree
+//   openpedd-reader next-id [root]                     → the next DEV-nnn on this tree
 //   openpedd-reader stages [root]                      → the stages of the work with the client (DEC-31), as JSON
 //   openpedd-reader views [root]                       → views.json from the spec alone (pedd view adds the rest)
 //   openpedd-reader views-html [root]                  → its page

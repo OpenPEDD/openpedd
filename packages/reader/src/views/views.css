@@ -50,7 +50,7 @@ button{font:inherit;color:inherit}
 table{border-collapse:collapse;background:var(--surface);font-size:.85rem}
 th,td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
 th{background:var(--soft);font-weight:600}
-td.yes{color:var(--ok);font-weight:600}td.own,td.group{color:var(--t2);font-weight:600}td.no{color:var(--muted)}
+td.yes{color:var(--ok);font-weight:600}td.own{color:var(--t2);font-weight:600}td.no{color:var(--muted)}
 .looselist{padding:0 16px 24px}
 .looselist h3{font-size:.95rem;margin:12px 0 6px;color:var(--warn)}
 .looselist li{margin:4px 0}

@@ -11,7 +11,7 @@
 // A process is a row whose first or `ID` column holds `PRC-nn`, or a `### PRC-nn · Name` heading
 // under Processes, with its tables. In Processes, its mark (`kept` · `changed` · `taken` · `dropped`) and the
 // module that takes it come from the columns of those names, or of a `Field | Value` table. The version that
-// a development asked for and nobody built yet goes under the current one: `#### Version 2 · planned · CHG-nnn`.
+// a development asked for and nobody built yet goes under the current one: `#### Version 2 · planned · DEV-nnn`.
 import { frontmatter, headings, stripCode, tables } from './markdown.js';
 import type { Heading, Table, Text } from './markdown.js';
 
@@ -117,7 +117,7 @@ function splitPlanned(text: string): { now: string; planned: PlannedVersion | nu
   if (!m) return { now: text, planned: null };
   const from = m.index!, rest = text.slice(from + m[0].length), end = rest.search(/^####\s/m);
   const body = end < 0 ? rest : rest.slice(0, end);
-  return { now: text.slice(0, from) + (end < 0 ? '' : rest.slice(end)), planned: { version: Number(m[1]), change: m[2].match(/\bCHG-\d+\b/)?.[0] ?? null, fields: fieldsOf(body), tables: ownTables(body) } };
+  return { now: text.slice(0, from) + (end < 0 ? '' : rest.slice(end)), planned: { version: Number(m[1]), change: m[2].match(/\b(?:DEV|CHG)-\d+\b/)?.[0] ?? null, fields: fieldsOf(body), tables: ownTables(body) } };
 }
 
 /** The processes under a Processes section: table rows with a `PRC` ID, then `### PRC-nn` headings. */

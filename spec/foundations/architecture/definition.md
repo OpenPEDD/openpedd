@@ -2,8 +2,8 @@
 title: Guided definition
 description: ARCH-18 · The minimum each scope needs to be defined, who answers each item, and the conversation that fills it until it is complete
 owner: Kevin
-version: "1.10"
-updated: "2026-12-19"
+version: "1.11"
+updated: "2026-12-20"
 ---
 
 # ARCH-18 · Guided definition
@@ -42,7 +42,7 @@ is dropped, citing it. An item that stays unanswered is *deferred* on purpose, o
 | [Modules](items/modules.md) | The areas, one line each | Proposed by grouping the use cases, read back as a list; **closed after the screens are walked** ([`DEC-54`](../../decisions/DEC-54-screen-map-before-prds.md)) |
 | [Screens and Navigation](items/screens-and-navigation.md) | What each role opens, and how it gets there; only with screens | Proposed; the client walks each role's day and clicks it ([`ARCH-30`](screens.md)) |
 | [Permissions](items/permissions.md) | What each role can do, on which rows | Client |
-| [System](items/system.md) · [Environments](items/environments.md) · [Authentication](items/authentication.md) · [Data](items/data.md) | How it is built. Of the client, only how people expect to sign in, and any technology or budget that is fixed | Team |
+| [System Structure](items/system.md) · [Environments](items/environments.md) · [Authentication](items/authentication.md) · [Data](items/data.md) | How it is built. Of the client, only how people expect to sign in, and any technology or budget that is fixed | Team |
 | [Integrations](items/integrations.md) | Outside services: payments, email, sign-in, and whether there is access to each | Client names the need; the provider is proposed |
 | [Seed Data](items/seed-data.md) | What is brought in from before, and who validates it. *Not applicable* when there is nothing to bring | Client |
 
@@ -77,14 +77,14 @@ off.
 2. **The scope**: a product, a module or a request, and its conditions.
 3. **Computes the map**, and drops what is already answered: by the spec, citing the ID; by the code, citing the file ([`RULE-21`](../rules/cycle.md#rule-21)).
 4. **Asks** as [`DEC-20`](../../decisions/DEC-20-definition-chat.md) says: two or three questions per turn, one topic, each with its options, a recommendation and why it matters, in the client's words ([`RULE-20`](../rules/cycle.md#rule-20)). What switches other items on or off goes first.
-5. **Writes as it goes**, to `changes/<CHG>/definition.md` on the change branch cut for the request ([`ARCH-21`](requests.md)): each item with its state (answered, assumed, deferred, missing) and the client's own words. A restart resumes from it.
+5. **Writes as it goes**, to `changes/<DEV>/definition.md` on the change branch cut for the request ([`ARCH-21`](requests.md)): each item with its state (answered, assumed, deferred, missing) and the client's own words. A restart resumes from it.
 6. **Shows the count** every few turns: *9 of 14 · missing: payments, roles*.
 7. **Ends** when nothing is missing, or when the client stops and is told what is. The summary keeps what the client said apart from what was assumed and what was deferred; the client confirms it.
 8. **Hands over**: `/specify` writes the PRD or its edit from the notes, the `spec-judge` runs, and the product engineer answers the Team items.
 
 ## The file [#the-file]
 
-`changes/<CHG>/definition.md`, read and written by the reader ([`ARCH-20`](reader.md)). Its frontmatter:
+`changes/<DEV>/definition.md`, read and written by the reader ([`ARCH-20`](reader.md)). Its frontmatter:
 
 | Field | Holds | Written when |
 |---|---|---|

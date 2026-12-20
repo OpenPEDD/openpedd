@@ -1,7 +1,7 @@
 // prd: per PRD, its use cases (roles × actions), its flows as flowcharts, and the transitions it touches.
 import { at, clean, code, colOf, idsIn, isId, loose, view } from './common.js';
 import { prep } from './prep.js';
-import { permissionsOf, unknownCells } from './security.js';
+import { permissionsOf, scopeOf, unknownCells } from './security.js';
 import { prdDocument } from './prd-document.js';
 import { endText, flowForm, flowText } from '../flow-form.js';
 import { stateName } from './entities.js';
@@ -124,13 +124,14 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
     const pt = doc.tables.find((t) => t.section?.text === 'Permissions' && /^action$/i.test(clean(t.header[0])));
     if (pt) {
       // A PRD writes its columns as `Roles & Permissions` does, short or whole: both are its roles.
+      const cellOf = (x: string | undefined) => { const v = clean(x ?? ''); return /^group$/i.test(v) ? scopeOf('group') : v; };
       const roles = pt.header.slice(1).map((h) => perms?.roleOf(h) ?? clean(h));
-      matrix.push({ id: prd.path, title: `Use cases · ${prd.title || mod}`, group, rows: pt.rows.map((r) => clean(r.cells[0])), cols: roles, cells: pt.rows.map((r) => roles.map((_, i) => clean(r.cells[i + 1] ?? ''))), at: at(prd.path, pt.section!.anchor), line: pt.line });
+      matrix.push({ id: prd.path, title: `Use cases · ${prd.title || mod}`, group, rows: pt.rows.map((r) => clean(r.cells[0])), cols: roles, cells: pt.rows.map((r) => roles.map((_, i) => cellOf(r.cells[i + 1]))), at: at(prd.path, pt.section!.anchor), line: pt.line });
       if (perms) {
         for (const role of roles.filter((x) => !perms.roles.includes(x))) out.push(loose('prd', 'unknown-role', { id: prd.path, says: prd.title || mod, path: prd.path, line: pt.line, message: `the role \`${role}\` is not in Roles & Permissions` }));
         for (const r of pt.rows) {
           const action = clean(r.cells[0]);
-          const unknown = unknownCells(roles, roles.map((_, i) => clean(r.cells[i + 1] ?? '').toLowerCase()));
+          const unknown = unknownCells(roles, roles.map((_, i) => cellOf(r.cells[i + 1]).toLowerCase()));
           if (unknown) out.push(loose('prd', 'unknown-cell', { id: prd.path, says: action, path: prd.path, line: r.line, message: unknown }));
           if (!perms.actions.includes(action)) out.push(loose('prd', 'unknown-action', { id: prd.path, says: prd.title || mod, path: prd.path, line: r.line, message: `the action \`${action}\` is not in Roles & Permissions` }));
         }

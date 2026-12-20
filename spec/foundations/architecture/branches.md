@@ -2,8 +2,8 @@
 title: Branches and tasks
 description: ARCH-06 · The one branch and one pull request of each change, chained or not, its tasks as commits, how it merges, commit titles, the base's protection, and its issue in the tracker
 owner: Kevin
-version: "1.15"
-updated: "2026-12-16"
+version: "1.16"
+updated: "2026-12-20"
 ---
 
 # ARCH-06 · Branches and tasks
@@ -26,7 +26,7 @@ dev ─────────────────────────�
 |---|---|---|---|---|
 | **Change branch**: `feat/automations` | The base (`dev`) | The whole change: its definition, the PRD or its edit, the `ADR`s, the mockup, the tests red, **one commit per task**, then every fix of the review and `verify` | The base, through **one PR** | When a person reads `verify`'s findings in the PR and merges |
 | **Chained change branch**: `feat/exports` | The branch of a change whose PR is open ([below](#a-chained-change)) | The same as a change branch | The branch below, through its PR, retargeted to the base when that one merges | As a change branch |
-| **Edit branch**: `edit/CHG-031-1` | The change branch of an `agreed` request | One edit to its definition ([`ARCH-21`](requests.md#edit-branch)) | The change branch, through its own PR | When the builder merges it |
+| **Edit branch**: `edit/DEV-nnn-1` | The change branch of an `agreed` request | One edit to its definition ([`ARCH-21`](requests.md#edit-branch)) | The change branch, through its own PR | When the builder merges it |
 
 The prefix of the change branch follows the track: `feat/` for `full`, `fix/`, `chore/`. A
 `fix --urgent` is cut from production and merges there and back into the base ([`ARCH-08`](release.md)).
@@ -67,7 +67,7 @@ commit ([`ARCH-15`](tracker.md#the-tasks)). The review and `verify`'s fixes are 
 **Every commit title has a type**: `<type>(<module or area>): <what changed, as a sentence>`. The types
 are commitlint's conventional ones (`build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`,
 `revert`, `style`, `test`) plus `spec`, for an edit to the spec alone. A task's title also carries its ID
-first (`feat(automations): 1.1 triggers`), and a request's first commit is `CHG-nnn · request: <slug>`.
+first (`feat(automations): 1.1 triggers`), and a request's first commit is `DEV-nnn · request: <slug>`.
 The IDs a commit touches close the title in parentheses. Merge commits keep git's own title. `pedd check`
 warns on each title of the PR without one ([`DEC-55`](../../decisions/DEC-55-chains-merges-commits-base.md)):
 a new practice enters as recommended, and fails only from a later minor version

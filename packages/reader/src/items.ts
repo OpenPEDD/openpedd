@@ -32,7 +32,7 @@ export const ITEMS: Item[] = [
   { key: 'modules', name: 'Modules', part: 'Product', needs: ['processes', 'entities', 'use-cases'] },
   { key: 'screens-and-navigation', name: 'Screens and Navigation', part: 'Product', needs: ['roles', 'processes', 'entities', 'modules', 'use-cases'] },
   { key: 'permissions', name: 'Permissions', part: 'Product', needs: ['roles', 'processes', 'modules', 'use-cases', 'screens-and-navigation'] },
-  { key: 'system', name: 'System', part: 'Architecture', needs: ['goal', 'processes', 'general-requirements', 'modules'] },
+  { key: 'system', name: 'System Structure', part: 'Architecture', needs: ['goal', 'processes', 'general-requirements', 'modules'] },
   { key: 'environments', name: 'Environments', part: 'Architecture', needs: ['goal', 'general-requirements', 'system'] },
   { key: 'authentication', name: 'Authentication', part: 'Architecture', needs: ['roles', 'system', 'environments'] },
   { key: 'prd', name: 'PRD', part: 'Product', needs: ['processes', 'rules', 'entities', 'general-requirements', 'design-system', 'modules', 'use-cases', 'screens-and-navigation', 'permissions'] },

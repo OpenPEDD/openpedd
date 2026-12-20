@@ -10,7 +10,7 @@ hands it, as path → text: it never reads the spec from a disk.
 | `readBusinessMap(files, prefix)` | The files, as a `Map`; `prefix` is the spec's folder with its slash | The `Business Map` of `foundations/business-map/`, or `null`: `asIs` (`people`, `processes`, `tools`, `pains`), `toBe` (`people`, `processes` with `mark` and `module`, `modules`, `order`), each with its version and the sections it lacks; and `processes`, each as-is process with what the to-be does with it |
 | `leastAdvanced(statuses)` | Requirement statuses | The least advanced, the one their PRD carries ([DEC-28](../../spec/decisions/DEC-28-requirement-status-column.md)); `REQUIREMENT_STATUSES` is the order |
 | `readDefinition(text)` · `writeDefinition(def)` | A change's `definition.md` | `status`, `agreed` (`by`, `at`), `prds`, `items` (`item`, `state`, `words`), `summary`; written back in the same format |
-| `nextChangeId(...sources)` | Files maps, `history.jsonl` text, lists of paths or IDs: the base and every change branch | The next `CHG-nnn` |
+| `nextChangeId(...sources)` | Files maps, `history.jsonl` text, lists of paths or IDs: the base and every change branch | The next `DEV-nnn` |
 | `mapData(model, { built })` | The model of the framework's repository | The framework map's data: what `pnpm run view` writes to `.pedd/map/map.json` |
 | `renderMap(model, { built, data })` | The model | The map's HTML page |
 | `viewData(model, sources)` | The model of any project's spec, and what the caller has beyond it (below) | `views.json`: the ten project views and every loose item ([ARCH-22](../../spec/foundations/architecture/views.md)) |
@@ -40,7 +40,7 @@ hands it, as path → text: it never reads the spec from a disk.
 | `stages` | The five stages of the work with a client (DEC-31): the `Glossary`, the `Business Map`, the entities, `foundations/business/` and its `stages.md` approvals, `Roles & Permissions`, the modules and their statuses, the roadmap; a piece not written names `where` it goes instead of `at` |
 | `prd` | Each PRD's `### F<n> ·` flows with their alternatives and exceptions, or the table of other flows, `Requirements`, `States`, `Permissions` and criteria |
 | `trace` | `sources.specGraph` and `sources.traceEvents` |
-| `changes` | `changes/<CHG>/` in the spec and in `sources.branches` |
+| `changes` | `changes/<DEV>/` in the spec and in `sources.branches` |
 
 A view whose source is not given is `empty`, naming what fills it. Every node and edge carries its file
 (`at`, with the anchor) and `line`. The same files give the same `views.json`, byte for byte. **Loose
@@ -68,7 +68,7 @@ openpedd-reader html <root> [--built YYYY-MM-DD]   # the map's page
 openpedd-reader spec <root>                        # the model, as JSON
 openpedd-reader business-map <root>                # the Business Map, as JSON; null when there is none
 openpedd-reader problems <root>                    # what cannot be read, one per line; exits 1 when any
-openpedd-reader next-id <root>                     # the next CHG-nnn on this tree
+openpedd-reader next-id <root>                     # the next DEV-nnn on this tree
 openpedd-reader stages <root>                      # the stages of the work with the client, as JSON
 openpedd-reader views <root>                       # views.json from the spec alone; pedd view adds the code index, trace and branches
 openpedd-reader views-html <root>                  # its page

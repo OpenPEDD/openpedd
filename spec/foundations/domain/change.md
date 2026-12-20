@@ -2,20 +2,20 @@
 title: Change
 description: ENT-06 · One unit of work moving through the cycle, on one branch and one pull request
 owner: Kevin
-version: "1.7"
-updated: "2026-12-03"
+version: "1.8"
+updated: "2026-12-20"
 ---
 
 # ENT-06 · Change
 
 A change is **one unit of work** going through the cycle: a new PRD, a user story, a fix. It has **one
 branch and one pull request** to the base ([`DEC-48`](../../decisions/DEC-48-lean-cycle.md)), and lives
-in `changes/<CHG-nnn>/` on that branch. **A client's request is a change from the moment it is made**:
+in `changes/<DEV-nnn>/` on that branch. **A client's request is a change from the moment it is made**:
 there is no request apart from it ([`DEC-23`](../../decisions/DEC-23-request-is-a-change.md)).
 
 | Field | What it holds |
 |---|---|
-| `id` | `CHG-nnn`, the highest found plus one, when its branch is cut ([`ARCH-21`](../architecture/requests.md#numbering)) |
+| `id` | `DEV-nnn`, one code for every kind of work: the type is `track`, so the code stays if the type changes. Changes made before [`DEC-60`](../../decisions/DEC-60-names-and-code.md) keep their `CHG-nnn`. The highest found plus one, when its branch is cut ([`ARCH-21`](../architecture/requests.md#numbering)) |
 | `track` | `full`, `fix` or `chore` ([`ENT-11`](track.md)) |
 | `story` | The originating issue in the tracker: `REC-412` |
 | `branch` | Its branch, cut from the base when the request is made: `feat/automations` ([`ARCH-06`](../architecture/branches.md)) |

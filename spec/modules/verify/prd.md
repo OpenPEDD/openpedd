@@ -2,8 +2,8 @@
 title: verify
 description: Stage 5 · The product judge of the delegated block; its findings go in the pull request, and a person merges
 owner: Kevin
-version: "1.13"
-updated: "2026-12-18"
+version: "1.14"
+updated: "2026-12-20"
 status: draft
 ---
 
@@ -67,7 +67,7 @@ If deciding needs reading code or conversations, the comment is badly built, and
 | What | Status |
 |---|---|
 | The comment | On the change's pull request |
-| One screenshot per `AC` with a screen | In `changes/<CHG>/evidence/` |
+| One screenshot per `AC` with a screen | In `changes/<DEV>/evidence/` |
 | The Walkthrough draft | In the change |
 | The PRD | → `in_review`; → `accepted` at the merge |
 

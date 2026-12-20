@@ -37,7 +37,7 @@ Say the scope back in one line before starting, with the routes it covers.
 5. **Flows.** Walk the riskiest flows with the cognitive walkthrough of [../design/references/usability.md](../design/references/usability.md).
 6. **Weigh** each candidate as `findings.md` says. **Group by cause**: one finding on the token, the piece or the pattern, with every place it shows. Re-measure each `high` on a fresh load before keeping it; one that does not reproduce goes.
 7. **Draw the fixes in Claude Design**: one board per finding of `high` or `medium`, its capture «Antes» beside the proposal «Después», drawn with the product's tokens and catalog pieces. The proposal is what each `fix` change will build.
-8. **Write the `Audit Report`** in `changes/<CHG>/reports/design-audit.md` of the change that asked for it, with the canvas's link. An audit asked for alone, with no change, goes in `design-runs/<YYYY-MM-DD>-audit-<scope>/report.md`, the request quoted at its head.
+8. **Write the `Audit Report`** in `changes/<DEV>/reports/design-audit.md` of the change that asked for it, with the canvas's link. An audit asked for alone, with no change, goes in `design-runs/<YYYY-MM-DD>-audit-<scope>/report.md`, the request quoted at its head.
 
 ## The Audit Report
 

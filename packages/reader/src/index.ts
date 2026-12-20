@@ -6,7 +6,7 @@ export { readBusiness } from './business.js';
 export type { Business, BusinessFinding, Objective, RoleRead, ProcessRead } from './business.js';
 export { readBusinessMap, isOldMapFile, MAP_FILES, PROCESS_MARKS, USE_CASE_KINDS } from './business-map.js';
 export { readDefinition, writeDefinition, DEFINITION_STATUSES, ITEM_STATES } from './definition.js';
-export { nextChangeId, changeIds } from './changes.js';
+export { nextChangeId, changeIds, isChangeId } from './changes.js';
 export { mapData, renderMap } from './map.js';
 export { viewData, renderViews, toMermaid, scopeView, firstView, KINDS, VIEWS_FORMAT } from './views/index.js';
 export { diffViews } from './views/diff.js';
@@ -37,4 +37,4 @@ export type { MountData, MountOptions, Mounted, Navigation } from './views/mount
 export type { Item, ItemRead, ItemPart, ItemsOptions } from './items.js';
 export type { Stages, Stage, StageRead, StageState, Piece as StagePiece, PieceState, Approval, ApprovedIn, Owner } from './views/stages.js';
 export type { PrdSection, Missing, Flow, FlowStep, AlternateFlow, DocumentRequirement, DocumentCriterion, Metric } from './views/prd-document.js';
-export const VERSION = '0.23.0';
+export const VERSION = '0.24.0';

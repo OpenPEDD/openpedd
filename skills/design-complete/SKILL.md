@@ -47,7 +47,7 @@ the person and `build` can open each one without inventing data.
 
    ```json
    { "baseUrl": "http://localhost:<the port of the app's dev script>", "widths": [320, 375, 768, 1024, 1280, 1440], "themes": ["light", "dark"],
-     "out": "spec/changes/CHG-nnn/evidence/design", "delay": 1500, "modes": ["forced-colors", "zoom-200", "text-spacing"],
+     "out": "spec/changes/DEV-nnn/evidence/design", "delay": 1500, "modes": ["forced-colors", "zoom-200", "text-spacing"],
      "ignore": ["[data-guide=dev-menu]"],
      "screens": [{ "name": "Invoices list", "route": "/invoices", "states": ["loading", "empty", "populated", "error"],
        "roles": ["admin", "seller"], "keyboard": true,
