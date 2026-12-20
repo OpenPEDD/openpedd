@@ -2,8 +2,8 @@
 title: PRD
 description: An item of Product · what the system does for each purpose, and how it is proved
 owner: Kevin
-version: "1.1"
-updated: "2026-12-19"
+version: "1.2"
+updated: "2026-12-20"
 ---
 
 # PRD
@@ -26,7 +26,34 @@ Each at its [level](../definition-map.md#levels).
 |---|---|---|
 | Decision | What the system does, and how it is proved. Decided by: the client | `answered` |
 | Source | [Processes](processes.md), [Rules](rules.md), [Entities](entities.md), [General Requirements](general-requirements.md), [Design System](design-system.md), [Modules](modules.md), [Use Cases](use-cases.md), [Screens and Navigation](screens-and-navigation.md), [Permissions](permissions.md), and the client | `answered` |
-| Transformation | — | `unanswered` |
-| Standard | — | `unanswered` |
-| View | — | `unanswered` |
-| Freshness | — | `unanswered` |
+| Transformation | What the client says is kept in the PRD's `## Notes` while it is `draft`: what was said, by whom, when, and what to ask. Approved, the notes become flows, requirements and criteria, and leave; git keeps them | `answered` |
+| Standard | [The sections of a PRD](../../../modules/README.md), and [what this item adds](#the-form) | `answered` |
+| View | [The flow, and requirement · criterion · test](#the-view) | `answered` |
+| Freshness | A flow, a rule or an entity it uses changes. `specify` edits it; `verify` proves it | `answered` |
+
+Decided by Kevin ([`DEC-66`](../../../decisions/DEC-66-six-items.md)).
+
+## The form [#the-form]
+
+Besides the sections every PRD has:
+
+| Field | Filled | What is asked | Serves |
+|---|---|---|---|
+| `## Notes`, while `draft` | Asked | — What was said, by whom, when, and what is missing | Nothing said is lost |
+| `When` of a requirement: `now` · `later` | Asked | Do you need this in this delivery? | What is built and proved now; `later` is neither |
+| Who it tells | Asked always, written when there is someone | Should someone be told when this happens? | The mails and notices |
+| Whether it uses AI | Asked always, written when it does | Does any step decide or write with AI? | Cost and review |
+
+A `draft` PRD cannot be built ([`RULE-18`](../../rules/cycle.md#rule-18)).
+
+## What is checked [#checks]
+
+| Found | By |
+|---|---|
+| A `specified` PRD that still has `## Notes` | **To build:** `pedd check`, fails |
+| A requirement `now` with no criterion | `pedd check`, today: every `FR` has one |
+| Each requirement as *passes*, *fails* or *no test* | **To build:** `pedd status` |
+
+## The view [#the-view]
+
+**The flow with its paths**, drawn from its steps when [a test](../definition-map.md#when-a-diagram-is-drawn) asks. **Then requirement, criterion and test**, so what is left unproved shows.

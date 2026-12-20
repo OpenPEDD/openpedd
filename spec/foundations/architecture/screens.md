@@ -2,8 +2,8 @@
 title: The screen map
 description: ARCH-30 · What a product's screen map holds — section, screen, module, tabs, permission, where each role lands — the format pedd check reads, and how it is approved
 owner: Kevin
-version: "1.1"
-updated: "2026-12-17"
+version: "1.2"
+updated: "2026-12-20"
 ---
 
 # ARCH-30 · The screen map
@@ -40,6 +40,17 @@ A module with no screen (a job, an integration) gets a row with Screen `—`, so
 | Role | Each role of `Roles & Permissions` |
 | Lands on | The screen it opens first, as named in `Screens` |
 | Its day | One line: what it opens, in order, on a normal day ([`RULE-55`](../rules/definition.md#rule-55)) |
+
+### `## Purpose`
+
+One row per screen and role that opens it ([`DEC-66`](../../decisions/DEC-66-six-items.md)).
+
+| Column | Holds |
+|---|---|
+| Screen | As named in `Screens` |
+| Role | A role that opens it |
+| Opens it to | What that role comes to do, in its words |
+| Reached from | The screen or the action that opens it |
 
 ## What `pedd check` crosses
 
