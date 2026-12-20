@@ -114,6 +114,10 @@ test('the questions: how it runs, the test user\'s variable, the base branch (FR
   assert.match(yaml, /^ {2}command: pnpm dev\b/m);
   assert.match(yaml, /^ {2}test_user: E2E_ADMIN\b/m);
   assert.match(yaml, /^ {2}base: main\b/m);
+  assert.match(read(dir, '.github/workflows/pedd.yml'), /^ {4}branches: \[main\]/m, 'the checks run on each push to the base (DEC-63)');
+  assert.equal(read(dir, '.github/dependabot.yml').match(/target-branch: main\b/g)?.length, 2);
+  assert.match(read(dir, '.github/pull_request_template.md'), /^## Spec$/m);
+  assert.match(r.out, /Review what init wrote, then run:\n {4}git switch main \|\| git switch -c main\n {4}git add -A\n/, 'it prints the commands and commits nothing (DEC-63)');
 });
 
 // ---- Fixture 2: a pnpm and Turborepo app with its own CLAUDE.md ------------------------------

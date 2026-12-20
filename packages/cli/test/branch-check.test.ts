@@ -188,3 +188,14 @@ test("branch check: a fork's branch called as the base is no promotion: its comm
   assert.equal(out.ok, false);
   assert.match(out.problems[0], /not on this repository's dev/);
 });
+
+test('branch check: a Dependabot branch is a chore into the base; a claude/ branch is told how to be renamed (DEC-63)', () => {
+  const { r, check } = setup();
+  sh(r.work, 'push', '--quiet', 'origin', 'origin/dev:refs/heads/dependabot/npm_and_yarn/zod-4');
+  commitOn(r, 'dependabot/npm_and_yarn/zod-4', { 'package.json': '{}' });
+  assert.equal(check('dependabot/npm_and_yarn/zod-4', 'dev').ok, true);
+  const out = check('dependabot/npm_and_yarn/zod-4', 'main');
+  assert.equal(out.ok, false);
+  assert.match(out.problems[0], /merges into the base, dev; this PR targets main/);
+  assert.match(check('claude/busy-hopper', 'dev').fix ?? '', /^git branch -m /);
+});

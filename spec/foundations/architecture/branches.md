@@ -28,12 +28,15 @@ dev ─────────────────────────�
 | **Chained change branch**: `feat/exports` | The branch of a change whose PR is open ([below](#a-chained-change)) | The same as a change branch | The branch below, through its PR, retargeted to the base when that one merges | As a change branch |
 | **Edit branch**: `edit/DEV-nnn-1` | The change branch of an `agreed` request | One edit to its definition ([`ARCH-21`](requests.md#edit-branch)) | The change branch, through its own PR | When the builder merges it |
 
+**A branch a tool names**: `dependabot/…` enters as a `chore` into the base; `claude/…` is renamed to a change
+branch, with `git branch -m`, before its PR ([`DEC-63`](../../decisions/DEC-63-technical-defaults.md)).
+
 The prefix of the change branch follows the track: `feat/` for `full`, `fix/`, `chore/`. A
 `fix --urgent` is cut from production and merges there and back into the base ([`ARCH-08`](release.md)).
 
 ## The pull request [#the-pull-request-to-the-base]
 
-1. **`specify` opens it as a draft** with the definition. Its `Spec` section lists every edit to `spec/`, each with its reason ([`RULE-10`](../rules/cycle.md#rule-10)).
+1. **`specify` opens it as a draft** with the definition, from the repo's PR template, which already has the `Spec` section and the `Chain:` line, left out when it targets the base. Its `Spec` section lists every edit to `spec/`, each with its reason ([`RULE-10`](../rules/cycle.md#rule-10)).
 2. **A person approves the definition on the PR** before `build` starts.
 3. `design`, `build` and `verify` push to the same branch. An edit any of them makes to the spec is added to the `Spec` section; an edit the section does not list fails the check.
 4. Before `verify`, **the PR's target is fetched by name and merged into the change branch**: the base, or the branch below for a chained change ([below](#a-chained-change)). Conflicts are solved there, never on the target. The pipeline runs again on the result.
@@ -103,7 +106,7 @@ The base is protected by a GitHub **ruleset** where the repository is public or 
 and by the **classic branch rules** otherwise; rulesets need a public repo on the Free plan
 ([`DEC-55`](../../decisions/DEC-55-chains-merges-commits-base.md), [`DEC-56`](../../decisions/DEC-56-urgent-fix-and-rulesets.md), [`MKT-39`](../market/branching-and-merging.md)).
 Both hold the same rules. `pedd init` prints both, the ruleset first, and runs neither
-([`Q-24`](../../open/questions.md)).
+([`DEC-63`](../../decisions/DEC-63-technical-defaults.md)).
 
 | Rule | Why |
 |---|---|

@@ -2,8 +2,8 @@
 title: Mobile rules
 description: How a phone screen puts what is done under the thumb, and fits the phone's frame - safe areas, heights, the keyboard, the installed app
 owner: Kevin
-version: "1.1"
-updated: "2026-12-03"
+version: "1.2"
+updated: "2026-12-20"
 ---
 
 # Mobile rules
@@ -33,4 +33,5 @@ phone context by the sweep ([`ARCH-31`](../architecture/touch-checks.md)).
 | The focused field is never under the keyboard or a fixed bar | It scrolls into view above both ([`RULE-40`](interaction.md#rule-40)) |
 | Zoom stays on | Never `maximum-scale` nor `user-scalable=no` |
 | Installed (`display-mode: standalone`), the app gives what the browser gave | Its own back where a screen has a parent; its own refresh on lists that change ([`RULE-45`](gestures.md#rule-45)) |
-| With a weak signal or none, the screen says so, keeps what was typed, and shows each write still sending | The `offline` state ([`RULE-32`](interface.md#rule-32)), [`RULE-37`](interaction.md#rule-37) |
+| It can be installed: every product ships a web app manifest, and a service worker only when it works offline | `manifest.webmanifest` with its icons ([`DEC-63`](../../decisions/DEC-63-technical-defaults.md)) |
+| With a weak signal or none, the screen says so, keeps what was typed, shows each write still sending, and lets a person retry the one that failed; it is not queued | The `offline` state ([`RULE-32`](interface.md#rule-32)), [`RULE-37`](interaction.md#rule-37) |

@@ -2,8 +2,8 @@
 title: Release
 description: ARCH-08 · Environments, the preview a PR is tried on, the difference between deploying and launching, and what happens when production breaks or a feature retires
 owner: Kevin
-version: "1.4"
-updated: "2026-12-16"
+version: "1.5"
+updated: "2026-12-20"
 ---
 
 # ARCH-08 · Release
@@ -61,6 +61,20 @@ A product with nothing deployed yet tries the PR on the branch, run locally, wit
 A launch is run by a person: `pedd launch` by hand, or the Cloud's Launch section. Launching several
 changes separately needs a flag on each ([`ARCH-09`](flags.md)); without flags, what is on the base
 launches together.
+
+## A package [#a-package]
+
+A package others install (a CLI, a library) is released by the pipeline, never from a person's machine
+([`DEC-63`](../../decisions/DEC-63-technical-defaults.md)). On each merge that changes its version:
+
+| Step | Leaves |
+|---|---|
+| 1. A tag, `<package>@<version>`, on the merge commit | The exact code of that version |
+| 2. A release with the lines of `CHANGELOG.md` that name that version | What changed, for whoever updates |
+| 3. Its publication to npm **with provenance** | Anyone can check which commit and which run it came from |
+
+A version already tagged is left alone, so a run can be repeated. In this repo it is
+`.github/workflows/release.yml`; step 3 waits for the MVP (`Q-14`), behind the repository variable `NPM_PUBLISH`.
 
 ## The Release Note
 

@@ -1,40 +1,44 @@
-# The checks on every pull request (ARCH-13): the branch check first, then the spec checks.
+# The checks on every pull request and on each push to the base (ARCH-13, DEC-63): the branch check
+# first, then the spec checks.
 # pedd runs from OpenPEDD's repository at a pinned tag; a new version reaches this project when the
 # tag here is bumped, in a reviewed PR.
 name: pedd
 
 on:
   pull_request:
+  push:
+    branches: [dev]                   # branches.base of workspace.yaml
 
 permissions:
   contents: read
 
 concurrency:
-  group: pedd-${{ github.event.pull_request.number }}
-  cancel-in-progress: true          # only the last commit counts
+  group: pedd-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true          # on a pull request only the last commit counts; each push to the base runs whole
 
 env:
-  PEDD_VERSION: cli-v0.2.0          # the tag of OpenPEDD's packages/cli
+  PEDD_VERSION: '@openpedd/cli@0.25.0'          # the tag of OpenPEDD's packages/cli
   PEDD: node .pedd/openpedd/packages/cli/bin/pedd.mjs
 
 jobs:
   branch:
     name: Branch check
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0              # every branch, to see where this one was cut from
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: openpedd/openpedd
-          ref: ${{ env.PEDD_VERSION }}
+          ref: refs/tags/${{ env.PEDD_VERSION }}
           path: .pedd/openpedd
-      - uses: pnpm/action-setup@v4     # the version OpenPEDD's package.json names
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0 · the version OpenPEDD's package.json names
         with:
           package_json_file: .pedd/openpedd/package.json
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22            # pnpm 11 needs 22.13 or later
       - run: pnpm install --frozen-lockfile --dir .pedd/openpedd
@@ -47,25 +51,26 @@ jobs:
   check:
     name: Spec checks
     needs: branch
+    if: ${{ !cancelled() && (needs.branch.result == 'success' || needs.branch.result == 'skipped') }}   # skipped on a push to the base
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: openpedd/openpedd
-          ref: ${{ env.PEDD_VERSION }}
+          ref: refs/tags/${{ env.PEDD_VERSION }}
           path: .pedd/openpedd
-      - uses: pnpm/action-setup@v4     # the version OpenPEDD's package.json names
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0 · the version OpenPEDD's package.json names
         with:
           package_json_file: .pedd/openpedd/package.json
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22            # pnpm 11 needs 22.13 or later
       - run: pnpm install --frozen-lockfile --dir .pedd/openpedd
       - name: pedd check
-        run: $PEDD check --against "origin/$BASE_REF"   # a document over budget fails if it grew, a loose item if the PR adds or touches it
+        run: $PEDD check ${BASE_REF:+--against "origin/$BASE_REF"}   # a document over budget fails if it grew, a loose item if the PR adds or touches it
         env:
           BASE_REF: ${{ github.base_ref }}
