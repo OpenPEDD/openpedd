@@ -2,9 +2,9 @@
 title: Screen map
 description: The product as its users find it — section, screen, module, tabs, permission, and where each role lands; the modules are cut from it
 owner: <owner>
-version: "0.1"
-updated: "2026-12-06"
-source: spec/foundations/architecture/screens.md@1.1
+version: "0.2"
+updated: "2026-12-20"
+source: spec/foundations/architecture/screens.md@1.2
 ---
 
 # Screen map
@@ -23,3 +23,8 @@ Drawn before any PRD, walked with each role, and clicked by the client on a prot
 
 | Role | Lands on | Its day |
 |---|---|---|
+
+## Purpose
+
+| Screen | Role | Opens it to | Reached from |
+|---|---|---|---|

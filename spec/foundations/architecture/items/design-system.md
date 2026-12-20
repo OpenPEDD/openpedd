@@ -2,8 +2,8 @@
 title: Design System
 description: An item of Product · which pieces every screen is built with
 owner: Kevin
-version: "1.0"
-updated: "2026-12-17"
+version: "1.1"
+updated: "2026-12-20"
 ---
 
 # Design System
@@ -26,7 +26,37 @@ Each at its [level](../definition-map.md#levels).
 |---|---|---|
 | Decision | Which pieces there are. Decided by: the team | `answered` |
 | Source | [Brand](brand.md), and the team | `answered` |
-| Transformation | — | `unanswered` |
-| Standard | — | `unanswered` |
-| View | — | `unanswered` |
-| Freshness | — | `unanswered` |
+| Transformation | The library is asked at `pedd init`, ReUI recommended, or read from the code. Before drawing, `design` lists each screen as the catalog's pieces and sees what already exists ([design](../../../modules/design/prd.md)). A piece needed on a second screen, that changes for the same reason, enters the catalog | `answered` |
+| Standard | [The rules](#the-rules). A piece is `stable` with two real uses, a story per state, its docblock and axe green ([`DEC-38`](../../../decisions/DEC-38-design-foundations.md)) | `answered` |
+| View | [A link to the catalog](#the-view) | `answered` |
+| Freshness | A screen needs a piece the catalog lacks, or two pieces do the same. `design` proposes; `verify` finds the copies | `answered` |
+
+Decided by Kevin ([`DEC-66`](../../../decisions/DEC-66-six-items.md)).
+
+## The rules [#the-rules]
+
+| Rule | Why |
+|---|---|
+| **A piece enters on its second screen, if it changes there for the same reason**; looking alike is not enough | An agent copies with ease: waiting for a third leaves two copies that drift apart. The usual threshold is [three](https://danmall.com/posts/three-times-is-a-pattern), set for many teams |
+| **The catalog holds components and patterns**: a button, a table with filters, a form with its errors. Not whole screens | The published app shows the screens; a copy of each would go stale |
+| **`design` proposes it, a person approves it on merging, and `verify` warns of one that already existed** | `design` looks first, before drawing; `verify` catches what `build` made alike |
+| A piece is changed, split or retired as [the catalog](../../../modules/design/system.md#the-catalog) says | Nothing is removed until every use has moved |
+
+## The form [#the-form]
+
+| Field | Filled | What is asked | Serves |
+|---|---|---|---|
+| The library | Asked · Read | Which library do you use? ReUI recommended | Every screen |
+| The catalog's link | Read | — Storybook, published | Whoever builds |
+| Its pieces | Read | — From the stories | The view |
+
+## What is checked [#checks]
+
+| Found | By |
+|---|---|
+| A piece with a state that has no story | `scan-pieces`, today |
+| Two pieces that do the same | **To build:** `verify`, a warning |
+
+## The view [#the-view]
+
+**A link to the catalog**, opened with each person's own access: a client's project is private, and Storybook embeds only a public one ([Storybook](https://storybook.js.org/docs/sharing/embed)). Next to it, the pieces with a missing state.
