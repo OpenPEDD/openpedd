@@ -2,8 +2,8 @@
 title: Research with people
 description: ARCH-26 · When a change researches with the people who use the product, which method answers which question, how big a study is, where its record lives, and what an agent may and may not do in it
 owner: Kevin
-version: "1.1"
-updated: "2026-11-30"
+version: "1.2"
+updated: "2026-12-20"
 ---
 
 # ARCH-26 · Research with people
@@ -29,7 +29,7 @@ another language is said in the plan, as a limit of the study.
 
 ## The study
 
-A study lives in `changes/<CHG>/research/<study>.md`, written as the work goes:
+A study lives in `changes/<DEV>/research/<study>.md`, written as the work goes:
 
 | Part | Holds |
 |---|---|

@@ -2,8 +2,8 @@
 title: Processes
 description: An item of Business · how the work is done, by whom, and with what result
 owner: Kevin
-version: "1.1"
-updated: "2026-12-18"
+version: "1.2"
+updated: "2026-12-20"
 ---
 
 # Processes
@@ -59,7 +59,7 @@ The next version goes under the current one, with only the fields it changes and
 |---|---|---|---|
 | 1 | Seller | Picks the box | System |
 
-#### Version 2 · planned · CHG-007
+#### Version 2 · planned · DEV-007
 
 | Field | Value |
 |---|---|

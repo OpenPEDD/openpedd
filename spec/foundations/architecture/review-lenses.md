@@ -2,8 +2,8 @@
 title: Review lenses
 description: ARCH-14 · What each hunter looks at, the default checklist of each lens, and how a project adds its own
 owner: Kevin
-version: "1.11"
-updated: "2026-12-14"
+version: "1.12"
+updated: "2026-12-20"
 ---
 
 # ARCH-14 · Review lenses
@@ -74,7 +74,7 @@ Taken from how agents audit code ([`MKT-19`](../market/security-audit.md), [`DEC
 | The fact that decides is outside the repository (the deployment, a provider's setting, a proxy) | A `Q` for the area with the exact fact missing, and no severity: the hunter does not guess |
 | A missing best practice, with no boundary crossed | Not a finding. It becomes an item only from a correction ([how the rules grow](review.md#how-the-rules-grow)) |
 
-A whole repository is not reviewed here: it is audited by an extension, on request ([`DEC-35`](../../decisions/DEC-35-whole-repo-audit.md)).
+The whole code is not reviewed here, but in the [code review](code-review.md); a deep security audit is an extension, on request ([`DEC-35`](../../decisions/DEC-35-whole-repo-audit.md)).
 
 ## An interface finding [#interface-findings]
 

@@ -2,8 +2,8 @@
 title: Spec
 description: The specification of this product, and the order to read it in
 owner: <owner>
-version: "1.3"
-updated: "2026-12-18"
+version: "1.4"
+updated: "2026-12-20"
 source: spec/README.md
 ---
 
@@ -40,12 +40,12 @@ not apply says so, with its reason. `/specify-interview` asks them in this order
 | 11 | [Modules](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/modules.md) | Product | Which areas there are, and what each owns | Processes · Entities · Use Cases | [`modules/README.md`](modules/README.md) |
 | 12 | [Screens and Navigation](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/screens-and-navigation.md) | Product | What each role opens, and how it gets there | Roles · Processes · Entities · Modules · Use Cases | [`foundations/architecture/screen-map.md`](foundations/architecture/screen-map.md) |
 | 13 | [Permissions](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/permissions.md) | Product | Who may do what, on which rows | Roles · Processes · Modules · Use Cases · Screens and Navigation | `foundations/roles-and-permissions.md`, its `Permissions` |
-| 14 | [System](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/system.md) | Architecture | Which blocks there are, and how they connect | Goal · Processes · General Requirements · Modules | [`foundations/architecture/`](foundations/architecture/README.md) |
-| 15 | [Environments](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/environments.md) | Architecture | Which copies there are, where each runs, and how it recovers | Goal · General Requirements · System | `foundations/delivery-pipeline.md` |
-| 16 | [Authentication](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/authentication.md) | Architecture | How each person gets in, through each access point | Roles · System · Environments | `foundations/security-policy.md` |
+| 14 | [System Structure](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/system.md) | Architecture | Which blocks there are, and how they connect | Goal · Processes · General Requirements · Modules | [`foundations/architecture/`](foundations/architecture/README.md) |
+| 15 | [Environments](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/environments.md) | Architecture | Which copies there are, where each runs, and how it recovers | Goal · General Requirements · System Structure | `foundations/delivery-pipeline.md` |
+| 16 | [Authentication](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/authentication.md) | Architecture | How each person gets in, through each access point | Roles · System Structure · Environments | `foundations/security-policy.md` |
 | 17 | [PRD](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/prd.md) | Product | What the system does for each purpose, and how it is proved | Processes · Rules · Entities · General Requirements · Design System · Modules · Use Cases · Screens and Navigation · Permissions | `modules/<module>/prd.md` |
 | 18 | [Data](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/data.md) | Architecture | Whose each row is, and what protects it | Entities · Permissions · Environments · PRD | The schema in the code; `foundations/security-policy.md`, its `Tables` |
-| 19 | [Integrations](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/integrations.md) | Architecture | Who it connects with, and what is exchanged | Processes · Use Cases · System | `foundations/integrations.md` |
+| 19 | [Integrations](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/integrations.md) | Architecture | Who it connects with, and what is exchanged | Processes · Use Cases · System Structure | `foundations/integrations.md` |
 | — | [Seed Data](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/items/seed-data.md) · record | Architecture | What is brought in from before, and who validates it | Initial Assessment · Entities · Data | Nowhere yet |
 
 ## Reading order
@@ -60,4 +60,4 @@ not apply says so, with its reason. `/specify-interview` asks them in this order
 | 6 | [`modules/`](modules/README.md) | One folder per module, with its PRDs | `FR-<MOD>-nn` · `NFR-<MOD>-nn` |
 | 7 | [`decisions/`](decisions/README.md) | Closed questions | `DEC-nn` · `ADR-nn` |
 | 8 | [`open/`](open/README.md) | Questions, ideas and roadmap: what does not govern yet | `Q-nn` |
-| — | `changes/` | The definition of each change in flight; its history is git | `CHG-nnn` |
+| — | `changes/` | The definition of each change in flight; its history is git | `DEV-nnn` |

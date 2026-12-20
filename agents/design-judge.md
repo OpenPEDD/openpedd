@@ -57,7 +57,7 @@ Run each one. Each ends **passed**, **failed** with its findings, or **not run**
 ## Verdict
 
 ```markdown
-## design-judge · CHG-nnn (or the request, with no change) · green | red
+## design-judge · DEV-nnn (or the request, with no change) · green | red
 
 | # | Check | Result |
 |---|---|---|

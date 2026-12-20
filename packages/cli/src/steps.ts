@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { isChangeId } from '@openpedd/reader';
 
 export const EVENTS = '.pedd/trace/events.jsonl';
 /** The stages and steps a clock starts on (DEC-48, DEC-50): build runs in two sessions, build-tests and build. */
@@ -135,7 +136,7 @@ export interface StartOptions {
 /** `start_step`: a new step, its ID printed for deliver. */
 export function startStep(root: string, { stage, change = null, prd = null, flow = null, pieces = null, spec = 'spec', as = null, now = new Date() }: StartOptions): StepEvent {
   if (!STAGES.includes(stage)) throw new StepError(`pedd step start <stage>: one of ${STAGES.join(', ')}`);
-  if (change && !/^CHG-\d+$/.test(change)) throw new StepError(`--change ${change}: a change is CHG-nnn`);
+  if (change && !isChangeId(change)) throw new StepError(`--change ${change}: a development is DEV-nnn`);
   if (flow && !/^F\d+$/.test(flow)) throw new StepError(`--flow ${flow}: a flow is F<n>`);
   if (flow && !prd) throw new StepError('--flow needs --prd: the PRD the flow is in');
   const id = `${change || 'none'}/${stage}/${randomBytes(3).toString('hex')}`;

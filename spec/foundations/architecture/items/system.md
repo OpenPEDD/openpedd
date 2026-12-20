@@ -1,18 +1,18 @@
 ---
-title: System
-description: An item of Architecture · which blocks there are, and how they connect
+title: System Structure
+description: An item of Architecture · which parts the system has inside, and how they connect
 owner: Kevin
-version: "1.0"
-updated: "2026-12-17"
+version: "1.1"
+updated: "2026-12-20"
 ---
 
-# System
+# System Structure
 
 An item of **Architecture** in [the map of a definition](../definition-map.md).
 
 | | |
 |---|---|
-| **Answers** | Which blocks there are, and how they connect |
+| **Answers** | What is inside the system: which blocks there are, and how they connect |
 | **Its elements** | Front end, back end, the database, the jobs and the outside systems, with their connections; one `ADR` per choice with real options |
 | **Needs first** | [Goal](goal.md), [Processes](processes.md), [General Requirements](general-requirements.md), [Modules](modules.md) |
 | **Opens** | From the goal's constraints, the processes, the general requirements and the modules |

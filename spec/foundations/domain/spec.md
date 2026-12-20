@@ -2,8 +2,8 @@
 title: Spec
 description: ENT-01 · The single source of truth of a product
 owner: Kevin
-version: "1.5"
-updated: "2026-12-03"
+version: "1.6"
+updated: "2026-12-20"
 ---
 
 # ENT-01 · Spec
@@ -25,7 +25,8 @@ PRD → Requirement**: what applies to the whole product lives in the foundation
 | Modules | `modules/<module>/` | One or more PRDs per module: flows, requirements, criteria, contracts | `FR-<MOD>-nn` · `NFR-<MOD>-nn` |
 | Decisions | `decisions/` | Records that close questions, and architecture decisions | `DEC-nn` · `ADR-nn` |
 | Open | `open/` | What does not govern yet ([`ENT-19`](open-item.md)) | `Q-nn` |
-| Changes | `changes/<CHG>/` | A change's definition and evidence, on its branch ([`ENT-06`](change.md)) | `CHG-nnn` |
+| Reports | `reports/code-review.md` | The last [code review](../architecture/code-review.md) of the whole code | — |
+| Changes | `changes/<DEV>/` | A change's definition and evidence, on its branch ([`ENT-06`](change.md)) | `DEV-nnn` |
 | Designs | `designs/` | Reference images only: the mockups live in the code ([`ARCH-06`](../architecture/branches.md)) | — |
 
 ## Fields of a document

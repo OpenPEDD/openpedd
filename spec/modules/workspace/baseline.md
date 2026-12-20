@@ -2,8 +2,8 @@
 title: Baseline
 description: What every project starts with, as a versioned baseline, and how a product already built keeps up with it
 owner: Kevin
-version: "1.5"
-updated: "2026-12-08"
+version: "1.6"
+updated: "2026-12-20"
 status: draft
 ---
 
@@ -71,5 +71,5 @@ scripts this repo runs.
 | Rule | Why |
 |---|---|
 | One template, here; `init` installs the copy its CLI carries, at the CLI's version, and records that version and each file's hash in `.pedd/manifest.json` ([`DEC-42`](../../decisions/DEC-42-pedd-carries-its-template.md)) | A second copy drifts, and `update` could not tell what changed |
-| By hand, `npx degit openpedd/openpedd/template#cli-v<version>` copies the same template | A project can start without the CLI |
+| By hand, `npx degit openpedd/openpedd/template#@openpedd/cli@<version>` copies the same template | A project can start without the CLI |
 | It names no client | This repo is public |

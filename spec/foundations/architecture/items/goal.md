@@ -2,8 +2,8 @@
 title: Goal
 description: An item of Business · why the product exists, for whom, how far it goes, and what it must achieve
 owner: Kevin
-version: "1.1"
-updated: "2026-12-18"
+version: "1.2"
+updated: "2026-12-20"
 ---
 
 # Goal
@@ -44,7 +44,7 @@ A document in `foundations/business/`, titled `Business Context`. **Asked** of a
 | | `Metric` · `Measured by` | Proposed | Is this the number that says so? Where would we read it? | Knowing whether it worked |
 | | `Target` · `By` | Asked | How far should it get, and by when? | Priorities |
 | | Starting value | Computed | — From the [Initial Assessment](initial-assessment.md) | Knowing how far it moved |
-| Constraints | `Constraint` · `Kind` (`technology` · `budget` · `legal` · `other`) · `Comes from` | Asked | Is there something we must use, or not exceed? | [System](system.md), [Environments](environments.md) |
+| Constraints | `Constraint` · `Kind` (`technology` · `budget` · `legal` · `other`) · `Comes from` | Asked | Is there something we must use, or not exceed? | [System Structure](system.md), [Environments](environments.md) |
 | Out of scope | `Left out` · `Goes to` | Asked | What are we not doing now? | Closing the scope |
 
 ```markdown

@@ -2,8 +2,8 @@
 title: A style across the product
 description: Stage 3 · How a style approved in the design canvas is drawn from every screen's real content, marks each route screen or drawer, is built on every screen it applies to, split among agents, and proven against its design
 owner: Kevin
-version: "1.2"
-updated: "2026-12-08"
+version: "1.3"
+updated: "2026-12-20"
 status: draft
 ---
 
@@ -19,7 +19,7 @@ it loads as it looks ([`RULE-48`](../../foundations/rules/stability.md#rule-48))
 | Step | Does |
 |---|---|
 | 1. **The content** | `sweep --content` over the product's plan: what each screen shows, region by region ([`ARCH-28`](../../foundations/architecture/stability-checks.md#the-designs-data)) |
-| 2. **The templates** | In Claude Design, one template per format, phone and desktop, that draws a board for each screen from that data, every region carrying its `data-pedd-region` name |
+| 2. **The templates** | In Claude Design, one template per format, phone and desktop, that draws a board for each screen from that data, every region carrying its `data-pedd-region` name. When it cannot read the data, the templates are HTML pages on the change branch ([`DEC-63`](../../decisions/DEC-63-technical-defaults.md)) |
 | 3. **The options** | Two or three, on the key screens, as the design stage draws any option ([design](prd.md#procedure), step 5); each pattern loading beside loaded; a drawer on the phone, the side panel on the desktop, two drawers stacked, and animated boards of the three navigations ([`RULE-51`](../../foundations/rules/navigation.md#rule-51) to [`RULE-53`](../../foundations/rules/navigation.md#rule-53)) |
 | 4. **Picked** | The person picks; the templates then draw **every** screen with it. The canvas is the whole product, and the reference each screen is compared with |
 

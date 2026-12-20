@@ -2,8 +2,8 @@
 title: Workspace
 description: pedd init and the onboarding — a new or a running project, its repos, its documentation, its stack and the tools each stage needs
 owner: Kevin
-version: "1.21"
-updated: "2026-12-08"
+version: "1.22"
+updated: "2026-12-20"
 status: draft
 ---
 
@@ -94,7 +94,7 @@ tools:
 
 | Project | How it is settled | Where it goes |
 |---|---|---|
-| **Running** | Detected from the manifests and config: language, framework, package manager, database, auth, unit and end-to-end tests, CI, deploy, analytics, flags, design system. Each one names the file that proves it ([`RULE-21`](../../foundations/rules/cycle.md#rule-21)) | `.pedd/stack.json`, recalculated by `doctor` |
+| **Running** | Detected with Specfy's Stack Analyser, tried on Reclee first ([`DEC-63`](../../decisions/DEC-63-technical-defaults.md)), from the manifests and config: language, framework, package manager, database, auth, unit and end-to-end tests, CI, deploy, analytics, flags, design system. Each one names the file that proves it ([`RULE-21`](../../foundations/rules/cycle.md#rule-21)) | `.pedd/stack.json`, recalculated by `doctor` |
 | **New** | Asked one decision at a time, with the options and a recommendation. The i18n library is always one of them ([`DEC-21`](../../decisions/DEC-21-i18n-from-day-one.md)) | `ADR`s of the initial change, and `.pedd/stack.json` once it exists in the code |
 
 **The list of technologies is not written into the spec**: the code already says it, and a copy goes
@@ -157,6 +157,7 @@ The weights of the project's sizing catalog go in `workspace.yaml` `pieces`, one
 | **`--dry-run` on every command that writes**: it prints each file it would create or change, and the difference | What it will touch is seen before it is touched |
 | **A backup before overwriting** any file outside `spec/`, in `.pedd/backups/<date>/`; the last five are kept | An agent's settings broken by a write are restored in one step |
 | **Sensitive paths are denied** to every agent: `.env*`, `*.pem`, `*.key`, `~/.ssh`, `~/.aws`, and what the project adds, as permission rules next to the ones that keep context small ([`ARCH-12`](../../foundations/architecture/running.md#keeping-the-context-small)) | An agent that never reads a secret cannot leak it |
+| **It never commits, pushes or creates a branch**: it prints the commands ([`DEC-63`](../../decisions/DEC-63-technical-defaults.md)) | What it wrote is reviewed first |
 | **It never installs an agent**: if one is missing, it prints the command to install it | Installing software on someone's machine is their call |
 
 ## Personal settings [#personal-settings]

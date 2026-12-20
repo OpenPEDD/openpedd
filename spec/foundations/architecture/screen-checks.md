@@ -2,8 +2,8 @@
 title: Measuring screens
 description: ARCH-25 · How every screen is opened in every state, role, width and theme, measured, compared with the base, and reported as the closing checklist
 owner: Kevin
-version: "1.6"
-updated: "2026-12-03"
+version: "1.7"
+updated: "2026-12-20"
 ---
 
 # ARCH-25 · Measuring screens
@@ -57,7 +57,7 @@ A page is measured once it settles: no request left in flight, or the `ready` se
 names, and its state confirmed when it speaks the contract; never at a fixed delay after load. A
 product's first plan is generated from its routes, each in its default state; each change then adds
 its screens' states and actions. The sweep writes outside the repository unless told where: a
-change's evidence goes in `changes/<CHG>/evidence/design`. **Work with no change** (an audit asked
+change's evidence goes in `changes/<DEV>/evidence/design`. **Work with no change** (an audit asked
 for alone, a small request) keeps its evidence and reports in `design-runs/<YYYY-MM-DD>-<name>/` at the
 project's root, the request named in each header.
 
@@ -71,7 +71,7 @@ measured the same way**, with the same settle and states. A base without the URL
 change brings it) is compared in each screen's default state only; the states the change adds have
 no base.
 
-In `build`, the base is the design's own screenshots, kept in `changes/<CHG>/evidence/design`: what
+In `build`, the base is the design's own screenshots, kept in `changes/<DEV>/evidence/design`: what
 the person approved is what the wired screen is compared with ([build](../../modules/build/prd.md#with-screens)).
 
 ## The closing checklist [#the-closing-checklist]

@@ -2,8 +2,8 @@
 title: The map of a definition
 description: ARCH-24 · The 19 items and 2 records a product is defined with, in four parts; the six questions each item answers, the level of each answer, and when something is an item
 owner: Kevin
-version: "3.3"
-updated: "2026-12-19"
+version: "3.4"
+updated: "2026-12-20"
 ---
 
 # ARCH-24 · The map of a definition
@@ -33,7 +33,7 @@ where it is written now; nothing has moved.
 | 12 | [Screens and Navigation](items/screens-and-navigation.md) | Product | What each role opens, and how it gets there | `foundations/architecture/screen-map.md` ([`ARCH-30`](screens.md)) |
 | 13 | [Permissions](items/permissions.md) | Product | Who may do what, on which rows | `Roles & Permissions`, its `Permissions` table; each PRD's `Permissions` |
 | 14 | [PRD](items/prd.md) | Product | What the system does for each purpose, and how it is proved | `modules/<module>/prd.md` |
-| 15 | [System](items/system.md) | Architecture | Which blocks there are, and how they connect | `foundations/architecture/`, `Architecture Rules`, `ADR-nn` |
+| 15 | [System Structure](items/system.md) | Architecture | Which blocks there are, and how they connect | `foundations/architecture/`, `Architecture Rules`, `ADR-nn` |
 | 16 | [Environments](items/environments.md) | Architecture | Which copies there are, where each runs, and how it recovers | `Delivery Pipeline` |
 | 17 | [Authentication](items/authentication.md) | Architecture | How each person gets in, through each access point | `Security Policy` |
 | 18 | [Data](items/data.md) | Architecture | Whose each row is, and what protects it | The schema in the code ([`DEC-39`](../../decisions/DEC-39-data-model-read-from-schema.md)); the `Tables` table of `Security Policy` |

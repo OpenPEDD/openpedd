@@ -60,7 +60,7 @@ export interface View { sources: string[]; nodes: ViewNode[]; edges: ViewEdge[];
 export interface Loose { view: string; id: string; says: string; at: string; line: number; kind: string; message: string }
 
 /** The kinds of IDs a spec defines (artifacts.md). An `AC` hangs from its requirement: `FR-VEW-01.AC1`. */
-export const ID = /\b(?:N?FR-[A-Z]{2,6}-\d+(?:\.AC\d+)?|(?:BIZ|MKT|MKG|ENT|RULE|ARCH|DEC|ADR|Q|CHG|DLT|OBJ|PRC|BUC|SEC|INT|EVT|US|RSK)-\d+)\b/g;
+export const ID = /\b(?:N?FR-[A-Z]{2,6}-\d+(?:\.AC\d+)?|(?:BIZ|MKT|MKG|ENT|RULE|ARCH|DEC|ADR|Q|DEV|CHG|DLT|OBJ|PRC|BUC|SEC|INT|EVT|US|RSK)-\d+)\b/g;
 const ONE_ID = new RegExp(`^${ID.source}$`);
 export const isId = (s: Text): boolean => ONE_ID.test(s || '');
 // An ID with a reference's prefix (`openpedd:ENT-20`) is that reference's, never this spec's (FR-VEW-11).
@@ -167,8 +167,8 @@ export function idIndex({ model, docs, byPath, sources = {} }: { model: Spec; do
     for (const m of doc.text.matchAll(/\*\*Closes:\*\*\s*([^·\n]*)/g)) for (const q of idsIn(m[1])) define(q, { path: doc.path, line: lineOf(doc, /\*\*Closes:\*\*/), label: `Closed by ${doc.path.split('/').pop()!.replace(/\.md$/, '')}`, anchor: null });
   }
   for (const p of model.paths) {
-    const m = p.match(/(?:^|\/)changes\/(?:archive\/)?(CHG-\d+)\//);
-    if (m) define(m[1], { path: p.replace(/(CHG-\d+)\/.*$/, '$1'), line: 1, label: m[1], anchor: null });
+    const m = p.match(/(?:^|\/)changes\/(?:archive\/)?((?:DEV|CHG)-\d+)\//);
+    if (m) define(m[1], { path: p.replace(/((?:DEV|CHG)-\d+)\/.*$/, '$1'), line: 1, label: m[1], anchor: null });
   }
   for (const h of model.history as HistoryLine[]) if (h.change && isId(h.change)) define(h.change, { path: `${model.root}/history/history.jsonl`, line: 1, label: h.change, anchor: null });
   for (const b of sources.branches || []) for (const id of b.changes || []) define(id, { path: `${b.name}`, line: 1, label: id, anchor: null });

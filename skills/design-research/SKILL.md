@@ -24,7 +24,7 @@ Then pick the method for the question (ARCH-26, *When*). Two questions are two s
 
 ## 2. Prepare
 
-In `changes/<CHG>/research/<study>.md`, or `design-runs/<YYYY-MM-DD>-research-<study>/plan.md` for a study asked for with no change:
+In `changes/<DEV>/research/<study>.md`, or `design-runs/<YYYY-MM-DD>-research-<study>/plan.md` for a study asked for with no change:
 
 1. **People**: how many, which roles, the recruiting criteria, `P1`, `P2`… Include people with access needs from the first usability round, with their own assistive technology.
 2. **Tasks**, from the flows and acceptance criteria in scope, written as goals with a starting point and an end the person recognizes: *"You owe a client for March. Pay it."* Never the clicks.

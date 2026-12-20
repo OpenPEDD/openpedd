@@ -1,0 +1,60 @@
+# Releases each package whose version is new on main: its tag, its GitHub release and, once NPM_PUBLISH is
+# on, its publication to npm with provenance (ARCH-08, DEC-63). Nobody publishes by hand.
+name: release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Tag and release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write                 # the tag and the release
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0              # the tags say what is already released
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - run: node scripts/release.mjs --run
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  npm:
+    name: Publish to npm
+    needs: release
+    if: vars.NPM_PUBLISH == 'true'    # off until the MVP ships (Q-14)
+    runs-on: ubuntu-latest
+    environment: npm                  # npm's trusted publisher names this workflow and this environment
+    permissions:
+      contents: read
+      id-token: write                 # signs the provenance, and is the sign-in to npm: no token is stored
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24            # its npm signs in as a trusted publisher
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - name: Publish the versions npm lacks
+        run: |
+          for dir in packages/reader packages/cli; do
+            name=$(node -p "require('./$dir/package.json').name")
+            version=$(node -p "require('./$dir/package.json').version")
+            if npm view "$name@$version" version >/dev/null 2>&1; then echo "$name@$version is on npm"; continue; fi
+            rm -rf "$RUNNER_TEMP/pack" && mkdir "$RUNNER_TEMP/pack"
+            (cd "$dir" && pnpm pack --pack-destination "$RUNNER_TEMP/pack")   # pnpm writes the real version of workspace:*
+            npm publish "$RUNNER_TEMP"/pack/*.tgz --provenance --access public
+          done

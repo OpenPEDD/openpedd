@@ -2,8 +2,8 @@
 title: Testing
 description: ARCH-10 · What is tested at which level, and how permissions, contracts, languages, AI features and quality are proved
 owner: Kevin
-version: "1.5"
-updated: "2026-12-16"
+version: "1.6"
+updated: "2026-12-20"
 ---
 
 # ARCH-10 · Testing
@@ -29,7 +29,7 @@ denied. A denial is proved as carefully as a permission.
 
 | What | How | Declared by |
 |---|---|---|
-| Which role does what | A `contract` test per cell. `own` and `group` are proved by their edge: the row that is theirs allowed, another person's or another group's denied | `specify` |
+| Which role does what | A `contract` test per cell. `own` and `own unit` are proved by their edge: the row that is theirs allowed, another person's or another group's denied | `specify` |
 | Isolation between accounts | A database test per policy, as one account reading another | `architect` |
 | No table without a policy | A check over the schema | `architect` |
 | Going around the application | The same denial, straight against the database | `architect` |

@@ -2,8 +2,8 @@
 title: The team
 description: Stage 0 · The roles a product needs, who holds each in workspace.yaml, how init recommends and asks them, the check that keeps it right, who approves each step, and human time by role
 owner: Kevin
-version: "1.3"
-updated: "2026-12-09"
+version: "1.4"
+updated: "2026-12-20"
 status: draft
 ---
 
@@ -56,7 +56,8 @@ When it writes `workspace.yaml`, with a person at the keyboard:
 | Anyone else, as `login:email` | Nobody |
 
 The report lists each person with their roles, and **the recommended roles nobody holds**, each with
-why; a `product-engineer` covers them meanwhile. With `--yes` it names nobody, since a login is not
+why; a `product-engineer` covers them meanwhile. The accessibility, content and brand roles approve nothing
+apart from the merge: their findings reach it through the judges and `verify`'s comment ([`DEC-63`](../../decisions/DEC-63-technical-defaults.md)). With `--yes` it names nobody, since a login is not
 guessed into a file unread: `team` stays empty, and the report lists the recommendation and the
 question as not run.
 

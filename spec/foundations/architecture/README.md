@@ -2,8 +2,8 @@
 title: Architecture
 description: How architecture documents are written
 owner: Kevin
-version: "1.23"
-updated: "2026-12-17"
+version: "1.24"
+updated: "2026-12-20"
 ---
 
 Architecture says **how the product is built and run**. What it is and what it must do live in the
@@ -23,6 +23,7 @@ domain and the modules; a technical choice with options is an `ADR` in `decision
 | [Running agents](running.md) | `ARCH-12` | Where agents run, the quota guard, keeping their context small |
 | [Reviewing a change](review.md) | `ARCH-13` | The layers of review, what blocks, the judges in CI, the person's approval |
 | [Review lenses](review-lenses.md) | `ARCH-14` | What each hunter looks at, and the default checklist |
+| [Code review](code-review.md) | `ARCH-32` | How the whole code is reviewed, by fixed checks and then by AI, and the report it leaves |
 | [The tracker](tracker.md) | `ARCH-15` | The issues of a change, its tasks, what moves their status, keeping it clean |
 | [Guided definition](definition.md) | `ARCH-18` | The minimum each scope needs, who answers each item, and the conversation that fills it |
 | [Spec reader](reader.md) | `ARCH-20` | The package that reads a spec, shared by the CLI and the Cloud |

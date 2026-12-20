@@ -66,7 +66,7 @@ function branchesOf(root: string, spec: string, here: Map<string, string>): Bran
     if (!files) continue;
     const byChange = new Map<string, Map<string, string>>();
     for (const [p, text] of files) {
-      const id = p.match(/\/changes\/(CHG-\d+)\//)?.[1];
+      const id = p.match(/\/changes\/((?:DEV|CHG)-\d+)\//)?.[1];
       if (!id || p.includes('/changes/archive/')) continue;
       (byChange.get(id) ?? byChange.set(id, new Map()).get(id)!).set(p, text);
     }
@@ -75,7 +75,7 @@ function branchesOf(root: string, spec: string, here: Map<string, string>): Bran
       const same = [...fs].every(([p, t]) => here.get(p) === t) && [...here.keys()].filter((p) => p.includes(`/changes/${id}/`)).every((p) => fs.has(p));
       if (!same) for (const [p, t] of fs) mine.set(p, t);
     }
-    if (mine.size) out.push({ name: ref.replace(/^[^/]+\//, ''), files: mine, changes: [...new Set([...mine.keys()].map((p) => p.match(/\/changes\/(CHG-\d+)\//)![1]))] });
+    if (mine.size) out.push({ name: ref.replace(/^[^/]+\//, ''), files: mine, changes: [...new Set([...mine.keys()].map((p) => p.match(/\/changes\/((?:DEV|CHG)-\d+)\//)![1]))] });
   }
   return out;
 }

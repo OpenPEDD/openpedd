@@ -186,6 +186,9 @@ export function workspaceYaml(template: string, a: Answers, newProduct: boolean)
 /** The text of a file the template gives, made the project's. */
 function fromTemplate(path: string, text: string, a: Answers, newProduct: boolean): string {
   if (path === 'workspace.yaml') return workspaceYaml(text, a, newProduct);
+  // The base the CI checks on each push, and the one Dependabot's pull requests go to (DEC-63).
+  if (path === '.github/workflows/pedd.yml') return text.replace(/^( +branches: \[)dev\]/m, (_m, head: string) => `${head}${a.base}]`);
+  if (path === '.github/dependabot.yml') return text.replace(/(target-branch: )dev\b/g, (_m, head: string) => `${head}${a.base}`);
   if (path.endsWith('foundations/glossary.md')) return glossaryColumns(text, a.locales);
   if (/(^|\/)(package\.json|tsconfig\.json|eslint\.config\.(js|mjs))$/.test(path)) {
     let t = text.replaceAll('@project/', `@${a.project}/`);
@@ -416,7 +419,7 @@ export async function init(opts: InitOptions, ask: Ask | null): Promise<InitRepo
 /**
  * The commands that protect the base on GitHub (ARCH-06, protecting the base; DEC-55): classic branch
  * rules otherwise, since rulesets need a public repo on the Free plan (DEC-56). Both hold the same rules.
- * Printed, never run: what touches the remote is reviewed first (Q-24). Until the pipeline counts
+ * Printed, never run: what touches the remote is reviewed first (DEC-63). Until the pipeline counts
  * `/approve` (FR-WSP-16), GitHub asks one approval, dismissed on each push; none for a team of one, who
  * cannot approve their own PR.
  */
@@ -452,6 +455,9 @@ export function protectionCommands(base: string, people = 1): { ruleset: string;
   };
 }
 
+/** The commands that commit what init wrote and put the base on the remote. Printed, never run (DEC-63). */
+export const commitCommands = (base: string): string[] => [`git switch ${base} || git switch -c ${base}`, 'git add -A', 'git commit -m "chore(spec): start the project with OpenPEDD"', `git push -u origin ${base}`];
+
 /** The report, as a person reads it (FR-WSP-13). */
 export function reportText(r: InitReport): string[] {
   const says = { new: 'An empty folder: a new product.', running: 'Code already here: a running product.', openpedd: 'This folder is already on OpenPEDD.', split: '' }[r.situation];
@@ -481,7 +487,7 @@ export function reportText(r: InitReport): string[] {
     }
   }
   out.push('', 'Not run:', ...r.notRun.map((n) => `  · ${n.step}: ${n.why}`));
-  out.push('', `The spec belongs on ${r.branch}: commit what init wrote there and push it (whether init does it is Q-24).`);
+  out.push('', `The spec belongs on ${r.branch}. Review what init wrote, then run:`, ...commitCommands(r.branch ?? 'dev').map((c) => `    ${c}`));
   if (r.branch) {
     const people = r.team.members.length;
     out.push('', `Then protect ${r.branch} on GitHub (ARCH-06): a PR to merge, the pedd checks required, ${people > 1 ? 'one approval, asked again on each push' : 'no approval (a team of one cannot approve its own PR)'}, no force push or deletion, merge commits only, head branches deleted on merge. Not run; review and run:`);

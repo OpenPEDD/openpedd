@@ -2,8 +2,8 @@
 title: specify
 description: Stage 1 · Defines what is built and why, maps what exists, in the client's words; opens the change's pull request
 owner: Kevin
-version: "1.16"
-updated: "2026-12-19"
+version: "1.17"
+updated: "2026-12-20"
 status: draft
 ---
 
@@ -40,7 +40,7 @@ The how is not asked here: when the change meets one of [`architect`'s tests](..
 
 | What | From |
 |---|---|
-| The idea, the story (*As a…, I want…, so that…*), or the client's definition | The person; the story, from the tracker; `changes/<CHG>/definition.md` |
+| A [ready request](../../foundations/architecture/requests.md#ready), the story (*As a…, I want…, so that…*), or the client's definition. What is only a wish stays in `open/ideas.md` ([`ENT-19`](../../foundations/domain/open-item.md)) | The person; the story, from the tracker; `changes/<DEV>/definition.md` |
 | What the product already does in that module | The `live` PRD and the code, if any |
 
 ## Context pack
@@ -71,7 +71,7 @@ in the PRD** ([`RULE-01`](../../foundations/rules/writing.md#rule-01)).
 |---|---|
 | The PRD or its edit, on the change branch | `draft` → `specified` on approval |
 | New `Q`s | Open; none blocking |
-| The definition notes, when a client defined it in a conversation | `changes/<CHG>/definition.md` |
+| The definition notes, when a client defined it in a conversation | `changes/<DEV>/definition.md` |
 | The change's pull request, its `Spec` section listing every edit | Draft until `verify` |
 | The change's issue (the one that already exists, if any). Created once: it looks up the anchor line and updates before creating ([`ARCH-15`](../../foundations/architecture/tracker.md)) | Names the change |
 
@@ -101,7 +101,7 @@ A judge is never the session that wrote the PRD ([`ENT-12`](../../foundations/do
 | Skill | `/specify-story` | The edit of a story | The story and its criteria, from the tracker; the PRD it touches | The edit to the IDs it touches |
 | Skill | `/specify-define` | Placing a loose definition in the right layer | A loose definition | The definition in its layer: an `ENT`, a `RULE`, the glossary or a foundation |
 | Skill | `/specify-fix-doc` | Correcting, splitting, moving or retiring a document | The document and its `git log` | The document corrected, split, moved or retired |
-| Skill | `/specify-interview` | A client's definition, in a conversation until it is complete ([`ARCH-18`](../../foundations/architecture/definition.md)) | What the client says; the spec and the code, to drop what is answered | `changes/<CHG>/definition.md`: each item of the scope's map with its state and the client's words; the summary the client confirmed |
+| Skill | `/specify-interview` | A client's definition, in a conversation until it is complete ([`ARCH-18`](../../foundations/architecture/definition.md)) | What the client says; the spec and the code, to drop what is answered | `changes/<DEV>/definition.md`: each item of the scope's map with its state and the client's words; the summary the client confirmed |
 | Skill | `/idea` | Sending something to `open/ideas.md` without breaking the work | Something loose said while working | A line in `open/ideas.md` |
 | Agent | `spec-judge` | The judge | — | — |
 | MCP | `search_spec` · `resolve_id` · `get_doc` | Read before writing | — | — |

@@ -71,7 +71,7 @@ export const CHECKS = ['frontmatter', 'links', 'size', 'status', 'criteria', 'lo
 export const COMMIT_TYPES = ['build', 'chore', 'ci', 'docs', 'feat', 'fix', 'perf', 'refactor', 'revert', 'spec', 'style', 'test'];
 
 const TYPED = new RegExp(`^(?:${COMMIT_TYPES.join('|')})(?:\\([^()\\s][^()]*\\))?!?: \\S`);
-const REQUEST = /^CHG-\d{3,} · request: [a-z0-9]+(?:-[a-z0-9]+)*$/;
+const REQUEST = /^(?:DEV|CHG)-\d{3,} · request: [a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** Whether a title has the shape ARCH-06 asks: `<type>(<area>): <what changed>`, or a request's first commit. */
 export const isCommitTitle = (title: string): boolean => TYPED.test(title) || REQUEST.test(title);
@@ -151,11 +151,11 @@ export function budgetOf(path: string, spec: string, budgets: Record<string, num
   const folder = Object.keys(b).filter((k) => k.includes('/') && (rel === k || rel.startsWith(k.endsWith('/') ? k : `${k}/`))).sort((x, y) => y.length - x.length)[0];
   if (folder) return Number(b[folder]);
   if (rel === 'foundations/glossary.md') return b.glossary;
-  if (/^changes\/(archive\/)?CHG-\d+\/deltas\//.test(rel)) return b.deltas;
+  if (/^changes\/(archive\/)?(?:DEV|CHG)-\d+\/deltas\//.test(rel)) return b.deltas;
   return b[rel.split('/')[0]] ?? null;
 }
 
-const isDefinition = (path: string, spec: string): boolean => new RegExp(`^${spec}/changes/(archive/)?CHG-\\d+/definition\\.md$`).test(path);
+const isDefinition = (path: string, spec: string): boolean => new RegExp(`^${spec}/changes/(archive/)?(?:DEV|CHG)-\\d+/definition\\.md$`).test(path);
 
 function frontmatterCheck(model: Spec, { spec }: Context) {
   const failures: Finding[] = [], warnings: Finding[] = [];
@@ -392,7 +392,7 @@ function teamCheck(_model: Spec, { team }: Context) {
 function commitsCheck(_model: Spec, { commits }: Context) {
   const warnings: Finding[] = [];
   for (const c of commits || []) {
-    if (!isCommitTitle(c.title)) warnings.push({ path: c.sha, message: `"${c.title}": a title is <type>(<module or area>): <what changed>, with a type of ${COMMIT_TYPES.join(', ')}; or CHG-nnn · request: <slug> (ARCH-06). git commit --amend, or git rebase to reword it` });
+    if (!isCommitTitle(c.title)) warnings.push({ path: c.sha, message: `"${c.title}": a title is <type>(<module or area>): <what changed>, with a type of ${COMMIT_TYPES.join(', ')}; or DEV-nnn · request: <slug> (ARCH-06). git commit --amend, or git rebase to reword it` });
   }
   return { failures: [], warnings };
 }

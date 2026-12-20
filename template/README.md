@@ -7,7 +7,7 @@ init` installs it, the copy its CLI carries ([`DEC-42`](https://github.com/openp
 ## Start a project
 
 ```bash
-mkdir <project> && cd <project> && npx @openpedd/cli init     # or, by hand: npx degit openpedd/openpedd/template#cli-v<version> <project>
+mkdir <project> && cd <project> && npx @openpedd/cli init     # or, by hand: npx degit openpedd/openpedd/template#@openpedd/cli@<version> <project>
 ```
 
 ```bash

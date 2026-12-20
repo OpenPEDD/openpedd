@@ -2,8 +2,8 @@
 title: What OpenPEDD can do
 description: Every capability, procedure and tool of the framework in one place, for whoever wants to use it
 owner: Kevin
-version: "2.9"
-updated: "2026-12-19"
+version: "2.10"
+updated: "2026-12-20"
 ---
 
 # What OpenPEDD can do
@@ -33,6 +33,7 @@ this page defines nothing. **The core keeps what someone reads to decide or a ch
 | Map a client's business before designing its system | `/specify --business`: how the organization works today and will work with the system, approved by the client | [Business mode](modules/map/prd.md#business-mode) |
 | Bring an existing product in | `/specify --map`: foundations and module index first, each PRD as it is needed | [map](modules/map/prd.md) |
 | Let a client define what they want, in a conversation | `/specify-interview`: asks only what is missing, ends with a summary to confirm | [Guided definition](foundations/architecture/definition.md) |
+| Know when a request can be taken, and keep what a client would like | Five answers make it ready; ideas go in `open/ideas.md` | [A ready request](foundations/architecture/requests.md#ready) |
 | Turn a client's request into work at once | The request is a change branch holding its definition | [A request](foundations/architecture/requests.md) |
 | Know how many hours of people each stage and piece takes | `pedd step` and `pedd time`: by stage, person, role, piece kind and credit, from the messages each person typed, never their words | [Human time](foundations/domain/trace-event.md#human-time) |
 | Know how large a product or a change is | `pedd size`: use case points, from each flow's steps, other paths and sequence; `--against` counts only what a change touches | [Use Cases](foundations/architecture/items/use-cases.md#size) |
@@ -42,6 +43,7 @@ this page defines nothing. **The core keeps what someone reads to decide or a ch
 | Start a product as one monorepo | `spec/`, the app, the landing, the docs and the help, sharing one design system and one i18n package | [Workspace repos](foundations/architecture/workspace.md) |
 | Have the AI reviewed by something other than itself | Three judges, each in another session and model | [Judge](foundations/domain/judge.md) |
 | Review by lens, with few false alarms | Hunters in parallel, one per lens; each serious finding must survive a refuter | [Reviewing a change](foundations/architecture/review.md) |
+| Review all the code, not only a change (*specified*) | Fixed checks, then AI, for vulnerabilities and improvements; the last report stays in the spec | [Code review](foundations/architecture/code-review.md) |
 | Design with the real brand | A mockup in code, with real components and every state | [design](modules/design/prd.md) |
 | Define the brand before any PRD | Asked right after the business context: extracted from what the client has, made (a brief, two or three directions to pick from, a wordmark when there is no logo), or `pending` on purpose | [`DEC-52`](decisions/DEC-52-brand-before-prds.md) |
 | Create a brand, or rebrand | `/brand`: the promise and traits from the business, directions side by side, the logo, palette, type and icons in `packages/brand` with `brand-check` green, the guidelines a person reads; a rebrand audited touchpoint by touchpoint and shipped behind an opt-in | [The brand](modules/design/brand.md) |

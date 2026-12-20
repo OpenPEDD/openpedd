@@ -2,8 +2,8 @@
 title: Spec reader
 description: ARCH-20 · The package that parses a spec, reads and writes a change's definition, numbers changes, renders the map and makes the data of a project's views, shared by the CLI and the Cloud
 owner: Kevin
-version: "1.9"
-updated: "2026-12-03"
+version: "1.10"
+updated: "2026-12-20"
 ---
 
 # ARCH-20 · Spec reader
@@ -24,7 +24,7 @@ published to npm under Apache-2.0 ([`DEC-26`](../../decisions/DEC-26-reader-pack
 |---|---|---|
 | `readSpec` | The spec's files as path → text, held in memory | The model: documents with their frontmatter, sections and tables; modules, PRDs and requirements with their status ([`ENT-03`](../domain/requirement.md#fields)) |
 | `readDefinition` · `writeDefinition` | A change's `definition.md` | Its frontmatter and items ([`ARCH-18`](definition.md#the-file)); written back in the same format |
-| `nextChangeId` | The change IDs found on the base and every change branch | The next `CHG-nnn` ([`ARCH-21`](requests.md#numbering)) |
+| `nextChangeId` | The change IDs found on the base and every change branch | The next `DEV-nnn` ([`ARCH-21`](requests.md#numbering)) |
 | `renderMap` | The model | The map's HTML, the one `pnpm run view` writes |
 | The record checks | A task commit's message, the pull request's body with the diff of `spec/`, a checklist with the branch's commits, and the criteria with the test names | What is missing, each with its fix ([`ARCH-11`](pipeline.md#nothing-left-unrecorded)) |
 | `viewData` · `renderViews` · `toMermaid` | The model, and the change branches when given | The data of every project view, its page, and one view as Mermaid ([`ARCH-22`](views.md)) |

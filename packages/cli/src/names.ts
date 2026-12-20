@@ -12,7 +12,7 @@ export const PREFIXES = [...new Set(Object.values(TRACK_PREFIX))];
 const PART: Record<string, string> = {
   prefix: `(?:${PREFIXES.join('|')})`,
   slug: '[a-z0-9]+(?:-[a-z0-9]+)*',
-  change: 'CHG-\\d+',
+  change: '(?:DEV|CHG)-\\d+',
   n: '\\d+',
 };
 

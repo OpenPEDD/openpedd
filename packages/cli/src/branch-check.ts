@@ -5,7 +5,9 @@
 //   change   into the base; a fix also into production, cut from it (ARCH-08); a chained change into
 //            the change branch it was cut from, until that one merges (DEC-55)
 //   edit     into the change branch of its agreed request (ARCH-21)
+//   dependabot  a branch Dependabot named, into the base, as a chore (DEC-63)
 //   promotion  from the base, or an environment's branch, into the next environment's (ARCH-08)
+import { isChangeId } from '@openpedd/reader';
 import { chainedOn } from './branch.js';
 import { parseName } from './names.js';
 import type { Git } from './git.js';
@@ -66,9 +68,15 @@ export function checkBranch(git: Git, ws: Workspace, { head, target, commit = 'H
 
   if (ws.promotion.includes(head)) return checkPromotion(git, ws, { head, target, commit });
 
+  // Dependabot names its own branches: one is a chore, with nothing of a change to check.
+  if (!me && /^dependabot\//.test(head)) {
+    if (target !== b.base) { problems.push(`a Dependabot branch merges into the base, ${b.base}; this PR targets ${target}`); fix = `set target-branch: ${b.base} in .github/dependabot.yml`; }
+    return result('chore');
+  }
+
   if (!me) {
     problems.push(`"${head}" is not named as a work branch: ${b.change.replace('{prefix}', 'feat|fix|chore')} · ${b.edit}`);
-    fix = targetIsChange ? `a task is a commit on the change branch, never a PR (ARCH-06): merge its short branch locally into ${target} and push that` : fixes.change();
+    fix = targetIsChange ? `a task is a commit on the change branch, never a PR (ARCH-06): merge its short branch locally into ${target} and push that` : /^claude\//.test(head) ? `git branch -m ${b.change.replace('{prefix}', 'feat|fix|chore').replace('{slug}', '<slug>')}, push it, and open the PR from it` : fixes.change();
     return result(null);
   }
 
@@ -117,10 +125,10 @@ export function checkBranch(git: Git, ws: Workspace, { head, target, commit = 'H
     }
   }
 
-  // A change branch holds one new changes/<CHG>/ folder: two mean it carries another change.
+  // A change branch holds one new changes/<DEV>/ folder: two mean it carries another change.
   if (me.kind === 'change') {
     const onTarget = new Set(git.paths(targetSha!, `${ws.spec}/changes`).map(folderOf));
-    const ids = [...new Set(git.paths(headSha!, `${ws.spec}/changes`).map(folderOf))].filter((d): d is string => /^CHG-\d+$/.test(d as string) && !onTarget.has(d));
+    const ids = [...new Set(git.paths(headSha!, `${ws.spec}/changes`).map(folderOf))].filter((d): d is string => isChangeId(d) && !onTarget.has(d));
     if (ids.length > 1) {
       const below = baseSha ? git.remoteBranches().find((o) => o !== head && o !== target && parseName(o, b)?.kind === 'change' && chainedOn(git, ws, headSha!, git.remoteSha(o)!, baseSha)) : undefined;
       if (below) {

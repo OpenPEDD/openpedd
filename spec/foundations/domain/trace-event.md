@@ -2,8 +2,8 @@
 title: Trace Event
 description: ENT-23 · One step of a change, or one message a person typed, stamped by the tool and never edited
 owner: Kevin
-version: "1.6"
-updated: "2026-12-03"
+version: "1.7"
+updated: "2026-12-20"
 ---
 
 # ENT-23 · Trace Event
@@ -17,7 +17,7 @@ when and why) is git and its pull request ([`DEC-49`](../../decisions/DEC-49-lea
 |---|---|
 | `at` | `2026-11-08T14:02:11Z` |
 | `actor` | The person, their git `user.email` |
-| `change` | `CHG-031`, if it belongs to one |
+| `change` | `DEV-nnn`, if it belongs to one |
 
 The format is an **open standard**, part of the framework: any tool can write events, and any tool
 can read them. One event per line, in JSON Lines, in `.pedd/trace/`.
@@ -44,7 +44,7 @@ A `step` event carries, beside the fields above:
 
 | Field | Example |
 |---|---|
-| `id` | The step: `CHG-055/design/7f3a1c`, given by `start_step` |
+| `id` | The step: `DEV-nnn/design/7f3a1c`, given by `start_step` |
 | `to` | `started` · `delivered` · `passed` · `rejected` |
 | `stage` | `specify` · `architect` · `design` · `build-tests` · `build` · `verify` · `publish` · `measure` |
 | `prd` · `flow` | The PRD and the flow the step works on, if any: `modules/orders/prd.md`, `F2` |

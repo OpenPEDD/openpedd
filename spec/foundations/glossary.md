@@ -2,8 +2,8 @@
 title: Glossary
 description: What each thing is called, and the names no longer used
 owner: Kevin
-version: "1.40"
-updated: "2026-12-19"
+version: "1.41"
+updated: "2026-12-20"
 ---
 
 Every name used in the framework, with the one way to write it. Definitions live in the domain;
@@ -65,12 +65,13 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 | Map of a definition | The 19 items and 2 records a product is defined with | [`ARCH-24`](architecture/definition-map.md) |
 | Use case (`UC`) · use case point · `expected` · `counted` | What one person does with the system from start to end, or the system alone; the measure of its size; the size before its PRD, and the one its flow gives | [Use Cases](architecture/items/use-cases.md#size) |
 | Branding change · rebrand | Writes the `Brand Guidelines`, then the `Brand System`, before the first screens; a rebrand changes them | [the brand](../modules/design/brand.md) |
+| Ready request · idea | A request with its five answers, which can be taken · what someone would like, with no promise | [`ARCH-21`](architecture/requests.md#ready) · [`ENT-19`](domain/open-item.md) |
 | Guided definition · minimum map · `/specify-interview` | A client's definition in a conversation; what each scope needs, item by item, with who answers it | [`ARCH-18`](architecture/definition.md) |
 | `pedd branch` · `/branch` · branch check | The one way to create a work branch, and the CI check that refuses one cut from elsewhere | [`ARCH-06`](architecture/branches.md#creating-a-branch) |
 | Chained change | A change cut from another change's branch while that one's PR is open; its PR targets it and is retargeted to the base when it merges | [`ARCH-06`](architecture/branches.md#a-chained-change) |
 | Preview | A PR's last commit deployed on its own, with its own secrets and made-up data, where the person tries the feature before merging; destroyed with the PR | [`ARCH-08`](architecture/release.md#the-preview) |
 | The change's issue | The change in the tracker: its tasks as a checklist, its stages' notes, its definition of done | [`ARCH-15`](architecture/tracker.md#the-issue) |
-| Anchor line | The `Spec: CHG-nn` line an issue carries, the key the tracker is searched by | [`ARCH-15`](architecture/tracker.md#created-once-by-one-hand) |
+| Anchor line | The `Spec: DEV-nnn` line an issue carries, the key the tracker is searched by | [`ARCH-15`](architecture/tracker.md#created-once-by-one-hand) |
 | `tests.lock` | The path and hash of each test written red at the start of `build`; the pipeline rejects a change to them | [build](../modules/build/prd.md) |
 | Seam | The one file a mockup's data goes through; the start of `build` leaves its real version empty and its tasks fill it | [design](../modules/design/prd.md) |
 | Closing passes · closing checklist | Mobile, skeletons and inline states, writes, refactor, copy, improvements, in that order; what they deliver, one row per screen, each cell with its evidence | [design](../modules/design/prd.md#closing-passes) |
@@ -87,10 +88,11 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 | Team role: `product-designer`… | Work done in a team; one holds several | [`ENT-24`](domain/team-role.md) |
 | Lens · hunter · refuter | What one judge session looks at · a judge session on one lens · the session of `verify-judge` that tries to prove a finding wrong | [`ARCH-13`](architecture/review.md) |
 | Review signals · `/approve` · `/pedd recheck` · `/pedd override` | What a person reads first on a PR · a person's approval · rerun the judges · let one commit through | [`ARCH-13`](architecture/review.md) |
+| Code review · its report | The review of all the code that exists, by fixed checks and then by AI · `reports/code-review.md`, the last one | [`ARCH-32`](architecture/code-review.md) |
 | Blocking · advisory | Whether a finding stops the change, decided by `pedd`, never by the judge | [`ARCH-13`](architecture/review.md) |
 | `Context Pack` | What an agent reads | [`ENT-13`](domain/context-pack.md) |
 | `Foundations` · `Derived Artifacts` · `Records` | The three kinds of objects | [`ENT-02`](domain/foundation.md) · [`ENT-15`](domain/derived-artifact.md) |
-| Group · owner · scope · held in · acts on | An entity people belong to (an organization, a team) · whose the rows of a table are: `person`, a group, both, or `shared` · the rows a role does an action on: `yes`, `group`, `own` or `no` · where a role counts: `everywhere` or in a group · the tables an action reads or changes | [`ENT-02`](domain/foundation.md#owners-and-roles) |
+| Group · owner · scope · held in · acts on | An entity people belong to (an organization, a team) · whose the rows of a table are: `person`, a group, both, or `shared` · the rows a role does an action on: `yes`, `own unit`, `own` or `no` · where a role counts: `everywhere` or in a group · the tables an action reads or changes | [`ENT-02`](domain/foundation.md#owners-and-roles) |
 
 ## Inside a PRD
 
@@ -118,7 +120,7 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 | `DEC-nn` · `ADR-nn` | Decisions |
 | `Q-nn` | Open questions |
 | `RSK-nn` | Risks, assumptions, dependencies and issues of a project |
-| `CHG-nnn` | Changes |
+| `DEV-nnn` | Developments, whatever their type; `CHG-nnn` in those made before ([`DEC-60`](../decisions/DEC-60-names-and-code.md)) |
 
 Module codes: `CYC` cycle · `TRK` tracks · `WSP` workspace · `MAP` · `SPC` specify · `ARC` architect ·
 `DSG` design · `PLN` plan · `BLD` build · `VRF` verify · `PUB` publish · `MSR` measure · `TRC` trace. `ACC` (accept) stays dead.
@@ -134,8 +136,9 @@ The formal names of [the map of a definition](architecture/definition-map.md), w
 | Goal · Roles · Processes | Objetivo · Roles · Procesos | The items of Business |
 | Glossary · Rules · Entities | Glosario · Reglas · Entidades | The items of Domain |
 | General Requirements · Brand · Design System · Modules · Screens and Navigation · Permissions · PRD | Requisitos generales · Marca · Sistema de diseño · Módulos · Pantallas y navegación · Permisos · PRD | The items of Product |
-| System · Environments · Authentication · Data · Integrations | Sistema · Ambientes · Autenticación · Datos · Integraciones | The items of Architecture; *System* until it takes a name that is not the part's |
+| System Structure · Environments · Authentication · Data · Integrations | Estructura del sistema · Ambientes · Autenticación · Datos · Integraciones | The items of Architecture |
 | Initial Assessment · Seed Data | Diagnóstico inicial · Carga inicial | The two records |
+| `own unit` · `own` | De su unidad · Propio | The scopes of a permission between *all* and *none*; on screen, the unit shows the name the product gives it |
 | Decision · Source · Transformation · Standard · View · Freshness | Decisión · Obtención · Transformación · Estandarización · Visualización · Vigencia | The six questions of an item |
 | `unanswered` · `answered` · `verifiable` · `controlled` | sin respuesta · respondida · comprobable · controlada | The level of an answer, 0 to 3 |
 | Objective · starting value · target | Objetivo específico · valor de partida · meta | What must be achieved, as a number on a date (`OBJ-nn`); how much it was before; how far it must get |
@@ -146,6 +149,7 @@ The formal names of [the map of a definition](architecture/definition-map.md), w
 
 | Old name | Now |
 |---|---|
+| `CHG-nnn`, for new work · `group`, as a scope · *System*, as an item | `DEV-nnn` · `own unit` · *System Structure* ([`DEC-60`](../decisions/DEC-60-names-and-code.md)) |
 | OpenSDD (working name) | OpenPEDD ([`DEC-01`](../decisions/DEC-01-name.md)) |
 | `RF` · `RNF` | `FR` · `NFR` |
 | `TR` (transversal rule) | `RULE` |

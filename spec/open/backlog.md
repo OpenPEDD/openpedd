@@ -2,25 +2,19 @@
 title: Backlog
 description: What was agreed or proposed for the framework and is not written in the spec yet
 owner: Kevin
-version: "1.11"
-updated: "2026-12-19"
+version: "1.12"
+updated: "2026-12-20"
 ---
 
 Agreed in conversation, waiting to be written. None of this governs
 ([`ENT-19`](../foundations/domain/open-item.md)). An item leaves this file when it enters the spec.
 
-## Open questions
-
-Each one lives in [questions.md](questions.md) with its ID, and closes there with a `DEC`.
-
-| Pending | Proposal |
-|---|---|
-| How does `pedd init` detect the stack: Specfy's Stack Analyser or its own rules? (`Q-22`) | Stack Analyser, tried on Reclee first |
-
 ## Deferred
 
 | Item | Proposal |
 |---|---|
+| The visual identity | After the whole journey is validated, before publishing ([`DEC-62`](../decisions/DEC-62-project-open-to-others.md)) |
+| Jira | When a paying client asks ([`DEC-62`](../decisions/DEC-62-project-open-to-others.md)) |
 | The model per task | Mechanical tasks (types, enums, a REST route) on a cheaper model. Kept on the selected model for now |
 | Hours per point in `pedd time` | Once a whole cycle is measured, `pedd time` reads hours per use case point, and the `pieces` weights of `workspace.yaml` go ([`DEC-59`](../decisions/DEC-59-use-cases.md)) |
 

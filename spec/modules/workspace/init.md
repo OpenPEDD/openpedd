@@ -2,8 +2,8 @@
 title: pedd init
 description: Stage 0 · What pedd init installs in each kind of folder, and its requirements with their criteria, slice by slice
 owner: Kevin
-version: "1.3"
-updated: "2026-12-07"
+version: "1.4"
+updated: "2026-12-20"
 status: draft
 ---
 
@@ -75,6 +75,5 @@ The first slice: steps 1, 2 (`mono`), 4, 5, 7, 10 and 11 of the [main flow](prd.
 ## The next slices [#next-slices]
 
 Each is a change of its own: creating or connecting the repos (step 3) and `split`; the stack in
-`.pedd/stack.json` (step 6, [`Q-22`](../../open/questions.md)); the tools of each stage (step 8); the
-skills, judges and MCP (step 9); detecting Nx; `doctor`, `update` and `adopt`; and whether `init`
-commits and creates the base branch ([`Q-24`](../../open/questions.md)).
+`.pedd/stack.json` (step 6, with the Stack Analyser, [`DEC-63`](../../decisions/DEC-63-technical-defaults.md)); the tools of each stage (step 8); the
+skills, judges and MCP (step 9); detecting Nx; and `doctor`, `update` and `adopt`.

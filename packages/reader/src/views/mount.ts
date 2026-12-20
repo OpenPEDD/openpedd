@@ -322,7 +322,7 @@ export function mountViews(root: Element, data: MountData, opts?: MountOptions |
       el('h3', { text: m.title }),
       el('div', { class: 'scroll' }, el('table', {},
         el('thead', {}, el('tr', {}, el('th', { text: '' }), m.cols.map((c) => el('th', { scope: 'col', text: c })))),
-        el('tbody', {}, m.rows.map((r, i) => el('tr', {}, el('th', { scope: 'row', text: r }), m.cells[i].map((c) => el('td', { class: /^(yes|group|own|no)$/.test(c) ? c : null, text: c })))))),
+        el('tbody', {}, m.rows.map((r, i) => el('tr', {}, el('th', { scope: 'row', text: r }), m.cells[i].map((c) => el('td', { class: /^(yes|own unit|own|no)$/.test(c) ? c : null, text: c })))))),
       ),
       m.at ? el('a', { href: options.sourceBase + m.at, class: 'hint', text: `${m.at}:${m.line}` }) : null,
     )));

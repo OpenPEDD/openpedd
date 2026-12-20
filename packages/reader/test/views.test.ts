@@ -807,7 +807,7 @@ test('FR-VEW-39.AC5: a person and a group own a row at once, and `shared` goes a
 test('FR-VEW-40.AC1: a cell the matrix does not know is loose, never a silent `no`', () => {
   const d = scoped('| Action | company | candidate |\n|---|---|---|\n| Publish a post | area | no |\n| Apply | | yes |\n| Pay | Own | no |', '| `job_posts` | `posts_rls` | company | Its rule | shared |');
   assert.deepEqual(kinds(d, 'security'), ['unknown-cell action:Publish a post', 'unknown-cell action:Apply']);
-  assert.match(d.loose.find((l) => l.kind === 'unknown-cell')!.message, /^`area` for company: a cell is `yes`, `group`, `own` or `no`$/);
+  assert.match(d.loose.find((l) => l.kind === 'unknown-cell')!.message, /^`area` for company: a cell is `yes`, `own unit`, `own` or `no`$/);
   // The same in a PRD's own matrix.
   const f = product();
   const prd = Object.keys(f).find((p) => /^spec\/modules\/.*\.md$/.test(p) && /^\| Action \|/m.test(f[p]))!;
@@ -815,14 +815,21 @@ test('FR-VEW-40.AC1: a cell the matrix does not know is loose, never a silent `n
   assert.deepEqual(kinds(build(f), 'prd').filter((k) => k.startsWith('unknown-cell')).length, 1);
 });
 
-test('FR-VEW-40.AC2: `group` is told from `own`, and a cell reaching rows nobody owns is loose', () => {
-  const matrix = '| Action | company | candidate | Acts on |\n|---|---|---|---|\n| Publish a post | group | own | `job_posts` |\n| Apply | no | yes | — |\n| Pay | own | no | — |';
+test('FR-VEW-40.AC2: `own unit` is told from `own`, and a cell reaching rows nobody owns is loose', () => {
+  const matrix = '| Action | company | candidate | Acts on |\n|---|---|---|---|\n| Publish a post | own unit | own | `job_posts` |\n| Apply | no | yes | — |\n| Pay | own | no | — |';
   const roles = (candidate: string) => `\n## Roles\n\n| Role | Held in |\n|---|---|\n| company | Company |\n| candidate | ${candidate} |\n`;
   const both = scoped(matrix, '| `job_posts` | `posts_rls` | company | Its rule | Company (company_id) · person (author_id) |', roles('everywhere'));
-  assert.deepEqual(both.views.security.edges.filter((e) => e.to === 'action:Publish a post').map((e) => [e.from, e.label]), [['role:candidate', 'own'], ['role:company', 'group']]);
+  assert.deepEqual(both.views.security.edges.filter((e) => e.to === 'action:Publish a post').map((e) => [e.from, e.label]), [['role:candidate', 'own'], ['role:company', 'own unit']]);
   assert.deepEqual(kinds(both, 'security'), []);
   const message = (d: ReturnType<typeof build>) => d.loose.filter((l) => l.kind === 'unscoped').map((l) => l.message);
   assert.deepEqual(message(scoped(matrix, '| `job_posts` | `posts_rls` | company | Its rule | Company |', roles('everywhere'))), ['candidate: `own`, and no table it acts on says which person owns its rows']);
-  assert.deepEqual(message(scoped(matrix, '| `job_posts` | `posts_rls` | company | Its rule | person |', roles('everywhere'))), ['company: `group`, and no table it acts on says which group owns its rows']);
-  assert.deepEqual(message(scoped(matrix.replace('| own | `job_posts`', '| group | `job_posts`'), '| `job_posts` | `posts_rls` | company | Its rule | Company |', roles('everywhere'))), ['candidate: `group`, in a role held everywhere and in no group']);
+  assert.deepEqual(message(scoped(matrix, '| `job_posts` | `posts_rls` | company | Its rule | person |', roles('everywhere'))), ['company: `own unit`, and no table it acts on says which group owns its rows']);
+  assert.deepEqual(message(scoped(matrix.replace('| own | `job_posts`', '| own unit | `job_posts`'), '| `job_posts` | `posts_rls` | company | Its rule | Company |', roles('everywhere'))), ['candidate: `own unit`, in a role held everywhere and in no group']);
+});
+
+test('DEC-60: `group`, the old name of `own unit`, still reads the same', () => {
+  const matrix = (scope: string) => `| Action | company | candidate | Acts on |\n|---|---|---|---|\n| Publish a post | ${scope} | own | \`job_posts\` |`;
+  const edges = (scope: string) => scoped(matrix(scope), '| `job_posts` | `posts_rls` | company | Its rule | Company (company_id) · person (author_id) |', '\n## Roles\n\n| Role | Held in |\n|---|---|\n| company | Company |\n| candidate | everywhere |\n').views.security.edges.filter((e) => e.to === 'action:Publish a post').map((e) => [e.from, e.label]);
+  assert.deepEqual(edges('group'), edges('own unit'));
+  assert.ok(edges('group').some(([, label]) => label === 'own unit'));
 });

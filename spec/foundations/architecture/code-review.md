@@ -1,0 +1,51 @@
+---
+title: Code review
+description: ARCH-32 · How the whole code of a product is reviewed, by fixed checks and then by AI, and the report it leaves
+owner: Kevin
+version: "1.0"
+updated: "2026-12-20"
+---
+
+# ARCH-32 · Code review
+
+**A change is reviewed when it is made ([`ARCH-13`](review.md)); the code review looks at all the code that
+exists**, for vulnerabilities and improvements ([`DEC-64`](../../decisions/DEC-64-code-review.md)). It is
+specified and not built yet: its tools and how often it runs are `Q-40`.
+
+## The process
+
+| # | Step | Does | Who |
+|---|---|---|---|
+| 1 | **Fixed checks** | Static analysis, secrets in the code and its history, vulnerable dependencies, and the project's own lint | The pipeline |
+| 2 | **Reading by area** | One session per component of `workspace.yaml`, reading only, with the fixed checks' results. Security, data and performance by their [lenses](review-lenses.md#the-default-items); improvements: what is duplicated, dead, or harder than it needs to be | Judges |
+| 3 | **Refuting** | Each `high` finding goes to the refuter, as in a change | A judge |
+| 4 | **The report** | Written from what survived, replacing the one before | The tool |
+| 5 | **The decision** | A person reads it and says what is done with each finding | A person |
+
+A security finding names what [`ARCH-14`](review-lenses.md#security-findings) asks, and an improvement names
+what it costs today: the bug it caused, the copies to change at once, the time it takes. With neither, it is left out.
+
+## The report [#the-report]
+
+`reports/code-review.md` in the spec, only the last one: git keeps the others.
+
+| Part | Holds |
+|---|---|
+| Head | The date, the commit reviewed, the tools and models with their versions, and what was not reviewed |
+| Summary | How many findings by kind (`vulnerability` · `improvement`) and severity, and how many fewer or more than last time |
+| Findings | Kind · severity · component · what it is, in plain words · where it came from (`check` or `ai`) · state (`open` · `in DEV-nnn` · `dismissed`, with its reason) |
+
+**In a public repository the report holds only the summary**, and a vulnerability's detail goes in a private
+security advisory until it is fixed: the report would be a guide to attack the product.
+
+A finding dismissed stays dismissed, with its reason, until its code changes. OpenPEDD Cloud shows the last
+report to whoever may see it, and reads no code to do it.
+
+## What becomes of a finding
+
+| Finding | Becomes |
+|---|---|
+| A vulnerability, `critical` or `high` | A `fix` development, at once |
+| Any other a person accepts | A development, in the order the team gives it |
+| What the code does not say, such as a provider's setting | A `Q` with the fact missing |
+| The same one in two reviews | A rule: a lint, or a lens item ([how the rules grow](review.md#how-the-rules-grow)) |

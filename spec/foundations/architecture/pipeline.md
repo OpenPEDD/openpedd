@@ -2,8 +2,8 @@
 title: Pipeline
 description: ARCH-11 · What runs at each moment so the pipeline stays fast without losing quality, what checks nothing went unrecorded, and what each change costs
 owner: Kevin
-version: "1.8"
-updated: "2026-12-03"
+version: "1.9"
+updated: "2026-12-20"
 ---
 
 # ARCH-11 · Pipeline
@@ -17,6 +17,7 @@ has its own set, and the last ones run everything.
 | Task commit, before it is made | Affected `unit`, `integration` and `contract`; the task's `e2e`; by the one local command | Yes |
 | The pull request, marked ready when `verify` passes | Affected `unit`, `integration` and `contract` of the whole change; its `e2e`; mutation on the changed lines; the CI judges ([`ARCH-13`](review.md#the-judges-in-ci)). A draft runs only the cheap checks | Only by change |
 | Before the merge | Everything of the change, `e2e` in parallel shards; the permission matrix; each locale | Only by change |
+| Each push to the base, which is each merge | The spec checks and the tests, as on the pull request: two PRs green alone can break together ([`DEC-63`](../../decisions/DEC-63-technical-defaults.md)) | No |
 | Promotion to the `public` environment | **The whole suite** | **Never** |
 | Nightly | The whole suite, full mutation, every locale, accessibility, visual, `eval` | Never |
 
@@ -64,7 +65,7 @@ configuration); imports catch what the spec does not name (a shared helper).
 ## Merge queue
 
 Each PR is validated against the latest base plus what is ahead of it, so two PRs that pass alone
-cannot break it together. Optional: worth it when several PRs reach the base each day. Workflows must
+cannot break it together. Optional: where the plan allows it and several PRs reach the base each day. Workflows must
 also run on the queue's event, and a required check skipped by a path filter stays pending, so
 skipping is decided inside a job.
 
