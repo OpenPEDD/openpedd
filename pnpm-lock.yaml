@@ -24,8 +24,8 @@ importers:
   packages/reader:
     dependencies:
       elkjs:
-        specifier: 0.11.1
-        version: 0.11.1
+        specifier: 0.12.2
+        version: 0.12.2
     devDependencies:
       '@types/node':
         specifier: 20.19.43
@@ -159,8 +159,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  elkjs@0.11.1:
-    resolution: {integrity: sha512-zxxR9k+rx5ktMwT/FwyLdPCrq7xN6e4VGGHH8hA01vVYKjTFik7nHOxBnAYtrgYUB1RpAiLvA1/U2YraWxyKKg==}
+  elkjs@0.12.2:
+    resolution: {integrity: sha512-YC42gyUwsOeKWB/EVTr1abEnNhDEoz+qeLshCBufNW0qrJPcxk+/s1lih4Sbke4BOgjficJGvJ2D9jL/QTC/ew==}
 
   typescript@7.0.2:
     resolution: {integrity: sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA==}
@@ -236,7 +236,7 @@ snapshots:
   '@typescript/typescript-win32-x64@7.0.2':
     optional: true
 
-  elkjs@0.11.1: {}
+  elkjs@0.12.2: {}
 
   typescript@7.0.2:
     optionalDependencies:

@@ -54,7 +54,7 @@
     "test": "pnpm build && tsc -p test && node --test test/*.test.ts"
   },
   "dependencies": {
-    "elkjs": "0.11.1"
+    "elkjs": "0.12.2"
   },
   "devDependencies": {
     "@types/node": "20.19.43",
