@@ -2,8 +2,8 @@
 title: What OpenPEDD can do
 description: Every capability, procedure and tool of the framework in one place, for whoever wants to use it
 owner: Kevin
-version: "2.9"
-updated: "2026-12-19"
+version: "2.10"
+updated: "2026-12-20"
 ---
 
 # What OpenPEDD can do
@@ -33,6 +33,7 @@ this page defines nothing. **The core keeps what someone reads to decide or a ch
 | Map a client's business before designing its system | `/specify --business`: how the organization works today and will work with the system, approved by the client | [Business mode](modules/map/prd.md#business-mode) |
 | Bring an existing product in | `/specify --map`: foundations and module index first, each PRD as it is needed | [map](modules/map/prd.md) |
 | Let a client define what they want, in a conversation | `/specify-interview`: asks only what is missing, ends with a summary to confirm | [Guided definition](foundations/architecture/definition.md) |
+| Know when a request can be taken, and keep what a client would like | Five answers make it ready; ideas go in `open/ideas.md` | [A ready request](foundations/architecture/requests.md#ready) |
 | Turn a client's request into work at once | The request is a change branch holding its definition | [A request](foundations/architecture/requests.md) |
 | Know how many hours of people each stage and piece takes | `pedd step` and `pedd time`: by stage, person, role, piece kind and credit, from the messages each person typed, never their words | [Human time](foundations/domain/trace-event.md#human-time) |
 | Know how large a product or a change is | `pedd size`: use case points, from each flow's steps, other paths and sequence; `--against` counts only what a change touches | [Use Cases](foundations/architecture/items/use-cases.md#size) |

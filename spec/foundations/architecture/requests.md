@@ -1,6 +1,6 @@
 ---
 title: A request's branch
-description: ARCH-21 · How a request's change branch is numbered, cut, edited once agreed, renamed at approval and dropped
+description: ARCH-21 · When a request is ready, and how a request's change branch is numbered, cut, edited once agreed, renamed at approval and dropped
 owner: Kevin
 version: "1.3"
 updated: "2026-12-20"
@@ -13,6 +13,21 @@ updated: "2026-12-20"
 ([`ARCH-18`](definition.md)). It is the input of `specify`, which writes the PRD or its edit on the same
 branch ([`DEC-23`](../../decisions/DEC-23-request-is-a-change.md)). `pedd branch` and OpenPEDD Cloud cut
 it the same way.
+
+## A request that is ready [#ready]
+
+The builder takes a request only when it answers five things ([`DEC-61`](../../decisions/DEC-61-requests-ideas-interview.md)). One
+that lacks any goes back to whoever asked, with the question that is missing, and stays `draft`.
+
+| It says | For example |
+|---|---|
+| **Who needs it** | The receptionist |
+| **A real case** | *"Yesterday a patient came on the wrong day"* |
+| **What happens today** | She looks for it in a spreadsheet and calls |
+| **What data it uses** | The appointment, the patient's phone |
+| **What result is expected** | The patient gets a reminder the day before |
+
+What is only a wish is an idea, not a request: it goes to [`open/ideas.md`](../../open/README.md#ideas).
 
 ## Numbering [#numbering]
 
@@ -34,7 +49,7 @@ The frontmatter of `definition.md` says where the request is ([`ARCH-18`](defini
 | `status` | Is | The client can |
 |---|---|---|
 | `draft` | Being defined | Write to it; each change is a commit on the branch |
-| `confirmed` | The client confirmed the summary | Still edit it; the builder sees the diff from what they last read |
+| `confirmed` | It [is ready](#ready) and the client confirmed the summary | Still edit it; the builder sees the diff from what they last read |
 | `agreed` | The builder took it, with who and when. Requests are taken in the order they were agreed, at `agreed.at` | Propose an edit, through an edit branch (below) |
 
 ## An edit once agreed [#edit-branch]

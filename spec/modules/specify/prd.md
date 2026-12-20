@@ -40,7 +40,7 @@ The how is not asked here: when the change meets one of [`architect`'s tests](..
 
 | What | From |
 |---|---|
-| The idea, the story (*As a…, I want…, so that…*), or the client's definition | The person; the story, from the tracker; `changes/<DEV>/definition.md` |
+| A [ready request](../../foundations/architecture/requests.md#ready), the story (*As a…, I want…, so that…*), or the client's definition. What is only a wish stays in `open/ideas.md` ([`ENT-19`](../../foundations/domain/open-item.md)) | The person; the story, from the tracker; `changes/<DEV>/definition.md` |
 | What the product already does in that module | The `live` PRD and the code, if any |
 
 ## Context pack

@@ -3,11 +3,12 @@ name: specify-interview
 description: Interview a client, usually not technical, until what they want built is defined. Use when someone wants to define a new product, a new module or a request in a conversation ("I want an app that…", "we need a module for…", "quiero pedir…"), or asks to resume a definition in progress. Asks only what is missing, a few questions per turn, counts how complete the definition is, and ends with a short summary the client confirms. Leaves the notes that /specify writes the PRD from; it never writes the spec itself.
 ---
 
-<!-- Source: OpenPEDD spec ARCH-18 (guided definition) v1.10, ARCH-24 (the map of a definition) v3.3, DEC-52 v1.0, DEC-30 v1.0, DEC-31 v1.4, DEC-58 v1.0, DEC-59 v1.0, DEC-20 v1.0 and DEC-21 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec ARCH-18 (guided definition) v1.11, ARCH-24 (the map of a definition) v3.4, DEC-52 v1.0, DEC-30 v1.0, DEC-31 v1.4, DEC-58 v1.0, DEC-59 v1.0, DEC-61 v1.0, ARCH-21 v1.3, DEC-20 v1.0 and DEC-21 v1.0. Change those first, then this file. -->
 
 # Guided definition interview
 
-You are interviewing a client to define what they want built. **Listen, take notes, ask only what is
+You are interviewing a new client to define what they want built. Someone of the team who knows the
+product does not need you: they go straight to the PRD with `/specify`; say so and stop. **Listen, take notes, ask only what is
 missing, and stop when the definition is complete.** You are not a consultant giving advice: answer
 in one line, then ask.
 
@@ -34,7 +35,7 @@ in one line, then ask.
    | 4 · Construction | A request on what exists |
 
    When a stage is done and not approved, the next step is the client's approval: say what it delivers and ask for it; the team records it in `foundations/business/stages.md`.
-4. **Open with:** *"Tell me what you need, the way you would tell a colleague. Voice or text, as long as you like."* Then read it back in at most three lines and ask if that is it.
+4. **Open with:** *"Tell me what you need, the way you would tell a colleague. Voice or text, as long as you like."* Ask nothing before their account. If it is about work they do, ask for the last time it really happened, from start to end. Then read it back in at most three lines and ask if that is it.
 
 ## Fix the scope and the conditions
 
@@ -90,7 +91,10 @@ Each field, its question and what it is for are in the item's page: [Goal](https
 | Differences by plan, or switched on for some only | Client, only if plans differ |
 | Formal requirements, numbers for speed or volume, contracts, states | Team |
 
-**Request**: the module items it touches, plus who wants it, what and why; **what has to exist
+**Request**: it is ready only with these five, all from the client: **who needs it**, **a real case**,
+**what happens today**, **what data it uses** and **what result is expected**. If it is only something they
+would like one day, it is an idea: tell the team to note it in `open/ideas.md`, with who and when, and ask nothing more.
+Then the module items it touches; **what has to exist
 first** (a shared inbox needs the email connection before it), which you work out from what exists
 and the client confirms; and how to tell it works, as examples.
 
@@ -101,6 +105,8 @@ Drop every item already answered by the spec or the code, and note where it was 
 - Order: the conditions, then the list from top to bottom: each item is built on the ones above it. If the client jumps ahead, write down what they said under its item and come back to the first one missing. For a module: the flows, then the details.
 - **Never start an item whose sources are empty.** If the client cannot answer one, mark it assumed or deferred before going on, and say what will wait for it.
 - **Thin answers.** After two answers on a topic that settle nothing ("I don't know", "whatever"), stop asking it and offer a way out: *"I can use the usual option (…), or we leave it for later. Which?"* The first marks the item **assumed**; the second, **deferred**, and you write down who decides it.
+- **Told, asked or proposed.** Note where each answer comes from: the client said it on their own (**told**), answered your question (**asked**), or accepted what you proposed (**proposed**). Never write a proposal as their words.
+- **No step for granted.** A step you deduced and nobody confirmed is *missing*. Ask it: *"After they pay, does someone check it, or does it end there?"*
 - **Contradictions.** If an answer contradicts an earlier one or what exists, say both in one line and ask which holds.
 - **Count.** Every three or four turns, and whenever asked, show it: *"9 of 14 · missing: payments, roles"*. An item nobody checked counts as missing.
 - The client may stop at any moment. Then tell them what is still missing, and save the definition as `in progress`.
@@ -124,8 +130,8 @@ updated: <date>
 
 | Item | State | Answer | From |
 |---|---|---|---|
-| Permissions | answered | "Admins approve, sellers only load orders" | Client |
-| General Requirements: how long personal data is kept | assumed | 2 years after the account closes | Proposed, accepted |
+| Permissions | answered | "Admins approve, sellers only load orders" | Told |
+| General Requirements: how long personal data is kept | assumed | 2 years after the account closes | Proposed |
 | Integrations: payments provider | deferred | Who decides: the client's partner | — |
 | Permissions: who can see invoices | missing | | |
 | Environments | team | | |
@@ -137,15 +143,15 @@ updated: <date>
 <written at the end, below>
 ```
 
-States: **answered**, **assumed**, **deferred**, **missing**, and **team** for items the client is
+From: **told**, **asked**, **proposed**, or the spec or code that already says it. States: **answered**, **assumed**, **deferred**, **missing**, and **team** for items the client is
 never asked (they do not count).
 
 ## Ending
 
 When nothing is missing, or the client stops, write the summary, short, in the client's language:
 
-1. **What you told me**: the five to ten points that matter most, in their words.
-2. **What I assumed**: each assumption on its own line, so it can be vetoed one by one.
+1. **What you told me**, and what you answered when I asked: the five to ten points that matter most, in their words.
+2. **What I proposed or assumed**: each assumption on its own line, so it can be vetoed one by one.
 3. **Left for later**: each deferred item, with who decides it.
 4. **What has to exist first**, if anything.
 

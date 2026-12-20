@@ -65,6 +65,7 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 | Map of a definition | The 19 items and 2 records a product is defined with | [`ARCH-24`](architecture/definition-map.md) |
 | Use case (`UC`) · use case point · `expected` · `counted` | What one person does with the system from start to end, or the system alone; the measure of its size; the size before its PRD, and the one its flow gives | [Use Cases](architecture/items/use-cases.md#size) |
 | Branding change · rebrand | Writes the `Brand Guidelines`, then the `Brand System`, before the first screens; a rebrand changes them | [the brand](../modules/design/brand.md) |
+| Ready request · idea | A request with its five answers, which can be taken · what someone would like, with no promise | [`ARCH-21`](architecture/requests.md#ready) · [`ENT-19`](domain/open-item.md) |
 | Guided definition · minimum map · `/specify-interview` | A client's definition in a conversation; what each scope needs, item by item, with who answers it | [`ARCH-18`](architecture/definition.md) |
 | `pedd branch` · `/branch` · branch check | The one way to create a work branch, and the CI check that refuses one cut from elsewhere | [`ARCH-06`](architecture/branches.md#creating-a-branch) |
 | Chained change | A change cut from another change's branch while that one's PR is open; its PR targets it and is retargeted to the base when it merges | [`ARCH-06`](architecture/branches.md#a-chained-change) |
