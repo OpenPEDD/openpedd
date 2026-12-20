@@ -2,7 +2,7 @@
 title: Release
 description: ARCH-08 · Environments, the preview a PR is tried on, the difference between deploying and launching, and what happens when production breaks or a feature retires
 owner: Kevin
-version: "1.5"
+version: "1.6"
 updated: "2026-12-20"
 ---
 
@@ -110,11 +110,16 @@ The urgent fix is the `fix` track run with `--urgent`: it deploys first and veri
 5. **The PR into the base merges at once.** If GitHub deleted the branch at the first merge, it is pushed again from the local copy and that PR is reopened. Its issue closes only when both PRs merged.
 6. `verify` runs on the bug's area, on the base.
 7. If the spec did not cover it, a `full` change follows.
+8. **A short note in its issue** before it closes: what happened, why no check caught it, and the check, test or rule it adds. It speaks of the system, never of a person ([`DEC-65`](../../decisions/DEC-65-public-repo-and-code-checks.md)).
 
 ## Migrations
 
 A migration cannot hide behind a flag. Each one **works with the previous version of the code and
 the next** (expand, migrate, contract): adding comes first, removing ships in a later change.
+
+**Production's database is copied right before each migration runs**, and the copy is kept until the
+next one. Its restore is rehearsed on a copy once a quarter. Point-in-time recovery is for a product that
+cannot lose an hour, and its `General Requirements` say so ([`DEC-65`](../../decisions/DEC-65-public-repo-and-code-checks.md)).
 
 ## Retiring a feature
 
