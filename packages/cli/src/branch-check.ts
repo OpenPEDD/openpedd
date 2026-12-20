@@ -17,7 +17,7 @@ import type { Workspace } from './workspace.js';
 type Parsed = { kind: string } & Record<string, string>;
 
 /** What `checkBranch` gives. */
-export interface BranchCheck { ok: boolean; kind: string | null; head: string; target: string; problems: string[]; fix: string | null }
+export interface BranchCheck { ok: boolean; kind: string | null; head: string; target: string; problems: string[]; fix: string | null; warnings: string[] }
 
 const folderOf = (path: string): string | undefined => path.split('/changes/')[1]?.split('/')[0];
 
@@ -38,7 +38,7 @@ function changeBranchOf(git: Git, ws: Workspace, me: Parsed): string | null {
  */
 function checkPromotion(git: Git, ws: Workspace, { head, target, commit }: { head: string; target: string; commit: string }): BranchCheck {
   const steps = ws.promotion, next = steps[steps.indexOf(head) + 1];
-  const result = (problem?: string, fix: string | null = null): BranchCheck => ({ ok: !problem, kind: 'promotion', head, target, problems: problem ? [problem] : [], fix });
+  const result = (problem?: string, fix: string | null = null): BranchCheck => ({ ok: !problem, kind: 'promotion', head, target, problems: problem ? [problem] : [], fix, warnings: [] });
   if (target !== next) {
     if (!next) return result(`${head} is the last environment: nothing is promoted from it; this PR targets ${target}`, 'an urgent fix reaches the base by its own PR: pedd branch change <slug> --urgent');
     return result(`${head} is promoted to ${next}, one environment at a time (${steps.join(' → ')}); this PR targets ${target}`, `retarget the PR to ${next}`);
@@ -60,9 +60,9 @@ function checkPromotion(git: Git, ws: Workspace, { head, target, commit }: { hea
  */
 export function checkBranch(git: Git, ws: Workspace, { head, target, commit = 'HEAD' }: { head: string; target: string; commit?: string }): BranchCheck {
   const b = ws.branches;
-  const problems: string[] = [];
+  const problems: string[] = [], warnings: string[] = [];
   let fix: string | null = null;
-  const result = (kind: string | null): BranchCheck => ({ ok: problems.length === 0, kind, head, target, problems, fix: problems.length ? fix : null });
+  const result = (kind: string | null): BranchCheck => ({ ok: problems.length === 0, kind, head, target, problems, fix: problems.length ? fix : null, warnings });
   const targetIsChange = parseName(target, b)?.kind === 'change';
   const me = parseName(head, b);
 
@@ -129,6 +129,8 @@ export function checkBranch(git: Git, ws: Workspace, { head, target, commit = 'H
   if (me.kind === 'change') {
     const onTarget = new Set(git.paths(targetSha!, `${ws.spec}/changes`).map(folderOf));
     const ids = [...new Set(git.paths(headSha!, `${ws.spec}/changes`).map(folderOf))].filter((d): d is string => isChangeId(d) && !onTarget.has(d));
+    // A branch comes from somewhere: `pedd branch` writes its changes/<DEV>/ (DEC-67). One without it warns.
+    if (!ids.length) warnings.push(`${head} holds no changes/<DEV>/ of its own: nobody can tell where it comes from. Cut it with pedd branch <issue>, which writes it (DEC-67)`);
     if (ids.length > 1) {
       const below = baseSha ? git.remoteBranches().find((o) => o !== head && o !== target && parseName(o, b)?.kind === 'change' && chainedOn(git, ws, headSha!, git.remoteSha(o)!, baseSha)) : undefined;
       if (below) {

@@ -2,7 +2,7 @@
 title: Rules
 description: An item of Domain · what always holds, and what happens when it does not
 owner: Kevin
-version: "1.1"
+version: "1.2"
 updated: "2026-12-20"
 ---
 
@@ -67,7 +67,7 @@ The two come from the industry's own standard ([`MKT-43`](../../market/glossary-
 ```
 
 **When the answer depends on two conditions or more**, a decision table replaces the paragraph: one column per condition, one row
-per case. A combination nobody answered is a row with an empty result, and is asked.
+per case, **its last column `Result`**. A combination nobody answered is a row with an empty result, and is asked.
 
 **A rule of one module** stays here until [Modules](modules.md) is cut; then it moves to its PRD, with its ID.
 
@@ -76,8 +76,8 @@ per case. A combination nobody answered is a row with an empty result, and is as
 | Found | By |
 |---|---|
 | A rule that names a process or an entity that does not exist | The `rules` view lists it, today |
-| A `policy` with no `Comes from` or no `If broken` | **To build:** `pedd check`, a warning |
-| A decision table with a case left unanswered | **To build:** `pedd check`, a warning |
+| A `policy` with no `Comes from` or no `If broken` | `pedd check`, `rules`: a warning ([`DEC-67`](../../../decisions/DEC-67-glossary-rules-branch-checks.md)) |
+| A decision table with a case left unanswered | `pedd check`, `rules`: a warning |
 | A rule with no test | **To build:** `verify`, as with any criterion |
 
 ## The view [#the-view]

@@ -12,6 +12,7 @@
 //                 screen a module, each tab its PRD, each permission is in the matrix, each role lands
 //   items         an item of the definition that others already use and nobody wrote: a warning, never a
 //                 failure (ARCH-24, DEC-57)
+//   rules         a policy with no Comes from or If broken, a decision table's case with no Result: warnings (DEC-67)
 //   business      the objectives, roles and processes: a contradiction fails, what is still to write warns
 //   use-cases     the list of use cases against the roles, the processes, the modules and the PRDs' flows: a
 //                 contradiction fails, what is still to write warns (DEC-59); without a list, nothing
@@ -65,7 +66,7 @@ export interface LockedTest { path: string; hash: string; now: string | null }
 /** What each check is handed. */
 interface Context { root: string; spec: string; budgets: Record<string, number>; before: (path: string) => string | null | undefined; loose: LooseInput | null; tests: string[] | null; locked: LockedTest[] | null; team: unknown; commits: CommitTitle[] | null; inCode: string[] }
 
-export const CHECKS = ['frontmatter', 'links', 'size', 'status', 'criteria', 'locked', 'diagrams', 'screens', 'items', 'business', 'use-cases', 'loose', 'team', 'commits'];
+export const CHECKS = ['frontmatter', 'links', 'size', 'status', 'criteria', 'locked', 'diagrams', 'screens', 'items', 'business', 'use-cases', 'rules', 'loose', 'team', 'commits'];
 
 /** The types a commit title starts with (ARCH-06, commit titles): commitlint's conventional ones, and `spec`. */
 export const COMMIT_TYPES = ['build', 'chore', 'ci', 'docs', 'feat', 'fix', 'perf', 'refactor', 'revert', 'spec', 'style', 'test'];
@@ -362,6 +363,39 @@ function useCasesCheck(model: Spec) {
   return { failures: of('contradiction'), warnings: of('missing') };
 }
 
+/**
+ * DEC-67, the Rules item: each `## RULE-nn` of `foundations/rules/`. A `policy` says where it comes from and
+ * what happens when it is broken; a decision table, its last column `Result`, answers every case. Both warn:
+ * a rule is written over several conversations.
+ */
+function rulesCheck(model: Spec, { spec }: Context) {
+  const warnings: Finding[] = [];
+  for (const d of model.documents.filter((x) => x.path.startsWith(`${spec}/foundations/rules/`))) {
+    const lines = d.text.split(/\r?\n/);
+    let rule: { id: string; line: number; fields: Map<string, string> } | null = null;
+    let table: { result: number; header: boolean } | null = null;
+    const close = () => {
+      if (!rule || plain(rule.fields.get('kind') ?? '').toLowerCase() !== 'policy') return;
+      const missing = ['Comes from', 'If broken'].filter((k) => none(rule!.fields.get(k.toLowerCase()) ?? ''));
+      if (missing.length) warnings.push({ path: d.path, line: rule.line, message: `${rule.id} is a policy with no ${missing.join(' and no ')}: ask who says so, and whether it stops, warns or is allowed (DEC-67)` });
+    };
+    lines.forEach((raw, i) => {
+      const h = raw.match(/^##\s+(RULE-\d+)\b/);
+      if (/^#{1,2}\s/.test(raw)) { close(); rule = h ? { id: h[1], line: i + 1, fields: new Map() } : null; table = null; return; }
+      if (!rule) return;
+      const l = raw.trim();
+      if (!l.startsWith('|')) { table = null; return; }
+      const cells = l.slice(1, -1).split('|').map((c) => c.trim());
+      if (/^\|[\s|:-]+\|$/.test(l)) return;
+      if (!table) { table = { result: plain(cells[cells.length - 1]).toLowerCase() === 'result' ? cells.length - 1 : -1, header: true }; return; }
+      if (cells.length === 2 && table.result < 0) rule.fields.set(plain(cells[0]).toLowerCase(), cells[1]);
+      if (table.result >= 0 && none(cells[table.result] ?? '')) warnings.push({ path: d.path, line: i + 1, message: `${rule.id}: the case ${cells.slice(0, table.result).map(plain).join(' · ')} has no result: ask it (DEC-67)` });
+    });
+    close();
+  }
+  return { failures: [], warnings };
+}
+
 /** The key of a loose item that stays the same when only its line moves. */
 export const looseKey = (l: Loose): string => `${l.view}|${l.kind}|${l.id}|${l.at}|${l.message}`;
 
@@ -397,7 +431,7 @@ function commitsCheck(_model: Spec, { commits }: Context) {
   return { failures: [], warnings };
 }
 
-const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; warnings: Finding[] }> = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck, status: statusCheck, criteria: criteriaCheck, locked: lockedCheck, diagrams: diagramsCheck, screens: screensCheck, items: itemsCheck, business: businessCheck, 'use-cases': useCasesCheck, loose: looseCheck, team: teamCheck, commits: commitsCheck };
+const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; warnings: Finding[] }> = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck, status: statusCheck, criteria: criteriaCheck, locked: lockedCheck, diagrams: diagramsCheck, screens: screensCheck, items: itemsCheck, business: businessCheck, 'use-cases': useCasesCheck, rules: rulesCheck, loose: looseCheck, team: teamCheck, commits: commitsCheck };
 
 /**
  * Runs the checks on a model.

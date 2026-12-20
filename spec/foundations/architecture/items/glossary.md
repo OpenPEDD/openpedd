@@ -2,7 +2,7 @@
 title: Glossary
 description: An item of Domain · what each thing is called, on screen and in code
 owner: Kevin
-version: "1.1"
+version: "1.2"
 updated: "2026-12-20"
 ---
 
@@ -66,7 +66,7 @@ Names no longer used, in their own table:
 |---|---|---|
 | A term with no label in a language | The `glossary` view lists it; today it warns | `pedd check` |
 | A text missing in a language | The project's own check of its language files ([`ARCH-10`](../testing.md)) | Every PR |
-| A name no longer used, in a text | `scan-copy` reads English only. **To build:** every language; `always` fails, the rest is listed for a person to read | `verify` |
+| A name no longer used, in a text | `scan-copy`, in every language: `always` fails, the rest is listed for a person to read ([`DEC-67`](../../../decisions/DEC-67-glossary-rules-branch-checks.md)) | `verify` |
 | A text written in the code, not in a language file | **To build:** by the project's linter, as [`MKT-43`](../../market/glossary-and-rules.md) shows | Every PR |
 | A label that two names share | **To build:** listed, for a person to say whether they are one thing | `pedd check` |
 

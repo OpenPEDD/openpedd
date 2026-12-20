@@ -2,7 +2,7 @@
 title: Glossary
 description: What each thing is called, and the names no longer used
 owner: Kevin
-version: "1.41"
+version: "1.42"
 updated: "2026-12-20"
 ---
 
@@ -147,33 +147,33 @@ The formal names of [the map of a definition](architecture/definition-map.md), w
 
 ## Names no longer used
 
-| Old name | Now |
-|---|---|
-| `CHG-nnn`, for new work · `group`, as a scope · *System*, as an item | `DEV-nnn` · `own unit` · *System Structure* ([`DEC-60`](../decisions/DEC-60-names-and-code.md)) |
-| OpenSDD (working name) | OpenPEDD ([`DEC-01`](../decisions/DEC-01-name.md)) |
-| `RF` · `RNF` | `FR` · `NFR` |
-| `TR` (transversal rule) | `RULE` |
-| `D` (decision) | `DEC` |
-| as-is · to-be, as files and items | Initial Assessment, Processes ([`DEC-58`](../decisions/DEC-58-goal-roles-processes.md)) |
-| Level of a definition (fourteen of them) | Item, Record ([`DEC-57`](../decisions/DEC-57-items-and-records.md)) |
-| Especificación, Arquitectura, Diseño, Planificación, Desarrollo, Testing, Documentación | `specify`, `architect`, `design`, `plan`, `build`, `verify`, `publish` |
-| Testing (as a stage after development) | Tests are written red at the start of `build`; `verify` is the judge |
-| Changes (as a history) · `history/` · `history.jsonl` · History Entry | `git log`; the frontmatter's `version` stays; `changes/` holds a change's definition ([`DEC-49`](../decisions/DEC-49-lean-records.md)) |
-| Task branch · task PR · design, architecture and implementation branches | A commit on the change branch; one pull request per change ([`DEC-48`](../decisions/DEC-48-lean-cycle.md)) |
-| `map` · `architect` (and its modes) · `plan` · `accept` (stages) · mode `human` | `specify --map` and `--business`; an `ADR` inside `specify`; the start of `build`; the end of `verify` ([`DEC-48`](../decisions/DEC-48-lean-cycle.md)) |
-| `story` · `cover` · `hotfix` (tracks) · `hotfix/` branch | `full`; `full`; `fix --urgent`, on a `fix/` branch ([`DEC-48`](../decisions/DEC-48-lean-cycle.md)) |
-| Parent issue · sub-issue per stage · implementation PR | The change's one issue and its one PR ([`DEC-48`](../decisions/DEC-48-lean-cycle.md)) |
-| `cold-read-judge` · `prd-judge` · `confirm-judge` · `analyze-judge` · `map-judge` · `architecture-judge` · `freshness-judge` | `spec-judge`; the refuter of `verify-judge`; a check in `pedd check`; the last three, gone ([`DEC-48`](../decisions/DEC-48-lean-cycle.md)) |
-| Delta (`DLT-nnnn`) · delta type `proposal` · `finding` · decision `keep` · `change` · `reject` | An edit to the spec on the change branch, listed in the pull request's `Spec` section and approved at the merge ([`DEC-49`](../decisions/DEC-49-lean-records.md)) |
-| `Delta Report` · `Acceptance Report` · Merge Gate: `spec-approval` · `architecture-merge` · `design-merge` · `acceptance-merge` | The pull request's description and `verify`'s comment; approving the definition on it, and the merge after `verify` ([`DEC-49`](../decisions/DEC-49-lean-records.md)) |
-| Anchor · freshness (`fresh` · `stale` · `uncovered`) · `spec.lock` · trace link · chain · position · blocker · hotspot | Each criterion has a test named with its ID; `pedd check` fails on one with none ([`DEC-49`](../decisions/DEC-49-lean-records.md)) |
-| Code index · `pedd index` · `spec-graph.json` · sweep · weight · landing order · `pedd sweep` · `weigh` · `overlap` · `sync` · `land` · `trace` · `launch` | Gone; agents search the code ([`DEC-49`](../decisions/DEC-49-lean-records.md)) |
-| Camino feliz · alternativo · de excepción | `Main flow` · `Alternate flows` · `Exception flows` |
-| Finalizado (PRD status) | `live` |
-| En mejora (PRD status) | `changing` |
-| `designing` (status) | `specified` |
-| One repo per audience (default) | One monorepo ([`DEC-22`](../decisions/DEC-22-monorepo-default.md)) |
-| `ready` (status) | `designed`: `ready` read as launched, next to `live` |
-| `product/` (the folder of modules) | `modules/` |
-| Area (level above the PRD) | Module |
-| The landscape, as a Business document | `MKT-01`. Its old Business ID stays dead ([`RULE-03`](rules/writing.md#rule-03)) |
+| Old name | Now | Applies to |
+|---|---|---|
+| `CHG-nnn`, for new work · `group`, as a scope · *System*, as an item | `DEV-nnn` · `own unit` · *System Structure* ([`DEC-60`](../decisions/DEC-60-names-and-code.md)) | new work, a scope, an item |
+| OpenSDD (working name) | OpenPEDD ([`DEC-01`](../decisions/DEC-01-name.md)) | always |
+| `RF` · `RNF` | `FR` · `NFR` | always |
+| `TR` (transversal rule) | `RULE` | an ID |
+| `D` (decision) | `DEC` | an ID |
+| as-is · to-be, as files and items | Initial Assessment, Processes ([`DEC-58`](../decisions/DEC-58-goal-roles-processes.md)) | that meaning |
+| Level of a definition (fourteen of them) | Item, Record ([`DEC-57`](../decisions/DEC-57-items-and-records.md)) | that meaning |
+| Especificación, Arquitectura, Diseño, Planificación, Desarrollo, Testing, Documentación | `specify`, `architect`, `design`, `plan`, `build`, `verify`, `publish` | that meaning |
+| Testing (as a stage after development) | Tests are written red at the start of `build`; `verify` is the judge | that meaning |
+| Changes (as a history) · `history/` · `history.jsonl` · History Entry | `git log`; the frontmatter's `version` stays; `changes/` holds a change's definition ([`DEC-49`](../decisions/DEC-49-lean-records.md)) | that meaning |
+| Task branch · task PR · design, architecture and implementation branches | A commit on the change branch; one pull request per change ([`DEC-48`](../decisions/DEC-48-lean-cycle.md)) | that meaning |
+| `map` · `architect` (and its modes) · `plan` · `accept` (stages) · mode `human` | `specify --map` and `--business`; an `ADR` inside `specify`; the start of `build`; the end of `verify` ([`DEC-48`](../decisions/DEC-48-lean-cycle.md)) | that meaning |
+| `story` · `cover` · `hotfix` (tracks) · `hotfix/` branch | `full`; `full`; `fix --urgent`, on a `fix/` branch ([`DEC-48`](../decisions/DEC-48-lean-cycle.md)) | that meaning |
+| Parent issue · sub-issue per stage · implementation PR | The change's one issue and its one PR ([`DEC-48`](../decisions/DEC-48-lean-cycle.md)) | that meaning |
+| `cold-read-judge` · `prd-judge` · `confirm-judge` · `analyze-judge` · `map-judge` · `architecture-judge` · `freshness-judge` | `spec-judge`; the refuter of `verify-judge`; a check in `pedd check`; the last three, gone ([`DEC-48`](../decisions/DEC-48-lean-cycle.md)) | that meaning |
+| Delta (`DLT-nnnn`) · delta type `proposal` · `finding` · decision `keep` · `change` · `reject` | An edit to the spec on the change branch, listed in the pull request's `Spec` section and approved at the merge ([`DEC-49`](../decisions/DEC-49-lean-records.md)) | that meaning |
+| `Delta Report` · `Acceptance Report` · Merge Gate: `spec-approval` · `architecture-merge` · `design-merge` · `acceptance-merge` | The pull request's description and `verify`'s comment; approving the definition on it, and the merge after `verify` ([`DEC-49`](../decisions/DEC-49-lean-records.md)) | that meaning |
+| Anchor · freshness (`fresh` · `stale` · `uncovered`) · `spec.lock` · trace link · chain · position · blocker · hotspot | Each criterion has a test named with its ID; `pedd check` fails on one with none ([`DEC-49`](../decisions/DEC-49-lean-records.md)) | that meaning |
+| Code index · `pedd index` · `spec-graph.json` · sweep · weight · landing order · `pedd sweep` · `weigh` · `overlap` · `sync` · `land` · `trace` · `launch` | Gone; agents search the code ([`DEC-49`](../decisions/DEC-49-lean-records.md)) | that meaning |
+| Camino feliz · alternativo · de excepción | `Main flow` · `Alternate flows` · `Exception flows` | that meaning |
+| Finalizado (PRD status) | `live` | that meaning |
+| En mejora (PRD status) | `changing` | that meaning |
+| `designing` (status) | `specified` | that meaning |
+| One repo per audience (default) | One monorepo ([`DEC-22`](../decisions/DEC-22-monorepo-default.md)) | that meaning |
+| `ready` (status) | `designed`: `ready` read as launched, next to `live` | that meaning |
+| `product/` (the folder of modules) | `modules/` | that meaning |
+| Area (level above the PRD) | Module | that meaning |
+| The landscape, as a Business document | `MKT-01`. Its old Business ID stays dead ([`RULE-03`](rules/writing.md#rule-03)) | that meaning |
