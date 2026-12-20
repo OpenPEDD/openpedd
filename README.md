@@ -41,5 +41,5 @@ Issues and pull requests are welcome, with no contract to sign: read [CONTRIBUTI
 ## License
 
 The framework code: Apache-2.0. The spec and the format: CC BY 4.0
-([`DEC-02`](spec/decisions/DEC-02-licenses.md)). The repo stays private until the trademark is filed
-([`DEC-11`](spec/decisions/DEC-11-visibility.md)).
+([`DEC-02`](spec/decisions/DEC-02-licenses.md)): [`LICENSE`](LICENSE) and [`spec/LICENSE`](spec/LICENSE). The name and the logo are
+not licensed ([`DEC-65`](spec/decisions/DEC-65-public-repo-and-code-checks.md)). To report a vulnerability, see [`SECURITY.md`](SECURITY.md).

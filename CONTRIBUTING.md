@@ -6,7 +6,7 @@ Thank you for helping. Anyone may open an issue or a pull request; there is no c
 
 - **A question or a problem**: open an issue. Say what you did, what you expected and what happened.
 - **An idea**: open an issue with who needs it, a real case, what happens today, and what result you expect.
-- **A vulnerability**: do not open an issue. Write privately to a member of the [OpenPEDD organization](https://github.com/orgs/OpenPEDD/people).
+- **A vulnerability**: do not open an issue. Report it privately, as [`SECURITY.md`](SECURITY.md) says.
 
 OpenPEDD is built with OpenPEDD: its definition lives in [`spec/`](spec/README.md). Before adding anything, search
 there, and read [`AGENTS.md`](AGENTS.md): it says where each thing goes and the rules of writing, for people and agents.

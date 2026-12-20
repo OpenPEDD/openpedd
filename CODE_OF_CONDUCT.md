@@ -11,7 +11,7 @@ In short:
 
 ## Reporting
 
-Write privately to a member of the [OpenPEDD organization](https://github.com/orgs/OpenPEDD/people). What you tell us stays
+Write to kevin@openpedd.com. What you tell us stays
 private, and the person reported does not take part in the decision.
 
 The maintainers may edit or remove a message, ask for a correction, or bar someone for a time or for good, in

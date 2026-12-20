@@ -2,7 +2,7 @@
 title: Market
 description: How market documents are written — outside facts that expire
 owner: Kevin
-version: "1.34"
+version: "1.35"
 updated: "2026-12-20"
 ---
 
@@ -55,6 +55,7 @@ a market document carries the date it was surveyed and is reviewed when it goes 
 | [Access scopes](access-scopes.md) | `MKT-41` | How far a role reaches: every row, a team's, one's own or none, and whose a row is, in Dataverse and HubSpot |
 | [Writing and showing goals, roles and processes](goals-roles-processes.md) | `MKT-42` | Starting values and targets, one role that answers, how a process is discovered and confirmed, and how each is drawn |
 | [Glossaries and business rules](glossary-and-rules.md) | `MKT-43` | What a term and a business rule carry, how names no longer used are handled, and what tools check alone |
+| [Code checks and safeguards](code-checks.md) | `MKT-44` | What the fixed checks of a code review cost and allow, how a vulnerability is reported, and how a database is copied before a migration |
 
 ## How a market document is written
 
