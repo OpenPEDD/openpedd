@@ -65,7 +65,7 @@ Names no longer used, in their own table:
 | Found | By | When |
 |---|---|---|
 | A term with no label in a language | The `glossary` view lists it; today it warns | `pedd check` |
-| A text missing in a language | The project's own check of its language files ([`ARCH-10`](../pipeline.md)) | Every PR |
+| A text missing in a language | The project's own check of its language files ([`ARCH-10`](../testing.md)) | Every PR |
 | A name no longer used, in a text | `scan-copy` reads English only. **To build:** every language; `always` fails, the rest is listed for a person to read | `verify` |
 | A text written in the code, not in a language file | **To build:** by the project's linter, as [`MKT-43`](../../market/glossary-and-rules.md) shows | Every PR |
 | A label that two names share | **To build:** listed, for a person to say whether they are one thing | `pedd check` |
