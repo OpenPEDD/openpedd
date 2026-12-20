@@ -2,13 +2,15 @@
 // Reads the base locale's messages (English, DEC-21) for interface copy that leaves a person guessing:
 // generic actions ("OK", "Submit", "Click here"), errors that say nothing or blame, a number before a
 // plural with no plural rule, strings built by concatenation, mixed capitalization, mixed ellipses,
-// and names the Glossary no longer uses. Missing, unused or malformed keys are plan's check, not this.
+// and names the Glossary no longer uses, in every language. Missing, unused or malformed keys are plan's
+// check, not this. An old name whose `Applies to` is `always` fails: the exit code is 1 (DEC-67).
 // It measures; it decides nothing: each hit is a candidate the agent reads in context. Zero
 // dependencies, Node 18+.
 //
 //   node scan-copy.mjs <messages.json | dir> [--glossary <spec>/foundations/glossary.md] [--names A,B] [--json]
 //
-// A directory is read for its `en.json`, `en/*.json` or `*.en.json`. Keys are flattened with dots.
+// A directory is read for its `en.json`, `en/*.json` or `*.en.json`; for old names, every locale's too
+// (`es.json`, `es/*.json`, `*.es.json`). Keys are flattened with dots.
 // Each message is parsed as ICU MessageFormat: a plural or select is read through its `other` branch,
 // and a number before a plural noun is a hit only when the argument is a count with no plural rule.
 // The Glossary's names, and --names, are proper nouns: they never decide capitalization.
@@ -22,7 +24,8 @@ const list = (s) => (s ?? '').split(',').map((x) => x.trim()).filter(Boolean);
 const target = args.find((a, i) => !a.startsWith('--') && !['--glossary', '--names'].includes(args[i - 1]));
 if (!target) { console.error('usage: node scan-copy.mjs <messages.json | dir> [--glossary <path>] [--json]'); process.exit(2); }
 
-const files = [];
+const files = [], others = [];
+const LOCALE = /^[a-z]{2}(-[A-Z]{2})?$/;
 if (statSync(target).isDirectory()) {
   (function walk(dir) {
     for (const name of readdirSync(dir).sort()) {
@@ -30,22 +33,25 @@ if (statSync(target).isDirectory()) {
       const full = join(dir, name);
       if (statSync(full).isDirectory()) walk(full);
       else if (/(^|[./])en\.json$/.test(name) || (basename(dir) === 'en' && name.endsWith('.json'))) files.push(full);
+      else if (name.endsWith('.json') && (LOCALE.test(name.slice(0, -5).split('.').pop()) || LOCALE.test(basename(dir)))) others.push(full);
     }
   })(target);
 } else files.push(target);
 if (!files.length) { console.error(`not run: no English messages (en.json, en/*.json, *.en.json) under ${target}`); process.exit(3); }
 
-const messages = [];
-const flatten = (obj, prefix, file) => {
+const messages = [], otherMessages = [];
+const flatten = (obj, prefix, file, into = messages) => {
   for (const [k, v] of Object.entries(obj)) {
     const key = prefix ? `${prefix}.${k}` : k;
-    if (v && typeof v === 'object') flatten(v, key, file);
-    else if (typeof v === 'string') messages.push({ key, text: v, file });
+    if (v && typeof v === 'object') flatten(v, key, file, into);
+    else if (typeof v === 'string') into.push({ key, text: v, file });
   }
 };
 for (const f of files) flatten(JSON.parse(readFileSync(f, 'utf8')), '', f);
+for (const f of others) { try { flatten(JSON.parse(readFileSync(f, 'utf8')), '', f, otherMessages); } catch { /* not messages */ } }
 
-// Old names from the Glossary's "Names no longer used" table: | Old name | Now |. Its other tables'
+// Old names from the Glossary's "Names no longer used" table: | Old name | Now | Applies to |, the last
+// `always` or the one thing the name no longer names; with no such column, not `always`. Its other tables'
 // first column: the product's names, proper nouns for capitalization.
 const oldNames = [], properNames = new Set(list(opt('names')));
 const glossary = opt('glossary');
@@ -55,10 +61,13 @@ else if (glossary) {
   const text = readFileSync(glossary, 'utf8');
   const [current, section] = text.split(/^## Names no longer used/m);
   if (section === undefined) notes.push('old names not checked: the Glossary has no «Names no longer used» section');
+  let applies = -1;
   for (const line of (section ?? '').split('\n')) {
     const cells = line.split('|').map((c) => c.trim());
-    if (cells.length < 4 || /^-+$/.test(cells[1]) || /^old name$/i.test(cells[1])) continue;
-    for (const name of cells[1].replace(/`/g, '').split(/\s*·\s*|,\s*/)) if (name && name.length > 2) oldNames.push({ name, now: cells[2].replace(/`/g, '') });
+    if (cells.length < 4 || /^-+$/.test(cells[1])) continue;
+    if (/^old name$/i.test(cells[1])) { applies = cells.findIndex((c) => /^applies to$/i.test(c)); continue; }
+    const always = applies > 0 && /^`?always`?$/i.test(cells[applies] ?? '');
+    for (const name of cells[1].replace(/`/g, '').split(/\s*·\s*|,\s*/)) if (name && name.length > 2) oldNames.push({ name, now: cells[2].replace(/`/g, ''), always, appliesTo: applies > 0 ? cells[applies].replace(/`/g, '') : '' });
   }
   for (const line of current.split('\n')) {
     const cell = line.split('|')[1]?.trim();
@@ -134,7 +143,7 @@ const sentenceCase = (t) => { const w = words(t).filter((x) => /^[A-Za-z]/.test(
 const COUNT = /^(n|count|num|number|total|amount|qty|quantity|size|length)$|count$|total$|^num[A-Z_]/i;
 const NOT_PLURAL = /^(is|has|was|does|this|its|his|us|yes|plus|minus|less|across|bonus|status|analysis|process|address|access|class|progress|success)$/i;
 
-const hits = { generic: [], vagueError: [], noNextStep: [], jargon: [], blame: [], plural: [], icu: [], concatenation: [], oldName: [], exclamation: [] };
+const hits = { generic: [], vagueError: [], noNextStep: [], jargon: [], blame: [], plural: [], icu: [], concatenation: [], oldNameAlways: [], oldName: [], exclamation: [] };
 const caps = { title: [], sentence: [] };
 let dots = 0, ellipsis = 0;
 for (const m of messages) {
@@ -153,11 +162,16 @@ for (const m of messages) {
   if (/\(s\)/.test(t)) hits.plural.push({ ...item, why: '(s)' });
   if (/(^|[._-])(prefix|suffix|part\d*|start|end)$/i.test(m.key)) hits.concatenation.push({ ...item, why: 'a sentence in pieces: one message with rich text (t.rich, <link>…</link>) instead' });
   else if (/^\s|\s$/.test(m.text)) hits.concatenation.push({ ...item, why: 'a space at an end: joined to another string' });
-  for (const o of oldNames) if (new RegExp(`\\b${o.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(t)) hits.oldName.push({ ...item, why: `"${o.name}" is now "${o.now}"` });
   if (t.length <= 48 && !/[.?!:]$/.test(t)) { if (titleCase(t)) caps.title.push(item); else if (sentenceCase(t)) caps.sentence.push(item); }
   if (t.includes('...')) dots++;
   if (t.includes('…')) ellipsis++;
 }
+// Old names, in every language: `always` fails; the rest is listed for a person to read in context.
+for (const m of [...messages, ...otherMessages]) {
+  const t = parseIcu(m.text).read;
+  for (const o of oldNames) if (new RegExp(`(^|[^\\p{L}\\p{N}])${o.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}\\p{N}])`, 'iu').test(t)) (o.always ? hits.oldNameAlways : hits.oldName).push({ key: m.key, text: m.text, file: m.file, why: `"${o.name}" is now "${o.now}"${o.always ? '' : o.appliesTo ? `, when it names ${o.appliesTo}` : ''}` });
+}
+if (hits.oldNameAlways.length) process.exitCode = 1;
 const minority = caps.title.length && caps.sentence.length ? (caps.title.length <= caps.sentence.length ? { style: 'Title Case', items: caps.title, other: caps.sentence.length } : { style: 'Sentence case', items: caps.sentence, other: caps.title.length }) : null;
 const report = { files, messages: messages.length, notes, hits, capitalization: { title: caps.title.length, sentence: caps.sentence.length, minority }, ellipsis: { threeDots: dots, character: ellipsis } };
 
@@ -170,9 +184,9 @@ const LABEL = {
   generic: 'Actions and links that say nothing alone ("OK", "Submit", "Click here")', vagueError: 'Errors that say only that something failed',
   noNextStep: 'Errors with no next step for the person', jargon: 'System words a person does not use', blame: 'Copy that blames the person',
   plural: 'A number before a plural with no plural rule', icu: 'Messages ICU cannot read', concatenation: 'Strings built by joining pieces (spaces at the ends, prefix or suffix keys)',
-  oldName: 'Names the Glossary no longer uses', exclamation: 'Exclamation marks in errors',
+  oldNameAlways: 'Names the Glossary no longer uses anywhere (fails)', oldName: 'Names the Glossary no longer uses for one thing: read each', exclamation: 'Exclamation marks in errors',
 };
-console.log(`# Copy scan\n\n${messages.length} English messages in ${files.length} file(s).${glossary ? '' : ' No --glossary: old names not checked.'}${notes.map((n) => ` Not run: ${n}.`).join('')}\n`);
+console.log(`# Copy scan\n\n${messages.length} English messages in ${files.length} file(s)${others.length ? `; old names also in ${others.length} file(s) of other languages` : ''}.${glossary ? '' : ' No --glossary: old names not checked.'}${notes.map((n) => ` Not run: ${n}.`).join('')}\n`);
 console.log('| Kind | Total |\n|---|---|');
 for (const [k, v] of Object.entries(hits)) console.log(`| ${LABEL[k]} | ${v.length} |`);
 console.log(`| Labels in the minority capitalization | ${minority ? `${minority.items.length} in ${minority.style}, against ${minority.other}` : 0} |`);

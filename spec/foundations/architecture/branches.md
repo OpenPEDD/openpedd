@@ -2,7 +2,7 @@
 title: Branches and tasks
 description: ARCH-06 · The one branch and one pull request of each change, chained or not, its tasks as commits, how it merges, commit titles, the base's protection, and its issue in the tracker
 owner: Kevin
-version: "1.16"
+version: "1.17"
 updated: "2026-12-20"
 ---
 
@@ -95,7 +95,7 @@ and CI refuses one cut from anywhere else.
 | Piece | Does |
 |---|---|
 | **`pedd branch <issue>`**, also as `/branch` | Reads the tracker and the change: a change or a request is cut from the base, numbered as [`ARCH-21`](requests.md#numbering) says; an edit branch from its change branch. A change branch that exists is returned as it is. It names it by `branches` in `workspace.yaml`, pushes it, and prints it |
-| **The branch check** in the CI action ([`ARCH-13`](review.md#the-judges-in-ci)) | Fails a PR whose target or merge-base does not match the table [above](#the-branch), a chained one included, and prints the `pedd branch` command that fixes it. A [promotion](release.md#the-promotion) passes |
+| **The branch check** in the CI action ([`ARCH-13`](review.md#the-judges-in-ci)) | Fails a PR whose target or merge-base does not match the table [above](#the-branch), a chained one included, and prints the `pedd branch` command that fixes it. A [promotion](release.md#the-promotion) passes. **A change branch with no `changes/<DEV>/` of its own warns**: nobody can tell where it comes from ([`DEC-67`](../../decisions/DEC-67-glossary-rules-branch-checks.md)) |
 | **A permission rule** installed by `pedd install` | Denies agents `git checkout -b`, `git switch -c` and `git branch <name>` for work branches; they run `pedd branch` ([`ARCH-12`](running.md#keeping-the-context-small)). A task's short branch is cut by `pedd` |
 
 The check is what guarantees it; the command and the rule keep it from going red.

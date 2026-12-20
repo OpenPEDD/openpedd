@@ -80,7 +80,8 @@ translated without changing code:
 [scripts/scan-copy.mjs](../scripts/scan-copy.mjs) reads the base locale's messages and lists
 candidates: generic actions and links, errors that say only that something failed or give no next
 step, system words, blame, a number before a plural with no plural rule, a fixed number in a message,
-joined strings, the minority capitalization, mixed ellipses, and names the `Glossary` no longer uses.
+joined strings, the minority capitalization, mixed ellipses, and names the `Glossary` no longer uses,
+read in every language: one whose `Applies to` is `always` fails the scan; the rest is read in context.
 Where the stack uses formatjs, its ESLint rules (`no-count-without-plural`, `enforce-plural-rules`,
 `no-invalid-icu`) check the messages as they are written. Each hit is read in context:
 "Submit" may be right on the one form whose action is submitting.

@@ -199,6 +199,17 @@ test('use-cases: a contradiction fails, what is missing warns, no list is asked 
   assert.match(run(flow, 'diagrams').warnings[0].message, /servicio externo/, 'a steps table in Spanish');
 });
 
+test('rules: a policy with no Comes from or If broken warns, and a decision table\'s case with no Result (DEC-67)', () => {
+  const rule = (id: string, kind: string, from: string, broken: string) => `## ${id} · A rule [#x]\n\n| Field | Value |\n|---|---|\n| Kind | ${kind} |\n| Comes from | ${from} |\n| If broken | ${broken} |\n`;
+  const table = '\n| Client | Amount | Result |\n|---|---|---|\n| New | Over 1,000 | Asks a manager |\n| Known | Over 1,000 | |\n';
+  const r = runChecks(readSpec({ 'spec/foundations/rules/sales.md': `${fm()}# Sales\n\n${rule('RULE-01', 'policy', 'Law', 'stops')}\n${rule('RULE-02', 'policy', '—', '')}\n${rule('RULE-03', 'definition', '', '')}${table}\n## Not a rule\n\n| A | Result |\n|---|---|\n| x | |\n` }), { only: ['rules'] })[0];
+  assert.deepEqual(r.failures, []);
+  assert.deepEqual(r.warnings.map((w) => w.message), [
+    'RULE-02 is a policy with no Comes from and no If broken: ask who says so, and whether it stops, warns or is allowed (DEC-67)',
+    'RULE-03: the case Known · Over 1,000 has no result: ask it (DEC-67)',
+  ]);
+});
+
 test('pedd size: the product, and only what differs from --against (DEC-59)', async () => {
   const prd = (n: number) => `${fm('status: draft\n')}# Sales\n\n## Flows\n\n### F1 · Sell\n\n| Step | Role | Does |\n|---|---|---|\n${Array.from({ length: n }, (_, i) => `| ${i + 1} | Seller | Does ${i} |`).join('\n')}\n`;
   const dir = repo({ 'spec/modules/sales/prd.md': prd(8) }).work;

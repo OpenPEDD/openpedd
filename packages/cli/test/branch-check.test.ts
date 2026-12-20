@@ -155,7 +155,7 @@ test('branch check: the base into production is a promotion, with every change i
   land(r, 'feat/exports');
   cutChange(r.git, ws, { slug: 'billing' });
   const out = check('dev', 'main');
-  assert.deepEqual(out, { ok: true, kind: 'promotion', head: 'dev', target: 'main', problems: [], fix: null });
+  assert.deepEqual(out, { ok: true, kind: 'promotion', head: 'dev', target: 'main', problems: [], fix: null, warnings: [] });
 });
 
 test('branch check: with staging, a promotion goes one environment at a time', () => {
@@ -198,4 +198,16 @@ test('branch check: a Dependabot branch is a chore into the base; a claude/ bran
   assert.equal(out.ok, false);
   assert.match(out.problems[0], /merges into the base, dev; this PR targets main/);
   assert.match(check('claude/busy-hopper', 'dev').fix ?? '', /^git branch -m /);
+});
+
+test('branch check: a change branch with no changes/<DEV>/ of its own warns, and still passes (DEC-67)', () => {
+  const { r, ws, check } = setup();
+  commitOn(r, 'feat/automations', { 'apps/a.js': '1' });
+  assert.deepEqual(check('feat/automations', 'dev').warnings, [], 'cut by pedd branch: its folder says where it comes from');
+  sh(r.work, 'push', '--quiet', 'origin', 'origin/dev:refs/heads/chore/loose');
+  sh(r.work, 'fetch', '--quiet', 'origin');
+  commitOn(r, 'chore/loose', { 'apps/b.js': '1' });
+  const loose = check('chore/loose', 'dev');
+  assert.equal(loose.ok, true);
+  assert.match(loose.warnings[0], /holds no changes\/<DEV>\/ of its own: nobody can tell where it comes from/);
 });

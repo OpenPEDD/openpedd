@@ -28,3 +28,14 @@ test("the Glossary's names do not decide capitalization (40)", () => {
 test('a Glossary with no «Names no longer used» says the check did not run (41)', () => {
   assert.ok(run().notes.some((n) => /Names no longer used/.test(n)));
 });
+
+test('old names in every language: `always` fails with exit 1, one thing only is listed to read (DEC-67)', () => {
+  const dir = fileURLToPath(new URL('./fixtures/copy-old/', import.meta.url));
+  let out, code = 0;
+  try { out = execFileSync('node', [SCRIPT, 'messages', '--glossary', 'glossary.md', '--json'], { cwd: dir, encoding: 'utf8' }); } catch (e) { out = e.stdout; code = e.status; }
+  const r = JSON.parse(out);
+  assert.equal(code, 1);
+  assert.deepEqual(r.hits.oldNameAlways.map((h) => [h.key, h.file.replace(/\\/g, '/').split('messages/')[1]]), [['list.empty', 'es/home.json']]);
+  assert.deepEqual(r.hits.oldName.map((h) => h.key).sort(), ['home.lead', 'home.title']);
+  assert.match(r.hits.oldName[0].why, /when it names the home screen/);
+});

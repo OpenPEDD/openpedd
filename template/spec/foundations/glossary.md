@@ -2,8 +2,8 @@
 title: Glossary
 description: What each thing is called, and the names no longer used
 owner: <owner>
-version: "1.0"
-updated: "2026-11-20"
+version: "1.1"
+updated: "2026-12-20"
 source: spec/foundations/glossary.md
 ---
 
@@ -22,5 +22,5 @@ Add a column when you add a locale, for example `es`.
 
 ## Names no longer used
 
-| Old name | Now |
-|---|---|
+| Old name | Now | Applies to |
+|---|---|---|

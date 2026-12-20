@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: true          # on a pull request only the last commit counts; each push to the base runs whole
 
 env:
-  PEDD_VERSION: '@openpedd/cli@0.25.0'          # the tag of OpenPEDD's packages/cli
+  PEDD_VERSION: '@openpedd/cli@0.26.0'          # the tag of OpenPEDD's packages/cli
   PEDD: node .pedd/openpedd/packages/cli/bin/pedd.mjs
 
 jobs:
