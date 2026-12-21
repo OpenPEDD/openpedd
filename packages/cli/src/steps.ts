@@ -5,6 +5,7 @@ import { randomBytes } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { isChangeId } from '@openpedd/reader';
+import { splitRow } from '@openpedd/reader/markdown';
 
 export const EVENTS = '.pedd/trace/events.jsonl';
 /** The stages and steps a clock starts on (DEC-48, DEC-50): build runs in two sessions, build-tests and build. */
@@ -115,7 +116,7 @@ export function pieceUnits(text: string, flow?: string | null): PieceUnit[] {
     const p = line.match(/^\s*Pieces?:\s*(.+)$/i);
     if (p && current) { const at = current; flows.push(...list(p[1]).map((kind) => ({ flow: at, kind }))); }
     if (/^\s*\|/.test(line)) {
-      const cells = line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      const cells = splitRow(line);
       if (!header) { header = cells; continue; }
       if (cells.every((c) => /^:?-+:?$/.test(c))) continue;
       const at = header.findIndex((c) => /^pieces?$/i.test(clean(c)));

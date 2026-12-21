@@ -1,9 +1,9 @@
 // readItems: the 19 items and 2 records a product is defined with (ARCH-24, DEC-57, DEC-59), each with what it
 // needs first and whether the spec holds it.
-import { clean, colOf, tableUnder } from './views/common.js';
+import { clean, colOf, tableUnder } from './markdown.js';
 import { prep } from './views/prep.js';
 import { readUseCases } from './use-cases.js';
-import type { Doc } from './views/common.js';
+import type { Doc } from './markdown.js';
 import type { Spec } from './spec.js';
 
 export type ItemPart = 'Business' | 'Domain' | 'Product' | 'Architecture';

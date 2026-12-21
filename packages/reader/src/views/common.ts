@@ -1,17 +1,11 @@
 // What every view builder shares: the IDs of a spec, its tables with their lines, and the shape of a view
 // (ARCH-22). Nothing here reads a disk; every builder works on the model and the sources it is handed.
-import { code, headingText, slug, splitRow as split } from '../markdown.js';
-import type { Text } from '../markdown.js';
+import { clean, code, colOf } from '../markdown.js';
+import type { Doc, DocTable, Text } from '../markdown.js';
+export { clean, colOf, readDoc, tableUnder } from '../markdown.js';
+export type { Doc, DocHeading, DocRow, DocTable } from '../markdown.js';
 import type { HistoryLine, Spec, SpecDocument } from '../spec.js';
 
-/** A heading of a document read with its lines. */
-export interface DocHeading { level: number; text: string; anchor: string; line: number }
-/** A table row with its line in the file. */
-export interface DocRow { cells: string[]; line: number }
-/** A table with the heading it sits under and its line. */
-export interface DocTable { section: DocHeading | null; header: string[]; rows: DocRow[]; line: number }
-/** A document read with its lines: what `readDoc` gives. */
-export interface Doc { path: string; text: string; lines: string[]; headings: DocHeading[]; tables: DocTable[] }
 /**
  * A table row as an object keyed by the header's text in lower case, with its line. A column's cell
  * is a string; `any` only because TypeScript cannot give `line` a number beside a string index.
@@ -70,50 +64,25 @@ export const familyOf = (id: string): string => (/\.AC\d+$/.test(id) ? 'ac' : id
 /** IDs written as rows of a table rather than as a heading: requirements, criteria, questions, processes, business use cases, providers, events, user stories. */
 const ROW_FAMILIES = new Set(['obj', 'fr', 'nfr', 'ac', 'q', 'prc', 'buc', 'int', 'evt', 'us', 'rsk']);
 
-/** A cell as text: code ticks, bold and links dropped. */
-export const clean = (s: Text): string => (s ?? '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/`/g, '').replace(/\*\*/g, '').trim();
 
-/**
- * A document read with its lines: every heading and every table outside code, each table under the
- * heading it sits in, each row with its line (1-based, in the whole file).
- */
-export function readDoc(path: string, text: Text): Doc {
-  const lines = (text || '').split('\n');
-  const headings: DocHeading[] = [], tables: DocTable[] = [];
-  let fenced = false, frontmatter = lines[0] === '---', under: DocHeading | null = null;
-  for (let i = 0; i < lines.length; i++) {
-    const l = lines[i];
-    if (frontmatter) { if (i > 0 && l.trim() === '---') frontmatter = false; continue; }
-    if (l.startsWith('```')) { fenced = !fenced; continue; }
-    if (fenced) continue;
-    const h = l.match(/^(#+)\s+(.*)$/);
-    if (h) {
-      const explicit = h[2].match(/\[#([^\]]+)\]\s*$/)?.[1];
-      under = { level: h[1].length, text: headingText(l), anchor: explicit || slug(h[2]), line: i + 1 };
-      headings.push(under);
-      continue;
-    }
-    if (!l.startsWith('|') || !/^\|[\s:|-]+\|$/.test((lines[i + 1] || '').trim())) continue;
-    const t: DocTable = { section: under, header: split(l), rows: [], line: i + 1 };
-    let j = i + 2;
-    for (; j < lines.length && lines[j].startsWith('|'); j++) t.rows.push({ cells: split(lines[j]), line: j + 1 });
-    tables.push(t);
-    i = j - 1;
-  }
-  return { path, text: text || '', lines, headings, tables };
-}
-
-/** The column of a header matching a pattern, or -1. */
-export const colOf = (header: string[], re: RegExp): number => header.findIndex((h) => re.test(clean(h)));
-
-/** The first table under a heading (any level) named `name`, or whose header has every one of `cols`. */
-export function tableUnder(doc: Doc, name: string, cols: string[] = []): DocTable | null {
-  const has = (t: DocTable) => cols.every((c) => t.header.some((h) => clean(h).toLowerCase() === c.toLowerCase()));
-  return doc.tables.find((t) => t.section && t.section.text === name && has(t)) ?? (cols.length ? doc.tables.find(has) : null) ?? null;
-}
 
 /** A table's rows as objects keyed by the header's text in lower case, with the row's line. */
 export const rowsOf = (t: DocTable | null | undefined): Row[] => (t ? t.rows.map((r) => ({ ...Object.fromEntries(t.header.map((h, i) => [clean(h).toLowerCase(), r.cells[i] ?? ''])), line: r.line })) : []);
+
+/** A PRD's flow: its `### F<n> · <name>` heading and the rows of its `Step · Role · Does` table. */
+export interface PrdFlow { n: string; name: string; line: number; anchor: string; steps: { n: string; role: string; does: string; line: number }[] }
+const FLOW = /^F(\d+)\s+·\s+(.*)$/;
+
+/** Every flow of a PRD, in the order written. */
+export function flowsOf(doc: Doc): PrdFlow[] {
+  return doc.headings.flatMap((h) => {
+    const m = h.text.replace(/`/g, '').match(FLOW);
+    if (!m) return [];
+    const t = doc.tables.find((x) => x.section === h && colOf(x.header, /^step$/i) >= 0);
+    const steps = t ? t.rows.map((r) => ({ n: clean(r.cells[colOf(t.header, /^step$/i)]), role: clean(r.cells[colOf(t.header, /^role$/i)] ?? ''), does: r.cells[colOf(t.header, /^does$/i)] ?? '', line: r.line })) : [];
+    return [{ n: `F${m[1]}`, name: m[2], line: h.line, anchor: h.anchor, steps }];
+  });
+}
 
 /** The line of the first line of a document matching a pattern, or 1. */
 export function lineOf(doc: Doc, re: RegExp): number {

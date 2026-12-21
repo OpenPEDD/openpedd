@@ -1,5 +1,5 @@
 // readSpec: the spec's files, held in memory as path → text, turned into the model (ARCH-20).
-import { code, headings, parseFrontmatter, stripCode, tables } from './markdown.js';
+import { code, headings, parseFrontmatter, readDoc, tables } from './markdown.js';
 import type { FrontmatterData, FrontmatterProblem, Heading, Table, Text } from './markdown.js';
 import { readBusinessMap } from './business-map.js';
 
@@ -92,20 +92,8 @@ export function toFiles(files: Files | null | undefined): Map<string, string> {
 }
 
 /** Tables with the heading each sits under. */
-function tablesBySection(text: string): SectionTable[] {
-  const out: SectionTable[] = [];
-  const lines = stripCode(text).split('\n');
-  let under: string | null = null;
-  for (let i = 0; i < lines.length; i++) {
-    const h = lines[i].match(/^#+\s+(.*)$/);
-    if (h) under = h[1].replace(/\s*\[#[^\]]+\]\s*$/, '').trim();
-    if (!lines[i].startsWith('|') || !/^\|[\s:|-]+\|$/.test((lines[i + 1] || '').trim())) continue;
-    const t = tables(lines.slice(i).join('\n'))[0];
-    out.push({ section: under, ...t });
-    i += t.rows.length + 1;
-  }
-  return out;
-}
+const tablesBySection = (text: string): SectionTable[] =>
+  readDoc('', text).tables.map((t) => ({ section: t.section?.text ?? null, header: t.header, rows: t.rows.map((r) => r.cells) }));
 
 const REQ = /^(N?FR)-([A-Z]+)-(\d+)$/;
 

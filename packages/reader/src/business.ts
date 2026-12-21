@@ -4,7 +4,7 @@
 //
 // Each piece is written once and joined here: the starting value comes from the Initial Assessment, and the
 // processes a role takes part in, from Processes.
-import { clean, colOf } from './views/common.js';
+import { clean, colOf } from './markdown.js';
 import { prep } from './views/prep.js';
 import { isOldMapFile, MAP_FILES } from './business-map.js';
 import type { BusinessRow, MapProcess, PlannedVersion, ProcessTable } from './business-map.js';

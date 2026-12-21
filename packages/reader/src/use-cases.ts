@@ -3,7 +3,7 @@
 // is the flow with the same name, and its size is counted from the flow's steps and other paths.
 //
 // A spec with no list still has its use cases: the flows of its PRDs. It is asked for nothing new.
-import { clean, colOf } from './views/common.js';
+import { clean, colOf } from './markdown.js';
 import { prep } from './views/prep.js';
 import { prdDocument } from './views/prd-document.js';
 import { readBusiness } from './business.js';

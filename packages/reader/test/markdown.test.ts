@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { code, frontmatter, headings, parseFrontmatter, prose, section, splitRow, tableWith, tables } from '../dist/markdown.js';
+import { code, frontmatter, headings, parseFrontmatter, prose, readDoc, section, sectionTables, splitRow, tableWith, tables } from '../dist/markdown.js';
 
 const doc = `---
 title: "DEC-26 · One reader"
@@ -93,4 +93,15 @@ test('splitRow: an escaped pipe stays in its cell', () => {
 test('section: a `#` line inside a code block does not end it', () => {
   const md = '## Setup\n\n```bash\n# install first\npnpm install\n```\n\nThen run it.\n\n## Next\n';
   assert.equal(section(md, 'Setup'), '```bash\n# install first\npnpm install\n```\n\nThen run it.');
+});
+
+test('readDoc: each table under its heading with the line of each row; sectionTables: every table inside a section', () => {
+  const md = '---\ntitle: A\n---\n\n## Screens\n\n| Screen | Module |\n|---|---|\n| Stock | stock |\n\n### Detail\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\n```\n| not | a table |\n|---|---|\n```\n\n## Landing\n';
+  const doc = readDoc('a.md', md);
+  assert.deepEqual(doc.headings.map((h) => [h.level, h.text, h.line]), [[2, 'Screens', 5], [3, 'Detail', 11], [2, 'Landing', 22]]);
+  assert.equal(doc.tables.length, 2);
+  assert.deepEqual(doc.tables[0].rows, [{ cells: ['Stock', 'stock'], line: 9 }]);
+  assert.equal(doc.tables[1].section?.text, 'Detail');
+  assert.equal(sectionTables(doc, doc.headings[0]).length, 2);
+  assert.equal(sectionTables(doc, doc.headings[2]).length, 0);
 });

@@ -1,5 +1,5 @@
 // prd: per PRD, its use cases (roles × actions), its flows as flowcharts, and the transitions it touches.
-import { at, clean, code, colOf, idsIn, isId, loose, view } from './common.js';
+import { at, clean, code, colOf, flowsOf, idsIn, isId, loose, view } from './common.js';
 import { prep } from './prep.js';
 import { permissionsOf, scopeOf, unknownCells } from './security.js';
 import { prdDocument } from './prd-document.js';
@@ -10,9 +10,7 @@ import type { Loose, View, ViewEdge, ViewNode, ViewSources , Matrix } from './co
 import type { Spec } from '../spec.js';
 
 /** A flow of a PRD, `### F<n> · <name>`, with its steps. */
-interface Flow { id: string; name: string; line: number; anchor: string; steps: { n: string; role: string; does: string; line: number }[] }
 
-const FLOW = /^F(\d+)\s+·\s+(.*)$/;
 const OLD_AC = /^AC-[A-Z]{2,6}-\d+$/;
 
 export function build(model: Spec, sources: ViewSources): { view: View; loose: Loose[] } {
@@ -36,43 +34,36 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
     edges.push({ from: `module:${mod}`, to: `prd:${prd.path}`, type: 'has', at: prd.path, line: 1 });
 
     // Flows: one `### F<n> · <name>` each, with its `Step · Role · Does` table.
-    const flows = new Map<string, Flow>();
-    for (const h of doc.headings) {
-      const m = h.text.replace(/`/g, '').match(FLOW);
-      if (!m) continue;
-      const t = doc.tables.find((x) => x.section === h && colOf(x.header, /^step$/i) >= 0);
-      const steps = t ? t.rows.map((r) => ({ n: clean(r.cells[colOf(t.header, /^step$/i)]), role: clean(r.cells[colOf(t.header, /^role$/i)] ?? ''), does: r.cells[colOf(t.header, /^does$/i)] ?? '', line: r.line })) : [];
-      flows.set(`F${m[1]}`, { id: `F${m[1]}`, name: m[2], line: h.line, anchor: h.anchor, steps });
-    }
+    const flows = new Map(flowsOf(doc).map((f) => [f.n, f]));
     for (const f of flows.values()) {
-      nodes.push({ id: nid(f.id), type: 'flow', label: `${f.id} · ${f.name}`, group, at: at(prd.path, f.anchor), line: f.line });
-      edges.push({ from: `prd:${prd.path}`, to: nid(f.id), type: 'has', at: prd.path, line: f.line });
+      nodes.push({ id: nid(f.n), type: 'flow', label: `${f.n} · ${f.name}`, group, at: at(prd.path, f.anchor), line: f.line });
+      edges.push({ from: `prd:${prd.path}`, to: nid(f.n), type: 'has', at: prd.path, line: f.line });
       f.steps.forEach((s, i) => {
-        nodes.push({ id: nid(`${f.id}.${s.n}`), type: 'step', label: clean(s.does), role: s.role && s.role !== '—' ? s.role : null, group, at: at(prd.path, f.anchor), line: s.line });
+        nodes.push({ id: nid(`${f.n}.${s.n}`), type: 'step', label: clean(s.does), role: s.role && s.role !== '—' ? s.role : null, group, at: at(prd.path, f.anchor), line: s.line });
         edges.push(i === 0
-          ? { from: nid(f.id), to: nid(`${f.id}.${s.n}`), type: 'starts', at: prd.path, line: s.line }
-          : { from: nid(`${f.id}.${f.steps[i - 1].n}`), to: nid(`${f.id}.${s.n}`), type: 'next', at: prd.path, line: s.line });
+          ? { from: nid(f.n), to: nid(`${f.n}.${s.n}`), type: 'starts', at: prd.path, line: s.line }
+          : { from: nid(`${f.n}.${f.steps[i - 1].n}`), to: nid(`${f.n}.${s.n}`), type: 'next', at: prd.path, line: s.line });
       });
     }
     // The alternatives and exceptions of a use case with its form (DEC-59): each with its own steps, back to the step it returns to.
     for (const f of flows.values()) {
       const has = (n: string | null) => f.steps.some((s) => s.n === n);
       for (const p of flowForm(flowText(doc.lines, f.line))?.paths ?? []) {
-        const id = nid(`${f.id}.${p.id}`), where = { at: at(prd.path, f.anchor), line: f.line + p.line };
-        const tell = (message: string) => out.push(loose('prd', 'missing-end', { id: `${f.id}.${p.id}`, says: p.name || `${f.id}.${p.id}`, path: prd.path, line: where.line, message }));
+        const id = nid(`${f.n}.${p.id}`), where = { at: at(prd.path, f.anchor), line: f.line + p.line };
+        const tell = (message: string) => out.push(loose('prd', 'missing-end', { id: `${f.n}.${p.id}`, says: p.name || `${f.n}.${p.id}`, path: prd.path, line: where.line, message }));
         nodes.push({ id, type: p.kind, label: `${p.id} · ${p.name}`, group, ...where, changes: p.steps.map((s) => s.does).join(' · '), ends: endText(p.end) });
-        edges.push({ from: nid(`${f.id}.${p.step}`), to: id, type: 'leaves', at: prd.path, line: where.line });
-        if (!has(p.step)) tell(`leaves from \`${f.id}.${p.step}\`, a step no flow has`);
+        edges.push({ from: nid(`${f.n}.${p.step}`), to: id, type: 'leaves', at: prd.path, line: where.line });
+        if (!has(p.step)) tell(`leaves from \`${f.n}.${p.step}\`, a step no flow has`);
         let last = id;
         for (const [i, s] of p.steps.entries()) {
-          const step = nid(`${f.id}.${s.n}`);
+          const step = nid(`${f.n}.${s.n}`);
           nodes.push({ id: step, type: 'step', label: clean(s.does), role: s.role && s.role !== '—' ? s.role : null, group, ...where });
           edges.push({ from: last, to: step, type: i ? 'next' : 'starts', at: prd.path, line: where.line });
           last = step;
         }
         if (p.end?.how !== 'returns') continue;
-        if (has(p.end.step)) edges.push({ from: last, to: nid(`${f.id}.${p.end.step}`), type: 'next', at: prd.path, line: where.line });
-        else tell(`returns to \`${f.id}.${p.end.step}\`, a step no flow has`);
+        if (has(p.end.step)) edges.push({ from: last, to: nid(`${f.n}.${p.end.step}`), type: 'next', at: prd.path, line: where.line });
+        else tell(`returns to \`${f.n}.${p.end.step}\`, a step no flow has`);
       }
     }
     // Alternate and exception flows written before: one table `Flow · From · What changes · Ends in`.

@@ -3,16 +3,15 @@
 // names, and each alternate or exception flow as an «extend» of the flow it leaves from (FR-VEW-16);
 // before them, the business use cases inside the business's boundary with their business actors (FR-VEW-21),
 // and the «include» and «extend» between them (FR-VEW-23).
-import { clean, colOf, loose, view } from './common.js';
+import { clean, colOf, flowsOf, loose, view } from './common.js';
 import { prep } from './prep.js';
 import { flowForm, flowText } from '../flow-form.js';
-import type { Doc, Loose, View, ViewEdge, ViewNode, ViewSources } from './common.js';
+import type { Doc, Loose, PrdFlow, View, ViewEdge, ViewNode, ViewSources } from './common.js';
 import type { Prd, Spec } from '../spec.js';
 
 /** A flow of a PRD, `### F<n> · <name>`, with its steps. */
-interface Flow { module: string; n: string; name: string; prd: Prd; doc: Doc; line: number; anchor: string; steps: { n: string; role: string; does: string; line: number }[] }
+interface Flow extends PrdFlow { module: string; prd: Prd; doc: Doc }
 
-const FLOW = /^F(\d+)\s+·\s+(.*)$/;
 const roleList = (s: string): string[] => clean(s).split(/\s*(?:·|,|;|\/)\s*/).filter((x) => x && x !== '—' && x !== '-');
 
 export function build(model: Spec, sources: ViewSources): { view: View; loose: Loose[] } {
@@ -21,13 +20,7 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
   for (const prd of model.prds) {
     const doc = c.docOf.get(prd.path);
     if (!doc) continue;
-    for (const h of doc.headings) {
-      const m = h.text.replace(/`/g, '').match(FLOW);
-      if (!m) continue;
-      const t = doc.tables.find((x) => x.section === h && colOf(x.header, /^step$/i) >= 0);
-      const steps = t ? t.rows.map((r) => ({ n: clean(r.cells[colOf(t.header, /^step$/i)]), role: clean(r.cells[colOf(t.header, /^role$/i)] ?? ''), does: r.cells[colOf(t.header, /^does$/i)] ?? '', line: r.line })) : [];
-      flows.set(`${prd.module}:F${m[1]}`, { module: prd.module, n: `F${m[1]}`, name: m[2], prd, doc, line: h.line, anchor: h.anchor, steps });
-    }
+    for (const f of flowsOf(doc)) flows.set(`${prd.module}:${f.n}`, { ...f, module: prd.module, prd, doc });
   }
   const ucs = model.businessMap?.useCases ?? [];
   if (!flows.size && !ucs.length) return { view: view({ sources: [`${c.root}/modules/`], empty: { artifact: 'flows of a PRD', fill: 'one `### F<n> · <name>` per flow in a PRD, with a table `Step` · `Role` · `Does`' } }), loose: [] };

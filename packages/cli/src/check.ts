@@ -30,6 +30,8 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { REQUIREMENT_STATUSES, leastAdvanced, markdown, readBusiness, readItems, readUseCases } from '@openpedd/reader';
 import type { Loose, Spec } from '@openpedd/reader';
+import { readDoc, sectionTables } from '@openpedd/reader/markdown';
+import type { Doc, DocRow } from '@openpedd/reader/markdown';
 import { teamOf } from './team.js';
 
 
@@ -248,19 +250,13 @@ function diagramsCheck(model: Spec) {
   for (const prd of model.prds) {
     const doc = model.documents.find((d) => d.path === prd.path);
     if (!doc) continue;
-    const lines = doc.text.split('\n');
-    for (let i = 0; i < lines.length; i++) {
-      const h = lines[i].match(/^(#{2,4})\s+(F\d+\b.*)$/);
-      if (!h) continue;
-      let j = i + 1, sequence = false;
-      for (; j < lines.length; j++) {
-        const n = lines[j].match(/^(#{1,6})\s+(.*)$/);
-        if (!n) continue;
-        if (n[1].length <= h[1].length) break;
-        if (/^sequence\b/i.test(n[2])) sequence = true;
-      }
-      const word = !sequence && lines.slice(i + 1, j).join('\n').match(NEEDS_SEQUENCE);
-      if (word) warnings.push({ path: prd.path, line: i + 1, message: `${h[2].replace(/\s*\[#.*\]$/, '')} names "${word[0]}" and has no #### Sequence: architect can draw one with you (ARCH-24)` });
+    const { headings, lines } = readDoc(doc.path, doc.text);
+    for (const h of headings) {
+      if (h.level < 2 || h.level > 4 || !/^F\d+\b/.test(h.text)) continue;
+      const next = headings.find((x) => x.line > h.line && x.level <= h.level);
+      const sequence = headings.some((x) => x.line > h.line && (!next || x.line < next.line) && /^sequence\b/i.test(x.text));
+      const word = !sequence && lines.slice(h.line, next ? next.line - 1 : undefined).join('\n').match(NEEDS_SEQUENCE);
+      if (word) warnings.push({ path: prd.path, line: h.line, message: `${h.text} names "${word[0]}" and has no #### Sequence: architect can draw one with you (ARCH-24)` });
     }
   }
   return { failures: [], warnings };
@@ -269,21 +265,10 @@ function diagramsCheck(model: Spec) {
 /** Where a product keeps its screen map (ARCH-30). */
 export const SCREEN_MAP = 'foundations/architecture/screen-map.md';
 
-/** The rows of the table under a `## <heading>`, each as its trimmed cells, with its line. */
-function tableUnder(text: string, heading: string): { cells: string[]; line: number }[] {
-  const lines = text.split(/\r?\n/);
-  const start = lines.findIndex((l) => l.replace(/^##\s+/, '').trim().toLowerCase() === heading.toLowerCase() && l.startsWith('## '));
-  if (start < 0) return [];
-  const rows: { cells: string[]; line: number }[] = [];
-  let header = false;
-  for (let i = start + 1; i < lines.length && !/^#{1,2}\s/.test(lines[i]); i++) {
-    const l = lines[i].trim();
-    if (!l.startsWith('|')) { if (header) break; continue; }
-    if (!header) { header = true; continue; }
-    if (/^\|[\s|:-]+\|$/.test(l)) continue;
-    rows.push({ cells: l.slice(1, -1).split('|').map((c) => c.trim()), line: i + 1 });
-  }
-  return rows;
+/** The rows of the first table in a `## <heading>` section, each as its trimmed cells, with its line. */
+function tableUnder(doc: Doc, heading: string): DocRow[] {
+  const h = doc.headings.find((x) => x.level === 2 && x.text.toLowerCase() === heading.toLowerCase());
+  return h ? sectionTables(doc, h)[0]?.rows ?? [] : [];
 }
 
 const codes = (cell: string): string[] => [...cell.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
@@ -309,7 +294,8 @@ function screensCheck(model: Spec, { spec }: Context) {
   // The permission matrix, when the spec has one: a document whose file name says permissions.
   const matrix = model.documents.filter((d) => d.path.startsWith(`${spec}/`) && /permissions?[^/]*\.md$/i.test(d.path)).map((d) => d.text).join('\n');
   const shown = new Set<string>(), screens = new Set<string>();
-  for (const { cells, line } of tableUnder(map.text, 'Screens')) {
+  const doc = readDoc(map.path, map.text);
+  for (const { cells, line } of tableUnder(doc, 'Screens')) {
     const [, screen = '', module = '', tabs = '', permission = ''] = cells;
     const label = none(screen) ? 'a row with no screen' : plain(screen);
     if (!none(screen)) screens.add(plain(screen).toLowerCase());
@@ -324,7 +310,7 @@ function screensCheck(model: Spec, { spec }: Context) {
     if (perm && matrix && !matrix.includes(`\`${perm}\``)) failures.push({ path, line, message: `${label}: permission \`${perm}\` is not in the permission matrix (ARCH-30)` });
   }
   for (const [name, files] of modules) if (files.length && !shown.has(name)) failures.push({ path, message: `module ${name} is on no screen: add its row, or one with Screen — when it has none (RULE-54)` });
-  for (const { cells, line } of tableUnder(map.text, 'Landing')) {
+  for (const { cells, line } of tableUnder(doc, 'Landing')) {
     const [role = '', lands = ''] = cells;
     if (none(lands)) failures.push({ path, line, message: `${plain(role)} lands nowhere (RULE-55)` });
     else if (!screens.has(plain(lands).toLowerCase())) failures.push({ path, line, message: `${plain(role)} lands on ${plain(lands)}, which is no screen of the map (RULE-55)` });
@@ -373,47 +359,29 @@ function useCasesCheck(model: Spec) {
 function rulesCheck(model: Spec, { spec }: Context) {
   const warnings: Finding[] = [];
   for (const d of model.documents.filter((x) => x.path.startsWith(`${spec}/foundations/rules/`))) {
-    const lines = d.text.split(/\r?\n/);
-    let rule: { id: string; line: number; fields: Map<string, string> } | null = null;
-    let table: { result: number; header: boolean } | null = null;
-    const close = () => {
-      if (!rule || plain(rule.fields.get('kind') ?? '').toLowerCase() !== 'policy') return;
-      const missing = ['Comes from', 'If broken'].filter((k) => none(rule!.fields.get(k.toLowerCase()) ?? ''));
-      if (missing.length) warnings.push({ path: d.path, line: rule.line, message: `${rule.id} is a policy with no ${missing.join(' and no ')}: ask who says so, and whether it stops, warns or is allowed (DEC-67)` });
-    };
-    lines.forEach((raw, i) => {
-      const h = raw.match(/^##\s+(RULE-\d+)\b/);
-      if (/^#{1,2}\s/.test(raw)) { close(); rule = h ? { id: h[1], line: i + 1, fields: new Map() } : null; table = null; return; }
-      if (!rule) return;
-      const l = raw.trim();
-      if (!l.startsWith('|')) { table = null; return; }
-      const cells = l.slice(1, -1).split('|').map((c) => c.trim());
-      if (/^\|[\s|:-]+\|$/.test(l)) return;
-      if (!table) { table = { result: plain(cells[cells.length - 1]).toLowerCase() === 'result' ? cells.length - 1 : -1, header: true }; return; }
-      if (cells.length === 2 && table.result < 0) rule.fields.set(plain(cells[0]).toLowerCase(), cells[1]);
-      if (table.result >= 0 && none(cells[table.result] ?? '')) warnings.push({ path: d.path, line: i + 1, message: `${rule.id}: the case ${cells.slice(0, table.result).map(plain).join(' · ')} has no result: ask it (DEC-67)` });
-    });
-    close();
+    const doc = readDoc(d.path, d.text);
+    for (const h of doc.headings) {
+      const id = h.level === 2 ? h.text.match(/^(RULE-\d+)\b/)?.[1] : null;
+      if (!id) continue;
+      const fields = new Map<string, string>();
+      for (const t of sectionTables(doc, h)) {
+        const result = plain(t.header[t.header.length - 1] ?? '').toLowerCase() === 'result' ? t.header.length - 1 : -1;
+        for (const { cells, line } of t.rows) {
+          if (result < 0 && cells.length === 2) fields.set(plain(cells[0]).toLowerCase(), cells[1]);
+          if (result >= 0 && none(cells[result] ?? '')) warnings.push({ path: d.path, line, message: `${id}: the case ${cells.slice(0, result).map(plain).join(' · ')} has no result: ask it (DEC-67)` });
+        }
+      }
+      if (plain(fields.get('kind') ?? '').toLowerCase() !== 'policy') continue;
+      const missing = ['Comes from', 'If broken'].filter((k) => none(fields.get(k.toLowerCase()) ?? ''));
+      if (missing.length) warnings.push({ path: d.path, line: h.line, message: `${id} is a policy with no ${missing.join(' and no ')}: ask who says so, and whether it stops, warns or is allowed (DEC-67)` });
+    }
   }
   return { failures: [], warnings };
 }
 
-/** Each table right under a heading that matches, at any level: its header, its rows and the line of each. */
-function tablesAfter(text: string, heading: RegExp): { header: string[]; rows: { cells: string[]; line: number }[]; line: number }[] {
-  const lines = text.split(/\r?\n/), out: { header: string[]; rows: { cells: string[]; line: number }[]; line: number }[] = [];
-  const cells = (l: string) => l.trim().slice(1, -1).split('|').map((c) => c.trim());
-  lines.forEach((l, i) => {
-    const h = l.match(/^#{1,4}\s+(.*)$/);
-    if (!h || !heading.test(h[1].replace(/\s*\[#[^\]]*\]\s*$/, '').trim())) return;
-    let j = i + 1;
-    while (j < lines.length && !lines[j].trim().startsWith('|') && !/^#{1,4}\s/.test(lines[j])) j++;
-    if (j >= lines.length || !lines[j].trim().startsWith('|')) return;
-    const t = { header: cells(lines[j]).map(plain), rows: [] as { cells: string[]; line: number }[], line: j + 1 };
-    for (let k = j + 1; k < lines.length && lines[k].trim().startsWith('|'); k++) if (!/^\|[\s|:-]+\|$/.test(lines[k].trim())) t.rows.push({ cells: cells(lines[k]), line: k + 1 });
-    out.push(t);
-  });
-  return out;
-}
+/** Each table right under a heading that matches, with its header as plain text. */
+const tablesAfter = (d: { path: string; text: string }, heading: RegExp) =>
+  readDoc(d.path, d.text).tables.filter((t) => t.section && heading.test(t.section.text)).map((t) => ({ ...t, header: t.header.map(plain) }));
 
 /** A glossary line next to its `Defined in`: one short line, the rest lives where it is decided (DEC-68). */
 export const GLOSS_WORDS = 20;
@@ -427,19 +395,19 @@ function repeatedCheck(model: Spec, { spec }: Context) {
   for (const prd of model.prds) {
     const d = model.documents.find((x) => x.path === prd.path);
     if (!d || posix.basename(prd.path) === 'README.md') continue;
-    for (const t of tablesAfter(d.text, /^permissions$/i)) {
+    for (const t of tablesAfter(d, /^permissions$/i)) {
       if (/^action$/i.test(t.header[0] ?? '') && t.header.length > 1) warnings.push({ path: d.path, line: t.line, message: `its Permissions say who may do each action, as Roles & Permissions already does: name them under ## Actions, with no roles (DEC-68)` });
     }
   }
   for (const d of model.documents.filter((x) => x.path.startsWith(`${spec}/foundations/domain/`))) {
-    for (const t of tablesAfter(d.text, /^transitions$/i)) {
+    for (const t of tablesAfter(d, /^transitions$/i)) {
       const by = t.header.findIndex((h) => /^by$/i.test(h));
       const row = by < 0 ? null : t.rows.find((r) => !none(r.cells[by] ?? ''));
       if (row) warnings.push({ path: d.path, line: row.line, message: `its Transitions say who fires each one (\`By\`): start \`When\` with what fires it, an action or an event, and drop \`By\`; who may do an action is in Roles & Permissions (DEC-68)` });
     }
   }
   const glossary = model.documents.find((x) => x.path === `${spec}/foundations/glossary.md`);
-  for (const t of glossary ? tablesAfter(glossary.text, /.*/) : []) {
+  for (const t of glossary ? tablesAfter(glossary, /.*/) : []) {
     const is = t.header.findIndex((h) => /^is$/i.test(h)), def = t.header.findIndex((h) => /^defined in$/i.test(h));
     if (is < 0 || def < 0) continue;
     for (const r of t.rows) {

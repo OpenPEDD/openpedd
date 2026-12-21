@@ -12,6 +12,14 @@ export interface Table { header: string[]; rows: string[][] }
 /** A heading outside code. */
 export interface Heading { level: number; text: string; anchor: string; explicit: string | null; line: number }
 
+/** A heading of a document read with its lines. */
+export interface DocHeading { level: number; text: string; anchor: string; line: number }
+/** A table row with its line in the file. */
+export interface DocRow { cells: string[]; line: number }
+/** A table with the heading it sits under and its line. */
+export interface DocTable { section: DocHeading | null; header: string[]; rows: DocRow[]; line: number }
+/** A document read with its lines: what `readDoc` gives. */
+export interface Doc { path: string; text: string; lines: string[]; headings: DocHeading[]; tables: DocTable[] }
 /** A frontmatter value: a string, a list, or a block of `key: value` lines. */
 export type FrontmatterValue = string | FrontmatterValue[] | { [key: string]: FrontmatterValue };
 export type FrontmatterData = Record<string, FrontmatterValue>;
@@ -171,3 +179,51 @@ export const frontmatter = (text: Text): FrontmatterData => parseFrontmatter(tex
 
 /** The text after the frontmatter. */
 export const body = (text: Text): string => (text || '').replace(/^---\n[\s\S]*?\n---\n?/, '');
+
+/** A cell as text: code ticks, bold and links dropped. */
+export const clean = (s: Text): string => (s ?? '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/`/g, '').replace(/\*\*/g, '').trim();
+
+/**
+ * A document read with its lines: every heading and every table outside code, each table under the
+ * heading it sits in, each row with its line (1-based, in the whole file).
+ */
+export function readDoc(path: string, text: Text): Doc {
+  const lines = (text || '').split('\n');
+  const headings: DocHeading[] = [], tables: DocTable[] = [];
+  let fenced = false, frontmatter = lines[0] === '---', under: DocHeading | null = null;
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (frontmatter) { if (i > 0 && l.trim() === '---') frontmatter = false; continue; }
+    if (l.startsWith('```')) { fenced = !fenced; continue; }
+    if (fenced) continue;
+    const h = l.match(/^(#+)\s+(.*)$/);
+    if (h) {
+      const explicit = h[2].match(/\[#([^\]]+)\]\s*$/)?.[1];
+      under = { level: h[1].length, text: headingText(l), anchor: explicit || slug(h[2]), line: i + 1 };
+      headings.push(under);
+      continue;
+    }
+    if (!l.startsWith('|') || !/^\|[\s:|-]+\|$/.test((lines[i + 1] || '').trim())) continue;
+    const t: DocTable = { section: under, header: splitRow(l), rows: [], line: i + 1 };
+    let j = i + 2;
+    for (; j < lines.length && lines[j].startsWith('|'); j++) t.rows.push({ cells: splitRow(lines[j]), line: j + 1 });
+    tables.push(t);
+    i = j - 1;
+  }
+  return { path, text: text || '', lines, headings, tables };
+}
+
+/** The column of a header matching a pattern, or -1. */
+export const colOf = (header: string[], re: RegExp): number => header.findIndex((h) => re.test(clean(h)));
+
+/** The first table under a heading (any level) named `name`, or whose header has every one of `cols`. */
+export function tableUnder(doc: Doc, name: string, cols: string[] = []): DocTable | null {
+  const has = (t: DocTable) => cols.every((c) => t.header.some((h) => clean(h).toLowerCase() === c.toLowerCase()));
+  return doc.tables.find((t) => t.section && t.section.text === name && has(t)) ?? (cols.length ? doc.tables.find(has) : null) ?? null;
+}
+
+/** The tables inside a heading's section: under it or under any heading below it, up to the next heading of its level or higher. */
+export function sectionTables(doc: Doc, heading: DocHeading): DocTable[] {
+  const end = doc.headings.find((h) => h.line > heading.line && h.level <= heading.level)?.line ?? Infinity;
+  return doc.tables.filter((t) => t.line > heading.line && t.line < end);
+}
