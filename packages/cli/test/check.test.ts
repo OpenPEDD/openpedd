@@ -199,6 +199,22 @@ test('use-cases: a contradiction fails, what is missing warns, no list is asked 
   assert.match(run(flow, 'diagrams').warnings[0].message, /servicio externo/, 'a steps table in Spanish');
 });
 
+test('repeated: a PRD\'s permission matrix, a transition\'s By and a long line next to Defined in warn; their new forms do not (DEC-68)', () => {
+  const long = Array.from({ length: 21 }, (_, i) => `w${i}`).join(' ');
+  const files = (prd: string, trans: string, gloss: string) => ({
+    'spec/modules/billing/prd.md': `${fm('status: draft\n')}# Billing\n\n${prd}`,
+    'spec/foundations/domain/invoice.md': `${fm()}# ENT-01 · Invoice\n\n## Transitions\n\n${trans}`,
+    'spec/foundations/glossary.md': `${fm()}# Glossary\n\n| Name | Is | Defined in |\n|---|---|---|\n${gloss}`,
+  });
+  const warned = (f: Record<string, string>) => runChecks(readSpec(f), { only: ['repeated'] })[0];
+  const old = warned(files('## Permissions\n\n| Action | Clerk |\n|---|---|\n| `Pay` | yes |\n', '| From | To | When | By |\n|---|---|---|---|\n| `open` | `paid` | Paid | Clerk |\n', `| Invoice | ${long} | [Invoice](domain/invoice.md) |\n| Total | ${long} | — |\n`));
+  assert.deepEqual(old.failures, []);
+  assert.deepEqual(old.warnings.map((w) => `${w.path}:${w.line}`), ['spec/modules/billing/prd.md:13', 'spec/foundations/domain/invoice.md:14', 'spec/foundations/glossary.md:12']);
+  assert.match(old.warnings[2].message, /^Invoice has its own page and 21 words here/);
+  const now = warned(files('## Actions\n\n| Action |\n|---|\n| `Pay` |\n', '| From | To | When | Action |\n|---|---|---|---|\n| `open` | `paid` | Paid | `Pay` |\n', '| Invoice | What a company pays | [Invoice](domain/invoice.md) |\n'));
+  assert.deepEqual(now.warnings, []);
+});
+
 test('rules: a policy with no Comes from or If broken warns, and a decision table\'s case with no Result (DEC-67)', () => {
   const rule = (id: string, kind: string, from: string, broken: string) => `## ${id} · A rule [#x]\n\n| Field | Value |\n|---|---|\n| Kind | ${kind} |\n| Comes from | ${from} |\n| If broken | ${broken} |\n`;
   const table = '\n| Client | Amount | Result |\n|---|---|---|\n| New | Over 1,000 | Asks a manager |\n| Known | Over 1,000 | |\n';

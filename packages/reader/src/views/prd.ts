@@ -120,8 +120,18 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
       for (const f of flow) edges.push({ from: nid(f), to: stateId(ent, to), type: 'moves', at: prd.path, line: r.line });
     }
 
-    // Use cases: the `Permissions` matrix, roles and actions from `Roles & Permissions`.
-    const pt = doc.tables.find((t) => t.section?.text === 'Permissions' && /^action$/i.test(clean(t.header[0])));
+    // The actions a PRD names (DEC-68): who may do each is drawn from `Roles & Permissions`, never written here.
+    const acts = doc.tables.find((t) => t.section?.text === 'Actions' && /^action$/i.test(clean(t.header[0])));
+    if (acts) {
+      const rows = acts.rows.map((r) => ({ action: clean(r.cells[0]), line: r.line })).filter((r) => r.action);
+      if (perms) {
+        matrix.push({ id: prd.path, title: `Use cases · ${prd.title || mod}`, group, rows: rows.map((r) => r.action), cols: perms.roles, cells: rows.map((r) => perms.roles.map((role) => perms.cells[r.action]?.[role] ?? '')), at: at(prd.path, acts.section!.anchor), line: acts.line });
+        for (const r of rows) if (!perms.actions.includes(r.action)) out.push(loose('prd', 'unknown-action', { id: prd.path, says: prd.title || mod, path: prd.path, line: r.line, message: `the action \`${r.action}\` is not in Roles & Permissions` }));
+      }
+    }
+
+    // Before DEC-68: a `Permissions` matrix in the PRD, still read. `pedd check` warns that it repeats Roles & Permissions.
+    const pt = acts ? undefined : doc.tables.find((t) => t.section?.text === 'Permissions' && /^action$/i.test(clean(t.header[0])));
     if (pt) {
       // A PRD writes its columns as `Roles & Permissions` does, short or whole: both are its roles.
       const cellOf = (x: string | undefined) => { const v = clean(x ?? ''); return /^group$/i.test(v) ? scopeOf('group') : v; };

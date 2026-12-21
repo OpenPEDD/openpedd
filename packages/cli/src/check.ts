@@ -13,6 +13,8 @@
 //   items         an item of the definition that others already use and nobody wrote: a warning, never a
 //                 failure (ARCH-24, DEC-57)
 //   rules         a policy with no Comes from or If broken, a decision table's case with no Result: warnings (DEC-67)
+//   repeated      a datum written outside the item that decides it: a PRD's permission matrix, a transition's
+//                 `By`, a glossary definition next to its `Defined in`: warnings, never failures (DEC-68)
 //   business      the objectives, roles and processes: a contradiction fails, what is still to write warns
 //   use-cases     the list of use cases against the roles, the processes, the modules and the PRDs' flows: a
 //                 contradiction fails, what is still to write warns (DEC-59); without a list, nothing
@@ -66,7 +68,7 @@ export interface LockedTest { path: string; hash: string; now: string | null }
 /** What each check is handed. */
 interface Context { root: string; spec: string; budgets: Record<string, number>; before: (path: string) => string | null | undefined; loose: LooseInput | null; tests: string[] | null; locked: LockedTest[] | null; team: unknown; commits: CommitTitle[] | null; inCode: string[] }
 
-export const CHECKS = ['frontmatter', 'links', 'size', 'status', 'criteria', 'locked', 'diagrams', 'screens', 'items', 'business', 'use-cases', 'rules', 'loose', 'team', 'commits'];
+export const CHECKS = ['frontmatter', 'links', 'size', 'status', 'criteria', 'locked', 'diagrams', 'screens', 'items', 'business', 'use-cases', 'rules', 'repeated', 'loose', 'team', 'commits'];
 
 /** The types a commit title starts with (ARCH-06, commit titles): commitlint's conventional ones, and `spec`. */
 export const COMMIT_TYPES = ['build', 'chore', 'ci', 'docs', 'feat', 'fix', 'perf', 'refactor', 'revert', 'spec', 'style', 'test'];
@@ -396,6 +398,58 @@ function rulesCheck(model: Spec, { spec }: Context) {
   return { failures: [], warnings };
 }
 
+/** Each table right under a heading that matches, at any level: its header, its rows and the line of each. */
+function tablesAfter(text: string, heading: RegExp): { header: string[]; rows: { cells: string[]; line: number }[]; line: number }[] {
+  const lines = text.split(/\r?\n/), out: { header: string[]; rows: { cells: string[]; line: number }[]; line: number }[] = [];
+  const cells = (l: string) => l.trim().slice(1, -1).split('|').map((c) => c.trim());
+  lines.forEach((l, i) => {
+    const h = l.match(/^#{1,4}\s+(.*)$/);
+    if (!h || !heading.test(h[1].replace(/\s*\[#[^\]]*\]\s*$/, '').trim())) return;
+    let j = i + 1;
+    while (j < lines.length && !lines[j].trim().startsWith('|') && !/^#{1,4}\s/.test(lines[j])) j++;
+    if (j >= lines.length || !lines[j].trim().startsWith('|')) return;
+    const t = { header: cells(lines[j]).map(plain), rows: [] as { cells: string[]; line: number }[], line: j + 1 };
+    for (let k = j + 1; k < lines.length && lines[k].trim().startsWith('|'); k++) if (!/^\|[\s|:-]+\|$/.test(lines[k].trim())) t.rows.push({ cells: cells(lines[k]), line: k + 1 });
+    out.push(t);
+  });
+  return out;
+}
+
+/** A glossary line next to its `Defined in`: one short line, the rest lives where it is decided (DEC-68). */
+export const GLOSS_WORDS = 20;
+
+/**
+ * DEC-68: each datum lives in the item that decides it, the others link to it. What is written twice, by
+ * where it sits and never by its wording, is a warning: a project written before still reads.
+ */
+function repeatedCheck(model: Spec, { spec }: Context) {
+  const warnings: Finding[] = [];
+  for (const prd of model.prds) {
+    const d = model.documents.find((x) => x.path === prd.path);
+    if (!d || posix.basename(prd.path) === 'README.md') continue;
+    for (const t of tablesAfter(d.text, /^permissions$/i)) {
+      if (/^action$/i.test(t.header[0] ?? '') && t.header.length > 1) warnings.push({ path: d.path, line: t.line, message: `its Permissions say who may do each action, as Roles & Permissions already does: name them under ## Actions, with no roles (DEC-68)` });
+    }
+  }
+  for (const d of model.documents.filter((x) => x.path.startsWith(`${spec}/foundations/domain/`))) {
+    for (const t of tablesAfter(d.text, /^transitions$/i)) {
+      const by = t.header.findIndex((h) => /^by$/i.test(h));
+      const row = by < 0 ? null : t.rows.find((r) => !none(r.cells[by] ?? ''));
+      if (row) warnings.push({ path: d.path, line: row.line, message: `its Transitions say who fires each one (\`By\`): write the \`Action\` that fires it; who may do it is in Roles & Permissions (DEC-68)` });
+    }
+  }
+  const glossary = model.documents.find((x) => x.path === `${spec}/foundations/glossary.md`);
+  for (const t of glossary ? tablesAfter(glossary.text, /.*/) : []) {
+    const is = t.header.findIndex((h) => /^is$/i.test(h)), def = t.header.findIndex((h) => /^defined in$/i.test(h));
+    if (is < 0 || def < 0) continue;
+    for (const r of t.rows) {
+      const words = plain(r.cells[is] ?? '').split(/\s+/).filter(Boolean).length;
+      if (!none(r.cells[def] ?? '') && words > GLOSS_WORDS) warnings.push({ path: glossary!.path, line: r.line, message: `${plain(r.cells[0] ?? '')} has its own page and ${words} words here: leave one line of ${GLOSS_WORDS} at most (DEC-68)` });
+    }
+  }
+  return { failures: [], warnings };
+}
+
 /** The key of a loose item that stays the same when only its line moves. */
 export const looseKey = (l: Loose): string => `${l.view}|${l.kind}|${l.id}|${l.at}|${l.message}`;
 
@@ -431,7 +485,7 @@ function commitsCheck(_model: Spec, { commits }: Context) {
   return { failures: [], warnings };
 }
 
-const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; warnings: Finding[] }> = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck, status: statusCheck, criteria: criteriaCheck, locked: lockedCheck, diagrams: diagramsCheck, screens: screensCheck, items: itemsCheck, business: businessCheck, 'use-cases': useCasesCheck, rules: rulesCheck, loose: looseCheck, team: teamCheck, commits: commitsCheck };
+const RUN: Record<string, (model: Spec, ctx: Context) => { failures: Finding[]; warnings: Finding[] }> = { frontmatter: frontmatterCheck, links: linksCheck, size: sizeCheck, status: statusCheck, criteria: criteriaCheck, locked: lockedCheck, diagrams: diagramsCheck, screens: screensCheck, items: itemsCheck, business: businessCheck, 'use-cases': useCasesCheck, rules: rulesCheck, repeated: repeatedCheck, loose: looseCheck, team: teamCheck, commits: commitsCheck };
 
 /**
  * Runs the checks on a model.
