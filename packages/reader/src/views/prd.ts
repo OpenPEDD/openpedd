@@ -120,7 +120,7 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
       for (const f of flow) edges.push({ from: nid(f), to: stateId(ent, to), type: 'moves', at: prd.path, line: r.line });
     }
 
-    // The actions a PRD names (DEC-68): who may do each is drawn from `Roles & Permissions`, never written here.
+    // The actions a PRD names (DEC-69): who may do each is drawn from `Roles & Permissions`, never written here.
     const acts = doc.tables.find((t) => t.section?.text === 'Actions' && /^action$/i.test(clean(t.header[0])));
     if (acts) {
       const rows = acts.rows.map((r) => ({ action: clean(r.cells[0]), line: r.line })).filter((r) => r.action);
@@ -130,7 +130,7 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
       }
     }
 
-    // Before DEC-68: a `Permissions` matrix in the PRD, still read. `pedd check` warns that it repeats Roles & Permissions.
+    // Before DEC-69: a `Permissions` matrix in the PRD, still read. `pedd check` warns that it repeats Roles & Permissions.
     const pt = acts ? undefined : doc.tables.find((t) => t.section?.text === 'Permissions' && /^action$/i.test(clean(t.header[0])));
     if (pt) {
       // A PRD writes its columns as `Roles & Permissions` does, short or whole: both are its roles.

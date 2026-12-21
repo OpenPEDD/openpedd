@@ -2,8 +2,8 @@
 title: architect
 description: Stage 2, only when the change has a how to decide · The team decides how to build what specify defined, after reading the spec, the code and those who solved it before
 owner: Kevin
-version: "2.0"
-updated: "2026-12-03"
+version: "2.1"
+updated: "2026-12-21"
 status: draft
 ---
 
@@ -58,7 +58,7 @@ The `NFR`s, `FR`s and flows in scope · `Architecture Rules` · `Security Policy
 5. **Verifies every assumption about the current system against the code** ([`RULE-21`](../../foundations/rules/cycle.md#rule-21)).
 6. **Does the numbers with real prices**, with source and date, when a provider charges.
 7. **Compares options in a table** for every non-obvious decision: cost, risk, which `NFR` each meets; the discarded one stays, with its reason.
-8. **Draws the sequence** of each flow that meets the [sequence tests](../../foundations/architecture/definition-map.md#when-a-diagram-is-drawn): it proposes it, says which test the flow meets, and writes it with the person under the flow's `#### Sequence`. `pedd check` warns on a flow that names an outside service or something asynchronous and has none.
+8. **Draws the sequence** of each flow that answers yes to one of [the four questions](../../foundations/architecture/definition-map.md#sequence-questions): it proposes it, says which one, and writes it with the person under the flow's `#### Sequence`. `pedd check` warns on a flow that names an outside service or something asynchronous and has none.
 9. **Designs how it fails**: every operation with more than one write says how it survives a crash between them (one transaction, an idempotent retry, or a compensation); every contract between modules gets a check that fails before production; each measurable `NFR` becomes a fitness function.
 10. **Updates the data model**: migrations and the schema `views.data-model` names, each table commented with its `ENT` ([`DEC-39`](../../decisions/DEC-39-data-model-read-from-schema.md)), who writes each column, the policies per role, retention and deletion.
 11. **Asks the team every open decision at once**, in one sheet, each with its options and a recommendation ([`RULE-26`](../../foundations/rules/cycle.md#rule-26)), and **records each** where it belongs: a row in the area's decisions table, or an `ADR` when it has real alternatives and lasting consequences.

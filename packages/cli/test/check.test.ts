@@ -199,7 +199,7 @@ test('use-cases: a contradiction fails, what is missing warns, no list is asked 
   assert.match(run(flow, 'diagrams').warnings[0].message, /servicio externo/, 'a steps table in Spanish');
 });
 
-test('repeated: a PRD\'s permission matrix, a transition\'s By and a long line next to Defined in warn; their new forms do not (DEC-68)', () => {
+test('repeated: a PRD\'s permission matrix, a transition\'s By and a long line next to Defined in warn; their new forms do not (DEC-69)', () => {
   const long = Array.from({ length: 21 }, (_, i) => `w${i}`).join(' ');
   const files = (prd: string, trans: string, gloss: string) => ({
     'spec/modules/billing/prd.md': `${fm('status: draft\n')}# Billing\n\n${prd}`,
