@@ -8,7 +8,7 @@ updated: "2026-12-21"
 
 # DEC-69 · Each datum lives in the item that decides it
 
-**Date:** 2026-12-21 · Amends [`DEC-54`](DEC-54-screen-map-before-prds.md): what a module is · `@openpedd/reader` 0.25.0 · `@openpedd/cli` 0.27.0 · Research: [`MKT-45`](../foundations/market/one-place-per-datum.md)
+**Date:** 2026-12-21 · Amends [`DEC-54`](DEC-54-screen-map-before-prds.md): what a module is · `@openpedd/reader` 0.25.0 · `@openpedd/cli` 0.29.0 · Research: [`MKT-45`](../foundations/market/one-place-per-datum.md)
 
 | Decided | Why |
 |---|---|

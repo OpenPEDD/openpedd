@@ -37,7 +37,7 @@ cases go; they are the table of where a datum goes.
 | `pedd check`, `repeated`: warns of a PRD's matrix, a transition's `By`, a long glossary line next to `Defined in` | done | "`pedd check` avisa de lo repetido, sin frenar" |
 | Where a datum goes, in the map of a definition | done | — From the review of task 02 |
 | Research, [`MKT-45`](../../foundations/market/one-place-per-datum.md) | done | — AGENTS.md: the alternatives first |
-| `@openpedd/reader` 0.25.0 · `@openpedd/cli` 0.27.0 | done | — |
+| `@openpedd/reader` 0.25.0 · `@openpedd/cli` 0.29.0 | done | — |
 
 ## Decisions
 
