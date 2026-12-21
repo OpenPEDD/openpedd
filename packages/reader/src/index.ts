@@ -37,4 +37,4 @@ export type { MountData, MountOptions, Mounted, Navigation } from './views/mount
 export type { Item, ItemRead, ItemPart, ItemsOptions } from './items.js';
 export type { Stages, Stage, StageRead, StageState, Piece as StagePiece, PieceState, Approval, ApprovedIn, Owner } from './views/stages.js';
 export type { PrdSection, Missing, Flow, FlowStep, AlternateFlow, DocumentRequirement, DocumentCriterion, Metric } from './views/prd-document.js';
-export const VERSION = '0.24.0';
+export const VERSION = '0.25.0';

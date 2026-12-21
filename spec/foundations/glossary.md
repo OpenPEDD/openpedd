@@ -2,8 +2,8 @@
 title: Glossary
 description: What each thing is called, and the names no longer used
 owner: Kevin
-version: "1.42"
-updated: "2026-12-20"
+version: "1.43"
+updated: "2026-12-21"
 ---
 
 Every name used in the framework, with the one way to write it. Definitions live in the domain;
@@ -38,7 +38,7 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 | Name | Is | Defined in |
 |---|---|---|
 | **Product** | What one spec describes: Reclee, ZapCV, OpenPEDD | [`ENT-20`](domain/product.md) |
-| **Module** | A part of the product that stands on its own: ATS, Talent pool | [`ENT-21`](domain/module.md) |
+| **Module** | An area of the business that stands on its own: ATS, Talent pool | [`ENT-21`](domain/module.md) |
 | **PRD** | Product Requirements Document: the document of a module. *Product* names the kind of requirements, not the scope | [`ENT-21`](domain/module.md) |
 | **Requirement** · **Acceptance Criterion** | A row of a PRD | [`ENT-03`](domain/requirement.md) · [`ENT-04`](domain/acceptance-criterion.md) |
 | **Business** · **Market** · **Marketing** | What we decided · what we measured outside · how we speak to people who do not know the product yet | [Business](business/README.md) · [Market](market/README.md) |

@@ -2,8 +2,8 @@
 title: Project views
 description: ARCH-22 · How the reader turns a project's spec into the data of every view, and how pedd view and the Cloud render it
 owner: Kevin
-version: "1.12"
-updated: "2026-12-19"
+version: "1.13"
+updated: "2026-12-21"
 ---
 
 # ARCH-22 · Project views
@@ -77,7 +77,7 @@ format has its own `format` number; a change to its shape is a major of the read
 | `security` | The matrix and tables of `Roles & Permissions` and `Security Policy`, their `Roles`, `Owner` and `Acts on` when written ([`ENT-02`](../domain/foundation.md#owners-and-roles)), or the files `workspace.yaml` names under `views.security` | Role → action, with its scope; policy → table; `SEC-nn` → what it cites; action → the table it acts on; table → the group that owns it; role → the group it is held in |
 | `context` | `workspace.yaml` components, `.pedd/stack.json`, `Integrations` | Component → component from the workspace graph; component → provider from `Used by` |
 | `business` (check only) | `initial-assessment.md` and `processes.md` of the `Business Map` | Role → process; process → module |
-| `prd` | The module folders; then one PRD's `Permissions`, flows, `States`, requirements and criteria | Module → PRD; inside a PRD: step → next step; alternative or exception → the step it leaves from, its own steps, and the step it returns to; requirement → its flows and criteria |
+| `prd` | The module folders; then one PRD's `Actions`, with who may do each from `Roles & Permissions`, flows, `States`, requirements and criteria | Module → PRD; inside a PRD: step → next step; alternative or exception → the step it leaves from, its own steps, and the step it returns to; requirement → its flows and criteria |
 | `glossary` | The `Glossary`'s tables | Name → where it is defined; old name → new name |
 | `activity` | Each `### PRC-nn` steps table and its alternates (`If`, `Ends in`) | Step → next step in its role's lane; decision → alternate with its guard, `[else]` on the main path; alternate → the step it returns to; `3a` · `3b` between a fork and a join |
 | `sequence` | Each `#### Sequence` block of a PRD's flow or an ADR, in Mermaid | Participant → participant per message, in order, with its kind and fragment |

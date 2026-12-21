@@ -177,6 +177,17 @@ test('prd: what a PRD leaves loose', () => {
   assert.deepEqual(kinds(d, 'prd').sort(), ['missing-end Alternate · A draft saved', 'no-criterion FR-JOB-02', 'no-flow FR-JOB-02', 'unknown-action spec/modules/jobs/prd.md', 'unknown-role spec/modules/jobs/prd.md', 'unknown-transition ENT-01'].sort());
 });
 
+test('prd: a PRD names its actions, and who may do each is drawn from Roles & Permissions (DEC-69)', () => {
+  const f = product();
+  f['spec/modules/jobs/prd.md'] = f['spec/modules/jobs/prd.md'].replace('## Permissions\n\n| Action | company | candidate |\n|---|---|---|\n| Publish a post | yes | no |\n', '## Actions\n\n| Action |\n|---|\n| Publish a post |\n| Fly |\n');
+  const d = build(f);
+  const m = d.views.prd.matrix!.find((x) => x.id === 'spec/modules/jobs/prd.md')!;
+  assert.deepEqual(m.rows, ['Publish a post', 'Fly']);
+  assert.deepEqual(m.cols, ['company', 'candidate']);
+  assert.deepEqual(m.cells, [['yes', 'no'], ['', '']]);
+  assert.deepEqual(kinds(d, 'prd').filter((k) => k.startsWith('unknown')), ['unknown-action spec/modules/jobs/prd.md']);
+});
+
 test('security: from the files workspace.yaml names, and a table nothing protects', () => {
   const d = build(product(), {
     workspace: { views: { security: { permissions: { path: 'perms.toml', format: 'toml' }, policies: { path: 'db', format: 'sql' } } } },
