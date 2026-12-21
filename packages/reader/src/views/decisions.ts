@@ -1,9 +1,9 @@
 // decisions: every DEC and ADR, its status, what supersedes what, the IDs it cites and their modules.
 
-import type { Spec } from '../spec.js';
+import { prep } from '../model/prep.js';
+import type { Spec } from '../model/spec.js';
 import type { Doc, Loose, View, ViewEdge, ViewNode, ViewSources } from './common.js';
 import { at, familyOf, idsIn, layerOf, lineOf, loose, moduleOfPath, view } from './common.js';
-import { prep } from './prep.js';
 
 /** A decision, read: its header fields, what it cites and the modules it links to. */
 interface Decision {

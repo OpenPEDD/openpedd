@@ -7,12 +7,12 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { backup, stampOf } from './backup.js';
-import { PeddError } from './errors.js';
-import { gitOut } from './git.js';
+import { backup, stampOf } from './lib/backup.js';
+import { PeddError } from './lib/errors.js';
+import { gitOut } from './lib/git.js';
+import { VERSION } from './lib/version.js';
 import type { Member, ProductSignals, Recommended } from './team.js';
 import { ANALYTICS_DEPS, guessLogin, proposeRoles, ROLES, recommendRoles, SCREEN_DEPS, teamOf, teamYaml, uncovered } from './team.js';
-import { VERSION } from './version.js';
 
 export class InitError extends PeddError {}
 

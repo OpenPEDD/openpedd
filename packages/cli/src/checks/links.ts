@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import type { Spec } from '@openpedd/reader';
 import { markdown } from '@openpedd/reader';
-import type { Check, Context, Finding } from '../check.js';
+import type { Check, Context, Finding } from './index.js';
 
 function linksCheck(model: Spec, { root }: Context) {
   const failures: Finding[] = [];

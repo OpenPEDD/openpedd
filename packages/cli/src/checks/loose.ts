@@ -1,6 +1,6 @@
 // pedd check, `loose`: nothing stands alone (RULE-27): fails on each loose item the change adds or touches, lists the rest.
 import type { Loose, Spec } from '@openpedd/reader';
-import type { Check, Context, Finding } from '../check.js';
+import type { Check, Context, Finding } from './index.js';
 
 /** The key of a loose item that stays the same when only its line moves. */
 export const looseKey = (l: Loose): string => `${l.view}|${l.kind}|${l.id}|${l.at}|${l.message}`;

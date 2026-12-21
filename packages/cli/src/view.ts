@@ -14,9 +14,9 @@ import type { FSWatcher } from 'node:fs';
 import type { Server, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { readFiles } from '@openpedd/reader/files';
-import { PeddError } from './errors.js';
+import { PeddError } from './lib/errors.js';
+import { readWorkspace } from './lib/workspace.js';
 import { viewSources } from './sources.js';
-import { readWorkspace } from './workspace.js';
 
 /** A view that cannot be built or named: a usage problem, exit 2. */
 export class ViewError extends PeddError {

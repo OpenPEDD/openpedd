@@ -1,7 +1,7 @@
 // pedd check, `locked`: each test locked in tests.lock at the end of build·tests is as it was locked (DEC-50).
 import type { Spec } from '@openpedd/reader';
-import type { Check, Context, Finding } from '../check.js';
 import { LOCK } from '../lock.js';
+import type { Check, Context, Finding } from './index.js';
 
 function lockedCheck(_model: Spec, { locked }: Context) {
   const failures: Finding[] = [];

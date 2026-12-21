@@ -2,9 +2,9 @@
 // what it lacks, so a viewer can show it whole and say, section by section, what is still to write.
 // What is missing comes as codes ({ code, id?, field? }): the viewer says them in the person's language.
 
-import type { FlowForm } from '../flow-form.js';
-import { endText, flowForm } from '../flow-form.js';
 import { tables } from '../markdown.js';
+import type { FlowForm } from './flow-form.js';
+import { endText, flowForm } from './flow-form.js';
 
 /** What a section lacks, as a code the viewer says in the person's language. */
 export interface Missing {

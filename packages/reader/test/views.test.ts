@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { readFiles } from '../dist/files.js';
 import { firstView, KINDS, localizeViews, namesLocales, readSpec, renderViews, scopeView, toMermaid, viewData } from '../dist/index.js';
-import type { Files } from '../dist/spec.js';
+import type { Files } from '../dist/model/spec.js';
 import type { ViewSources, ViewsData } from '../dist/views/index.js';
 import type { Localizable } from '../dist/views/names.js';
 import { localizeLabel } from '../dist/views/names.js';
@@ -864,7 +864,7 @@ test('security: a column written short reads as the role its legend names, in th
 });
 
 test('prd: each PRD comes as a document, its sections in order with what each lacks (FR-VEW-33)', async () => {
-  const { prdDocument } = await import('../dist/views/prd-document.js');
+  const { prdDocument } = await import('../dist/model/prd-document.js');
   const text = `---
 title: Claims
 ---

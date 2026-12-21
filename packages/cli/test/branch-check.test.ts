@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { writeDefinition } from '@openpedd/reader';
-import { cutChange, cutEdit } from '../dist/branch.js';
-import { checkBranch } from '../dist/branch-check.js';
-import { readWorkspace } from '../dist/workspace.js';
+import { checkBranch } from '../dist/branch/check.js';
+import { cutChange, cutEdit } from '../dist/branch/cut.js';
+import { readWorkspace } from '../dist/lib/workspace.js';
 import { commitOn, repo, sh } from './helpers.ts';
 
 function setup() {

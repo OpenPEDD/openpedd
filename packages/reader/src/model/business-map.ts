@@ -13,8 +13,8 @@
 // module that takes it come from the columns of those names, or of a `Field | Value` table. The version that
 // a development asked for and nobody built yet goes under the current one: `#### Version 2 · planned · DEV-nnn`.
 
-import type { Heading, Table, Text } from './markdown.js';
-import { frontmatter, headings, stripCode, tables } from './markdown.js';
+import type { Heading, Table, Text } from '../markdown.js';
+import { frontmatter, headings, stripCode, tables } from '../markdown.js';
 
 /** A table row keyed by its header in snake case: `Confirmed by` → `confirmed_by`. */
 export type BusinessRow = Record<string, string>;

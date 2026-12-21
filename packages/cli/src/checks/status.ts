@@ -2,7 +2,7 @@
 
 import type { Spec } from '@openpedd/reader';
 import { leastAdvanced, REQUIREMENT_STATUSES } from '@openpedd/reader';
-import type { Check, Finding } from '../check.js';
+import type { Check, Finding } from './index.js';
 
 function statusCheck(model: Spec) {
   const failures: Finding[] = [];

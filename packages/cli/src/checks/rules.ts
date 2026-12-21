@@ -1,8 +1,8 @@
 // pedd check, `rules`: a policy with no Comes from or If broken, a decision table's case with no Result: warnings (DEC-67).
 import type { Spec } from '@openpedd/reader';
 import { readDoc, sectionTables } from '@openpedd/reader/markdown';
-import type { Check, Context, Finding } from '../check.js';
 import { none, plain } from './cells.js';
+import type { Check, Context, Finding } from './index.js';
 
 /**
  * DEC-67, the Rules item: each `## RULE-nn` of `foundations/rules/`. A `policy` says where it comes from and

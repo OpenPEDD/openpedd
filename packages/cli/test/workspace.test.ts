@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import type { WorkspaceData } from '../dist/workspace.js';
-import { BRANCH_DEFAULTS, parseYaml, readWorkspace } from '../dist/workspace.js';
+import type { WorkspaceData } from '../dist/lib/workspace.js';
+import { BRANCH_DEFAULTS, parseYaml, readWorkspace } from '../dist/lib/workspace.js';
 
 const REPO = fileURLToPath(new URL('../../..', import.meta.url));
 

@@ -1,11 +1,11 @@
 // security: role × action; what protects each table; the security rules. From the `Roles & Permissions`
 // and `Security Policy` foundations, or from the files workspace.yaml names under `views.security` (ENT-02).
 
-import type { Spec } from '../spec.js';
+import type { Prep } from '../model/prep.js';
+import { prep } from '../model/prep.js';
+import type { Spec } from '../model/spec.js';
 import type { Doc, Loose, Matrix, View, ViewEdge, ViewNode, ViewSources } from './common.js';
 import { at, clean, familyOf, loose, rowsOf, tableUnder, view } from './common.js';
-import type { Prep } from './prep.js';
-import { prep } from './prep.js';
 
 /** Who does what: action → role → `yes` · `own unit` · `own` · `no`, and where it is written. */
 export interface Permissions {

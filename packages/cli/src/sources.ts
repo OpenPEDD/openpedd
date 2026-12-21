@@ -8,8 +8,8 @@ import type { ViewSources } from '@openpedd/reader';
 
 export type { ViewSources };
 
-import { gitOut } from './git.js';
-import type { Workspace } from './workspace.js';
+import { gitOut } from './lib/git.js';
+import type { Workspace } from './lib/workspace.js';
 
 /** What `viewData` takes beyond the model. */
 /** A change branch's `changes/` that differ from the working tree's. */

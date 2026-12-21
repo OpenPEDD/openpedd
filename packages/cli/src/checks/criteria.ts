@@ -1,6 +1,6 @@
 // pedd check, `criteria`: each criterion of a requirement being built or later has a test named with its ID (DEC-48).
 import type { Spec } from '@openpedd/reader';
-import type { Check, Context, Finding } from '../check.js';
+import type { Check, Context, Finding } from './index.js';
 
 /** A requirement from here on has code, so each of its criteria needs its test. */
 const BUILT = ['building', 'in_review', 'accepted', 'changing', 'live'];

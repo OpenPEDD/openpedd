@@ -2,8 +2,8 @@
 import { posix } from 'node:path';
 import type { Spec } from '@openpedd/reader';
 import { readDoc } from '@openpedd/reader/markdown';
-import type { Check, Context, Finding } from '../check.js';
 import { none, plain } from './cells.js';
+import type { Check, Context, Finding } from './index.js';
 
 /** Each table right under a heading that matches, with its header as plain text. */
 const tablesAfter = (d: { path: string; text: string }, heading: RegExp) =>

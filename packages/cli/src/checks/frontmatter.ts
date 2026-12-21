@@ -1,6 +1,6 @@
 // pedd check, `frontmatter`: each document's frontmatter reads, and carries the fields every document starts with.
 import type { Spec } from '@openpedd/reader';
-import type { Check, Context, Finding } from '../check.js';
+import type { Check, Context, Finding } from './index.js';
 
 const FIELDS = ['title', 'description', 'owner', 'version', 'updated'];
 

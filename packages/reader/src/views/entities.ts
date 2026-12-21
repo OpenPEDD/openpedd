@@ -1,10 +1,10 @@
 // entities: each entity with its fields; a field that names another entity is a relation; the modules
 // whose PRDs cite it.
 import { posix } from 'node:path';
-import type { Spec } from '../spec.js';
+import { prep } from '../model/prep.js';
+import type { Spec } from '../model/spec.js';
 import type { Loose, View, ViewEdge, ViewNode, ViewSources } from './common.js';
 import { at, clean, idsIn, loose, moduleOfPath, view } from './common.js';
-import { prep } from './prep.js';
 
 export function build(model: Spec, sources: ViewSources): { view: View; loose: Loose[] } {
   const c = prep(model, sources);

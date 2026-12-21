@@ -2,6 +2,6 @@
 // and their styles. tsc compiles the rest.
 import { cpSync } from 'node:fs';
 
-for (const file of ['view.html', 'views/page.html', 'views/views.css']) {
+for (const file of ['map/view.html', 'views/page.html', 'views/views.css']) {
   cpSync(new URL(`src/${file}`, import.meta.url), new URL(`dist/${file}`, import.meta.url));
 }

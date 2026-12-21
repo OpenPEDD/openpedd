@@ -3,8 +3,8 @@ import { posix } from 'node:path';
 import type { Spec } from '@openpedd/reader';
 import type { Doc, DocRow } from '@openpedd/reader/markdown';
 import { readDoc, sectionTables } from '@openpedd/reader/markdown';
-import type { Check, Context, Finding } from '../check.js';
 import { codes, none, plain } from './cells.js';
+import type { Check, Context, Finding } from './index.js';
 
 /** Where a product keeps its screen map (ARCH-30). */
 export const SCREEN_MAP = 'foundations/architecture/screen-map.md';

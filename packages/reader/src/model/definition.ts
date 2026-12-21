@@ -19,8 +19,8 @@
 //
 //   What the client confirmed, what was assumed and what was deferred.
 
-import type { FrontmatterValue, Text } from './markdown.js';
-import { body as bodyOf, splitRow as cells, frontmatter, headings, section } from './markdown.js';
+import type { FrontmatterValue, Text } from '../markdown.js';
+import { body as bodyOf, splitRow as cells, frontmatter, headings, section } from '../markdown.js';
 
 /** A row of the items table. */
 export interface DefinitionItem {

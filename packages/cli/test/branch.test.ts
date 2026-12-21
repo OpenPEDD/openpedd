@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readDefinition, writeDefinition } from '@openpedd/reader';
-import { cutChange, cutEdit, findChange, renameChange } from '../dist/branch.js';
-import { readWorkspace } from '../dist/workspace.js';
+import { cutChange, cutEdit, findChange, renameChange } from '../dist/branch/cut.js';
+import { readWorkspace } from '../dist/lib/workspace.js';
 import { commitOn, repo, sh } from './helpers.ts';
 
 const base = {

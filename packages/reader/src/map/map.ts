@@ -2,9 +2,9 @@
 // every label comes from a table or heading of the spec. It reads only the model's files.
 import { readFileSync } from 'node:fs';
 import { dirname, join, normalize, sep } from 'node:path/posix';
-import type { FrontmatterData, Table, Text } from './markdown.js';
-import { body, code, frontmatter, headings, prose, section, tables, tableWith } from './markdown.js';
-import type { Spec } from './spec.js';
+import type { FrontmatterData, Table, Text } from '../markdown.js';
+import { body, code, frontmatter, headings, prose, section, tables, tableWith } from '../markdown.js';
+import type { Spec } from '../model/spec.js';
 
 /** A piece of a document part: prose, a table, or a fenced block. */
 export type Piece = { text: string } | { table: Table } | { diagram: string };

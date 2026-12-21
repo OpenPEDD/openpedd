@@ -2,12 +2,12 @@
 // that takes it; and each business use case with the processes that realize it (FR-VEW-21); from the
 // `Business Map` (map, business mode).
 
-import type { AsIsFile, ToBeFile } from '../business-map.js';
-import { isOldMapFile } from '../business-map.js';
-import type { Spec } from '../spec.js';
+import type { AsIsFile, ToBeFile } from '../model/business-map.js';
+import { isOldMapFile } from '../model/business-map.js';
+import { prep } from '../model/prep.js';
+import type { Spec } from '../model/spec.js';
 import type { Doc, Loose, Matrix, View, ViewEdge, ViewNode, ViewSources } from './common.js';
 import { clean, loose, readDoc, view } from './common.js';
-import { prep } from './prep.js';
 
 const roleList = (s: string): string[] =>
   clean(s)

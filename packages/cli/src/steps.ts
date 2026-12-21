@@ -5,8 +5,8 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { isChangeId } from '@openpedd/reader';
 import { splitRow } from '@openpedd/reader/markdown';
-import { PeddError } from './errors.js';
-import { gitOut } from './git.js';
+import { PeddError } from './lib/errors.js';
+import { gitOut } from './lib/git.js';
 
 export const EVENTS = '.pedd/trace/events.jsonl';
 /** The stages and steps a clock starts on (DEC-48, DEC-50): build runs in two sessions, build-tests and build. */

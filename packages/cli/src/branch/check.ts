@@ -8,10 +8,10 @@
 //   dependabot  a branch Dependabot named, into the base, as a chore (DEC-63)
 //   promotion  from the base, or an environment's branch, into the next environment's (ARCH-08)
 import { isChangeId } from '@openpedd/reader';
-import { chainedOn } from './branch.js';
-import type { Git } from './git.js';
+import type { Git } from '../lib/git.js';
+import type { Workspace } from '../lib/workspace.js';
+import { chainedOn } from './cut.js';
 import { parseName } from './names.js';
-import type { Workspace } from './workspace.js';
 
 /** A branch name read back: its kind and each placeholder. */
 type Parsed = { kind: string } & Record<string, string>;

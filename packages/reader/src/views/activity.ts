@@ -5,11 +5,11 @@
 // node per business entity a step leaves in a state (`Object`, FR-VEW-22). The partitions also as a
 // table of lanes.
 
-import type { AsIsFile, BusinessRow, MapProcess, ProcessTable, ToBeFile } from '../business-map.js';
-import type { Spec } from '../spec.js';
+import type { AsIsFile, BusinessRow, MapProcess, ProcessTable, ToBeFile } from '../model/business-map.js';
+import { prep } from '../model/prep.js';
+import type { Spec } from '../model/spec.js';
 import type { Loose, Matrix, View, ViewEdge, ViewNode, ViewSources } from './common.js';
 import { clean, loose, view } from './common.js';
-import { prep } from './prep.js';
 
 /** A business entity a step leaves in a state. */
 export interface StepObject {

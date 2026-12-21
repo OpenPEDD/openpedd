@@ -1,8 +1,8 @@
 // readSpec: the spec's files, held in memory as path → text, turned into the model (ARCH-20).
 
+import type { FrontmatterData, FrontmatterProblem, Heading, Table, Text } from '../markdown.js';
+import { code, headings, parseFrontmatter, readDoc, tables } from '../markdown.js';
 import { readBusinessMap } from './business-map.js';
-import type { FrontmatterData, FrontmatterProblem, Heading, Table, Text } from './markdown.js';
-import { code, headings, parseFrontmatter, readDoc, tables } from './markdown.js';
 
 /** A spec's files: path → text, as a `Map` or a plain object. */
 export type Files = Map<string, string> | Record<string, string>;

@@ -1,9 +1,12 @@
 // The reading every view shares, made once per model and sources: the spec's documents with their
 // lines, the IDs it defines and cites, the links between documents, its entities and its foundations.
 import { posix } from 'node:path';
-import type { Module, Spec, SpecDocument, UnmappedModule } from '../spec.js';
-import type { Doc, IdIndex, Row, ViewSources } from './common.js';
-import { clean, colOf, idIndex, isId, readDoc, rowsOf, tableUnder } from './common.js';
+import type { Doc } from '../markdown.js';
+import { clean, colOf, readDoc, tableUnder } from '../markdown.js';
+import type { IdIndex, Row } from './ids.js';
+import { idIndex, isId, rowsOf } from './ids.js';
+import type { ViewSources } from './sources.js';
+import type { Module, Spec, SpecDocument, UnmappedModule } from './spec.js';
 
 /** A relative link between two documents of the spec. */
 export interface Link {

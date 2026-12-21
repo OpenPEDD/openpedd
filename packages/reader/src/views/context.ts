@@ -1,11 +1,11 @@
 // context: C4 levels 1 and 2. The system, the roles that use it, its apps and packages, and the
 // external services each talks to; from workspace.yaml's components, .pedd/stack.json and `Integrations`.
 
-import type { Spec } from '../spec.js';
+import type { Prep } from '../model/prep.js';
+import { prep } from '../model/prep.js';
+import type { Spec } from '../model/spec.js';
 import type { Loose, View, ViewEdge, ViewNode, ViewSources } from './common.js';
 import { at, clean, loose, rowsOf, tableUnder, view } from './common.js';
-import type { Prep } from './prep.js';
-import { prep } from './prep.js';
 import { permissionsOf } from './security.js';
 
 /** A technology of the detected stack. */

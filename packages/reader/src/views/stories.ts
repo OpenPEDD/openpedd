@@ -2,10 +2,10 @@
 // section per module of the to-be, its stories in the order they are built, each with who asked, in their
 // words, and where. From `foundations/business-map/stories.md` (FR-VEW-29).
 
-import type { Spec } from '../spec.js';
+import { prep } from '../model/prep.js';
+import type { Spec } from '../model/spec.js';
 import type { Loose, Matrix, View, ViewEdge, ViewNode, ViewSources } from './common.js';
 import { at, clean, isId, loose, view } from './common.js';
-import { prep } from './prep.js';
 
 const keyOf = (h: string): string =>
   clean(h)

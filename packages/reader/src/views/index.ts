@@ -1,7 +1,9 @@
 // viewData: the data of every project view, one builder per kind (ARCH-22). The same files give the
 // same `views.json`, byte for byte: nothing in it depends on the clock or on the order files come in.
 
-import type { Spec } from '../spec.js';
+import type { Prep } from '../model/prep.js';
+import { itemAt, prep } from '../model/prep.js';
+import type { Spec } from '../model/spec.js';
 import * as activity from './activity.js';
 import * as business from './business.js';
 import type { Loose, View, ViewSources } from './common.js';
@@ -12,8 +14,6 @@ import * as entities from './entities.js';
 import * as glossary from './glossary.js';
 import type { Names } from './names.js';
 import * as prd from './prd.js';
-import type { Prep } from './prep.js';
-import { itemAt, prep } from './prep.js';
 import * as risks from './risks.js';
 import * as rules from './rules.js';
 import * as security from './security.js';

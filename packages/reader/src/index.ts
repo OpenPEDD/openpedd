@@ -2,8 +2,12 @@
 // Every function works on the files the caller hands it, as path → text; none reads a disk except
 // `renderMap` and `renderViews`, which read the pages shipped inside this package (and ELK, its dependency).
 
-export type { Business, BusinessFinding, Objective, ProcessRead, RoleRead } from './business.js';
-export { readBusiness } from './business.js';
+export type { Block, MapArtifact, MapData, MapDoc, MapGap, MapPiece, MapSkill, MapStage, Piece } from './map/map.js';
+export { mapData, renderMap } from './map/map.js';
+export type { FrontmatterData, FrontmatterProblem, FrontmatterValue, Heading, Table, Text } from './markdown.js';
+export * as markdown from './markdown.js';
+export type { Business, BusinessFinding, Objective, ProcessRead, RoleRead } from './model/business.js';
+export { readBusiness } from './model/business.js';
 export type {
   AsIsFile,
   BusinessMap,
@@ -15,25 +19,22 @@ export type {
   ToBeFile,
   UseCase,
   UseCaseExtend,
-} from './business-map.js';
-export { isOldMapFile, MAP_FILES, PROCESS_MARKS, readBusinessMap, USE_CASE_KINDS } from './business-map.js';
-export type { ChangeSource } from './changes.js';
-export { changeIds, isChangeId, nextChangeId } from './changes.js';
-export type { Agreement, Definition, DefinitionInput, DefinitionItem } from './definition.js';
-export { DEFINITION_STATUSES, ITEM_STATES, readDefinition, writeDefinition } from './definition.js';
-export type { FlowForm, FormEnd, FormPath, FormStep } from './flow-form.js';
-export { flowForm } from './flow-form.js';
-export type { Item, ItemPart, ItemRead, ItemsOptions } from './items.js';
-export { ITEMS, readItems } from './items.js';
-export type { Block, MapArtifact, MapData, MapDoc, MapGap, MapPiece, MapSkill, MapStage, Piece } from './map.js';
-export { mapData, renderMap } from './map.js';
-export type { FrontmatterData, FrontmatterProblem, FrontmatterValue, Heading, Table, Text } from './markdown.js';
-export * as markdown from './markdown.js';
+} from './model/business-map.js';
+export { isOldMapFile, MAP_FILES, PROCESS_MARKS, readBusinessMap, USE_CASE_KINDS } from './model/business-map.js';
+export type { ChangeSource } from './model/changes.js';
+export { changeIds, isChangeId, nextChangeId } from './model/changes.js';
+export type { Agreement, Definition, DefinitionInput, DefinitionItem } from './model/definition.js';
+export { DEFINITION_STATUSES, ITEM_STATES, readDefinition, writeDefinition } from './model/definition.js';
+export type { FlowForm, FormEnd, FormPath, FormStep } from './model/flow-form.js';
+export { flowForm } from './model/flow-form.js';
+export type { Item, ItemPart, ItemRead, ItemsOptions } from './model/items.js';
+export { ITEMS, readItems } from './model/items.js';
+export type { AlternateFlow, DocumentCriterion, DocumentRequirement, Flow, FlowStep, Metric, Missing, PrdSection } from './model/prd-document.js';
 // The types of what the reader takes and gives, for a consumer that compiles against it (the Cloud).
-export type { Files, HistoryLine, Module, Prd, ReadProblem, Requirement, SectionTable, Spec, SpecDocument, UnmappedModule } from './spec.js';
-export { comparePaths, leastAdvanced, REQUIREMENT_STATUSES, readHistory, readSpec } from './spec.js';
-export type { SizedChange, SystemUseCase, UseCaseFinding, UseCaseSize, UseCases } from './use-cases.js';
-export { readUseCases, sizeChange, sizeOf, USE_CASE_POINTS } from './use-cases.js';
+export type { Files, HistoryLine, Module, Prd, ReadProblem, Requirement, SectionTable, Spec, SpecDocument, UnmappedModule } from './model/spec.js';
+export { comparePaths, leastAdvanced, REQUIREMENT_STATUSES, readHistory, readSpec } from './model/spec.js';
+export type { SizedChange, SystemUseCase, UseCaseFinding, UseCaseSize, UseCases } from './model/use-cases.js';
+export { readUseCases, sizeChange, sizeOf, USE_CASE_POINTS } from './model/use-cases.js';
 export type { BranchSource, Loose, Matrix, View, ViewEdge, ViewEmpty, ViewNode, ViewSources } from './views/common.js';
 export type { DiffInput, KindDiff, ViewsDiff } from './views/diff.js';
 export { diffViews } from './views/diff.js';
@@ -43,7 +44,6 @@ export type { MermaidInput } from './views/mermaid.js';
 export type { MountData, Mounted, MountOptions, Navigation } from './views/mount.js';
 export type { Localizable, Names } from './views/names.js';
 export { labelOf, localizeViews, namesLocales } from './views/names.js';
-export type { AlternateFlow, DocumentCriterion, DocumentRequirement, Flow, FlowStep, Metric, Missing, PrdSection } from './views/prd-document.js';
 export type { OpenAt, RenderViewsOptions } from './views/render.js';
 export type { Scope, ScopeInput } from './views/scope.js';
 export type { Approval, ApprovedIn, Owner, Piece as StagePiece, PieceState, Stage, StageRead, StageState, Stages } from './views/stages.js';

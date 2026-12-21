@@ -5,7 +5,7 @@
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PeddError } from './errors.js';
+import { PeddError } from './lib/errors.js';
 
 export class InstallError extends PeddError {
   constructor(message: string) {
