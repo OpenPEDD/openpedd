@@ -188,14 +188,6 @@ test('prd: a PRD names its actions, and who may do each is drawn from Roles & Pe
   assert.deepEqual(kinds(d, 'prd').filter((k) => k.startsWith('unknown')), ['unknown-action spec/modules/jobs/prd.md']);
 });
 
-test('states: a transition names the action that fires it; `By` still reads (DEC-68)', () => {
-  const f = product();
-  f['spec/foundations/domain/job-post.md'] = f['spec/foundations/domain/job-post.md'].replace('| From | To | When | By |', '| From | To | When | Action |').replace('| The company publishes it | company |', '| The company publishes it | Publish a post |');
-  const label = (d: ViewsData) => d.views.states.edges.find((e) => e.from === 'ENT-01:draft')!.label;
-  assert.equal(label(build(f)), 'The company publishes it · Publish a post');
-  assert.equal(label(build(product())), 'The company publishes it · by company');
-});
-
 test('security: from the files workspace.yaml names, and a table nothing protects', () => {
   const d = build(product(), {
     workspace: { views: { security: { permissions: { path: 'perms.toml', format: 'toml' }, policies: { path: 'db', format: 'sql' } } } },

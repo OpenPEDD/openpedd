@@ -435,7 +435,7 @@ function repeatedCheck(model: Spec, { spec }: Context) {
     for (const t of tablesAfter(d.text, /^transitions$/i)) {
       const by = t.header.findIndex((h) => /^by$/i.test(h));
       const row = by < 0 ? null : t.rows.find((r) => !none(r.cells[by] ?? ''));
-      if (row) warnings.push({ path: d.path, line: row.line, message: `its Transitions say who fires each one (\`By\`): write the \`Action\` that fires it; who may do it is in Roles & Permissions (DEC-68)` });
+      if (row) warnings.push({ path: d.path, line: row.line, message: `its Transitions say who fires each one (\`By\`): start \`When\` with what fires it, an action or an event, and drop \`By\`; who may do an action is in Roles & Permissions (DEC-68)` });
     }
   }
   const glossary = model.documents.find((x) => x.path === `${spec}/foundations/glossary.md`);

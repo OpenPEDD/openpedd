@@ -26,7 +26,7 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
         out.push(loose('states', 'missing-end', { id: e.id, says: e.name, path: e.path, line: t.line, message: `the transition ${from} → ${to} names ${missing.map((m) => `\`${m}\``).join(' and ')}, not among its states` }));
         continue;
       }
-      edges.push({ from: stateId(e.id, from), to: stateId(e.id, to), type: 'transition', label: [t.when, t.action || (t.by && `by ${t.by}`)].filter(Boolean).join(' · ') || undefined, at: e.path, line: t.line });
+      edges.push({ from: stateId(e.id, from), to: stateId(e.id, to), type: 'transition', label: [t.when, t.by && `by ${t.by}`].filter(Boolean).join(' · ') || undefined, at: e.path, line: t.line });
     }
   }
   return { view: view({ sources: [dir], nodes: nodes.map((n) => (n.status ? n : { ...n, status: undefined }) as ViewNode), edges }), loose: out };

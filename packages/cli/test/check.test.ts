@@ -211,7 +211,7 @@ test('repeated: a PRD\'s permission matrix, a transition\'s By and a long line n
   assert.deepEqual(old.failures, []);
   assert.deepEqual(old.warnings.map((w) => `${w.path}:${w.line}`), ['spec/modules/billing/prd.md:13', 'spec/foundations/domain/invoice.md:14', 'spec/foundations/glossary.md:12']);
   assert.match(old.warnings[2].message, /^Invoice has its own page and 21 words here/);
-  const now = warned(files('## Actions\n\n| Action |\n|---|\n| `Pay` |\n', '| From | To | When | Action |\n|---|---|---|---|\n| `open` | `paid` | Paid | `Pay` |\n', '| Invoice | What a company pays | [Invoice](domain/invoice.md) |\n'));
+  const now = warned(files('## Actions\n\n| Action |\n|---|\n| `Pay` |\n', '| From | To | When |\n|---|---|---|\n| `open` | `paid` | `Pay` [the total is covered] |\n', '| Invoice | What a company pays | [Invoice](domain/invoice.md) |\n'));
   assert.deepEqual(now.warnings, []);
 });
 

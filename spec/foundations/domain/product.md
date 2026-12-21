@@ -2,8 +2,8 @@
 title: Product
 description: ENT-20 · The top of the hierarchy, what one spec describes
 owner: Kevin
-version: "1.0"
-updated: "2026-11-08"
+version: "1.1"
+updated: "2026-12-21"
 ---
 
 # ENT-20 · Product
@@ -18,7 +18,7 @@ rules, its brand.
 | Level | Is | Example (Reclee) | Its document |
 |---|---|---|---|
 | **Product** | What one spec describes | Reclee | `workspace.yaml` and the foundations |
-| **Module** | A part of the product that stands on its own ([`ENT-21`](module.md)) | ATS · Talent pool · Career site · AI recruiter · Console | One or more PRDs |
+| **Module** | An area of the business that stands on its own ([`ENT-21`](module.md)) | ATS · Talent pool · Career site · AI recruiter · Console | One or more PRDs |
 | **PRD** | The product requirements document of a module, split by topic when over budget | *AI recruiter*, *AI recruiter changes* | — |
 | **Requirement** | One verifiable statement ([`ENT-03`](requirement.md)) | Changing the AI recruiter's job post | A row of a PRD |
 | **Acceptance Criterion** | One concrete case ([`ENT-04`](acceptance-criterion.md)) | Given / When / Then | A row of a PRD |

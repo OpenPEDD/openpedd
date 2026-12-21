@@ -137,7 +137,7 @@ in the wrong place (`repeated`), never fails. The cases that are mistaken most:
 
 | Case | Lives in | Not in |
 |---|---|---|
-| Who may do an action, and on which rows | [Permissions](items/permissions.md): its matrix, the only one | A PRD, which names its actions; a transition, which names the action that fires it |
+| Who may do an action, and on which rows | [Permissions](items/permissions.md): its matrix, the only one | A PRD, which names its actions; a transition, which names what fires it |
 | A condition on the data that stops an action: *a member who owes two fees cannot book* | [Rules](items/rules.md), a `policy` with its `If broken` | Permissions, which says who may book at all; the PRD, whose exception links the rule |
 | A state a thing goes through: *suspended* | [Entities](items/entities.md), its `States` | Rules, which may name it |
 | Whose a row is | [Data](items/data.md), the table's owner | Permissions, which says how far a role reaches over those owners (`own`, `own unit`) |

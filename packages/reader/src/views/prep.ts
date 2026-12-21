@@ -9,7 +9,7 @@ import type { Module, Spec, SpecDocument, UnmappedModule } from '../spec.js';
 export interface Link { from: string; to: string; anchor: string | null; line: number }
 export interface EntityField { name: string; type: string; holds: string; raw: Row; line: number }
 export interface EntityState { name: string; means: string; line: number }
-export interface EntityTransition { from: string; to: string; when: string; action: string; by: string; line: number }
+export interface EntityTransition { from: string; to: string; when: string; by: string; line: number }
 /** An entity of the domain, read from its file. */
 export interface Entity { id: string; name: string; path: string; line: number; what: string; fields: EntityField[]; states: EntityState[]; transitions: EntityTransition[]; doc: Doc }
 
@@ -87,7 +87,7 @@ function entitiesOf(ctx: Prep): Map<string, Entity> {
     const transT = tableUnder(doc, 'Transitions', ['From', 'To']) ?? null;
     const fields = fieldsT ? rowsOf(fieldsT).map((r) => ({ name: clean(r.field), type: clean(r.type ?? ''), holds: r['what it holds'] ?? r.holds ?? '', raw: r, line: r.line })) : [];
     const states = statesT ? rowsOf(statesT).map((r) => ({ name: clean(r.state), means: r.means ?? '', line: r.line })).filter((s) => s.name) : [];
-    const transitions = transT ? rowsOf(transT).map((r) => ({ from: clean(r.from), to: clean(r.to), when: r.when ?? '', action: clean(r.action ?? ''), by: clean(r.by ?? ''), line: r.line })) : [];
+    const transitions = transT ? rowsOf(transT).map((r) => ({ from: clean(r.from), to: clean(r.to), when: r.when ?? '', by: clean(r.by ?? ''), line: r.line })) : [];
     // The paragraph under the heading, as written: what the entity is.
     const start = h1.line;
     const para: string[] = [];
