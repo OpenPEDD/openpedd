@@ -37,9 +37,6 @@ export interface ViewSources {
   files?: Record<string, string> | Map<string, string>;
   stack?: Record<string, any> | null;
   packages?: Record<string, { name?: string | null; dependencies?: string[]; [field: string]: unknown }>;
-  codeIndex?: Map<string, string> | null;
-  specGraph?: Record<string, any> | null;
-  traceEvents?: Record<string, any>[];
   branches?: BranchSource[];
   product?: string | null;
   commit?: string | null;
@@ -127,12 +124,6 @@ export function lineOf(doc: Doc, re: RegExp): number {
 /** `path#anchor`: where a node opens. */
 export const at = (path: string, anchor?: string | null): string => (anchor ? `${path}#${anchor}` : path);
 
-/** The anchor of the heading closest above a line. */
-export function anchorAt(doc: Doc, line: number): string | null {
-  let found: DocHeading | null = null;
-  for (const h of doc.headings) { if (h.line <= line) found = h; else break; }
-  return found?.anchor ?? null;
-}
 
 /**
  * Every ID the spec defines and every ID it cites, with where.

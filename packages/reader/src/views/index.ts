@@ -73,9 +73,6 @@ const cmp = <T extends string | number>(a: T, b: T): number => (a < b ? -1 : a >
  *   files         path → text of the files `views.security` names in workspace.yaml
  *   stack         `.pedd/stack.json`, parsed
  *   packages      component path → { name, dependencies }: the workspace graph
- *   codeIndex     path → text of `.pedd/code-index/`
- *   specGraph     `.pedd/spec-graph.json`, parsed
- *   traceEvents   the events of `.pedd/trace/`, parsed, in the order they were appended
  *   branches      [{ name, files: path → text of its `changes/` }]: every change branch
  *   product · commit   what the file names it was built from
  *

@@ -236,7 +236,7 @@ export function mountViews(root: Element, data: MountData, opts?: MountOptions |
     svg.append(gEdges, gNodes);
     pan(svg, box);
     box.replaceChildren(svg);
-    if (grouped) box.prepend(el('p', { class: 'hint', style: 'margin:8px 16px', text: `${view.nodes.length} items: grouped by ${kind === 'decisions' ? 'module' : 'group'}. A group opens on click.` }));
+    if (grouped) box.prepend(el('p', { class: 'hint', style: 'margin:8px 16px', text: `${view.nodes.length} items: grouped. A group opens on click.` }));
   }
 
 

@@ -112,12 +112,6 @@ export function viewSources(root: string, ws: Workspace, files: Map<string, stri
     const pkg = c?.path && readJson(join(root, c.path, 'package.json'));
     if (pkg) packages[c.path] = { name: pkg.name ?? null, dependencies: Object.keys({ ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies }).sort() };
   }
-  const traceEvents: Record<string, any>[] = [];
-  for (const [p, text] of walk(root, join(root, '.pedd/trace'), /\.jsonl$/)) text.split('\n').forEach((l, i) => {
-    if (!l.trim()) return;
-    try { traceEvents.push({ ...JSON.parse(l), file: p, line: i + 1 }); } catch { /* a line that is not JSON is the trace's problem, not the view's */ }
-  });
-  const codeIndex = walk(root, join(root, '.pedd/code-index'), /\.md$/);
   const commit = (git(root, ['rev-parse', '--short', 'HEAD']) ?? '').trim() || null;
   return {
     product: data.project ?? null,
@@ -126,11 +120,8 @@ export function viewSources(root: string, ws: Workspace, files: Map<string, stri
     workspaceLines,
     files: named,
     stack: readJson(join(root, '.pedd/stack.json')),
-    // The reader types a package's name and the code index as absent rather than null; null reads the same there.
+    // The reader types a package's name as absent rather than null; null reads the same there.
     packages: packages as ViewSources['packages'],
-    codeIndex: (codeIndex.size ? codeIndex : null) as Map<string, string> | undefined,
-    specGraph: readJson(join(root, '.pedd/spec-graph.json')),
-    traceEvents,
     branches: branches ? branchesOf(root, ws.spec, files) : [],
   };
 }

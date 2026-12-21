@@ -165,7 +165,7 @@ function looseState(root: string, ws: Workspace, files: Map<string, string>, mod
   const baseFiles = filesAt(root, against, [ws.spec]);
   if (!baseFiles) return { now, base: null, changed: null };
   // The base keeps the working tree's other sources: only the spec is compared.
-  const base = viewData(readSpec(baseFiles, { root: ws.spec }), { ...sources }).loose;
+  const base = viewData(readSpec(baseFiles, { root: ws.spec }), sources).loose;
   return { now, base, changed: changedPaths(root, against) };
 }
 

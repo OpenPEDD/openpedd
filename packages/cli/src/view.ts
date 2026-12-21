@@ -17,12 +17,8 @@ import { readWorkspace } from './workspace.js';
 
 export class ViewError extends Error {}
 
-/** `views.json`: what the reader's `viewData` gives. */
-
 /** The arguments of `pedd view [<kind> [<id>]]`: the view, and the ID and depth it is scoped to. */
 export interface ViewTarget { kind: string | null; id: string | null; depth: number }
-
-/** Where the page opens, as the reader's `renderViews` takes it. */
 
 /** Every view of the working tree at `root`, as `views.json` gives it. */
 export function buildViews(root: string): ViewsData {

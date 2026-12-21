@@ -23,7 +23,6 @@
     "dist",
     "bin",
     "hooks",
-    "prompts",
     "template",
     "README.md"
   ],
