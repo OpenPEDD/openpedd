@@ -2,13 +2,13 @@
 title: "DEC-54 · The screen map comes before the PRDs: modules are cut from screens, each role's day is walked, and the client clicks the navigation first"
 description: Level 7 of a definition draws the screen map — section, screen, module, tabs, permission, where each role lands — and the modules come from it; pedd check crosses the map with the modules; a pre-push hook runs the same checks as CI
 owner: Kevin
-version: "1.0"
-updated: "2026-12-06"
+version: "1.1"
+updated: "2026-12-21"
 ---
 
 # DEC-54 · The screen map comes before the PRDs: modules are cut from screens, each role's day is walked, and the client clicks the navigation first
 
-**Date:** 2026-12-06
+**Date:** 2026-12-06 · Amended by [`DEC-68`](DEC-68-one-place-per-datum.md): a module is an area of the business, and the screen map checks the cut
 
 A real product reached 13 PRDs `specified` with its modules cut by entity, as level 7 of the
 [map of a definition](../foundations/architecture/definition-map.md) said. When its navigation was drawn,

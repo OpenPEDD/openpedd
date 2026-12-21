@@ -2,8 +2,8 @@
 title: Domain
 description: Every concept OpenPEDD is made of, each defined once
 owner: Kevin
-version: "1.7"
-updated: "2026-12-14"
+version: "1.8"
+updated: "2026-12-21"
 ---
 
 The domain names every concept the framework works with. A PRD that needs one of these references
@@ -65,7 +65,7 @@ then its tables, under these headings, which the `entities` and `states` views r
 |---|---|---|
 | `Fields` | `Field` · `Type` · `What it holds` | A field that names another entity, by link or by ID, is a relationship; its type gives the cardinality: `ENT-nn` one, `ENT-nn?` zero or one, `ENT-nn[]` many |
 | `States` | `State` · `Means` | Only when it has states |
-| `Transitions` | `From` · `To` · `When` · `By` | As UML's state machine ([`MKT-14`](../market/modeling-standards.md#state-machine-uml)): the first state is where the initial pseudostate leads; `When` is the trigger and its guard, `event [condition]`; `By` is the role or stage that fires it; a state with no row out is final |
+| `Transitions` | `From` · `To` · `When` · `Action` | As UML's state machine ([`MKT-14`](../market/modeling-standards.md#state-machine-uml)): the first state is where the initial pseudostate leads; `When` is the trigger and its guard, `event [condition]`; `Action` is the action that fires it, as the matrix of `Roles & Permissions` names it, or the stage or `System` when no person does; who may do it is that matrix's, never written here ([`DEC-68`](../../decisions/DEC-68-one-place-per-datum.md)); a state with no row out is final |
 
 `Type` may be left out of an entity that is never stored. **A stored entity has its table**, and the
 table says which entity it is: `COMMENT ON TABLE <table> IS 'ENT-nn'`, or the entity's name as the

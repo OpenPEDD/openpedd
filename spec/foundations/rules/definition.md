@@ -2,8 +2,8 @@
 title: Definition rules
 description: In what order a product is defined — its foundations for the whole road first, its screen map and modules from it, then each PRD when its module is next
 owner: Kevin
-version: "1.2"
-updated: "2026-12-18"
+version: "1.3"
+updated: "2026-12-21"
 ---
 
 These rules say **when** each part of a spec is written. How each part is written is in
@@ -19,14 +19,15 @@ foundation does not change it: it raises a `Q`, and the change goes through a `D
 ([`RULE-08`](writing.md#rule-08)). **A foundation that each new PRD bends is rebuilt under running code;
 one drawn for the whole road lets every PRD be written late, when its answers exist.**
 
-## RULE-54 · Modules are cut from the screen map: one screen, one module; one tab, one PRD [#rule-54]
+## RULE-54 · A module is an area of the business; the screen map checks the cut before any PRD [#rule-54]
 
-Before any PRD, *Screens and Navigation* draws the [screen map](../architecture/screens.md): section, screen, module, tabs,
-permission, and where each role lands. **A module is what one screen shows**; each tab of that screen is
-one PRD in the module's folder. The entities a module creates and keeps still decide what it owns; when
-they pull one screen apart, the screen is split, never the module spread over two screens. A module
-with no screen (a job, an integration) is a row of its own. **A module cut by entity alone is cut again
-when the navigation is drawn, after its PRDs exist.**
+A module is **the use cases that work on the same entities**, each entity owned by one module, so that a
+usual change touches one ([Modules](../architecture/items/modules.md), [`DEC-68`](../../decisions/DEC-68-one-place-per-datum.md)).
+Before any PRD, *Screens and Navigation* draws the [screen map](../architecture/screens.md): section, screen,
+module, tabs, permission, and where each role lands. **Each screen names one module, the owner of what it is
+for**; it may show what other modules own. Each tab of a screen is one PRD of its module. A module with no
+screen (a job, an integration) is a row of its own. **When the walk leaves a module on no screen, or a screen
+with no module, the cut is reviewed before the PRDs are written.**
 
 ## RULE-55 · Each role's day is walked through the map before it is approved [#rule-55]
 

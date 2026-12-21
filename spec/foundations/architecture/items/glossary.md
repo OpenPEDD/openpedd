@@ -2,8 +2,8 @@
 title: Glossary
 description: An item of Domain · what each thing is called, on screen and in code
 owner: Kevin
-version: "1.2"
-updated: "2026-12-20"
+version: "1.3"
+updated: "2026-12-21"
 ---
 
 # Glossary
@@ -39,7 +39,7 @@ Each at its [level](../definition-map.md#levels).
 |---|---|---|---|
 | `Name` | Proposed | — In English, as the code writes it | Code and spec say the same |
 | `Is` | Asked | How would you explain it to someone new? One line | Two people mean the same |
-| `Defined in` | Proposed | — A link to its entity or role; empty when the line is enough | Not writing it twice |
+| `Defined in` | Proposed | — A link to its entity or role; empty when the line is enough. With it, `Is` keeps one line of 20 words at most ([`DEC-68`](../../../decisions/DEC-68-one-place-per-datum.md)) | Not writing it twice |
 | One column per language | Asked | What do you call it? Do others call it another way? | What a person reads ([`DEC-33`](../../../decisions/DEC-33-names-per-locale.md)) |
 
 Names no longer used, in their own table:
@@ -69,6 +69,7 @@ Names no longer used, in their own table:
 | A name no longer used, in a text | `scan-copy`, in every language: `always` fails, the rest is listed for a person to read ([`DEC-67`](../../../decisions/DEC-67-glossary-rules-branch-checks.md)) | `verify` |
 | A text written in the code, not in a language file | **To build:** by the project's linter, as [`MKT-43`](../../market/glossary-and-rules.md) shows | Every PR |
 | A label that two names share | **To build:** listed, for a person to say whether they are one thing | `pedd check` |
+| A term with its own page and more than 20 words here | `repeated` warns ([`DEC-68`](../../../decisions/DEC-68-one-place-per-datum.md)) | `pedd check` |
 
 Why a name is not simply forbidden: on a real product, 17 of its 51 old names still appeared in the texts. Some were left
 behind, and others were plain words, such as *more* and *today* ([`MKT-43`](../../market/glossary-and-rules.md#proof)).

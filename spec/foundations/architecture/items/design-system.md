@@ -2,8 +2,8 @@
 title: Design System
 description: An item of Product · which pieces every screen is built with
 owner: Kevin
-version: "1.1"
-updated: "2026-12-20"
+version: "1.2"
+updated: "2026-12-21"
 ---
 
 # Design System
@@ -49,6 +49,7 @@ Decided by Kevin ([`DEC-66`](../../../decisions/DEC-66-six-items.md)).
 | The library | Asked · Read | Which library do you use? ReUI recommended | Every screen |
 | The catalog's link | Read | — Storybook, published | Whoever builds |
 | Its pieces | Read | — From the stories | The view |
+| Formats | Read · Asked | — Per language of the [Goal](goal.md): date, time, number, currency and phone, as the locale's CLDR data writes them. Only what differs is asked: *Do you write dates another way?* | Every value a piece shows; the code formats through `Intl` ([`DEC-68`](../../../decisions/DEC-68-one-place-per-datum.md)) |
 
 ## What is checked [#checks]
 

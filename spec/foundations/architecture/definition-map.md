@@ -2,8 +2,8 @@
 title: The map of a definition
 description: ARCH-24 · The 19 items and 2 records a product is defined with, in four parts; the six questions each item answers, the level of each answer, and when something is an item
 owner: Kevin
-version: "3.4"
-updated: "2026-12-20"
+version: "3.5"
+updated: "2026-12-21"
 ---
 
 # ARCH-24 · The map of a definition
@@ -31,7 +31,7 @@ where it is written now; nothing has moved.
 | 10 | [Use Cases](items/use-cases.md) | Product | What each person can do with the system, from start to end | `foundations/use-cases.md` (`UC-nn`); each PRD's flows |
 | 11 | [Modules](items/modules.md) | Product | Which areas there are, and what each owns | The module index, `modules/README.md` ([`ENT-21`](../domain/module.md)) |
 | 12 | [Screens and Navigation](items/screens-and-navigation.md) | Product | What each role opens, and how it gets there | `foundations/architecture/screen-map.md` ([`ARCH-30`](screens.md)) |
-| 13 | [Permissions](items/permissions.md) | Product | Who may do what, on which rows | `Roles & Permissions`, its `Permissions` table; each PRD's `Permissions` |
+| 13 | [Permissions](items/permissions.md) | Product | Who may do what, on which rows | `Roles & Permissions`, its `Permissions` table. A PRD written before may hold a copy, which `pedd check` warns of |
 | 14 | [PRD](items/prd.md) | Product | What the system does for each purpose, and how it is proved | `modules/<module>/prd.md` |
 | 15 | [System Structure](items/system.md) | Architecture | Which blocks there are, and how they connect | `foundations/architecture/`, `Architecture Rules`, `ADR-nn` |
 | 16 | [Environments](items/environments.md) | Architecture | Which copies there are, where each runs, and how it recovers | `Delivery Pipeline` |
@@ -114,7 +114,7 @@ Each answer has one. **The v1.0 target:** every answer at 2, and at 3 those a ch
 | Functional requirements | What the system shall do | `FR-<MOD>-nn` |
 | Non-functional requirements | A quality of this module, with its number and its check; system-wide ones are *General Requirements* | `NFR-<MOD>-nn` |
 | Acceptance criteria | Given · When · Then | `FR-…-nn.ACn` · `NFR-…-nn.ACn` |
-| The rest | Permissions; contracts when there is an API; variations when there is a flag or plan | PRD sections ([modules](../../modules/README.md)) |
+| The rest | Its actions, with no roles; contracts when there is an API; variations when there is a flag or plan | PRD sections ([modules](../../modules/README.md)) |
 
 ## When a diagram is drawn [#when-a-diagram-is-drawn]
 
@@ -129,6 +129,26 @@ The activity is generated from the steps table; a sequence is written by hand, i
 flow (`#### Sequence`) or in the `ADR` of the integration. `architect` proposes it when a flow meets a
 test and draws it with the person; `pedd check` warns on a flow that names an outside service or something
 asynchronous and has none ([`DEC-50`](../../decisions/DEC-50-architect-and-locked-tests.md)).
+
+## Where a datum goes [#where-a-datum-goes]
+
+A datum lives in the item where it is **decided**; the others link to it ([`DEC-68`](../../decisions/DEC-68-one-place-per-datum.md)). `pedd check` warns of what sits
+in the wrong place (`repeated`), never fails. The cases that are mistaken most:
+
+| Case | Lives in | Not in |
+|---|---|---|
+| Who may do an action, and on which rows | [Permissions](items/permissions.md): its matrix, the only one | A PRD, which names its actions; a transition, which names the action that fires it |
+| A condition on the data that stops an action: *a member who owes two fees cannot book* | [Rules](items/rules.md), a `policy` with its `If broken` | Permissions, which says who may book at all; the PRD, whose exception links the rule |
+| A state a thing goes through: *suspended* | [Entities](items/entities.md), its `States` | Rules, which may name it |
+| Whose a row is | [Data](items/data.md), the table's owner | Permissions, which says how far a role reaches over those owners (`own`, `own unit`) |
+| How people sign in, through each access point | [Authentication](items/authentication.md) | Permissions |
+| What the business does, with or without the system | [Processes](items/processes.md) | Use Cases, which name what a person does with the system; a PRD's flow, which writes one use case step by step |
+| An outside system, as a block | [System Structure](items/system.md) | Integrations, which holds each operation exchanged with it |
+| How the work was done before, with its spreadsheets | [Initial Assessment](items/initial-assessment.md) | Seed Data, which holds the rows brought in from them |
+| The brand's colors and type | [Brand](items/brand.md) | The Design System, which turns them into the values its pieces use |
+| How a date or an amount is shown | [Design System](items/design-system.md#the-form), its `Formats` | Rules |
+| What a module is: the use cases on the same entities | [Modules](items/modules.md) ([`RULE-54`](../rules/definition.md#rule-54)) | Screens and Navigation, where each screen names its module |
+| What a term means, when it has its own page | That page; the [Glossary](items/glossary.md) keeps one line and the link | — |
 
 ## What is what
 
