@@ -2,8 +2,8 @@
 title: The map of a definition
 description: ARCH-24 · The 19 items and 2 records a product is defined with, in four parts; the six questions each item answers, the level of each answer, and when something is an item
 owner: Kevin
-version: "3.4"
-updated: "2026-12-20"
+version: "3.5"
+updated: "2026-12-21"
 ---
 
 # ARCH-24 · The map of a definition
@@ -123,12 +123,26 @@ A diagram is drawn where it shows what a table hides. **Any one test is enough.*
 | Diagram | Drawn for a… | Tests | Otherwise |
 |---|---|---|---|
 | Activity | Process (`PRC-nn`) | Two roles or more, with work handed from one to another · a decision, a loop back or a parallel path · two entities or more changing state · money, or regulated work · the people who run it disagree on how | The steps table alone |
-| Sequence | Flow (`F<n>`) | Three technical parties or more (front end, back end, an outside service) · anything asynchronous: a callback, a queue, a scheduled job, a retry · a failure halfway that must be undone or retried · auth or a signature between systems | The steps table alone; a flow against the product's own database never needs one |
+| Sequence | Flow (`F<n>`) | One yes to [the four questions](#sequence-questions) | The steps table alone |
 
 The activity is generated from the steps table; a sequence is written by hand, in Mermaid, under the
 flow (`#### Sequence`) or in the `ADR` of the integration. `architect` proposes it when a flow meets a
 test and draws it with the person; `pedd check` warns on a flow that names an outside service or something
 asynchronous and has none ([`DEC-50`](../../decisions/DEC-50-architect-and-locked-tests.md)).
+
+### The four questions of a sequence [#sequence-questions]
+
+| # | Question | A yes | A no |
+|---|---|---|---|
+| 1 | Does anything take part besides the screen, the back end and the database? | Issuing the invoice | Saving a client |
+| 2 | Does anything run without a person waiting for the answer? | A queue, a scheduled job, a notice | Looking up an order |
+| 3 | Can it be left halfway: saved in two moments or places not confirmed together? | Reserving now and charging later | An order and its lines, in one operation |
+| 4 | Does it use up something limited that others use too? | Credits, a time slot, the last unit | Changing a phone number |
+
+A control of our own back end does not count in 1, nor what every request crosses, such as checking the session: that is drawn once, in
+[Authentication](items/authentication.md). `specify` answers them as it writes the flow; `architect` draws it; `verify` compares it with the
+code. A sequence says, per message, its credential, how long it waits, what happens if it fails or repeats, how it is undone, and from
+which step it no longer can be ([`DEC-68`](../../decisions/DEC-68-domain-and-architecture-items.md)).
 
 ## What is what
 
