@@ -5,8 +5,8 @@
 //
 //   node scripts/check-links.ts
 import { existsSync } from 'node:fs';
-import { dirname, join, normalize, relative, sep } from 'node:path';
-import { ROOT, green, read, red, specFiles } from './lib.ts';
+import { dirname, join, normalize, sep } from 'node:path';
+import { green, ROOT, read, red, specFiles } from './lib.ts';
 
 const slug = (heading: string): string =>
   heading
@@ -35,7 +35,11 @@ for (const path of specFiles()) {
   for (const [, target] of text.matchAll(/\]\(([^)\s]+)\)/g)) {
     if (/^(https?:|mailto:)/.test(target)) continue;
     const [file, anchor] = target.split('#');
-    const resolved = file ? normalize(join(dirname(path), file)).split(sep).join('/') : path;
+    const resolved = file
+      ? normalize(join(dirname(path), file))
+          .split(sep)
+          .join('/')
+      : path;
     if (!existsSync(join(ROOT, resolved))) {
       broken++;
       console.log(red(`✗ ${path} → ${target}: file not found`));

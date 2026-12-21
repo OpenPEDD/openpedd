@@ -1,5 +1,5 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { test } from 'node:test';
 import { formatName, parseName, slugify } from '../dist/names.js';
 import { BRANCH_DEFAULTS as B } from '../dist/workspace.js';
 

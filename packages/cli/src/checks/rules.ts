@@ -1,8 +1,8 @@
 // pedd check, `rules`: a policy with no Comes from or If broken, a decision table's case with no Result: warnings (DEC-67).
 import type { Spec } from '@openpedd/reader';
 import { readDoc, sectionTables } from '@openpedd/reader/markdown';
-import { none, plain } from './cells.js';
 import type { Check, Context, Finding } from '../check.js';
+import { none, plain } from './cells.js';
 
 /**
  * DEC-67, the Rules item: each `## RULE-nn` of `foundations/rules/`. A `policy` says where it comes from and
@@ -21,15 +21,29 @@ function rulesCheck(model: Spec, { spec }: Context) {
         const result = plain(t.header[t.header.length - 1] ?? '').toLowerCase() === 'result' ? t.header.length - 1 : -1;
         for (const { cells, line } of t.rows) {
           if (result < 0 && cells.length === 2) fields.set(plain(cells[0]).toLowerCase(), cells[1]);
-          if (result >= 0 && none(cells[result] ?? '')) warnings.push({ path: d.path, line, message: `${id}: the case ${cells.slice(0, result).map(plain).join(' · ')} has no result: ask it (DEC-67)` });
+          if (result >= 0 && none(cells[result] ?? ''))
+            warnings.push({
+              path: d.path,
+              line,
+              message: `${id}: the case ${cells.slice(0, result).map(plain).join(' · ')} has no result: ask it (DEC-67)`,
+            });
         }
       }
       if (plain(fields.get('kind') ?? '').toLowerCase() !== 'policy') continue;
       const missing = ['Comes from', 'If broken'].filter((k) => none(fields.get(k.toLowerCase()) ?? ''));
-      if (missing.length) warnings.push({ path: d.path, line: h.line, message: `${id} is a policy with no ${missing.join(' and no ')}: ask who says so, and whether it stops, warns or is allowed (DEC-67)` });
+      if (missing.length)
+        warnings.push({
+          path: d.path,
+          line: h.line,
+          message: `${id} is a policy with no ${missing.join(' and no ')}: ask who says so, and whether it stops, warns or is allowed (DEC-67)`,
+        });
     }
   }
   return { failures: [], warnings };
 }
 
-export const rules: Check = { name: 'rules', summary: 'a policy with no Comes from or If broken, a decision table\'s case with no Result: warnings (DEC-67)', run: rulesCheck };
+export const rules: Check = {
+  name: 'rules',
+  summary: "a policy with no Comes from or If broken, a decision table's case with no Result: warnings (DEC-67)",
+  run: rulesCheck,
+};

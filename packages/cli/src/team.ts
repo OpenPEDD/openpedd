@@ -7,11 +7,17 @@
 // `actor` of their trace events. A person holds one or more roles; a role is held by none or many.
 
 /** A role of the catalog: the stages it works in and which of a change's two approvals it gives, the definition and the merge (ENT-24). */
-export interface Role { stages: string[]; approves: string[] }
+export interface Role {
+  stages: string[];
+  approves: string[];
+}
 
 /** The catalog of ENT-24, by key. Its table in the spec is what a person reads; this is what pedd reads. */
 export const ROLES: Record<string, Role> = {
-  'product-engineer': { stages: ['map', 'specify', 'architect', 'design', 'plan', 'build', 'verify', 'accept', 'publish', 'measure'], approves: ['definition', 'merge'] },
+  'product-engineer': {
+    stages: ['map', 'specify', 'architect', 'design', 'plan', 'build', 'verify', 'accept', 'publish', 'measure'],
+    approves: ['definition', 'merge'],
+  },
   'product-manager': { stages: ['map', 'specify', 'accept', 'measure'], approves: ['definition', 'merge'] },
   'user-researcher': { stages: ['map', 'specify', 'design', 'measure'], approves: [] },
   'brand-designer': { stages: ['specify', 'design', 'publish'], approves: [] },
@@ -20,7 +26,7 @@ export const ROLES: Record<string, Role> = {
   'design-engineer': { stages: ['design', 'build'], approves: [] },
   'design-systems-engineer': { stages: ['design', 'build', 'verify'], approves: [] },
   'frontend-engineer': { stages: ['plan', 'build', 'verify'], approves: [] },
-  'engineer': { stages: ['architect', 'plan', 'build', 'verify', 'publish'], approves: ['definition'] },
+  engineer: { stages: ['architect', 'plan', 'build', 'verify', 'publish'], approves: ['definition'] },
   'accessibility-specialist': { stages: ['design', 'verify', 'accept'], approves: [] },
   'qa-engineer': { stages: ['plan', 'verify', 'accept'], approves: [] },
   'performance-analyst': { stages: ['specify', 'measure'], approves: [] },
@@ -29,13 +35,21 @@ export const ROLES: Record<string, Role> = {
 export const NO_ROLE = 'no role';
 
 /** One person of `team`. */
-export interface Member { login: string; email: string | null; roles: string[] }
+export interface Member {
+  login: string;
+  email: string | null;
+  roles: string[];
+}
 
-export interface Team { members: Member[]; problems: string[] }
+export interface Team {
+  members: Member[];
+  problems: string[];
+}
 
 /** `team` of workspace.yaml as members, and what is wrong with it. Absent, the team is empty. */
 export function teamOf(raw: unknown): Team {
-  const members: Member[] = [], problems: string[] = [];
+  const members: Member[] = [],
+    problems: string[] = [];
   if (raw == null) return { members, problems };
   if (typeof raw !== 'object' || Array.isArray(raw)) return { members, problems: ['team: a block of `<GitHub login>: { email, roles: [...] }`'] };
   const emails = new Map<string, string>();
@@ -44,7 +58,8 @@ export function teamOf(raw: unknown): Team {
     const roles = Array.isArray(entry.roles) ? entry.roles.map(String) : [];
     const email = typeof entry.email === 'string' && entry.email ? entry.email : null;
     if (!roles.length) problems.push(`team.${login}: holds no role; each person holds one or more (ENT-24)`);
-    for (const r of roles) if (!ROLES[r]) problems.push(`team.${login}: "${r}" is not a role; the roles are ${Object.keys(ROLES).join(', ')} (ENT-24)`);
+    for (const r of roles)
+      if (!ROLES[r]) problems.push(`team.${login}: "${r}" is not a role; the roles are ${Object.keys(ROLES).join(', ')} (ENT-24)`);
     if (email) {
       if (emails.has(email)) problems.push(`team.${login}: ${email} is also ${emails.get(email)}'s; one email is one person`);
       emails.set(email, login);
@@ -64,7 +79,7 @@ export function rolesByEmail(team: Team): Record<string, string[]> {
  * when none does, or outside any step, all of theirs. Without a role in the team, `no role`.
  */
 export function rolesFor(held: string[] | undefined, stage: string | null): string[] {
-  if (!held || !held.length) return [NO_ROLE];
+  if (!held?.length) return [NO_ROLE];
   const working = stage ? held.filter((r) => ROLES[r]?.stages.includes(stage)) : [];
   return working.length ? working : held;
 }
@@ -85,10 +100,34 @@ export interface ProductSignals {
   site?: string | null;
 }
 
-export const SCREEN_DEPS = ['next', 'react', 'react-dom', 'vue', 'nuxt', 'svelte', '@sveltejs/kit', '@angular/core', 'astro', 'solid-js', 'react-native', 'expo'];
-export const ANALYTICS_DEPS = ['posthog-js', '@vercel/analytics', 'mixpanel-browser', '@amplitude/analytics-browser', '@segment/analytics-next', 'react-ga4', '@plausible/tracker'];
+export const SCREEN_DEPS = [
+  'next',
+  'react',
+  'react-dom',
+  'vue',
+  'nuxt',
+  'svelte',
+  '@sveltejs/kit',
+  '@angular/core',
+  'astro',
+  'solid-js',
+  'react-native',
+  'expo',
+];
+export const ANALYTICS_DEPS = [
+  'posthog-js',
+  '@vercel/analytics',
+  'mixpanel-browser',
+  '@amplitude/analytics-browser',
+  '@segment/analytics-next',
+  'react-ga4',
+  '@plausible/tracker',
+];
 
-export interface Recommended { role: string; why: string }
+export interface Recommended {
+  role: string;
+  why: string;
+}
 
 /** The roles the product needs, each with what in the folder asked for it (team.md, the roles a product needs). */
 export function recommendRoles(s: ProductSignals): Recommended[] {
@@ -97,7 +136,8 @@ export function recommendRoles(s: ProductSignals): Recommended[] {
     { role: 'engineer', why: 'every product: someone builds what is behind it' },
   ];
   if (s.screens) {
-    for (const role of ['product-designer', 'frontend-engineer', 'design-engineer', 'user-researcher', 'accessibility-specialist', 'qa-engineer']) out.push({ role, why: `screens: ${s.screens}` });
+    for (const role of ['product-designer', 'frontend-engineer', 'design-engineer', 'user-researcher', 'accessibility-specialist', 'qa-engineer'])
+      out.push({ role, why: `screens: ${s.screens}` });
   }
   if (s.words) out.push({ role: 'content-designer', why: s.words });
   if (s.site) out.push({ role: 'brand-designer', why: `a public site: ${s.site}` });

@@ -7,29 +7,64 @@ const FENCE = /```[\s\S]*?```/g;
 export type Text = string | null | undefined;
 
 /** A Markdown table: its header cells and each row's cells. */
-export interface Table { header: string[]; rows: string[][] }
+export interface Table {
+  header: string[];
+  rows: string[][];
+}
 
 /** A heading outside code. */
-export interface Heading { level: number; text: string; anchor: string; explicit: string | null; line: number }
+export interface Heading {
+  level: number;
+  text: string;
+  anchor: string;
+  explicit: string | null;
+  line: number;
+}
 
 /** A heading of a document read with its lines. */
-export interface DocHeading { level: number; text: string; anchor: string; line: number }
+export interface DocHeading {
+  level: number;
+  text: string;
+  anchor: string;
+  line: number;
+}
 /** A table row with its line in the file. */
-export interface DocRow { cells: string[]; line: number }
+export interface DocRow {
+  cells: string[];
+  line: number;
+}
 /** A table with the heading it sits under and its line. */
-export interface DocTable { section: DocHeading | null; header: string[]; rows: DocRow[]; line: number }
+export interface DocTable {
+  section: DocHeading | null;
+  header: string[];
+  rows: DocRow[];
+  line: number;
+}
 /** A document read with its lines: what `readDoc` gives. */
-export interface Doc { path: string; text: string; lines: string[]; headings: DocHeading[]; tables: DocTable[] }
+export interface Doc {
+  path: string;
+  text: string;
+  lines: string[];
+  headings: DocHeading[];
+  tables: DocTable[];
+}
 /** A frontmatter value: a string, a list, or a block of `key: value` lines. */
 export type FrontmatterValue = string | FrontmatterValue[] | { [key: string]: FrontmatterValue };
 export type FrontmatterData = Record<string, FrontmatterValue>;
-export interface FrontmatterProblem { line: number; message: string }
+export interface FrontmatterProblem {
+  line: number;
+  message: string;
+}
 
 /** Drops fenced code blocks, so a heading or a table inside one is not read. */
 export const stripCode = (md: Text): string => (md || '').replace(FENCE, '');
 
 /** A heading's text without its explicit anchor: `## The file [#the-file]` → `The file`. */
-export const headingText = (line: string): string => line.replace(/^#+\s+/, '').replace(/\s*\[#[^\]]+\]\s*$/, '').trim();
+export const headingText = (line: string): string =>
+  line
+    .replace(/^#+\s+/, '')
+    .replace(/\s*\[#[^\]]+\]\s*$/, '')
+    .trim();
 
 /** The slug GitHub gives a heading, the anchor when it names none. */
 export const slug = (heading: string): string =>
@@ -75,7 +110,12 @@ export function headings(text: Text): Heading[] {
 
 /** A table row split on its unescaped pipes, with `\|` read back as `|`. */
 export const splitRow = (line: string): string[] =>
-  line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
+  line
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/(?<!\\)\|$/, '')
+    .split(/(?<!\\)\|/)
+    .map((c) => c.trim().replace(/\\\|/g, '|'));
 
 /** Every table in a piece of Markdown, as { header, rows } with rows as arrays of cells. */
 export function tables(md: Text): Table[] {
@@ -94,10 +134,16 @@ export function tables(md: Text): Table[] {
 }
 
 /** The first table whose header has a column containing each of `cols`. */
-export const tableWith = (md: Text, ...cols: string[]): Table | undefined => tables(md).find((t) => cols.every((c) => t.header.some((h) => h.includes(c))));
+export const tableWith = (md: Text, ...cols: string[]): Table | undefined =>
+  tables(md).find((t) => cols.every((c) => t.header.some((h) => h.includes(c))));
 
 /** The lines of a piece of Markdown that are not table rows. */
-export const prose = (md: Text): string => (md || '').split('\n').filter((l) => !l.startsWith('|')).join('\n').trim();
+export const prose = (md: Text): string =>
+  (md || '')
+    .split('\n')
+    .filter((l) => !l.startsWith('|'))
+    .join('\n')
+    .trim();
 
 /** Every `code span` in a string. */
 export const code = (s: Text): string[] => [...(s || '').matchAll(/`([^`]+)`/g)].map((m) => m[1]);
@@ -106,7 +152,12 @@ const scalar = (v: string): FrontmatterValue => {
   const quoted = v.trim().match(/^(["'])(.*?)\1\s*(#.*)?$/);
   if (quoted) return quoted[2];
   const s = v.replace(/\s+#.*$/, '').trim();
-  if (/^\[.*\]$/.test(s)) return s.slice(1, -1).split(',').map((x) => scalar(x)).filter((x) => x !== '');
+  if (/^\[.*\]$/.test(s))
+    return s
+      .slice(1, -1)
+      .split(',')
+      .map((x) => scalar(x))
+      .filter((x) => x !== '');
   return s;
 };
 
@@ -132,9 +183,11 @@ export function parseFrontmatter(text: Text): { present: boolean; data: Frontmat
     return { present: true, data: data as FrontmatterData, problems };
   }
   const seen = new Set<string>();
-  let key: string | null = null, nested = false;
+  let key: string | null = null,
+    nested = false;
   for (let i = first + 1; i < close; i++) {
-    const l = lines[i], line = i + 1;
+    const l = lines[i],
+      line = i + 1;
     if (l.trim() === '' || /^\s*#/.test(l)) continue;
     const top = l.match(/^([\w-]+):(?:\s+(.*)|\s*)$/);
     if (top) {
@@ -152,12 +205,21 @@ export function parseFrontmatter(text: Text): { present: boolean; data: Frontmat
       const item = l.match(/^\s+-\s+(.*)$/);
       const sub = l.match(/^\s+([\w-]+):\s*(.*)$/);
       const was = data[key];
-      if (item && !(was && typeof was === 'object' && !Array.isArray(was))) { data[key] = [...((was as FrontmatterValue[] | null) || []), scalar(item[1])]; continue; }
-      if (sub && !Array.isArray(was)) { data[key] = { ...((was as Record<string, FrontmatterValue> | null) || {}), [sub[1]]: scalar(sub[2]) }; continue; }
+      if (item && !(was && typeof was === 'object' && !Array.isArray(was))) {
+        data[key] = [...((was as FrontmatterValue[] | null) || []), scalar(item[1])];
+        continue;
+      }
+      if (sub && !Array.isArray(was)) {
+        data[key] = { ...((was as Record<string, FrontmatterValue> | null) || {}), [sub[1]]: scalar(sub[2]) };
+        continue;
+      }
       problems.push({ line, message: `\`${key}\` mixes a list and \`key: value\` lines` });
       continue;
     }
-    problems.push({ line, message: /^\s/.test(l) ? `an indented line with no key above it to belong to: \`${l.trim()}\`` : `not \`key: value\`: \`${l.trim()}\`` });
+    problems.push({
+      line,
+      message: /^\s/.test(l) ? `an indented line with no key above it to belong to: \`${l.trim()}\`` : `not \`key: value\`: \`${l.trim()}\``,
+    });
   }
   for (const k of Object.keys(data)) if (data[k] === null) data[k] = '';
   return { present: true, data: data as FrontmatterData, problems };
@@ -181,7 +243,12 @@ export const frontmatter = (text: Text): FrontmatterData => parseFrontmatter(tex
 export const body = (text: Text): string => (text || '').replace(/^---\n[\s\S]*?\n---\n?/, '');
 
 /** A cell as text: code ticks, bold and links dropped. */
-export const clean = (s: Text): string => (s ?? '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/`/g, '').replace(/\*\*/g, '').trim();
+export const clean = (s: Text): string =>
+  (s ?? '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/`/g, '')
+    .replace(/\*\*/g, '')
+    .trim();
 
 /**
  * A document read with its lines: every heading and every table outside code, each table under the
@@ -189,12 +256,21 @@ export const clean = (s: Text): string => (s ?? '').replace(/\[([^\]]*)\]\([^)]*
  */
 export function readDoc(path: string, text: Text): Doc {
   const lines = (text || '').split('\n');
-  const headings: DocHeading[] = [], tables: DocTable[] = [];
-  let fenced = false, frontmatter = lines[0] === '---', under: DocHeading | null = null;
+  const headings: DocHeading[] = [],
+    tables: DocTable[] = [];
+  let fenced = false,
+    frontmatter = lines[0] === '---',
+    under: DocHeading | null = null;
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
-    if (frontmatter) { if (i > 0 && l.trim() === '---') frontmatter = false; continue; }
-    if (l.startsWith('```')) { fenced = !fenced; continue; }
+    if (frontmatter) {
+      if (i > 0 && l.trim() === '---') frontmatter = false;
+      continue;
+    }
+    if (l.startsWith('```')) {
+      fenced = !fenced;
+      continue;
+    }
     if (fenced) continue;
     const h = l.match(/^(#+)\s+(.*)$/);
     if (h) {

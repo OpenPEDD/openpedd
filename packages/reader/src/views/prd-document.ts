@@ -1,20 +1,63 @@
 // A PRD as a document (FR-VEW-31): its sections in the template's order, each with what it holds and
 // what it lacks, so a viewer can show it whole and say, section by section, what is still to write.
 // What is missing comes as codes ({ code, id?, field? }): the viewer says them in the person's language.
-import { tables } from '../markdown.js';
-import { endText, flowForm } from '../flow-form.js';
+
 import type { FlowForm } from '../flow-form.js';
+import { endText, flowForm } from '../flow-form.js';
+import { tables } from '../markdown.js';
 
 /** What a section lacks, as a code the viewer says in the person's language. */
-export interface Missing { code: string; id?: string; field?: string }
-export interface FlowStep { n: string; role: string; does: string }
+export interface Missing {
+  code: string;
+  id?: string;
+  field?: string;
+}
+export interface FlowStep {
+  n: string;
+  role: string;
+  does: string;
+}
 /** `form`: its fields, its end and its variations, when it is written as a use case (DEC-59); null in one written before. */
-export interface Flow { id: string; name: string; steps: FlowStep[]; form?: Omit<FlowForm, 'paths'> | null }
+export interface Flow {
+  id: string;
+  name: string;
+  steps: FlowStep[];
+  form?: Omit<FlowForm, 'paths'> | null;
+}
 /** `id` (`3a`) and `steps` only in a path with steps of its own; `changes` says them in one text. */
-export interface AlternateFlow { kind: 'exception' | 'alternate'; name: string; from: string; changes: string; ends: string; id?: string; steps?: FlowStep[]; how?: 'success' | 'failure' | 'returns' | null }
-export interface DocumentRequirement { id: string; kind: 'fr' | 'nfr'; statement: string; reason: string; roles: string[]; criteria: string[]; flows: string[]; status: string | null }
-export interface DocumentCriterion { id: string; given: string; when: string; then: string }
-export interface Metric { metric: string; baseline: string; target: string; reviewDate: string; measuredBy: string }
+export interface AlternateFlow {
+  kind: 'exception' | 'alternate';
+  name: string;
+  from: string;
+  changes: string;
+  ends: string;
+  id?: string;
+  steps?: FlowStep[];
+  how?: 'success' | 'failure' | 'returns' | null;
+}
+export interface DocumentRequirement {
+  id: string;
+  kind: 'fr' | 'nfr';
+  statement: string;
+  reason: string;
+  roles: string[];
+  criteria: string[];
+  flows: string[];
+  status: string | null;
+}
+export interface DocumentCriterion {
+  id: string;
+  given: string;
+  when: string;
+  then: string;
+}
+export interface Metric {
+  metric: string;
+  baseline: string;
+  target: string;
+  reviewDate: string;
+  measuredBy: string;
+}
 /** One section of a PRD, with what its kind parses. */
 export interface PrdSection {
   key: string;
@@ -45,11 +88,14 @@ export const PRD_SECTIONS: [string, RegExp][] = [
   ['variations', /^variations$/i],
 ];
 
-const strip = (s: unknown): string => String(s ?? '').replace(/`/g, '').trim();
+const strip = (s: unknown): string =>
+  String(s ?? '')
+    .replace(/`/g, '')
+    .trim();
 const blank = (s: unknown): boolean => !strip(s) || /^[—-]$/.test(strip(s));
 const ids = (s: unknown, re: RegExp): string[] => [...String(s ?? '').matchAll(re)].map((m) => m[0]);
 const col = (header: string[], re: RegExp): number => header.findIndex((h) => re.test(strip(h)));
-const cell = (row: string[], i: number): string => (i >= 0 ? row[i] ?? '' : '');
+const cell = (row: string[], i: number): string => (i >= 0 ? (row[i] ?? '') : '');
 
 /** The `## ` sections of a PRD's text, after its frontmatter: { title, line, body }. */
 function sectionsOf(text: string | null | undefined): { title: string; line: number; body: string }[] {
@@ -57,12 +103,17 @@ function sectionsOf(text: string | null | undefined): { title: string; line: num
   let start = 0;
   if (lines[0] === '---') start = lines.indexOf('---', 1) + 1;
   const out: { title: string; line: number; body: string[] }[] = [];
-  let cur: { title: string; line: number; body: string[] } | null = null, fenced = false;
+  let cur: { title: string; line: number; body: string[] } | null = null,
+    fenced = false;
   for (let i = start; i < lines.length; i++) {
     const l = lines[i];
     if (l.startsWith('```')) fenced = !fenced;
     const m = !fenced && l.match(/^##\s+(.*)$/);
-    if (m) { cur = { title: strip(m[1]), line: i + 1, body: [] }; out.push(cur); continue; }
+    if (m) {
+      cur = { title: strip(m[1]), line: i + 1, body: [] };
+      out.push(cur);
+      continue;
+    }
     if (cur) cur.body.push(l);
   }
   return out.map((s) => ({ ...s, body: s.body.join('\n').trim() }));
@@ -70,27 +121,56 @@ function sectionsOf(text: string | null | undefined): { title: string; line: num
 
 /** Each `### F<n> · <name>` with its steps, and the alternate and exception flows of the section. */
 function flowsOf(body: string): { flows: Flow[]; alternates: AlternateFlow[] } {
-  const flows: Flow[] = [], own: AlternateFlow[] = [];
+  const flows: Flow[] = [],
+    own: AlternateFlow[] = [];
   const parts = body.split(/^###\s+/m).slice(1);
   for (const part of parts) {
     const head = part.split('\n')[0].replace(/`/g, '').trim();
     const m = head.match(/^(F\d+)\s+·\s+(.*)$/);
     if (!m) continue;
     const t = tables(part).find((x) => col(x.header, /^step$/i) >= 0);
-    const steps = t ? t.rows.map((r) => ({ n: strip(cell(r, col(t.header, /^step$/i))), role: strip(cell(r, col(t.header, /^role$/i))), does: cell(r, col(t.header, /^does$/i)).trim() })) : [];
+    const steps = t
+      ? t.rows.map((r) => ({
+          n: strip(cell(r, col(t.header, /^step$/i))),
+          role: strip(cell(r, col(t.header, /^role$/i))),
+          does: cell(r, col(t.header, /^does$/i)).trim(),
+        }))
+      : [];
     const form = flowForm(part);
     if (form) {
       const { paths, ...fields } = form;
       flows.push({ id: m[1], name: m[2], steps, form: fields });
-      own.push(...paths.map((p): AlternateFlow => ({ kind: p.kind, name: p.name, from: `${m[1]}.${p.step}`, changes: p.steps.map((s) => s.does).join(' · '), ends: endText(p.end), id: p.id, steps: p.steps, how: p.end?.how ?? null })));
+      own.push(
+        ...paths.map(
+          (p): AlternateFlow => ({
+            kind: p.kind,
+            name: p.name,
+            from: `${m[1]}.${p.step}`,
+            changes: p.steps.map((s) => s.does).join(' · '),
+            ends: endText(p.end),
+            id: p.id,
+            steps: p.steps,
+            how: p.end?.how ?? null,
+          }),
+        ),
+      );
     } else flows.push({ id: m[1], name: m[2], steps, form: null });
   }
   const alt = tables(body).find((x) => col(x.header, /^flow$/i) >= 0 && col(x.header, /^from$/i) >= 0);
-  const alternates = alt ? alt.rows.map((r): AlternateFlow => {
-    const name = strip(cell(r, col(alt.header, /^flow$/i)));
-    // A row that says only its kind is named by its condition.
-    return { kind: /^exception/i.test(name) ? 'exception' : 'alternate', name: (/^(alternate|exception)$/i.test(name) && strip(cell(r, col(alt.header, /^if$/i)))) || name.replace(/^(alternate|exception)\s*·\s*/i, ''), from: strip(cell(r, col(alt.header, /^from$/i))), changes: cell(r, col(alt.header, /what changes/i)).trim(), ends: cell(r, col(alt.header, /ends in/i)).trim() };
-  }) : [];
+  const alternates = alt
+    ? alt.rows.map((r): AlternateFlow => {
+        const name = strip(cell(r, col(alt.header, /^flow$/i)));
+        // A row that says only its kind is named by its condition.
+        return {
+          kind: /^exception/i.test(name) ? 'exception' : 'alternate',
+          name:
+            (/^(alternate|exception)$/i.test(name) && strip(cell(r, col(alt.header, /^if$/i)))) || name.replace(/^(alternate|exception)\s*·\s*/i, ''),
+          from: strip(cell(r, col(alt.header, /^from$/i))),
+          changes: cell(r, col(alt.header, /what changes/i)).trim(),
+          ends: cell(r, col(alt.header, /ends in/i)).trim(),
+        };
+      })
+    : [];
   return { flows, alternates: [...own, ...alternates] };
 }
 
@@ -98,32 +178,50 @@ function flowsOf(body: string): { flows: Flow[]; alternates: AlternateFlow[] } {
 function requirementsOf(body: string): DocumentRequirement[] {
   const t = tables(body).find((x) => /^id$/i.test(strip(x.header[0])) && col(x.header, /^requirement$/i) >= 0);
   if (!t) return [];
-  return t.rows.filter((r) => /^N?FR-/.test(strip(r[0]))).map((r): DocumentRequirement => ({
-    id: strip(r[0]),
-    kind: strip(r[0]).startsWith('NFR-') ? 'nfr' : 'fr',
-    statement: cell(r, col(t.header, /^requirement$/i)).trim(),
-    reason: cell(r, col(t.header, /^reason$/i)).trim(),
-    roles: strip(cell(r, col(t.header, /^roles?$/i))).split(/\s*·\s*/).filter((x) => x && !blank(x)),
-    criteria: ids(cell(r, col(t.header, /^criteria$/i)), /N?FR-[A-Z]+-\d+\.AC\d+/g),
-    flows: ids(cell(r, col(t.header, /^flows?$/i)), /\bF\d+\b/g),
-    status: strip(cell(r, col(t.header, /^status$/i))) || null,
-  }));
+  return t.rows
+    .filter((r) => /^N?FR-/.test(strip(r[0])))
+    .map(
+      (r): DocumentRequirement => ({
+        id: strip(r[0]),
+        kind: strip(r[0]).startsWith('NFR-') ? 'nfr' : 'fr',
+        statement: cell(r, col(t.header, /^requirement$/i)).trim(),
+        reason: cell(r, col(t.header, /^reason$/i)).trim(),
+        roles: strip(cell(r, col(t.header, /^roles?$/i)))
+          .split(/\s*·\s*/)
+          .filter((x) => x && !blank(x)),
+        criteria: ids(cell(r, col(t.header, /^criteria$/i)), /N?FR-[A-Z]+-\d+\.AC\d+/g),
+        flows: ids(cell(r, col(t.header, /^flows?$/i)), /\bF\d+\b/g),
+        status: strip(cell(r, col(t.header, /^status$/i))) || null,
+      }),
+    );
 }
 
 /** The Given / When / Then of each criterion. */
 function criteriaOf(body: string): DocumentCriterion[] {
   const t = tables(body).find((x) => col(x.header, /^given$/i) >= 0);
   if (!t) return [];
-  return t.rows.map((r) => ({ id: strip(r[0]), given: cell(r, col(t.header, /^given$/i)).trim(), when: cell(r, col(t.header, /^when$/i)).trim(), then: cell(r, col(t.header, /^then$/i)).trim() }));
+  return t.rows.map((r) => ({
+    id: strip(r[0]),
+    given: cell(r, col(t.header, /^given$/i)).trim(),
+    when: cell(r, col(t.header, /^when$/i)).trim(),
+    // biome-ignore lint/suspicious/noThenProperty: a criterion's Given, When and Then; nothing awaits it
+    then: cell(r, col(t.header, /^then$/i)).trim(),
+  }));
 }
 
 /** The success metric's row, by its columns. */
 function metricOf(body: string): Metric | null {
   const t = tables(body)[0];
-  if (!t || !t.rows.length) return null;
+  if (!t?.rows.length) return null;
   const r = t.rows[0];
   const at = (re: RegExp) => cell(r, col(t.header, re)).trim();
-  return { metric: at(/^metric$/i), baseline: at(/^baseline$/i), target: at(/^target$/i), reviewDate: at(/review date/i), measuredBy: at(/measured by/i) };
+  return {
+    metric: at(/^metric$/i),
+    baseline: at(/^baseline$/i),
+    target: at(/^target$/i),
+    reviewDate: at(/review date/i),
+    measuredBy: at(/measured by/i),
+  };
 }
 
 /**
@@ -138,7 +236,11 @@ export function prdDocument(text: string | null | undefined): { sections: PrdSec
   for (const [key, re] of PRD_SECTIONS) {
     const s = found.find((x) => !used.has(x) && re.test(x.title));
     if (s) used.add(s);
-    out.push(s ? { key, title: s.title, line: s.line, markdown: s.body, missing: s.body ? [] : [{ code: 'empty' }] } : { key, title: null, line: null, markdown: '', missing: [{ code: 'absent' }] });
+    out.push(
+      s
+        ? { key, title: s.title, line: s.line, markdown: s.body, missing: s.body ? [] : [{ code: 'empty' }] }
+        : { key, title: null, line: null, markdown: '', missing: [{ code: 'absent' }] },
+    );
   }
   const get = (k: string) => out.find((x) => x.key === k)!;
 
@@ -146,7 +248,9 @@ export function prdDocument(text: string | null | undefined): { sections: PrdSec
   if (metric.markdown) {
     metric.metric = metricOf(metric.markdown);
     if (!metric.metric) metric.missing.push({ code: 'no-metric-row' });
-    else for (const f of ['baseline', 'target', 'reviewDate', 'measuredBy']) if (blank(metric.metric[f as keyof Metric])) metric.missing.push({ code: 'metric-field', field: f });
+    else
+      for (const f of ['baseline', 'target', 'reviewDate', 'measuredBy'])
+        if (blank(metric.metric[f as keyof Metric])) metric.missing.push({ code: 'metric-field', field: f });
   }
 
   const appetite = get('appetite');
@@ -173,8 +277,8 @@ export function prdDocument(text: string | null | undefined): { sections: PrdSec
       if (r.kind === 'fr' && !r.flows.length) reqs.missing.push({ code: 'no-flow', id: r.id });
     }
   }
-  for (const r of reqs.requirements!) for (const c of r.criteria) if (!written.has(c)) criteria.missing.push({ code: 'criterion-not-written', id: c });
+  for (const r of reqs.requirements!)
+    for (const c of r.criteria) if (!written.has(c)) criteria.missing.push({ code: 'criterion-not-written', id: c });
 
   return { sections: out };
 }
-

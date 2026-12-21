@@ -1,7 +1,8 @@
 // scan-brand over a small app: every touchpoint a rebrand must change (the brand, a rebrand).
-import { test } from 'node:test';
+
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { ico, tree } from './make.ts';
 
@@ -25,7 +26,9 @@ const root = tree({
   'app/app/head.html': '<link rel="stylesheet" href="https://use.typekit.net/abc.css">\n',
   'brand/tokens/brand.tokens.json': { color: { $type: 'color', brand: { accent: { $value: '#ff5a1f' } } } },
 });
-const r: Report = JSON.parse(execFileSync('node', [SCRIPT, 'app', '--name', 'Acme Cloud', '--brand', 'brand', '--json'], { cwd: root, encoding: 'utf8' }));
+const r: Report = JSON.parse(
+  execFileSync('node', [SCRIPT, 'app', '--name', 'Acme Cloud', '--brand', 'brand', '--json'], { cwd: root, encoding: 'utf8' }),
+);
 const values = (k: string): string => r.found[k].items.map((i) => `${i.at} ${i.value}`).join('\n');
 
 test('icons, manifests and the head tags that name them', () => {
@@ -46,11 +49,17 @@ test('fonts: next/font, and Adobe Fonts flagged', () => {
 });
 
 test('the brand color written outside token files, in any case; a token file is not reported', () => {
-  assert.deepEqual(r.found.colors.items.map((i) => i.at), ['app/app/layout.tsx:2', 'app/styles/page.css:1']);
+  assert.deepEqual(
+    r.found.colors.items.map((i) => i.at),
+    ['app/app/layout.tsx:2', 'app/styles/page.css:1'],
+  );
 });
 
 test('the name spelled another way, never its right spelling', () => {
-  assert.deepEqual(r.found.name.items.map((i) => i.value), ['acme cloud', 'AcmeCloud']);
+  assert.deepEqual(
+    r.found.name.items.map((i) => i.value),
+    ['acme cloud', 'AcmeCloud'],
+  );
 });
 
 test('email templates and documents', () => {

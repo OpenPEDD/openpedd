@@ -58,20 +58,38 @@ export const RECORDER = `(() => {
 /** A region as RECORDER keeps it: layout box, fixed or sticky (1), why it may move (or 0), visual x and y. */
 export type Region = [x: number, y: number, w: number, h: number, fixed: number, mayMove: string | number, vx?: number, vy?: number];
 /** One frame as RECORDER keeps it. */
-export interface Frame { t: number; u: string; vw: number; vh: number; r: Record<string, Region>; blank: boolean; m?: boolean }
-interface Box { x: number; y: number; w: number; h: number }
+export interface Frame {
+  t: number;
+  u: string;
+  vw: number;
+  vh: number;
+  r: Record<string, Region>;
+  blank: boolean;
+  m?: boolean;
+}
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
 interface Judged {
-  frames: number; ms: number;
+  frames: number;
+  ms: number;
   moved: { region: string; at: number; from: Box; to: Box }[];
   removed: { region: string; at: number; box: Box }[];
   late: { region: string; at: number; box: Box }[];
   blank: ({ at: number } | { more: number })[];
   mayMove: { region: string; why: string | number }[];
-  animated?: string[]; enters?: string; marksFirst?: string | true; ok?: boolean;
+  animated?: string[];
+  enters?: string;
+  marksFirst?: string | true;
+  ok?: boolean;
 }
 
 const box = (a: Region): Box => ({ x: a[0], y: a[1], w: a[2], h: a[3] });
-const same = (a: Region, b: Region, tol: number) => Math.abs(a[0] - b[0]) <= tol && Math.abs(a[1] - b[1]) <= tol && Math.abs(a[2] - b[2]) <= tol && Math.abs(a[3] - b[3]) <= tol;
+const same = (a: Region, b: Region, tol: number) =>
+  Math.abs(a[0] - b[0]) <= tol && Math.abs(a[1] - b[1]) <= tol && Math.abs(a[2] - b[2]) <= tol && Math.abs(a[3] - b[3]) <= tol;
 
 /**
  * What moved in frames from `since` (ms, the action's start; 0 for a load), once the URL is the final one
@@ -84,7 +102,8 @@ export function judge(frames: Frame[], { since = 0, tol = 1, lateMs = 50 } = {})
   if (!all.length) return { frames: 0, unverified: 'no frame was recorded' };
   const last = all[all.length - 1];
   // The screen the action lands on: from the last change of address, its first frame with a region.
-  let from = all.length - 1; while (from > 0 && all[from - 1].u === last.u) from--;
+  let from = all.length - 1;
+  while (from > 0 && all[from - 1].u === last.u) from--;
   const at = all.findIndex((f, i) => i >= from && Object.keys(f.r).length);
   const win = at < 0 ? [] : all.slice(at);
   const out: Judged = { frames: win.length, ms: win.length ? last.t - win[0].t : 0, moved: [], removed: [], late: [], blank: [], mayMove: [] };
@@ -99,7 +118,10 @@ export function judge(frames: Frame[], { since = 0, tol = 1, lateMs = 50 } = {})
     const a = seq[first]!;
     const fin = last.r[key] ?? null;
     const ref = fin ?? a;
-    if (ref[5]) { out.mayMove.push({ region: key, why: ref[5] }); continue; }
+    if (ref[5]) {
+      out.mayMove.push({ region: key, why: ref[5] });
+      continue;
+    }
     const isList = key === 'list' || key.startsWith('list#');
     const fixed = Boolean(ref[4]);
     const below = !fixed && !isList && list && ref[1] >= list[1] + list[3] - tol;
@@ -107,30 +129,60 @@ export function judge(frames: Frame[], { since = 0, tol = 1, lateMs = 50 } = {})
     if (!isList && (fixed || ref[1] + ref[3] <= listTop + tol || !list) && win[first].t - t0 > lateMs) {
       out.late.push({ region: key, at: win[first].t - t0, box: box(a) });
     }
-    if (!fin) { const gone = seq.findLastIndex(Boolean) + 1; out.removed.push({ region: key, at: win[gone].t - t0, box: box(a) }); continue; }
+    if (!fin) {
+      const gone = seq.findLastIndex(Boolean) + 1;
+      out.removed.push({ region: key, at: win[gone].t - t0, box: box(a) });
+      continue;
+    }
     for (let i = first + 1; i < seq.length; i++) {
       const b = seq[i];
       if (!b) continue;
       const moved = isList ? Math.abs(b[0] - a[0]) > tol || Math.abs(b[1] - a[1]) > tol || Math.abs(b[2] - a[2]) > tol : !same(a, b, tol);
-      if (moved) { out.moved.push({ region: key, at: win[i].t - t0, from: box(a), to: box(b) }); break; }
+      if (moved) {
+        out.moved.push({ region: key, at: win[i].t - t0, from: box(a), to: box(b) });
+        break;
+      }
     }
   }
   // A blank frame counts from the action's start: the screen it left was showing.
   let shownOnce = false;
   for (const f of all) {
     if (!f.blank) shownOnce = true;
-    else if (shownOnce) { out.blank.push({ at: f.t - all[0].t }); }
+    else if (shownOnce) {
+      out.blank.push({ at: f.t - all[0].t });
+    }
   }
   if (out.blank.length > 3) out.blank = [...out.blank.slice(0, 3), { more: out.blank.length - 3 }];
   // Motion: what a transform moved away from its layout box, and how the screen entered (RULE-53).
   const off = (a: Region | undefined) => (a && a.length > 7 ? [a[6]! - a[0], a[7]! - a[1]] : [0, 0]);
-  out.animated = [...new Set(win.flatMap((f) => Object.entries(f.r).filter(([k, a]) => !k.startsWith('@') || k === '@screen').filter(([, a]) => { const [dx, dy] = off(a); return Math.abs(dx) > 1 || Math.abs(dy) > 1; }).map(([k]) => k)))];
+  out.animated = [
+    ...new Set(
+      win.flatMap((f) =>
+        Object.entries(f.r)
+          .filter(([k]) => !k.startsWith('@') || k === '@screen')
+          .filter(([, a]) => {
+            const [dx, dy] = off(a);
+            return Math.abs(dx) > 1 || Math.abs(dy) > 1;
+          })
+          .map(([k]) => k),
+      ),
+    ),
+  ];
   const shifts = win.map((f) => off(f.r['@screen']));
-  const mx = shifts.reduce((m, d) => (Math.abs(d[0]) > Math.abs(m) ? d[0] : m), 0), my = shifts.reduce((m, d) => (Math.abs(d[1]) > Math.abs(m) ? d[1] : m), 0);
+  const mx = shifts.reduce((m, d) => (Math.abs(d[0]) > Math.abs(m) ? d[0] : m), 0),
+    my = shifts.reduce((m, d) => (Math.abs(d[1]) > Math.abs(m) ? d[1] : m), 0);
   out.enters = Math.abs(mx) > 2 ? (mx > 0 ? 'right' : 'left') : Math.abs(my) > 2 ? (my > 0 ? 'up' : 'down') : 'still';
   if (all.some((f) => 'm' in f)) {
-    const marked = all.findIndex((f) => f.m), arrived = all.findIndex((f) => f.u !== all[0].u);
-    out.marksFirst = marked < 0 ? 'never marked' : arrived < 0 ? 'the address did not change' : marked <= arrived ? true : `marked ${all[marked].t - all[arrived].t} ms after the screen arrived`;
+    const marked = all.findIndex((f) => f.m),
+      arrived = all.findIndex((f) => f.u !== all[0].u);
+    out.marksFirst =
+      marked < 0
+        ? 'never marked'
+        : arrived < 0
+          ? 'the address did not change'
+          : marked <= arrived
+            ? true
+            : `marked ${all[marked].t - all[arrived].t} ms after the screen arrived`;
   }
   out.ok = !out.moved.length && !out.removed.length && !out.late.length && !out.blank.length;
   return out;
@@ -147,18 +199,35 @@ export function frameAt(frames: Frame[], ms: number) {
  * The app against the design's board, at one width and theme: regions missing or extra, in another
  * order, edge to edge in one and not the other, or placed or sized apart past `px` (RULE-50).
  */
-export function compare(app: Pick<Frame, 'vw' | 'r'> | null | undefined, ref: Pick<Frame, 'vw' | 'r'> | null | undefined, { px = 8, ratio = 0.25 } = {}) {
+export function compare(
+  app: Pick<Frame, 'vw' | 'r'> | null | undefined,
+  ref: Pick<Frame, 'vw' | 'r'> | null | undefined,
+  { px = 8, ratio = 0.25 } = {},
+) {
   if (!app || !ref) return { unverified: !app ? 'the app recorded no frame' : 'the design recorded no frame' };
   const own = (r: Record<string, Region>) => Object.fromEntries(Object.entries(r).filter(([k]) => !k.startsWith('@')));
-  const A = own(app.r), R = own(ref.r);
-  const order = (r: Record<string, Region>) => Object.keys(r).filter((k) => !r[k][4]).sort((a, b) => r[a][1] - r[b][1] || r[a][0] - r[b][0]);
-  const out: { missing: string[]; extra: string[]; order: { app: string[]; design: string[] } | null; differs: { region: string; why: string[] }[]; ok?: boolean } = { missing: Object.keys(R).filter((k) => !A[k]), extra: Object.keys(A).filter((k) => !R[k]), order: null, differs: [] };
+  const A = own(app.r),
+    R = own(ref.r);
+  const order = (r: Record<string, Region>) =>
+    Object.keys(r)
+      .filter((k) => !r[k][4])
+      .sort((a, b) => r[a][1] - r[b][1] || r[a][0] - r[b][0]);
+  const out: {
+    missing: string[];
+    extra: string[];
+    order: { app: string[]; design: string[] } | null;
+    differs: { region: string; why: string[] }[];
+    ok?: boolean;
+  } = { missing: Object.keys(R).filter((k) => !A[k]), extra: Object.keys(A).filter((k) => !R[k]), order: null, differs: [] };
   const common = (r: Record<string, Region>) => order(r).filter((k) => A[k] && R[k]);
   if (common(A).join() !== common(R).join()) out.order = { app: common(A), design: common(R) };
   const edge = (b: Region, vw: number) => b[0] <= 1 && b[0] + b[2] >= vw - 1;
   for (const k of Object.keys(R).filter((k) => A[k])) {
-    const a = A[k], r = R[k], why: string[] = [];
-    if (edge(r, ref.vw) !== edge(a, app.vw)) why.push(edge(r, ref.vw) ? 'edge to edge in the design, inset in the app' : 'inset in the design, edge to edge in the app');
+    const a = A[k],
+      r = R[k],
+      why: string[] = [];
+    if (edge(r, ref.vw) !== edge(a, app.vw))
+      why.push(edge(r, ref.vw) ? 'edge to edge in the design, inset in the app' : 'inset in the design, edge to edge in the app');
     else if (Math.abs(a[0] - r[0]) > px || Math.abs(a[2] - r[2]) > px) why.push(`x ${a[0]} w ${a[2]} in the app, x ${r[0]} w ${r[2]} in the design`);
     if (Boolean(a[4]) !== Boolean(r[4])) why.push(r[4] ? 'fixed in the design, scrolls in the app' : 'scrolls in the design, fixed in the app');
     if (Math.abs(a[3] - r[3]) > Math.max(px, r[3] * ratio)) why.push(`${a[3]} px tall in the app, ${r[3]} in the design`);

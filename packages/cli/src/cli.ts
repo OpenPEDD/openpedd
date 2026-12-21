@@ -2,32 +2,34 @@
 import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { readSpec, readUseCases, sizeChange, viewData } from '@openpedd/reader';
 import type { Loose as LooseItem, Spec } from '@openpedd/reader';
+import { readSpec, readUseCases, sizeChange, viewData } from '@openpedd/reader';
+
 type Loose = LooseItem[];
+
 import { readFiles } from '@openpedd/reader/files';
+import type { Cut } from './branch.js';
 import { BranchError, cutChange, cutEdit, renameChange } from './branch.js';
 import { checkBranch } from './branch-check.js';
 import { ALL, CHECKS, LOCK, lockTests, readLock, readTests, runChecks, testFiles } from './check.js';
+import { installClock } from './clock.js';
+import { PeddError } from './errors.js';
 import { Git, gitOut } from './git.js';
-import { changedPaths, filesAt, viewSources } from './sources.js';
-import { buildViews, firstView, mermaidOf, openInBrowser, viewLocale, viewTarget, watchViews, writeViews } from './view.js';
-import type { OpenAt } from './view.js';
-import type { Cut } from './branch.js';
+import type { Ask } from './init.js';
 import { init, reportText } from './init.js';
 import { install } from './install.js';
-import { PeddError } from './errors.js';
-import type { Ask } from './init.js';
-import { readWorkspace } from './workspace.js';
-import { installClock } from './clock.js';
-import { StepError, appendEvent, closeStep, person, readEvents, startStep } from './steps.js';
-import { PIECES, formatPieces, piecesReport } from './pieces.js';
-import { formatTime, humanTime } from './time.js';
+import { formatPieces, PIECES, piecesReport } from './pieces.js';
 import { formatChange, formatSize } from './size.js';
+import { changedPaths, filesAt, viewSources } from './sources.js';
+import type { StepEvent } from './steps.js';
+import { appendEvent, closeStep, person, readEvents, StepError, startStep } from './steps.js';
 import { rolesByEmail, teamOf } from './team.js';
+import { formatTime, humanTime } from './time.js';
 import { VERSION } from './version.js';
+import type { OpenAt } from './view.js';
+import { buildViews, firstView, mermaidOf, openInBrowser, viewLocale, viewTarget, watchViews, writeViews } from './view.js';
 import type { Workspace } from './workspace.js';
-
+import { readWorkspace } from './workspace.js';
 
 /** Where a command runs and where it writes: the package's one entry, `main(argv, io)`. */
 export interface Io {
@@ -43,10 +45,14 @@ export interface Io {
 
 /** A command's arguments that are not what it takes: an unknown flag, or a flag without its value. */
 export class UsageError extends PeddError {
-  constructor(message: string) { super(message, 2); }
+  constructor(message: string) {
+    super(message, 2);
+  }
 }
 
-const red = (s: string) => `\x1b[31m${s}\x1b[0m`, yellow = (s: string) => `\x1b[33m${s}\x1b[0m`, green = (s: string) => `\x1b[32m${s}\x1b[0m`;
+const red = (s: string) => `\x1b[31m${s}\x1b[0m`,
+  yellow = (s: string) => `\x1b[33m${s}\x1b[0m`,
+  green = (s: string) => `\x1b[32m${s}\x1b[0m`;
 
 /** The commands the spec names (capabilities.md, CLI) that this version does not build, and why. */
 export const NOT_BUILT: Record<string, string> = {
@@ -151,7 +157,11 @@ Not built yet: ${Object.keys(NOT_BUILT).join(', ')}. Run one for why.`;
 type Options<S extends string, B extends string> = { [K in S]?: string } & { [K in B]?: boolean };
 
 /** A command's `--flag value` (each of `strings`) and `--flag` (each of `booleans`) options, and the other arguments. */
-function options<S extends string = never, B extends string = never>(args: string[], strings: readonly S[], booleans: readonly B[] = []): { opts: Options<S, B>; rest: string[] } {
+function options<S extends string = never, B extends string = never>(
+  args: string[],
+  strings: readonly S[],
+  booleans: readonly B[] = [],
+): { opts: Options<S, B>; rest: string[] } {
   const spec = Object.fromEntries([...strings.map((k) => [k, { type: 'string' }]), ...booleans.map((k) => [k, { type: 'boolean' }])]);
   try {
     const { values, positionals } = parseArgs({ args, options: spec, strict: true, allowPositionals: true });
@@ -162,7 +172,13 @@ function options<S extends string = never, B extends string = never>(args: strin
 }
 
 /** The loose items of the working tree and of the base, and what changed between them (F3). */
-function looseState(root: string, ws: Workspace, files: Map<string, string>, model: Spec, against: string): { now: Loose; base: Loose | null; changed: ReturnType<typeof changedPaths> | null } {
+function looseState(
+  root: string,
+  ws: Workspace,
+  files: Map<string, string>,
+  model: Spec,
+  against: string,
+): { now: Loose; base: Loose | null; changed: ReturnType<typeof changedPaths> | null } {
   const sources = viewSources(root, ws, files);
   const now = viewData(model, sources).loose;
   const baseFiles = filesAt(root, against, [ws.spec]);
@@ -176,14 +192,23 @@ function looseState(root: string, ws: Workspace, files: Map<string, string>, mod
 function commitsSince(root: string, against: string): { sha: string; title: string }[] {
   if (against === 'HEAD') return [];
   const log = gitOut(root, ['log', '--no-merges', '--format=%h%x09%s', `${against}..HEAD`]) ?? '';
-  return log.split('\n').filter(Boolean).map((l) => { const [sha, ...t] = l.split('\t'); return { sha, title: t.join('\t') }; });
+  return log
+    .split('\n')
+    .filter(Boolean)
+    .map((l) => {
+      const [sha, ...t] = l.split('\t');
+      return { sha, title: t.join('\t') };
+    });
 }
 
 async function check(args: string[], { cwd, out, err }: Io): Promise<number> {
   const { opts } = options(args, ['only', 'against', 'root'], ['json']);
   const root = resolve(cwd, opts.root || '.');
   const against = opts.against || 'HEAD';
-  if (opts.against && !new Git(root).sha(against)) { err(red(`✗ ${against} is not a commit of this repository`)); return 2; }
+  if (opts.against && !new Git(root).sha(against)) {
+    err(red(`✗ ${against} is not a commit of this repository`));
+    return 2;
+  }
   const ws = readWorkspace(root);
   const files = readFiles(root);
   const model = readSpec(files, { root: ws.spec });
@@ -195,8 +220,23 @@ async function check(args: string[], { cwd, out, err }: Io): Promise<number> {
   const commits = only.includes('commits') ? commitsSince(root, against) : null;
   // What workspace.yaml `views` reads from the code is not missing in the spec (ENT-02).
   const security = ws.data.views?.security;
-  const inCode = [...(security?.permissions ? ['roles', 'permissions'] : []), ...(security?.policies || ws.data.views?.['data-model'] ? ['data'] : [])];
-  const results = runChecks(model, { root, spec: ws.spec, budgets: ws.budgets, before, only, loose, tests, locked, team: ws.data.team, commits, inCode });
+  const inCode = [
+    ...(security?.permissions ? ['roles', 'permissions'] : []),
+    ...(security?.policies || ws.data.views?.['data-model'] ? ['data'] : []),
+  ];
+  const results = runChecks(model, {
+    root,
+    spec: ws.spec,
+    budgets: ws.budgets,
+    before,
+    only,
+    loose,
+    tests,
+    locked,
+    team: ws.data.team,
+    commits,
+    inCode,
+  });
   if (opts.json) {
     out(JSON.stringify({ against, checks: results }, null, 2));
     return results.some((r) => r.failures.length) ? 1 : 0;
@@ -231,23 +271,45 @@ async function view(args: string[], { cwd, out, err }: Io): Promise<number> {
   const root = resolve(cwd, opts.root || '.');
   const target = viewTarget(rest, opts);
   const locale = viewLocale(root, opts.locale);
-  if (opts.format === 'mermaid') { out(mermaidOf(buildViews(root), target, locale).trimEnd()); return 0; }
+  if (opts.format === 'mermaid') {
+    out(mermaidOf(buildViews(root), target, locale).trimEnd());
+    return 0;
+  }
   const summary = (data: ReturnType<typeof buildViews>) => {
     const n = data.loose.length;
-    out(`${green('✓')} ${Object.values(data.views).filter((v) => !v.empty).length} of ${Object.keys(data.views).length} views, ${n ? yellow(`${n} loose`) : 'nothing loose'}`);
+    out(
+      `${green('✓')} ${Object.values(data.views).filter((v) => !v.empty).length} of ${Object.keys(data.views).length} views, ${n ? yellow(`${n} loose`) : 'nothing loose'}`,
+    );
   };
   if (opts.watch) {
-    const w = await watchViews(root, { open: (target.kind ? target : null) as OpenAt, port: Number(opts.port) || 0, locale, onBuild: (data, e) => (e ? err(red(`✗ ${e.message}`)) : summary(data!)) });
+    const w = await watchViews(root, {
+      open: (target.kind ? target : null) as OpenAt,
+      port: Number(opts.port) || 0,
+      locale,
+      onBuild: (data, e) => (e ? err(red(`✗ ${e.message}`)) : summary(data!)),
+    });
     out(`Serving the views on ${w.url} · rebuilt on each save of the spec · ctrl-c to stop`);
     if (!opts['no-open']) openInBrowser(w.url);
-    await new Promise<void>((done) => process.once('SIGINT', () => { w.close(); done(); }));
+    await new Promise<void>((done) =>
+      process.once('SIGINT', () => {
+        w.close();
+        done();
+      }),
+    );
     return 0;
   }
   const data = buildViews(root);
   const open = target.kind ? target : { kind: firstView(data) };
   const page = writeViews(root, data, open as OpenAt, { locale });
   // ARCH-27: which view a person opens, never what it shows; the pieces report counts them.
-  appendEvent(root, { at: new Date().toISOString(), kind: 'view', view: open.kind as string, target: target.id ?? null, actor: person(root), source: 'cli' });
+  appendEvent(root, {
+    at: new Date().toISOString(),
+    kind: 'view',
+    view: open.kind as string,
+    target: target.id ?? null,
+    actor: person(root),
+    source: 'cli',
+  });
   summary(data);
   out(`  ${page}${target.kind ? ` · opens on ${target.kind}${target.id ? ` ${target.id}` : ''}` : ` · opens on ${open.kind}`}`);
   if (!opts['no-open'] && !process.env.CI) openInBrowser(page);
@@ -270,16 +332,28 @@ function branch(args: string[], { cwd, out }: Io): number {
   };
   switch (sub) {
     case 'change':
-    case 'request': return report(cutChange(git, ws, { slug: params.join(' '), track: opts.track, urgent: Boolean(opts.urgent), on: opts.on, push }));
+    case 'request':
+      return report(cutChange(git, ws, { slug: params.join(' '), track: opts.track, urgent: Boolean(opts.urgent), on: opts.on, push }));
     case 'design':
     case 'architecture':
     case 'impl':
-    case 'implementation': throw new BranchError(`a change has one branch (DEC-48): ${sub} commits on the change branch itself, through its one PR`);
-    case 'task': throw new BranchError('a task has no branch of its own: it is one commit on the change branch (ARCH-06)');
-    case 'edit': return report(cutEdit(git, ws, { change: need(params[0], 'pedd branch edit <change>'), push }));
+    case 'implementation':
+      throw new BranchError(`a change has one branch (DEC-48): ${sub} commits on the change branch itself, through its one PR`);
+    case 'task':
+      throw new BranchError('a task has no branch of its own: it is one commit on the change branch (ARCH-06)');
+    case 'edit':
+      return report(cutEdit(git, ws, { change: need(params[0], 'pedd branch edit <change>'), push }));
     case 'rename': {
-      const r = renameChange(git, ws, { change: need(params[0], 'pedd branch rename <change> --track <track>'), track: opts.track ?? '', key: opts.key, push });
-      if (!r.renamed) { out(`${r.branch}: already named so`); return 0; }
+      const r = renameChange(git, ws, {
+        change: need(params[0], 'pedd branch rename <change> --track <track>'),
+        track: opts.track ?? '',
+        key: opts.key,
+        push,
+      });
+      if (!r.renamed) {
+        out(`${r.branch}: already named so`);
+        return 0;
+      }
       out(r.branch);
       out(`  renamed from ${r.from}${r.pushed === false ? ' · not pushed (--no-push)' : ` · ${r.from} deleted on ${git.remote}`}`);
       return 0;
@@ -290,14 +364,24 @@ function branch(args: string[], { cwd, out }: Io): number {
       const target = opts.target || process.env.GITHUB_BASE_REF || ws.branches.base;
       const r = checkBranch(git, ws, { head, target, commit: opts.sha || 'HEAD' });
       for (const w of r.warnings) out(yellow(`! ${w}`));
-      if (r.ok) { out(green(`✓ ${head} → ${target}: ${r.kind === 'promotion' ? 'a promotion to the next environment' : `a ${r.kind} branch, cut from the right branch`}`)); return 0; }
+      if (r.ok) {
+        out(
+          green(
+            `✓ ${head} → ${target}: ${r.kind === 'promotion' ? 'a promotion to the next environment' : `a ${r.kind} branch, cut from the right branch`}`,
+          ),
+        );
+        return 0;
+      }
       for (const p of r.problems) out(red(`✗ ${p}`));
       if (r.fix) out(`  fix: ${r.fix}`);
       return 1;
     }
-    case undefined: throw new BranchError('pedd branch change|edit|rename|check … (pedd help)');
+    case undefined:
+      throw new BranchError('pedd branch change|edit|rename|check … (pedd help)');
     default:
-      throw new BranchError(`pedd branch ${sub}: cutting a branch from a tracker issue needs the tracker adapter (ARCH-15), not built yet. Name the kind: pedd branch change|edit …`);
+      throw new BranchError(
+        `pedd branch ${sub}: cutting a branch from a tracker issue needs the tracker adapter (ARCH-15), not built yet. Name the kind: pedd branch change|edit …`,
+      );
   }
 }
 
@@ -312,15 +396,33 @@ function stepCmd(args: string[], { cwd, out }: Io): number {
   const [sub, arg] = rest as (string | undefined)[];
   const root = projectRoot(cwd, opts);
   const ws = readWorkspace(root);
-  let e;
+  let e: StepEvent;
   if (sub === 'start') {
-    e = startStep(root, { stage: arg ?? '', change: opts.change || null, prd: opts.prd || null, flow: opts.flow || null, pieces: opts.piece ? String(opts.piece).split(',').map((p) => p.trim()).filter(Boolean) : null, spec: ws.spec, as: opts.as || null });
+    e = startStep(root, {
+      stage: arg ?? '',
+      change: opts.change || null,
+      prd: opts.prd || null,
+      flow: opts.flow || null,
+      pieces: opts.piece
+        ? String(opts.piece)
+            .split(',')
+            .map((p) => p.trim())
+            .filter(Boolean)
+        : null,
+      spec: ws.spec,
+      as: opts.as || null,
+    });
   } else if (sub === 'deliver' || sub === 'pass' || sub === 'reject') {
     e = closeStep(root, { to: ({ deliver: 'delivered', pass: 'passed', reject: 'rejected' } as const)[sub], step: arg || null, as: opts.as || null });
   } else throw new StepError('pedd step start|deliver|pass|reject … (pedd help)');
-  if (opts.json) { out(JSON.stringify(e)); return 0; }
+  if (opts.json) {
+    out(JSON.stringify(e));
+    return 0;
+  }
   out(e.id);
-  out(`  ${e.to} · ${e.stage}${e.prd ? ` · ${e.prd}${e.flow ? ` ${e.flow}` : ''}` : ''}${e.pieces.length ? ` · ${e.pieces.join(', ')}` : ''} · ${e.actor} · ${e.at}`);
+  out(
+    `  ${e.to} · ${e.stage}${e.prd ? ` · ${e.prd}${e.flow ? ` ${e.flow}` : ''}` : ''}${e.pieces.length ? ` · ${e.pieces.join(', ')}` : ''} · ${e.actor} · ${e.at}`,
+  );
   return 0;
 }
 
@@ -330,7 +432,14 @@ function timeCmd(args: string[], { cwd, out }: Io): number {
   const ws = readWorkspace(root);
   const catalog: Record<string, unknown> = ws.data.pieces && typeof ws.data.pieces === 'object' ? ws.data.pieces : {};
   const roles = rolesByEmail(teamOf(ws.data.team));
-  const r = humanTime(readEvents(root), { change: opts.change || null, prd: opts.prd || null, since: opts.since || null, until: opts.until || null, catalog, roles });
+  const r = humanTime(readEvents(root), {
+    change: opts.change || null,
+    prd: opts.prd || null,
+    since: opts.since || null,
+    until: opts.until || null,
+    catalog,
+    roles,
+  });
   out(opts.json ? JSON.stringify(r, null, 2) : formatTime(r));
   return 0;
 }
@@ -341,9 +450,15 @@ function sizeCmd(args: string[], { cwd, out, err }: Io): number {
   const root = projectRoot(cwd, opts);
   const ws = readWorkspace(root);
   const now = readUseCases(readSpec(readFiles(root), { root: ws.spec }));
-  if (!opts.against) { out(opts.json ? JSON.stringify(now, null, 2) : formatSize(now)); return 0; }
+  if (!opts.against) {
+    out(opts.json ? JSON.stringify(now, null, 2) : formatSize(now));
+    return 0;
+  }
   const files = filesAt(root, opts.against, [ws.spec]);
-  if (!files) { err(red(`✗ ${opts.against} is not a commit of this repository`)); return 2; }
+  if (!files) {
+    err(red(`✗ ${opts.against} is not a commit of this repository`));
+    return 2;
+  }
   const r = sizeChange(readUseCases(readSpec(files, { root: ws.spec })), now);
   out(opts.json ? JSON.stringify(r, null, 2) : formatChange(r, opts.against));
   return 0;
@@ -356,10 +471,23 @@ function piecesCmd(args: string[], { cwd, out, err }: Io): number {
   if (rest[0] === 'drill') {
     const [, piece, result] = rest;
     if (!PIECES.some((p) => p.id === piece) || !['caught', 'missed'].includes(result)) {
-      err(red(`usage: pedd pieces drill <piece> caught|missed [--change DEV-nnn] [--note <what was planted>]. Pieces: ${PIECES.map((p) => p.id).join(', ')}`));
+      err(
+        red(
+          `usage: pedd pieces drill <piece> caught|missed [--change DEV-nnn] [--note <what was planted>]. Pieces: ${PIECES.map((p) => p.id).join(', ')}`,
+        ),
+      );
       return 2;
     }
-    appendEvent(root, { at: new Date().toISOString(), kind: 'drill', piece, result, change: opts.change || null, note: opts.note || null, actor: person(root), source: 'cli' });
+    appendEvent(root, {
+      at: new Date().toISOString(),
+      kind: 'drill',
+      piece,
+      result,
+      change: opts.change || null,
+      note: opts.note || null,
+      actor: person(root),
+      source: 'cli',
+    });
     out(`${result === 'caught' ? green('✓') : yellow('!')} drill on ${piece}: ${result}`);
     return 0;
   }
@@ -378,7 +506,9 @@ function installCmd(args: string[], { cwd, out }: Io): number {
   const r = install({ root: resolve(cwd, opts.root || '.'), from: opts.from, link: opts.link, force: opts.force });
   for (const it of r.items) out(`${it.result.startsWith('kept') ? yellow('!') : green('✓')} ${it.kind} ${it.name}: ${it.result}`);
   const n = (k: string) => r.items.filter((i) => i.kind === k && !i.result.startsWith('kept')).length;
-  out(`\n${n('skill')} skills and ${n('agent')} agents in ${resolve(r.root, '.claude')}, from ${r.source}${r.link ? ' (linked: they follow that checkout\'s branch)' : ''}.`);
+  out(
+    `\n${n('skill')} skills and ${n('agent')} agents in ${resolve(r.root, '.claude')}, from ${r.source}${r.link ? " (linked: they follow that checkout's branch)" : ''}.`,
+  );
   out(yellow('Not run: the permission rules, the read hook and the MCP are not installed yet.'));
   return r.items.some((i) => i.result.startsWith('kept')) ? 1 : 0;
 }
@@ -386,16 +516,36 @@ function installCmd(args: string[], { cwd, out }: Io): number {
 async function initCmd(args: string[], io: Io): Promise<number> {
   const { opts } = options(args, ['project', 'language', 'locales', 'root'], ['yes', 'json', 'dry-run', 'allow-dirty']);
   const now = new Date();
-  const report = await init({
-    root: resolve(io.cwd, opts.root || '.'), now, yes: opts.yes || opts.json, dryRun: opts['dry-run'], allowDirty: opts['allow-dirty'],
-    project: opts.project, language: opts.language, locales: opts.locales ? String(opts.locales).split(',').map((x) => x.trim()).filter(Boolean) : undefined,
-  }, io.ask ?? null);
+  const report = await init(
+    {
+      root: resolve(io.cwd, opts.root || '.'),
+      now,
+      yes: opts.yes || opts.json,
+      dryRun: opts['dry-run'],
+      allowDirty: opts['allow-dirty'],
+      project: opts.project,
+      language: opts.language,
+      locales: opts.locales
+        ? String(opts.locales)
+            .split(',')
+            .map((x) => x.trim())
+            .filter(Boolean)
+        : undefined,
+    },
+    io.ask ?? null,
+  );
   // The human clock (modules/workspace, the human clock): in every project, on OpenPEDD already too.
   const clock = installClock(resolve(io.cwd, opts.root || '.'), { dryRun: Boolean(opts['dry-run']), now });
-  if (opts.json) { io.out(JSON.stringify({ ...report, clock }, null, 2)); return 0; }
+  if (opts.json) {
+    io.out(JSON.stringify({ ...report, clock }, null, 2));
+    return 0;
+  }
   for (const line of reportText(report)) io.out(line);
   io.out(`\nThe human clock${opts['dry-run'] ? ' (dry run: nothing written)' : ''}:`);
-  for (const d of clock) io.out(`  ${d.what === 'already there' ? green('✓') : yellow(opts['dry-run'] ? '~' : '+')} ${d.path}: ${d.what}${d.backup ? ` · backup in ${d.backup}` : ''}`);
+  for (const d of clock)
+    io.out(
+      `  ${d.what === 'already there' ? green('✓') : yellow(opts['dry-run'] ? '~' : '+')} ${d.path}: ${d.what}${d.backup ? ` · backup in ${d.backup}` : ''}`,
+    );
   io.out('  Each message a person types appends its time, never its words, to .pedd/trace/events.jsonl. Commit these files.');
   return 0;
 }
@@ -404,21 +554,44 @@ export async function main(argv: string[], io: Io): Promise<number> {
   const [command, ...args] = argv;
   try {
     switch (command) {
-      case 'check': return await check(args, io);
-      case 'branch': return branch(args, io);
-      case 'view': return await view(args, io);
-      case 'lock': return lockCmd(args, io);
-      case 'step': return stepCmd(args, io);
-      case 'time': return timeCmd(args, io);
-      case 'size': return sizeCmd(args, io);
-      case 'pieces': return piecesCmd(args, io);
-      case 'install': return installCmd(args, io);
-      case 'init': return await initCmd(args, io);
-      case 'version': case '--version': io.out(VERSION); return 0;
-      case undefined: case 'help': case '--help': io.out(HELP); return 0;
+      case 'check':
+        return await check(args, io);
+      case 'branch':
+        return branch(args, io);
+      case 'view':
+        return await view(args, io);
+      case 'lock':
+        return lockCmd(args, io);
+      case 'step':
+        return stepCmd(args, io);
+      case 'time':
+        return timeCmd(args, io);
+      case 'size':
+        return sizeCmd(args, io);
+      case 'pieces':
+        return piecesCmd(args, io);
+      case 'install':
+        return installCmd(args, io);
+      case 'init':
+        return await initCmd(args, io);
+      case 'version':
+      case '--version':
+        io.out(VERSION);
+        return 0;
+      case undefined:
+      case 'help':
+      case '--help':
+        io.out(HELP);
+        return 0;
       default:
-        if (REMOVED[command]) { io.err(`pedd ${command} is gone (DEC-49): ${REMOVED[command]}.`); return 2; }
-        if (NOT_BUILT[command]) { io.err(`pedd ${command} is not built yet: ${NOT_BUILT[command]}.`); return 3; }
+        if (REMOVED[command]) {
+          io.err(`pedd ${command} is gone (DEC-49): ${REMOVED[command]}.`);
+          return 2;
+        }
+        if (NOT_BUILT[command]) {
+          io.err(`pedd ${command} is not built yet: ${NOT_BUILT[command]}.`);
+          return 3;
+        }
         io.err(`pedd: unknown command "${command}". pedd help lists them.`);
         return 2;
     }

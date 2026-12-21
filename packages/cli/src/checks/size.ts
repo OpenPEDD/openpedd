@@ -13,8 +13,19 @@ export const tokens = (text: string): number => Math.ceil(text.length / 4);
 export function budgetOf(path: string, spec: string, budgets: Record<string, number> = {}): number | null {
   const rel = path.startsWith(`${spec}/`) ? path.slice(spec.length + 1) : null;
   if (rel === null) return null;
-  const b: Record<string, number> = { modules: 4000, foundations: 2000, glossary: 4000, decisions: 1000, open: 2000, deltas: 1000, 'foundations/business-map/': 8000, ...budgets };
-  const folder = Object.keys(b).filter((k) => k.includes('/') && (rel === k || rel.startsWith(k.endsWith('/') ? k : `${k}/`))).sort((x, y) => y.length - x.length)[0];
+  const b: Record<string, number> = {
+    modules: 4000,
+    foundations: 2000,
+    glossary: 4000,
+    decisions: 1000,
+    open: 2000,
+    deltas: 1000,
+    'foundations/business-map/': 8000,
+    ...budgets,
+  };
+  const folder = Object.keys(b)
+    .filter((k) => k.includes('/') && (rel === k || rel.startsWith(k.endsWith('/') ? k : `${k}/`)))
+    .sort((x, y) => y.length - x.length)[0];
   if (folder) return Number(b[folder]);
   if (rel === 'foundations/glossary.md') return b.glossary;
   if (/^changes\/(archive\/)?(?:DEV|CHG)-\d+\/deltas\//.test(rel)) return b.deltas;
@@ -22,7 +33,8 @@ export function budgetOf(path: string, spec: string, budgets: Record<string, num
 }
 
 function sizeCheck(model: Spec, { spec, budgets, before }: Context) {
-  const failures: Finding[] = [], warnings: Finding[] = [];
+  const failures: Finding[] = [],
+    warnings: Finding[] = [];
   for (const d of model.documents) {
     const budget = budgetOf(d.path, spec, budgets);
     if (!budget) continue;

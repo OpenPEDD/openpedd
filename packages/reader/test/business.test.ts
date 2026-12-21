@@ -1,8 +1,9 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { test } from 'node:test';
 import { readBusiness, readSpec, viewData } from '../dist/index.js';
 
-const fm = (title: string, more = '') => `---\ntitle: ${title}\ndescription: A\nowner: K\nversion: "1.0"\nupdated: "2026-12-18"\n${more}---\n\n# ${title}\n\n`;
+const fm = (title: string, more = '') =>
+  `---\ntitle: ${title}\ndescription: A\nowner: K\nversion: "1.0"\nupdated: "2026-12-18"\n${more}---\n\n# ${title}\n\n`;
 
 /** A product whose objectives, roles and processes are whole and hold together. */
 const whole = (): Record<string, string> => ({
@@ -56,18 +57,38 @@ const whole = (): Record<string, string> => ({
 `,
 });
 const of = (files: Record<string, string>) => readBusiness(readSpec(files));
-const swap = (path: string, from: string | RegExp, to: string) => { const f = whole(), t = f[path].replace(from, to); assert.notEqual(t, f[path]); return { ...f, [path]: t }; };
-const P = 'spec/foundations/business-map/processes.md', A = 'spec/foundations/business-map/initial-assessment.md', G = 'spec/foundations/business/context.md', R = 'spec/foundations/roles-and-permissions.md';
+const swap = (path: string, from: string | RegExp, to: string) => {
+  const f = whole(),
+    t = f[path].replace(from, to);
+  assert.notEqual(t, f[path]);
+  return { ...f, [path]: t };
+};
+const P = 'spec/foundations/business-map/processes.md',
+  A = 'spec/foundations/business-map/initial-assessment.md',
+  G = 'spec/foundations/business/context.md',
+  R = 'spec/foundations/roles-and-permissions.md';
 const says = (files: Record<string, string>) => of(files).findings.map((x) => `${x.kind}: ${x.message}`);
 
 test('readBusiness: objectives, roles and processes joined, each piece written once (DEC-58)', () => {
   const b = of(whole());
   assert.deepEqual(b.findings, []);
-  assert.deepEqual(b.objectives.map((o) => [o.id, o.start, o.target, o.by, o.processes]), [['OBJ-01', { value: '38 %', measuredOn: '2026-11-24', how: "One day's sales" }, '100 %', '2027-03-01', ['PRC-01']]]);
-  assert.deepEqual(b.roles.map((r) => [r.name, r.responsible, r.participates]), [['Seller', ['PRC-01'], []], ['Keeper', [], ['PRC-01']]]);
+  assert.deepEqual(
+    b.objectives.map((o) => [o.id, o.start, o.target, o.by, o.processes]),
+    [['OBJ-01', { value: '38 %', measuredOn: '2026-11-24', how: "One day's sales" }, '100 %', '2027-03-01', ['PRC-01']]],
+  );
+  assert.deepEqual(
+    b.roles.map((r) => [r.name, r.responsible, r.participates]),
+    [
+      ['Seller', ['PRC-01'], []],
+      ['Keeper', [], ['PRC-01']],
+    ],
+  );
   const [p] = b.processes;
   assert.deepEqual([p.version, p.state, p.responsible, p.result, p.steps.length], [1, 'current', ['Seller'], 'A sale with its cost', 2]);
-  assert.deepEqual([p.planned!.version, p.planned!.change, p.planned!.fields.result, p.planned!.tables[0].rows.length], [2, 'CHG-007', 'A sale with its cost, and its receipt', 1]);
+  assert.deepEqual(
+    [p.planned!.version, p.planned!.change, p.planned!.fields.result, p.planned!.tables[0].rows.length],
+    [2, 'CHG-007', 'A sale with its cost, and its receipt', 1],
+  );
 });
 
 test('readBusiness: what contradicts itself', () => {
@@ -92,11 +113,25 @@ test('readBusiness: what is still to write', () => {
   assert.match(says(swap(G, '| 100 %', '|  ')).join(), /missing: .*has no target/);
   assert.match(says(swap(A, /\| `OBJ-01`.*\n/, '')).join(), /missing: .*no starting value/);
   assert.match(says(swap(A, /as_of.*\n/, '')).join(), /missing: .*date it describes/);
-  assert.match(says(swap(R, '| Keeper | What leaves the store | everywhere |', '| Keeper | What leaves the store | everywhere |\n| Driver | The trips | everywhere |')).join(), /missing: .*Driver takes part in no process/);
-  const twins = swap(R, '| Keeper | What leaves the store | everywhere |', '| Keeper | What leaves the store | everywhere |\n| Porter | The boxes | everywhere |');
+  assert.match(
+    says(
+      swap(
+        R,
+        '| Keeper | What leaves the store | everywhere |',
+        '| Keeper | What leaves the store | everywhere |\n| Driver | The trips | everywhere |',
+      ),
+    ).join(),
+    /missing: .*Driver takes part in no process/,
+  );
+  const twins = swap(
+    R,
+    '| Keeper | What leaves the store | everywhere |',
+    '| Keeper | What leaves the store | everywhere |\n| Porter | The boxes | everywhere |',
+  );
   twins[P] = twins[P].replace('Keeper · System', 'Keeper · Porter · System');
   assert.match(says(twins).join(), /missing: the roles Keeper and Porter do exactly the same/);
-  const bare = whole(); bare[P] = bare[P].slice(0, bare[P].indexOf('### PRC-01'));
+  const bare = whole();
+  bare[P] = bare[P].slice(0, bare[P].indexOf('### PRC-01'));
   assert.match(says(bare).join(), /missing: .*is done by 2 roles and has no steps/);
 });
 
@@ -116,14 +151,23 @@ test('readBusiness: a project from before reads, and is asked for nothing new', 
     'spec/foundations/business-map/to-be.md': `${fm('To-be')}## People\n\n| Role | Does |\n|---|---|\n| Seller | Sells |\n\n## Processes\n\n| ID | Process | Mark | Module | Roles |\n|---|---|---|---|---|\n| \`PRC-01\` | Sell | taken | sales | Seller · System |\n`,
   });
   assert.deepEqual(b.findings, []);
-  assert.deepEqual(b.objectives.map((o) => [o.id, o.start!.value, o.target]), [[null, '38 %', '100 %']]);
-  assert.deepEqual(b.roles.map((r) => [r.name, r.answersFor, r.participates]), [['Seller', 'Sells', ['PRC-01']]]);
+  assert.deepEqual(
+    b.objectives.map((o) => [o.id, o.start!.value, o.target]),
+    [[null, '38 %', '100 %']],
+  );
+  assert.deepEqual(
+    b.roles.map((r) => [r.name, r.answersFor, r.participates]),
+    [['Seller', 'Sells', ['PRC-01']]],
+  );
   assert.equal(b.processes[0].startsWith, 'A buyer asks');
 });
 
 test('the views read the new names: no mark is asked of a process born with the project; the planned version is drawn apart', () => {
   const f = whole();
-  f[P] = f[P].replace('\n### PRC-01', '| `PRC-02` | Refund | 1 | planned | A return | Seller | Seller | The money back | `OBJ-01` | — | sales | Seller |\n\n### PRC-01');
+  f[P] = f[P].replace(
+    '\n### PRC-01',
+    '| `PRC-02` | Refund | 1 | planned | A return | Seller | Seller | The money back | `OBJ-01` | — | sales | Seller |\n\n### PRC-01',
+  );
   const v = viewData(readSpec(f), {});
   const loose = JSON.stringify(v.loose);
   assert.ok(!/no-mark/.test(loose), loose);

@@ -16,5 +16,12 @@
     "allowJs": true,
     "checkJs": true
   },
-  "include": ["scripts", "template/scripts", "skills/*/scripts", "skills/*/test/*.ts", "packages/reader/build.ts", "packages/cli/bin/pack-template.ts"]
+  "include": [
+    "scripts",
+    "template/scripts",
+    "skills/*/scripts",
+    "skills/*/test/*.ts",
+    "packages/reader/build.ts",
+    "packages/cli/bin/pack-template.ts"
+  ]
 }

@@ -42,6 +42,7 @@
   },
   "files": [
     "dist",
+    "!dist/**/*.map",
     "bin",
     "README.md"
   ],
@@ -51,7 +52,7 @@
   "scripts": {
     "build": "tsc -p . && node build.ts",
     "prepare": "pnpm build",
-    "test": "pnpm build && tsc -p test && node --test test/*.test.ts"
+    "test": "pnpm build && tsc -p test && node --enable-source-maps --test test/*.test.ts"
   },
   "dependencies": {
     "elkjs": "0.11.1"

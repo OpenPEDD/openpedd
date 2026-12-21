@@ -1,14 +1,14 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { test } from 'node:test';
 import { main } from '../dist/cli.js';
 import { HOOK, installClock, withHook } from '../dist/clock.js';
+import type { TraceEvent } from '../dist/steps.js';
 import { EVENTS, openStep, piecesOf, readEvents } from '../dist/steps.js';
 import { humanTime, weighMessages } from '../dist/time.js';
-import type { TraceEvent } from '../dist/steps.js';
 import { sh, write } from './helpers.ts';
 
 const PRD = `---
@@ -45,7 +45,8 @@ Piece: report.multi
 `;
 
 async function run(cwd: string, ...argv: string[]): Promise<{ code: number; out: string; err: string }> {
-  const out: string[] = [], err: string[] = [];
+  const out: string[] = [],
+    err: string[] = [];
   const code = await main(argv, { out: (s: string) => out.push(s), err: (s: string) => err.push(s), cwd });
   return { code, out: out.join('\n'), err: err.join('\n') };
 }
@@ -62,9 +63,16 @@ function project(email = 'kevin@studio.test'): string {
   return dir;
 }
 
-const human = (at: string, actor: string, step: string | null, session = 's1'): TraceEvent => ({ at, kind: 'human', actor, session, step, source: 'claude-code' });
+const human = (at: string, actor: string, step: string | null, session = 's1'): TraceEvent => ({
+  at,
+  kind: 'human',
+  actor,
+  session,
+  step,
+  source: 'claude-code',
+});
 
-test('piecesOf: a flow\'s Piece line, and the Piece column of screens', () => {
+test("piecesOf: a flow's Piece line, and the Piece column of screens", () => {
   assert.deepEqual(piecesOf(PRD, 'F1'), ['form.compound']);
   assert.deepEqual(piecesOf(PRD, 'F2'), ['report.multi']);
   assert.deepEqual(piecesOf(PRD), ['form.compound', 'report.multi', 'list.search']);
@@ -90,7 +98,18 @@ test('pedd step: start carries change, stage, PRD, flow, pieces and person; deli
   assert.equal(s.code, 0, s.err);
   const e = JSON.parse(s.out);
   assert.match(e.id, /^CHG-007\/design\/[0-9a-f]{6}$/);
-  assert.deepEqual({ to: e.to, stage: e.stage, change: e.change, prd: e.prd, flow: e.flow, pieces: e.pieces, actor: e.actor }, { to: 'started', stage: 'design', change: 'CHG-007', prd: 'modules/orders/prd.md', flow: 'F2', pieces: ['report.multi'], actor: 'kevin@studio.test' });
+  assert.deepEqual(
+    { to: e.to, stage: e.stage, change: e.change, prd: e.prd, flow: e.flow, pieces: e.pieces, actor: e.actor },
+    {
+      to: 'started',
+      stage: 'design',
+      change: 'CHG-007',
+      prd: 'modules/orders/prd.md',
+      flow: 'F2',
+      pieces: ['report.multi'],
+      actor: 'kevin@studio.test',
+    },
+  );
   assert.equal(openStep(readEvents(dir), 'kevin@studio.test')?.id, e.id);
   const d = await run(dir, 'step', 'deliver');
   assert.equal(d.code, 0, d.err);
@@ -104,7 +123,12 @@ test('pedd step: start carries change, stage, PRD, flow, pieces and person; deli
 
 test('pedd init: installs the human clock beside the hooks already there, once, with a backup; --dry-run writes nothing', async () => {
   const dir = project();
-  write(dir, { '.claude/settings.json': JSON.stringify({ permissions: { deny: ['Read(.env)'] }, hooks: { UserPromptSubmit: [{ hooks: [{ type: 'command', command: 'echo other' }] }] } }) });
+  write(dir, {
+    '.claude/settings.json': JSON.stringify({
+      permissions: { deny: ['Read(.env)'] },
+      hooks: { UserPromptSubmit: [{ hooks: [{ type: 'command', command: 'echo other' }] }] },
+    }),
+  });
   const dry = await run(dir, 'init', '--dry-run');
   assert.equal(dry.code, 0, dry.err);
   assert.doesNotMatch(readFileSync(join(dir, '.claude/settings.json'), 'utf8'), /human\.mjs/);
@@ -115,7 +139,10 @@ test('pedd init: installs the human clock beside the hooks already there, once, 
   assert.match(settings.hooks.UserPromptSubmit[1].hooks[0].command, /\.pedd\/hooks\/human\.mjs/);
   assert.match(readFileSync(join(dir, '.gitattributes'), 'utf8'), /\.pedd\/trace\/events\.jsonl merge=union/);
   assert.ok(readFileSync(join(dir, HOOK), 'utf8').includes('UserPromptSubmit'));
-  assert.ok(installClock(dir).every((d) => d.what === 'already there'), 'a second run changes nothing');
+  assert.ok(
+    installClock(dir).every((d) => d.what === 'already there'),
+    'a second run changes nothing',
+  );
   assert.equal(withHook(settings), null);
   const empty = mkdtempSync(join(tmpdir(), 'pedd-empty-'));
   const fresh = await run(empty, 'init', '--yes', '--project', 't');
@@ -144,7 +171,9 @@ test('pedd time: a specify and a design step by two people, by stage, person, pi
   const dir = project('kevin@studio.test');
   const spec = JSON.parse((await run(dir, 'step', 'start', 'specify', '--change', 'CHG-007', '--prd', 'modules/orders/prd.md', '--json')).out);
   sh(dir, 'config', 'user.email', 'nacho@studio.test');
-  const design = JSON.parse((await run(dir, 'step', 'start', 'design', '--change', 'CHG-007', '--prd', 'modules/orders/prd.md', '--flow', 'F1', '--json')).out);
+  const design = JSON.parse(
+    (await run(dir, 'step', 'start', 'design', '--change', 'CHG-007', '--prd', 'modules/orders/prd.md', '--flow', 'F1', '--json')).out,
+  );
   const events = [
     // Kevin specifies: 10:00, 10:10, 10:20 → 10 + 10 + 2 = 22 minutes, over three piece kinds.
     human('2026-11-26T10:00:00Z', 'kevin@studio.test', spec.id),
@@ -165,8 +194,21 @@ test('pedd time: a specify and a design step by two people, by stage, person, pi
   const min = (h: number): number => Math.round(h * 60);
   assert.equal(r.messages, 8);
   assert.equal(min(r.hours), 56);
-  assert.deepEqual(r.byStage.map((s) => [s.stage, min(s.hours)]), [['design', 32], ['specify', 22], ['outside any step', 2]]);
-  assert.deepEqual(r.byPerson.map((p) => [p.person, min(p.hours)]), [['nacho@studio.test', 32], ['kevin@studio.test', 24]]);
+  assert.deepEqual(
+    r.byStage.map((s) => [s.stage, min(s.hours)]),
+    [
+      ['design', 32],
+      ['specify', 22],
+      ['outside any step', 2],
+    ],
+  );
+  assert.deepEqual(
+    r.byPerson.map((p) => [p.person, min(p.hours)]),
+    [
+      ['nacho@studio.test', 32],
+      ['kevin@studio.test', 24],
+    ],
+  );
   const kind = Object.fromEntries(r.byKind.map((k) => [k.kind, k]));
   assert.ok(Math.abs(kind['form.compound'].hours * 60 - (32 + 22 / 3)) < 1e-9, 'the specify step splits evenly over its three kinds');
   assert.equal(kind['form.compound'].pieces, 1, 'the specify and the design of F1 are one piece');
@@ -182,19 +224,21 @@ test('pedd time: a specify and a design step by two people, by stage, person, pi
   for (const s of ['By stage', 'By person', 'By piece kind', 'nacho@studio.test', 'form.compound', 'h/credit']) assert.ok(text.out.includes(s), s);
 });
 
-test('pedd time by role: a person\'s time goes to their roles that work in the step\'s stage, split evenly; outside a step, to all of theirs (DEC-44)', async () => {
+test("pedd time by role: a person's time goes to their roles that work in the step's stage, split evenly; outside a step, to all of theirs (DEC-44)", async () => {
   const dir = project('kevin@studio.test');
   const spec = JSON.parse((await run(dir, 'step', 'start', 'specify', '--change', 'CHG-007', '--prd', 'modules/orders/prd.md', '--json')).out);
   sh(dir, 'config', 'user.email', 'nacho@studio.test');
-  const design = JSON.parse((await run(dir, 'step', 'start', 'design', '--change', 'CHG-007', '--prd', 'modules/orders/prd.md', '--flow', 'F1', '--json')).out);
+  const design = JSON.parse(
+    (await run(dir, 'step', 'start', 'design', '--change', 'CHG-007', '--prd', 'modules/orders/prd.md', '--flow', 'F1', '--json')).out,
+  );
   const events = [
-    human('2026-11-26T10:00:00Z', 'kevin@studio.test', spec.id),   // 10
-    human('2026-11-26T10:10:00Z', 'kevin@studio.test', spec.id),   // 10
-    human('2026-11-26T10:20:00Z', 'kevin@studio.test', spec.id),   // 2
+    human('2026-11-26T10:00:00Z', 'kevin@studio.test', spec.id), // 10
+    human('2026-11-26T10:10:00Z', 'kevin@studio.test', spec.id), // 10
+    human('2026-11-26T10:20:00Z', 'kevin@studio.test', spec.id), // 2
     human('2026-11-26T11:00:00Z', 'nacho@studio.test', design.id), // 14
     human('2026-11-26T11:14:00Z', 'nacho@studio.test', design.id), // 2
-    human('2026-11-26T18:00:00Z', 'kevin@studio.test', null),      // 2
-    human('2026-11-26T19:00:00Z', 'ana@studio.test', null),        // 2, not in the team
+    human('2026-11-26T18:00:00Z', 'kevin@studio.test', null), // 2
+    human('2026-11-26T19:00:00Z', 'ana@studio.test', null), // 2, not in the team
   ];
   write(dir, {
     [EVENTS]: readFileSync(join(dir, EVENTS), 'utf8') + events.map((e) => JSON.stringify(e)).join('\n') + '\n',
@@ -210,12 +254,15 @@ test('pedd time by role: a person\'s time goes to their roles that work in the s
   assert.equal(res.code, 0, res.err);
   const r = JSON.parse(res.out);
   const min = (h: number): number => Math.round(h * 60);
-  assert.deepEqual(r.byRole.map((x: { role: string; hours: number }) => [x.role, min(x.hours)]), [
-    ['product-designer', 16],   // Nacho designs: of his roles, only product-designer works in design
-    ['product-engineer', 12],   // Kevin specifies: both his roles work in specify, 11 each, plus 1 outside
-    ['product-manager', 12],
-    ['no role', 2],
-  ]);
+  assert.deepEqual(
+    r.byRole.map((x: { role: string; hours: number }) => [x.role, min(x.hours)]),
+    [
+      ['product-designer', 16], // Nacho designs: of his roles, only product-designer works in design
+      ['product-engineer', 12], // Kevin specifies: both his roles work in specify, 11 each, plus 1 outside
+      ['product-manager', 12],
+      ['no role', 2],
+    ],
+  );
   const text = await run(dir, 'time');
   assert.ok(text.out.includes('By role'), text.out);
 });

@@ -29,55 +29,122 @@ interface LogoJson {
 }
 
 const args = process.argv.slice(2);
-const opt = (name: string): string | undefined => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
+const opt = (name: string): string | undefined => {
+  const i = args.indexOf(name);
+  return i >= 0 ? args[i + 1] : undefined;
+};
 const many = (name: string): string[] => args.flatMap((a, i) => (a === name ? [args[i + 1]] : []));
 const VALUED = new Set(['--names', '--notes', '--on', '--brand', '--refs', '--trace', '-o']);
 const files = args.filter((a, i) => !a.startsWith('-') && !VALUED.has(args[i - 1]));
-if (!files.length) { console.error('usage: node logo-sheet.ts <concept.svg>... [--names "A,B"] [--notes "a|b"] [--on <color>]... [--brand <packages/brand>] [--refs <svg or folder>]... [--grey] [-o sheet.html]'); process.exit(2); }
+if (!files.length) {
+  console.error(
+    'usage: node logo-sheet.ts <concept.svg>... [--names "A,B"] [--notes "a|b"] [--on <color>]... [--brand <packages/brand>] [--refs <svg or folder>]... [--grey] [-o sheet.html]',
+  );
+  process.exit(2);
+}
 const missing = files.filter((f) => !existsSync(f));
-if (missing.length) { console.error(`not run: no such file: ${missing.join(', ')}`); process.exit(2); }
+if (missing.length) {
+  console.error(`not run: no such file: ${missing.join(', ')}`);
+  process.exit(2);
+}
 
-const esc = (s: unknown): string => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as Record<string, string>)[c]);
+const esc = (s: unknown): string =>
+  String(s).replace(/[&<>"]/g, (c) => (({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }) as Record<string, string>)[c]);
 const uri = (svg: string): string => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
 const names = (opt('--names') ?? '').split(',').map((s) => s.trim());
 const notes = (opt('--notes') ?? '').split('|').map((s) => s.trim());
 const grey = args.includes('--grey');
-const MIME: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml' };
-const traces = many('--trace').map((f) => (existsSync(f) ? `data:${MIME[f.split('.').pop()!.toLowerCase()] ?? 'image/png'};base64,${readFileSync(f).toString('base64')}` : null));
+const MIME: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  svg: 'image/svg+xml',
+};
+const traces = many('--trace').map((f) =>
+  existsSync(f) ? `data:${MIME[f.split('.').pop()!.toLowerCase()] ?? 'image/png'};base64,${readFileSync(f).toString('base64')}` : null,
+);
 
 // Backgrounds: white and near-black always; those given; those logo.json allows, resolved from the tokens.
-const backgrounds = new Map([['#ffffff', 'white'], ['#111111', 'near-black']]);
+const backgrounds = new Map([
+  ['#ffffff', 'white'],
+  ['#111111', 'near-black'],
+]);
 for (const c of many('--on')) backgrounds.set(c, c);
 const BRAND = opt('--brand');
 if (BRAND) {
   const tokens: Record<string, string> = {};
-  const take = (o: TokenNode, path: string[] = []): void => { if (!o || typeof o !== 'object') return; if (typeof o.$value === 'string') tokens[path.join('.')] = o.$value; else for (const [k, v] of Object.entries(o)) if (!k.startsWith('$')) take(v as TokenNode, [...path, k]); };
+  const take = (o: TokenNode, path: string[] = []): void => {
+    if (!o || typeof o !== 'object') return;
+    if (typeof o.$value === 'string') tokens[path.join('.')] = o.$value;
+    else for (const [k, v] of Object.entries(o)) if (!k.startsWith('$')) take(v as TokenNode, [...path, k]);
+  };
   const dir = join(BRAND, 'tokens');
-  if (existsSync(dir)) for (const n of readdirSync(dir).filter((n) => n.endsWith('.json'))) { try { take(JSON.parse(readFileSync(join(dir, n), 'utf8'))); } catch { /* not JSON */ } }
+  if (existsSync(dir))
+    for (const n of readdirSync(dir).filter((n) => n.endsWith('.json'))) {
+      try {
+        take(JSON.parse(readFileSync(join(dir, n), 'utf8')));
+      } catch {
+        /* not JSON */
+      }
+    }
   let logo: LogoJson | null = null;
-  try { logo = JSON.parse(readFileSync(join(BRAND, 'logo.json'), 'utf8')); } catch { /* no logo.json yet */ }
-  for (const v of logo?.versions ?? []) for (const on of v.on ?? []) {
-    const ref = on.match(/^\{(.+)\}$/)?.[1];
-    const value = ref ? tokens[ref] : on;
-    if (value) backgrounds.set(value, ref ?? on);
+  try {
+    logo = JSON.parse(readFileSync(join(BRAND, 'logo.json'), 'utf8'));
+  } catch {
+    /* no logo.json yet */
   }
+  for (const v of logo?.versions ?? [])
+    for (const on of v.on ?? []) {
+      const ref = on.match(/^\{(.+)\}$/)?.[1];
+      const value = ref ? tokens[ref] : on;
+      if (value) backgrounds.set(value, ref ?? on);
+    }
 }
 
 // The competitors' marks, for the shelf test: study only, never traced.
-const refs = many('--refs').flatMap((p) => (existsSync(p) ? (statSync(p).isDirectory() ? readdirSync(p).filter((n) => n.endsWith('.svg')).map((n) => join(p, n)) : [p]) : []));
+const refs = many('--refs').flatMap((p) =>
+  existsSync(p)
+    ? statSync(p).isDirectory()
+      ? readdirSync(p)
+          .filter((n) => n.endsWith('.svg'))
+          .map((n) => join(p, n))
+      : [p]
+    : [],
+);
 
 const concepts = files.map((f, i) => {
   const svg = readFileSync(f, 'utf8');
-  return { file: f, name: names[i] || basename(f, '.svg'), note: notes[i] || '', svg, src: uri(svg), audit: auditSvg(svg), colors: paints(svg), trace: traces[i] ?? null };
+  return {
+    file: f,
+    name: names[i] || basename(f, '.svg'),
+    note: notes[i] || '',
+    svg,
+    src: uri(svg),
+    audit: auditSvg(svg),
+    colors: paints(svg),
+    trace: traces[i] ?? null,
+  };
 });
 
 const img = (src: string, h: number, style = ''): string => `<img src="${src}" style="height:${h}px;${style}" alt="">`;
-const cell = (label: string, inner: string, bg = '#fff', fg = '#555'): string => `<figure style="background:${bg};color:${fg}"><div class="art">${inner}</div><figcaption>${esc(label)}</figcaption></figure>`;
+const cell = (label: string, inner: string, bg = '#fff', fg = '#555'): string =>
+  `<figure style="background:${bg};color:${fg}"><div class="art">${inner}</div><figcaption>${esc(label)}</figcaption></figure>`;
 
 function section(c: (typeof concepts)[number]): string {
-  const a = c.audit.length ? `<ul class="audit">${c.audit.map((x) => `<li class="${x.level}">${x.level}: ${esc(x.msg)}</li>`).join('')}</ul>` : '<p class="ok">audit: nothing to fix</p>';
+  const a = c.audit.length
+    ? `<ul class="audit">${c.audit.map((x) => `<li class="${x.level}">${x.level}: ${esc(x.msg)}</li>`).join('')}</ul>`
+    : '<p class="ok">audit: nothing to fix</p>';
   const ladder = [16, 24, 32, 48, 64, 128, 256].map((h) => cell(`${h} px`, img(c.src, h))).join('');
-  const pixels = [16, 32].map((h) => cell(`${h} px, real pixels ×6`, `<canvas data-src="${c.src}" data-size="${h}" width="${h}" height="${h}" style="width:${h * 6}px;height:${h * 6}px"></canvas>`)).join('');
+  const pixels = [16, 32]
+    .map((h) =>
+      cell(
+        `${h} px, real pixels ×6`,
+        `<canvas data-src="${c.src}" data-size="${h}" width="${h}" height="${h}" style="width:${h * 6}px;height:${h * 6}px"></canvas>`,
+      ),
+    )
+    .join('');
   const values = [
     cell('one color, black', img(c.src, 96, 'filter:brightness(0)')),
     cell('reversed, white', img(c.src, 96, 'filter:brightness(0) invert(1)'), '#111', '#bbb'),
@@ -95,8 +162,12 @@ function section(c: (typeof concepts)[number]): string {
     cell('round avatar', `<div class="avatar">${img(c.src, 64)}</div>`),
     cell('header', `<div class="header">${img(c.src, 28)}<span>Home · Orders · Settings</span></div>`),
   ].join('');
-  const shelf = refs.length ? `<h3>Beside the competitors, same height${grey ? ', greyscale' : ''}</h3><div class="shelf">${[c.src, ...refs.map((r) => uri(readFileSync(r, 'utf8')))].map((s, i) => `<div class="${i ? '' : 'mine'}">${img(s, 48)}</div>`).join('')}</div>` : '';
-  const trace = c.trace ? `<h3>Over the image it was redrawn from</h3><div class="row">${cell('the image', img(c.trace, 200))}${cell('the SVG', img(c.src, 200))}${cell('the SVG over it, half opacity', `<div class="over">${img(c.trace, 200)}${img(c.src, 200, 'position:absolute;left:0;top:0;opacity:.5')}</div>`)}</div>` : '';
+  const shelf = refs.length
+    ? `<h3>Beside the competitors, same height${grey ? ', greyscale' : ''}</h3><div class="shelf">${[c.src, ...refs.map((r) => uri(readFileSync(r, 'utf8')))].map((s, i) => `<div class="${i ? '' : 'mine'}">${img(s, 48)}</div>`).join('')}</div>`
+    : '';
+  const trace = c.trace
+    ? `<h3>Over the image it was redrawn from</h3><div class="row">${cell('the image', img(c.trace, 200))}${cell('the SVG', img(c.src, 200))}${cell('the SVG over it, half opacity', `<div class="over">${img(c.trace, 200)}${img(c.src, 200, 'position:absolute;left:0;top:0;opacity:.5')}</div>`)}</div>`
+    : '';
   return `<section><h2>${esc(c.name)}</h2>${c.note ? `<p class="idea">${esc(c.note)}</p>` : ''}<p class="meta">${esc(c.file)} · ${c.colors.length} color${c.colors.length === 1 ? '' : 's'}${c.colors.length ? `: ${c.colors.map(esc).join(', ')}` : ''}</p>${a}
 ${trace}<h3>Sizes</h3><div class="row">${ladder}</div><div class="row">${pixels}</div>
 <h3>Color and value</h3><div class="row">${values}</div>

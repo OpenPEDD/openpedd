@@ -1,14 +1,26 @@
 // scan-pieces against a fixture with what a real catalog has: constants in capitals, line comments
 // between a docblock and its piece, stories grouped by category, a vendor folder, composing wrappers.
-import { test } from 'node:test';
+
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const SCRIPT = fileURLToPath(new URL('../scripts/scan-pieces.ts', import.meta.url));
 const cwd = fileURLToPath(new URL('./fixtures/pieces/', import.meta.url));
-interface Piece { name: string; doc: string; status: string; stories: number; metaDoc: boolean }
-interface Report { catalog: Piece[]; vendor: string[]; noDoc: string[]; variants: { local: string }[] }
+interface Piece {
+  name: string;
+  doc: string;
+  status: string;
+  stories: number;
+  metaDoc: boolean;
+}
+interface Report {
+  catalog: Piece[];
+  vendor: string[];
+  noDoc: string[];
+  variants: { local: string }[];
+}
 const run = (...a: string[]): Report => JSON.parse(execFileSync('node', [SCRIPT, ...a, '--json'], { cwd, encoding: 'utf8' }));
 const list = () => run('--dirs', 'packages/ui', '--vendor', 'packages/ui/src/components/ui', '--list', '--usage', 'apps');
 const piece = (r: Report, name: string) => r.catalog.find((c) => c.name === name)!;

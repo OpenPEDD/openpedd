@@ -1,5 +1,5 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { test } from 'node:test';
 import { readDefinition, writeDefinition } from '@openpedd/reader';
 import { cutChange, cutEdit, findChange, renameChange } from '../dist/branch.js';
 import { readWorkspace } from '../dist/workspace.js';
@@ -50,20 +50,33 @@ test('pedd branch change: a clash on the number tries the next', () => {
   const push = r.git.pushNew.bind(r.git);
   let once = true;
   r.git.pushNew = (commit, branch) => {
-    if (once) { once = false; sh(r.work, 'push', '--quiet', 'origin', 'origin/dev:refs/heads/feat/rival'); commitOn(r, 'feat/rival', { 'spec/changes/DEV-008/definition.md': 'x' }); }
+    if (once) {
+      once = false;
+      sh(r.work, 'push', '--quiet', 'origin', 'origin/dev:refs/heads/feat/rival');
+      commitOn(r, 'feat/rival', { 'spec/changes/DEV-008/definition.md': 'x' });
+    }
     return push(commit, branch);
   };
   const out = cutChange(r.git, ws, { slug: 'mine' });
   assert.equal(out.id, 'DEV-009');
   assert.deepEqual(out.clashed, ['DEV-008']);
-  assert.equal(sh(r.work, 'ls-tree', '--name-only', 'origin/feat/mine', 'spec/changes/'), 'spec/changes/CHG-003\nspec/changes/DEV-009\nspec/changes/archive');
+  assert.equal(
+    sh(r.work, 'ls-tree', '--name-only', 'origin/feat/mine', 'spec/changes/'),
+    'spec/changes/CHG-003\nspec/changes/DEV-009\nspec/changes/archive',
+  );
 });
 
 test('pedd branch change --on: chained on a change not yet merged, cut from its branch (DEC-55)', () => {
   const r = repo(base);
   const ws = readWorkspace(r.work);
   const below = cutChange(r.git, ws, { slug: 'automations' });
-  assert.deepEqual(findChange(r.git, ws, below.id!), { id: below.id, branch: 'feat/automations', kind: 'change', prefix: 'feat', slug: 'automations' });
+  assert.deepEqual(findChange(r.git, ws, below.id!), {
+    id: below.id,
+    branch: 'feat/automations',
+    kind: 'change',
+    prefix: 'feat',
+    slug: 'automations',
+  });
   commitOn(r, 'feat/automations', { 'apps/a.js': '1' });
   const tip = sh(r.work, 'rev-parse', 'origin/feat/automations');
   const up = cutChange(r.git, ws, { slug: 'exports', on: below.id! });
@@ -87,12 +100,14 @@ test('pedd branch edit: only for an agreed definition, numbered per change', () 
   const ws = readWorkspace(r.work);
   const c = cutChange(r.git, ws, { slug: 'automations' });
   assert.throws(() => cutEdit(r.git, ws, { change: c.id! }), /"draft", not agreed/);
-  commitOn(r, 'feat/automations', { [`spec/changes/${c.id}/definition.md`]: writeDefinition({ status: 'agreed', agreed: { by: 'Ana', at: '2026-11-20T10:00' }, items: [] }) });
+  commitOn(r, 'feat/automations', {
+    [`spec/changes/${c.id}/definition.md`]: writeDefinition({ status: 'agreed', agreed: { by: 'Ana', at: '2026-11-20T10:00' }, items: [] }),
+  });
   assert.equal(cutEdit(r.git, ws, { change: c.id! }).branch, `edit/${c.id}-1`);
   assert.equal(cutEdit(r.git, ws, { change: c.id! }).branch, `edit/${c.id}-2`);
 });
 
-test('pedd branch rename: the track\'s prefix and the issue key, once, before any branch is cut from it', () => {
+test("pedd branch rename: the track's prefix and the issue key, once, before any branch is cut from it", () => {
   const r = repo(base);
   const ws = readWorkspace(r.work);
   const c = cutChange(r.git, ws, { slug: 'automations' });

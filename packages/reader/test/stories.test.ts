@@ -1,5 +1,5 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { test } from 'node:test';
 import { readSpec, viewData } from '../dist/index.js';
 import { product } from './views-fixture.ts';
 
@@ -32,7 +32,10 @@ test('FR-VEW-29.AC1: a story with a wrong process or module is loose; its view i
   const f = { ...product(), 'spec/foundations/business-map/as-is.md': asIs, 'spec/foundations/business-map/stories.md': stories };
   const d = viewData(readSpec(f));
   assert.equal(d.views.stories, undefined);
-  const loose = d.loose.filter((l) => l.view === 'stories').map((l) => `${l.kind} ${l.id}`).sort();
+  const loose = d.loose
+    .filter((l) => l.view === 'stories')
+    .map((l) => `${l.kind} ${l.id}`)
+    .sort();
   assert.deepEqual(loose, ['undefined-id US-02', 'unknown-module module:payroll', 'unknown-process US-02']);
   assert.ok(!d.loose.some((l) => l.kind === 'undefined-id' && /US-0/.test(l.message)));
 });

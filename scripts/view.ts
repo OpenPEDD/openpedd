@@ -7,9 +7,9 @@
 // The project views of this spec, every spec's, are `pedd view`'s, in .pedd/view/ (ARCH-22).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { mapData, readSpec, renderMap } from '../packages/reader/dist/index.js';
 import { readFiles } from '../packages/reader/dist/files.js';
-import { ROOT, green } from './lib.ts';
+import { mapData, readSpec, renderMap } from '../packages/reader/dist/index.js';
+import { green, ROOT } from './lib.ts';
 
 const model = readSpec(readFiles(ROOT));
 const data = mapData(model);

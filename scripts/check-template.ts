@@ -7,13 +7,16 @@
 //   node scripts/check-template.ts
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, green, read, red, specFiles } from './lib.ts';
+import { green, ROOT, read, red, specFiles } from './lib.ts';
 
 const SCRIPTS = ['check-links.ts', 'check-size.ts', 'lib.ts'];
 const versionOf = (text: string): string | undefined => text.match(/^---\n[\s\S]*?^version:\s*"?([^"\n]+)"?\s*$/m)?.[1];
 
 let failed = 0;
-const fail = (msg: string): void => { failed++; console.log(red(`✗ ${msg}`)); };
+const fail = (msg: string): void => {
+  failed++;
+  console.log(red(`✗ ${msg}`));
+};
 
 for (const name of SCRIPTS) {
   const copy = join(ROOT, 'template/scripts', name);
@@ -23,13 +26,17 @@ for (const name of SCRIPTS) {
 
 // The template's CI runs this version of the CLI, by its tag (ARCH-08, a package).
 const cli = `@openpedd/cli@${JSON.parse(read('packages/cli/package.json')).version}`;
-if (!read('template/.github/workflows/pedd.yml').includes(`PEDD_VERSION: '${cli}'`)) fail(`template/.github/workflows/pedd.yml: PEDD_VERSION is not ${cli}`);
+if (!read('template/.github/workflows/pedd.yml').includes(`PEDD_VERSION: '${cli}'`))
+  fail(`template/.github/workflows/pedd.yml: PEDD_VERSION is not ${cli}`);
 
 for (const path of specFiles().filter((p: string) => p.startsWith('template/'))) {
   const source = read(path).match(/^---\n[\s\S]*?^source:\s*(\S+)\s*$/m)?.[1];
   if (!source) continue;
   const [file, version] = source.split('@');
-  if (!existsSync(join(ROOT, file))) { fail(`${path}: source ${file} not found`); continue; }
+  if (!existsSync(join(ROOT, file))) {
+    fail(`${path}: source ${file} not found`);
+    continue;
+  }
   const now = versionOf(read(file));
   if (version && now !== version) fail(`${path}: copied from ${file}@${version}, which is now ${now}`);
 }

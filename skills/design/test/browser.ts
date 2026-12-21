@@ -1,13 +1,20 @@
 // The browser for the tests that need one: Playwright from the project, or from NODE_PATH
 // (NODE_PATH=<a folder with playwright and @axe-core/playwright>/node_modules npm test). Without it,
 // those tests are skipped, and say so.
-import { createRequire } from 'node:module';
-import { createServer } from 'node:http';
+
 import type { IncomingMessage } from 'node:http';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
 import type { AddressInfo } from 'node:net';
 
 const req = createRequire(import.meta.url);
-const load = (n: string) => { try { return req(n); } catch { return null; } };
+const load = (n: string) => {
+  try {
+    return req(n);
+  } catch {
+    return null;
+  }
+};
 export const pw = load('playwright');
 export const SKIP = pw ? false : 'not run: Playwright is not installed (set NODE_PATH to a node_modules that has it)';
 
@@ -24,7 +31,11 @@ export async function serve(routes: Routes) {
   const server = createServer(async (rq, rs) => {
     const url = new URL(rq.url!, 'http://x');
     const route = routes[url.pathname];
-    if (!route) { rs.writeHead(404); rs.end(); return; }
+    if (!route) {
+      rs.writeHead(404);
+      rs.end();
+      return;
+    }
     let out = route(url, rq);
     if (typeof out === 'string') out = { body: out };
     if (out.delay) await new Promise((ok) => setTimeout(ok, out.delay));

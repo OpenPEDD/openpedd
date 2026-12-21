@@ -1,5 +1,5 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { test } from 'node:test';
 import { readSpec, viewData } from '../dist/index.js';
 import { product } from './views-fixture.ts';
 
@@ -22,8 +22,12 @@ const asIs = `${fm('Business Map · as-is')}# As-is
 
 test('FR-VEW-28.AC1: a business rule naming a process that does not exist is loose; its view is gone (DEC-47)', () => {
   const f: Record<string, string> = { ...product(), 'spec/foundations/business-map/as-is.md': asIs };
-  f['spec/foundations/rules/business.md'] = `${fm('Business rules')}# Business rules\n\n## RULE-01 · A filled post closes at once\n\nIt applies to \`PRC-01\` and \`ENT-01\`.\n`;
+  f['spec/foundations/rules/business.md'] =
+    `${fm('Business rules')}# Business rules\n\n## RULE-01 · A filled post closes at once\n\nIt applies to \`PRC-01\` and \`ENT-01\`.\n`;
   const d = viewData(readSpec(f));
   assert.equal(d.views.rules, undefined);
-  assert.deepEqual(d.loose.filter((l) => l.view === 'rules').map((l) => `${l.kind} ${l.says}`), ['unknown-process Every invoice carries the tax ID']);
+  assert.deepEqual(
+    d.loose.filter((l) => l.view === 'rules').map((l) => `${l.kind} ${l.says}`),
+    ['unknown-process Every invoice carries the tax ID'],
+  );
 });

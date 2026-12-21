@@ -5,7 +5,7 @@
 //
 //   node scripts/check-size.ts
 import { execFileSync } from 'node:child_process';
-import { ROOT, green, read, specFiles, tokens, yellow } from './lib.ts';
+import { green, ROOT, read, specFiles, tokens, yellow } from './lib.ts';
 
 /** The first rule whose prefix matches wins. */
 const BUDGETS: [string, number][] = [

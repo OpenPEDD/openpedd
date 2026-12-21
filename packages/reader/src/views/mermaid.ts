@@ -1,14 +1,28 @@
 // toMermaid: one view as Markdown ready to paste in a PR or a README (FR-VEW-08): its graph in a
 // ```mermaid block (`stateDiagram-v2`, `erDiagram` or `flowchart`), and each matrix as a table.
-import type { ViewEdge, ViewNode } from './common.js';
-import type { Matrix, ViewEmpty } from './common.js';
+import type { Matrix, ViewEdge, ViewEmpty, ViewNode } from './common.js';
 
 /** A view as `toMermaid` reads it. */
-export interface MermaidInput { nodes: ViewNode[]; edges: ViewEdge[]; matrix?: unknown[] | null; empty?: unknown }
+export interface MermaidInput {
+  nodes: ViewNode[];
+  edges: ViewEdge[];
+  matrix?: unknown[] | null;
+  empty?: unknown;
+}
 
 const safe = (id: unknown): string => `n_${String(id).replace(/[^A-Za-z0-9]/g, '_')}`;
-const text = (s: unknown): string => String(s ?? '').replace(/"/g, '#quot;').replace(/</g, '#lt;').replace(/>/g, '#gt;').replace(/\|/g, '#124;').replace(/[\n\r]+/g, ' ').trim();
-const cell = (s: unknown): string => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+const text = (s: unknown): string =>
+  String(s ?? '')
+    .replace(/"/g, '#quot;')
+    .replace(/</g, '#lt;')
+    .replace(/>/g, '#gt;')
+    .replace(/\|/g, '#124;')
+    .replace(/[\n\r]+/g, ' ')
+    .trim();
+const cell = (s: unknown): string =>
+  String(s ?? '')
+    .replace(/\|/g, '\\|')
+    .replace(/\n/g, ' ');
 
 function states(view: MermaidInput): string {
   const lines = ['stateDiagram-v2'];
@@ -20,7 +34,8 @@ function states(view: MermaidInput): string {
     for (const n of ns) lines.push(`${pad}state "${text(n.label)}" as ${safe(n.id)}`);
     const first = ns.find((n) => n.status === 'initial');
     if (first) lines.push(`${pad}[*] --> ${safe(first.id)}`);
-    for (const e of view.edges.filter((x) => ns.some((n) => n.id === x.from))) lines.push(`${pad}${safe(e.from)} --> ${safe(e.to)}${e.label ? ` : ${text(e.label).replace(/:/g, ' ')}` : ''}`);
+    for (const e of view.edges.filter((x) => ns.some((n) => n.id === x.from)))
+      lines.push(`${pad}${safe(e.from)} --> ${safe(e.to)}${e.label ? ` : ${text(e.label).replace(/:/g, ' ')}` : ''}`);
     if (groups.length > 1) lines.push('  }');
   }
   return lines.join('\n');
@@ -30,10 +45,12 @@ function er(view: MermaidInput): string {
   const lines = ['erDiagram'];
   for (const n of view.nodes.filter((x) => x.type === 'entity')) {
     lines.push(`  ${safe(n.id)}["${text(`${n.label} (${n.id})`)}"] {`);
-    for (const f of (n.fields as { name: string; type?: string }[] | undefined) || []) lines.push(`    ${(f.type || 'field').replace(/[^A-Za-z0-9_]/g, '_') || 'field'} ${String(f.name).replace(/[^A-Za-z0-9_]/g, '_') || 'field'}`);
+    for (const f of (n.fields as { name: string; type?: string }[] | undefined) || [])
+      lines.push(`    ${(f.type || 'field').replace(/[^A-Za-z0-9_]/g, '_') || 'field'} ${String(f.name).replace(/[^A-Za-z0-9_]/g, '_') || 'field'}`);
     lines.push('  }');
   }
-  for (const e of view.edges.filter((x) => x.type === 'relation')) lines.push(`  ${safe(e.from)} ${/\[\]/.test(e.label || '') ? '||--o{' : '||--||'} ${safe(e.to)} : "${text(e.label)}"`);
+  for (const e of view.edges.filter((x) => x.type === 'relation'))
+    lines.push(`  ${safe(e.from)} ${/\[\]/.test(e.label || '') ? '||--o{' : '||--||'} ${safe(e.to)} : "${text(e.label)}"`);
   return lines.join('\n');
 }
 
@@ -58,12 +75,23 @@ function useCases(view: MermaidInput): string {
     for (const n of view.nodes.filter((x) => x.type !== 'actor' && x.group === g)) lines.push(`    usecase ${safe(n.id)} as "${text(n.label)}"`);
     lines.push('  }');
   }
-  for (const e of view.edges) lines.push(e.type === 'uses' ? `  ${safe(e.from)} --> ${safe(e.to)}` : `  ${safe(e.from)} ..> ${safe(e.to)} : ${e.type === '«include»' ? '<<include>>' : '<<extend>>'}`);
+  for (const e of view.edges)
+    lines.push(
+      e.type === 'uses'
+        ? `  ${safe(e.from)} --> ${safe(e.to)}`
+        : `  ${safe(e.from)} ..> ${safe(e.to)} : ${e.type === '«include»' ? '<<include>>' : '<<extend>>'}`,
+    );
   return lines.join('\n');
 }
 
 function table(m: Matrix): string {
-  return [`**${m.title}**`, '', `| | ${m.cols.map(cell).join(' | ')} |`, `|---|${m.cols.map(() => '---').join('|')}|`, ...m.rows.map((r, i) => `| ${cell(r)} | ${m.cells[i].map(cell).join(' | ')} |`)].join('\n');
+  return [
+    `**${m.title}**`,
+    '',
+    `| | ${m.cols.map(cell).join(' | ')} |`,
+    `|---|${m.cols.map(() => '---').join('|')}|`,
+    ...m.rows.map((r, i) => `| ${cell(r)} | ${m.cells[i].map(cell).join(' | ')} |`),
+  ].join('\n');
 }
 
 /** One view of `views.json` as Markdown: its diagram in a ```mermaid block, then its matrices as tables. */
@@ -73,9 +101,18 @@ export function toMermaid(view: MermaidInput | null | undefined, kind?: string):
   if (empty) return `_${kind ?? 'This view'} is empty: it needs ${empty.artifact}. ${empty.fill}._\n`;
   const parts: string[] = [];
   // A sequence is written in Mermaid already: each one as it was written (DEC-47).
-  if (kind === 'sequence') for (const n of view.nodes.filter((x) => x.type === 'sequence')) parts.push([`**${n.label}**`, '', '```mermaid', String(n.mermaid ?? '').trim(), '```'].join('\n'));
+  if (kind === 'sequence')
+    for (const n of view.nodes.filter((x) => x.type === 'sequence'))
+      parts.push([`**${n.label}**`, '', '```mermaid', String(n.mermaid ?? '').trim(), '```'].join('\n'));
   else if (view.nodes.length) {
-    const body = kind === 'states' ? states(view) : kind === 'entities' ? er(view) : kind === 'use-cases' ? useCases(view) : flowchart(view, ['prd', 'activity'].includes(kind!) ? 'LR' : 'TD');
+    const body =
+      kind === 'states'
+        ? states(view)
+        : kind === 'entities'
+          ? er(view)
+          : kind === 'use-cases'
+            ? useCases(view)
+            : flowchart(view, ['prd', 'activity'].includes(kind!) ? 'LR' : 'TD');
     parts.push(['```mermaid', body, '```'].join('\n'));
   }
   for (const m of (view.matrix || []) as Matrix[]) parts.push(table(m));

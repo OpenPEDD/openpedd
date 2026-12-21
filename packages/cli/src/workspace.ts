@@ -5,7 +5,9 @@ import { join } from 'node:path';
 
 /** A value of the YAML subset: a scalar, a list or a block. */
 export type YamlValue = string | number | boolean | null | YamlValue[] | YamlObject;
-export interface YamlObject { [key: string]: YamlValue }
+export interface YamlObject {
+  [key: string]: YamlValue;
+}
 
 /** The patterns of each kind of work branch, and the base (ARCH-06). */
 export type Branches = typeof BRANCH_DEFAULTS & Record<string, string>;
@@ -49,7 +51,10 @@ function uncomment(line: string): string {
   let q: string | null = null;
   for (let i = 0; i < line.length; i++) {
     const c = line[i];
-    if (q) { if (c === q) q = null; continue; }
+    if (q) {
+      if (c === q) q = null;
+      continue;
+    }
     if (c === '"' || c === "'") q = c;
     else if (c === '#' && (i === 0 || /\s/.test(line[i - 1]))) return line.slice(0, i).trimEnd();
   }
@@ -59,13 +64,23 @@ function uncomment(line: string): string {
 /** Splits a flow collection's inside at its top-level commas. */
 function splitFlow(s: string): string[] {
   const out: string[] = [];
-  let depth = 0, q: string | null = null, cur = '';
+  let depth = 0,
+    q: string | null = null,
+    cur = '';
   for (const c of s) {
-    if (q) { cur += c; if (c === q) q = null; continue; }
+    if (q) {
+      cur += c;
+      if (c === q) q = null;
+      continue;
+    }
     if (c === '"' || c === "'") q = c;
     if (c === '{' || c === '[') depth++;
     if (c === '}' || c === ']') depth--;
-    if (c === ',' && depth === 0) { out.push(cur); cur = ''; continue; }
+    if (c === ',' && depth === 0) {
+      out.push(cur);
+      cur = '';
+      continue;
+    }
     cur += c;
   }
   if (cur.trim()) out.push(cur);
@@ -77,10 +92,12 @@ export function value(raw: string): YamlValue {
   const s = raw.trim();
   if (s === '') return null;
   if (s.startsWith('{') && s.endsWith('}')) {
-    return Object.fromEntries(splitFlow(s.slice(1, -1)).map((kv) => {
-      const at = kv.indexOf(':');
-      return [kv.slice(0, at).trim(), value(kv.slice(at + 1))];
-    }));
+    return Object.fromEntries(
+      splitFlow(s.slice(1, -1)).map((kv) => {
+        const at = kv.indexOf(':');
+        return [kv.slice(0, at).trim(), value(kv.slice(at + 1))];
+      }),
+    );
   }
   if (s.startsWith('[') && s.endsWith(']')) return splitFlow(s.slice(1, -1)).map(value);
   const q = s.match(/^"(.*)"$/) || s.match(/^'(.*)'$/);
@@ -93,7 +110,10 @@ export function value(raw: string): YamlValue {
 
 /** The YAML subset of workspace.yaml, as plain data. */
 export function parseYaml(text: string | null | undefined): YamlValue {
-  const lines = (text || '').split('\n').map(uncomment).filter((l) => l.trim() !== '' && l.trim() !== '---');
+  const lines = (text || '')
+    .split('\n')
+    .map(uncomment)
+    .filter((l) => l.trim() !== '' && l.trim() !== '---');
   let i = 0;
   const indent = (l: string) => l.match(/^ */)![0].length;
   function block(level: number): YamlValue {
@@ -113,7 +133,8 @@ export function parseYaml(text: string | null | undefined): YamlValue {
       if (!m) continue;
       const key = m[1].trim().replace(/^["']|["']$/g, '');
       if (m[2] !== undefined && m[2].trim() !== '') obj[key] = value(m[2]);
-      else if (i < lines.length && (indent(lines[i]) > level || (indent(lines[i]) === level && lines[i].trim().startsWith('- ')))) obj[key] = block(indent(lines[i]));
+      else if (i < lines.length && (indent(lines[i]) > level || (indent(lines[i]) === level && lines[i].trim().startsWith('- '))))
+        obj[key] = block(indent(lines[i]));
       else obj[key] = null;
     }
     return obj;

@@ -1,11 +1,11 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { test } from 'node:test';
 import { main } from '../dist/cli.js';
-import { readEvents } from '../dist/steps.js';
 import { piecesReport } from '../dist/pieces.js';
+import { readEvents } from '../dist/steps.js';
 
 const day = (n: number) => `2026-11-${String(n).padStart(2, '0')}T10:00:00.000Z`;
 const step = (change: string, stage: string, to: string, n: number) => ({ at: day(n), kind: 'step', id: `${change}/${stage}/a`, to, stage, change });
@@ -18,7 +18,10 @@ test('pedd pieces: each kind of piece read by its own rule (ARCH-27, DEC-51)', (
     events.push(step(c, 'build', 'started', i));
   }
   events.push({ at: day(5), kind: 'view', view: 'entities' }, { at: day(6), kind: 'view', view: 'glossary' });
-  events.push({ at: day(7), kind: 'drill', piece: 'view:security', result: 'caught' }, { at: day(8), kind: 'drill', piece: 'verify-judge:permissions', result: 'missed' });
+  events.push(
+    { at: day(7), kind: 'drill', piece: 'view:security', result: 'caught' },
+    { at: day(8), kind: 'drill', piece: 'verify-judge:permissions', result: 'missed' },
+  );
   const r = piecesReport(events, { window: 10 });
   const row = (id: string) => r.rows.find((x) => x.id === id)!;
   assert.equal(r.changes, 10);

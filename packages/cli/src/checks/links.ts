@@ -1,8 +1,8 @@
 // pedd check, `links`: relative links to a missing file or anchor.
 import { existsSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { markdown } from '@openpedd/reader';
 import type { Spec } from '@openpedd/reader';
+import { markdown } from '@openpedd/reader';
 import type { Check, Context, Finding } from '../check.js';
 
 function linksCheck(model: Spec, { root }: Context) {
@@ -14,8 +14,12 @@ function linksCheck(model: Spec, { root }: Context) {
       if (/^(https?:|mailto:)/.test(target)) continue;
       const [file, anchor] = target.split('#');
       const resolved = file ? posix.normalize(posix.join(posix.dirname(d.path), file)) : d.path;
-      if (!anchors.has(resolved) && !existsSync(join(root, resolved))) { failures.push({ path: d.path, message: `→ ${target}: file not found` }); continue; }
-      if (anchor && resolved.endsWith('.md') && !(anchors.get(resolved)?.has(anchor))) failures.push({ path: d.path, message: `→ ${target}: anchor not found` });
+      if (!anchors.has(resolved) && !existsSync(join(root, resolved))) {
+        failures.push({ path: d.path, message: `→ ${target}: file not found` });
+        continue;
+      }
+      if (anchor && resolved.endsWith('.md') && !anchors.get(resolved)?.has(anchor))
+        failures.push({ path: d.path, message: `→ ${target}: anchor not found` });
     }
   }
   return { failures, warnings: [] };

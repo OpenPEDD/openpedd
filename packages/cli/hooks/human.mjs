@@ -14,13 +14,22 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const events = join(root, '.pedd', 'trace', 'events.jsonl');
 
 function readStdin() {
-  try { return readFileSync(0, 'utf8'); } catch { return ''; }
+  try {
+    return readFileSync(0, 'utf8');
+  } catch {
+    return '';
+  }
 }
 
 function person() {
   try {
-    return execFileSync('git', ['config', 'user.email'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 3000 }).trim() || 'unknown';
-  } catch { return 'unknown'; }
+    return (
+      execFileSync('git', ['config', 'user.email'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 3000 }).trim() ||
+      'unknown'
+    );
+  } catch {
+    return 'unknown';
+  }
 }
 
 /** The person's open step: the last one they started or that was rejected, and not delivered since. */
@@ -29,11 +38,19 @@ function openStep(who) {
   const steps = new Map();
   for (const line of readFileSync(events, 'utf8').split('\n')) {
     if (!line.includes('"step"')) continue;
-    let e; try { e = JSON.parse(line); } catch { continue; }
+    let e;
+    try {
+      e = JSON.parse(line);
+    } catch {
+      continue;
+    }
     if (e.kind !== 'step' || !e.id) continue;
     if (e.to === 'started' && !steps.has(e.id)) steps.set(e.id, { id: e.id, actor: e.actor });
     const s = steps.get(e.id);
-    if (s) { s.state = e.to; s.at = e.at; }
+    if (s) {
+      s.state = e.to;
+      s.at = e.at;
+    }
   }
   let open = null;
   for (const s of steps.values()) {
@@ -45,12 +62,18 @@ function openStep(who) {
 
 try {
   let input = {};
-  try { input = JSON.parse(readStdin() || '{}'); } catch { input = {}; }
+  try {
+    input = JSON.parse(readStdin() || '{}');
+  } catch {
+    input = {};
+  }
   const session = typeof input.session_id === 'string' ? input.session_id : null;
   input = null; // the prompt is never read nor kept
   const actor = person();
   const event = { at: new Date().toISOString(), kind: 'human', actor, session, step: openStep(actor), source: 'claude-code' };
   mkdirSync(dirname(events), { recursive: true });
   appendFileSync(events, JSON.stringify(event) + '\n');
-} catch { /* the clock never stops the agent */ }
+} catch {
+  /* the clock never stops the agent */
+}
 process.exit(0);

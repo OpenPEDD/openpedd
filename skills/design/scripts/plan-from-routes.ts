@@ -14,9 +14,15 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from '
 import { join, relative, sep } from 'node:path';
 
 const args = process.argv.slice(2);
-const opt = (n: string) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : undefined; };
+const opt = (n: string) => {
+  const i = args.indexOf(`--${n}`);
+  return i >= 0 ? args[i + 1] : undefined;
+};
 const app = args.find((a, i) => !a.startsWith('--') && !['--base-url', '--out'].includes(args[i - 1]));
-if (!app) { console.error('usage: node plan-from-routes.ts <app dir> [--base-url <url>] [--out design-sweep.json]'); process.exit(2); }
+if (!app) {
+  console.error('usage: node plan-from-routes.ts <app dir> [--base-url <url>] [--out design-sweep.json]');
+  process.exit(2);
+}
 
 // The dev script's port, when the app's package.json says it (next dev -p 3002).
 const pkg = existsSync(join(app, 'package.json')) ? JSON.parse(readFileSync(join(app, 'package.json'), 'utf8')) : {};
@@ -24,7 +30,14 @@ const port = (pkg.scripts?.dev ?? '').match(/(?:-p|--port)[\s=]+(\d+)/)?.[1] ?? 
 const baseUrl = opt('base-url') ?? `http://localhost:${port}`;
 
 const PAGE = /^page\.(tsx|jsx|ts|js|mdx)$/;
-const walk = (dir: string, out: string[] = []): string[] => { for (const n of readdirSync(dir).sort()) { if (n === 'node_modules' || n.startsWith('.')) continue; const f = join(dir, n); statSync(f).isDirectory() ? walk(f, out) : out.push(f); } return out; };
+const walk = (dir: string, out: string[] = []): string[] => {
+  for (const n of readdirSync(dir).sort()) {
+    if (n === 'node_modules' || n.startsWith('.')) continue;
+    const f = join(dir, n);
+    statSync(f).isDirectory() ? walk(f, out) : out.push(f);
+  }
+  return out;
+};
 const routes = new Set<string>();
 for (const root of ['app', 'src/app'].map((d) => join(app, d)).filter(existsSync)) {
   for (const f of walk(root).filter((f) => PAGE.test(f.split(sep).pop()!))) {
@@ -42,15 +55,33 @@ for (const root of ['pages', 'src/pages'].map((d) => join(app, d)).filter(exists
     routes.add('/' + rel.join('/'));
   }
 }
-if (!routes.size) { console.error(`not run: no Next app or pages router under ${app}. Write the plan by hand: one screen per route, "states": ["default"].`); process.exit(3); }
+if (!routes.size) {
+  console.error(`not run: no Next app or pages router under ${app}. Write the plan by hand: one screen per route, "states": ["default"].`);
+  process.exit(3);
+}
 
-const nameOf = (r: string) => (r === '/' ? 'Home' : r.slice(1).split('/').join(' ').replace(/[-_]/g, ' ').replace(/^\w/, (c: string) => c.toUpperCase()));
+const nameOf = (r: string) =>
+  r === '/'
+    ? 'Home'
+    : r
+        .slice(1)
+        .split('/')
+        .join(' ')
+        .replace(/[-_]/g, ' ')
+        .replace(/^\w/, (c: string) => c.toUpperCase());
 const all = [...routes].sort();
 const plan = {
-  baseUrl, contract: false, widths: [375, 1280], themes: ['light', 'dark'],
+  baseUrl,
+  contract: false,
+  widths: [375, 1280],
+  themes: ['light', 'dark'],
   screens: all.filter((r) => !r.includes('[')).map((route) => ({ name: nameOf(route), route, states: ['default'], keyboard: true })),
-  pending: all.filter((r) => r.includes('[')).map((route) => ({ name: nameOf(route.replace(/\[+\.*(\w+)\]+/g, '$1')), route, needs: 'a real value from the Test Data for each [segment]' })),
+  pending: all
+    .filter((r) => r.includes('['))
+    .map((route) => ({ name: nameOf(route.replace(/\[+\.*(\w+)\]+/g, '$1')), route, needs: 'a real value from the Test Data for each [segment]' })),
 };
 const out = opt('out');
-if (out) { writeFileSync(out, JSON.stringify(plan, null, 2) + '\n'); console.log(`${plan.screens.length} screens, ${plan.pending.length} pending a real id · ${out}`); }
-else console.log(JSON.stringify(plan, null, 2));
+if (out) {
+  writeFileSync(out, JSON.stringify(plan, null, 2) + '\n');
+  console.log(`${plan.screens.length} screens, ${plan.pending.length} pending a real id · ${out}`);
+} else console.log(JSON.stringify(plan, null, 2));

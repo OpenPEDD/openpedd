@@ -1,5 +1,5 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { test } from 'node:test';
 import { writeDefinition } from '@openpedd/reader';
 import { cutChange, cutEdit } from '../dist/branch.js';
 import { checkBranch } from '../dist/branch-check.js';
@@ -105,7 +105,7 @@ test('branch check: a change branch holding two new changes was cut from another
   assert.match(out.problems[0], /holds 2 new changes \(DEV-001, DEV-002\)/);
 });
 
-test('branch check: on the checked-out head (the default, as in CI), HEAD is that branch, not the remote\'s HEAD', () => {
+test("branch check: on the checked-out head (the default, as in CI), HEAD is that branch, not the remote's HEAD", () => {
   const { r, ws } = setup();
   commitOn(r, 'feat/automations', { 'spec/changes/DEV-002/definition.md': 'x' });
   sh(r.work, 'remote', 'set-head', 'origin', 'dev');
@@ -129,7 +129,9 @@ test('branch check: an edit branch goes to the change holding its folder, and ho
   const { r, ws, c, check } = setup();
   commitOn(r, 'feat/automations', { [`spec/changes/${c.id}/definition.md`]: writeDefinition({ status: 'agreed', items: [] }) });
   const e = cutEdit(r.git, ws, { change: c.id! });
-  commitOn(r, e.branch, { [`spec/changes/${c.id}/definition.md`]: writeDefinition({ status: 'agreed', items: [{ item: 'Main flow', state: 'answered', words: 'Pay' }] }) });
+  commitOn(r, e.branch, {
+    [`spec/changes/${c.id}/definition.md`]: writeDefinition({ status: 'agreed', items: [{ item: 'Main flow', state: 'answered', words: 'Pay' }] }),
+  });
   assert.equal(check(e.branch, 'feat/automations').ok, true);
   commitOn(r, e.branch, { 'apps/z.js': '1' });
   const out = check(e.branch, 'feat/automations');
@@ -201,7 +203,7 @@ test('branch check: a Dependabot branch is a chore into the base; a claude/ bran
 });
 
 test('branch check: a change branch with no changes/<DEV>/ of its own warns, and still passes (DEC-67)', () => {
-  const { r, ws, check } = setup();
+  const { r, check } = setup();
   commitOn(r, 'feat/automations', { 'apps/a.js': '1' });
   assert.deepEqual(check('feat/automations', 'dev').warnings, [], 'cut by pedd branch: its folder says where it comes from');
   sh(r.work, 'push', '--quiet', 'origin', 'origin/dev:refs/heads/chore/loose');

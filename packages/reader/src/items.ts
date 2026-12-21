@@ -1,16 +1,26 @@
 // readItems: the 19 items and 2 records a product is defined with (ARCH-24, DEC-57, DEC-59), each with what it
 // needs first and whether the spec holds it.
-import { clean, colOf, tableUnder } from './markdown.js';
-import { prep } from './views/prep.js';
-import { readUseCases } from './use-cases.js';
+
 import type { Doc } from './markdown.js';
+import { clean, colOf, tableUnder } from './markdown.js';
 import type { Spec } from './spec.js';
+import { readUseCases } from './use-cases.js';
+import { prep } from './views/prep.js';
 
 export type ItemPart = 'Business' | 'Domain' | 'Product' | 'Architecture';
 /** An item or a record of a definition. `needs`: the keys of what it needs first, as its page lists them. */
-export interface Item { key: string; name: string; part: ItemPart; record?: boolean; needs: string[] }
+export interface Item {
+  key: string;
+  name: string;
+  part: ItemPart;
+  record?: boolean;
+  needs: string[];
+}
 /** An item, read: `written` is null when the spec alone cannot tell; `at`, where it is or where it goes. */
-export interface ItemRead extends Item { written: boolean | null; at: string }
+export interface ItemRead extends Item {
+  written: boolean | null;
+  at: string;
+}
 export interface ItemsOptions {
   /** The keys of the items the code holds (`views` of workspace.yaml): not written in the spec is not missing. */
   inCode?: string[];
@@ -30,12 +40,32 @@ export const ITEMS: Item[] = [
   { key: 'design-system', name: 'Design System', part: 'Product', needs: ['brand'] },
   { key: 'use-cases', name: 'Use Cases', part: 'Product', needs: ['goal', 'roles', 'processes', 'rules', 'entities'] },
   { key: 'modules', name: 'Modules', part: 'Product', needs: ['processes', 'entities', 'use-cases'] },
-  { key: 'screens-and-navigation', name: 'Screens and Navigation', part: 'Product', needs: ['roles', 'processes', 'entities', 'modules', 'use-cases'] },
+  {
+    key: 'screens-and-navigation',
+    name: 'Screens and Navigation',
+    part: 'Product',
+    needs: ['roles', 'processes', 'entities', 'modules', 'use-cases'],
+  },
   { key: 'permissions', name: 'Permissions', part: 'Product', needs: ['roles', 'processes', 'modules', 'use-cases', 'screens-and-navigation'] },
   { key: 'system', name: 'System Structure', part: 'Architecture', needs: ['goal', 'processes', 'general-requirements', 'modules'] },
   { key: 'environments', name: 'Environments', part: 'Architecture', needs: ['goal', 'general-requirements', 'system'] },
   { key: 'authentication', name: 'Authentication', part: 'Architecture', needs: ['roles', 'system', 'environments'] },
-  { key: 'prd', name: 'PRD', part: 'Product', needs: ['processes', 'rules', 'entities', 'general-requirements', 'design-system', 'modules', 'use-cases', 'screens-and-navigation', 'permissions'] },
+  {
+    key: 'prd',
+    name: 'PRD',
+    part: 'Product',
+    needs: [
+      'processes',
+      'rules',
+      'entities',
+      'general-requirements',
+      'design-system',
+      'modules',
+      'use-cases',
+      'screens-and-navigation',
+      'permissions',
+    ],
+  },
   { key: 'data', name: 'Data', part: 'Architecture', needs: ['entities', 'permissions', 'environments', 'prd'] },
   { key: 'integrations', name: 'Integrations', part: 'Architecture', needs: ['processes', 'use-cases', 'system'] },
   { key: 'seed-data', name: 'Seed Data', part: 'Architecture', record: true, needs: ['initial-assessment', 'entities', 'data'] },
@@ -54,12 +84,20 @@ export function readItems(model: Spec, { inCode = [] }: ItemsOptions = {}): Item
   const under = (dir: string) => c.docs.filter((d) => d.path.startsWith(`${f}/${dir}/`));
   const isGuide = (d: Doc) => /\/(README|index|stages)\.md$/.test(d.path);
   /** The rows with something in them, of the tables whose first column is named so. */
-  const rows = (docs: Doc[], first: RegExp) => docs.flatMap((d) => d.tables).filter((t) => first.test(clean(t.header[0]))).flatMap((t) => t.rows).filter((r) => clean(r.cells[0]));
+  const rows = (docs: Doc[], first: RegExp) =>
+    docs
+      .flatMap((d) => d.tables)
+      .filter((t) => first.test(clean(t.header[0])))
+      .flatMap((t) => t.rows)
+      .filter((r) => clean(r.cells[0]));
   const found = (d: Doc | null | undefined, otherwise: string) => d?.path ?? otherwise;
 
   const foundations = c.docs.filter((d) => d.path.startsWith(`${f}/`));
   const business = under('business').find((d) => !isGuide(d));
-  const access = c.foundation('Roles & Permissions') ?? foundations.find((d) => /(roles|permissions)[^/]*\.md$/i.test(d.path) && rows([d], /^(action|role)$/i).length) ?? null;
+  const access =
+    c.foundation('Roles & Permissions') ??
+    foundations.find((d) => /(roles|permissions)[^/]*\.md$/i.test(d.path) && rows([d], /^(action|role)$/i).length) ??
+    null;
   // A table whose first column is `Action`, or any under `## Permissions`: its headers may be in the client's language.
   const granted = access ? [...rows([access], /^action$/i), ...(tableUnder(access, 'Permissions')?.rows ?? [])] : [];
   const { asIs, toBe } = model.businessMap ?? {};
@@ -71,7 +109,7 @@ export function readItems(model: Spec, { inCode = [] }: ItemsOptions = {}): Item
   const brand = under('brand').find((d) => !isGuide(d) && filled(d));
   const system = c.foundation('Brand System');
   const map = c.docOf.get(`${f}/architecture/screen-map.md`);
-  const screens = map ? tableUnder(map, 'Screens')?.rows.filter((r) => r.cells.some((x) => clean(x))) ?? [] : [];
+  const screens = map ? (tableUnder(map, 'Screens')?.rows.filter((r) => r.cells.some((x) => clean(x))) ?? []) : [];
   const architecture = under('architecture').find((d) => !isGuide(d) && d !== map && d !== access);
   const policy = c.foundation('Security Policy');
   const integrations = c.foundation('Integrations');
@@ -81,7 +119,10 @@ export function readItems(model: Spec, { inCode = [] }: ItemsOptions = {}): Item
   const orUnknown = (yes: boolean) => yes || null;
   const read: Record<string, [boolean | null, string]> = {
     goal: [!!business, found(business, `${f}/business/`)],
-    roles: [granted.length > 0 || people.length > 0 || (!!access && rows([access], /^role$/i).length > 0), found(access, `${f}/roles-and-permissions.md`)],
+    roles: [
+      granted.length > 0 || people.length > 0 || (!!access && rows([access], /^role$/i).length > 0),
+      found(access, `${f}/roles-and-permissions.md`),
+    ],
     'initial-assessment': [orUnknown(!!asIs), asIs?.path ?? `${f}/business-map/initial-assessment.md`],
     processes: [(toBe?.processes.length ?? 0) > 0, toBe?.path ?? `${f}/business-map/processes.md`],
     glossary: [names.length > 0, `${f}/glossary.md`],

@@ -6,7 +6,8 @@ import type { Check, Context, Finding } from '../check.js';
 const BUILT = ['building', 'in_review', 'accepted', 'changing', 'live'];
 
 function criteriaCheck(model: Spec, { tests }: Context) {
-  const failures: Finding[] = [], warnings: Finding[] = [];
+  const failures: Finding[] = [],
+    warnings: Finding[] = [];
   if (!tests) return { failures, warnings };
   const all = tests.join('\n');
   for (const r of model.requirements) {
@@ -19,4 +20,8 @@ function criteriaCheck(model: Spec, { tests }: Context) {
   return { failures, warnings };
 }
 
-export const criteria: Check = { name: 'criteria', summary: 'each criterion of a requirement being built or later has a test named with its ID (DEC-48)', run: criteriaCheck };
+export const criteria: Check = {
+  name: 'criteria',
+  summary: 'each criterion of a requirement being built or later has a test named with its ID (DEC-48)',
+  run: criteriaCheck,
+};

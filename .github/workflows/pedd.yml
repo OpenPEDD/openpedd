@@ -59,4 +59,5 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
       - run: node scripts/check-template.ts
       - run: pnpm typecheck         # the scripts and the skills, which Node runs as TypeScript with no build
+      - run: pnpm lint              # Biome: its recommended rules and the format
       - run: pnpm test

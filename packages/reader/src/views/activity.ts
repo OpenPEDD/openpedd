@@ -4,30 +4,50 @@
 // between a fork and a join, and one final node per way the process ends (FR-VEW-15, DEC-47). An object
 // node per business entity a step leaves in a state (`Object`, FR-VEW-22). The partitions also as a
 // table of lanes.
-import { clean, loose, view } from './common.js';
-import { prep } from './prep.js';
-import type { Loose, View, ViewEdge, ViewNode, ViewSources, Matrix } from './common.js';
+
 import type { AsIsFile, BusinessRow, MapProcess, ProcessTable, ToBeFile } from '../business-map.js';
 import type { Spec } from '../spec.js';
+import type { Loose, Matrix, View, ViewEdge, ViewNode, ViewSources } from './common.js';
+import { clean, loose, view } from './common.js';
+import { prep } from './prep.js';
 
 /** A business entity a step leaves in a state. */
-export interface StepObject { id: string; state: string | null }
+export interface StepObject {
+  id: string;
+  state: string | null;
+}
 
 /** A process with its steps, on one side of the map. */
-interface WithSteps { side: string; file: AsIsFile | ToBeFile; p: MapProcess; row: MapProcess | undefined; steps: ProcessTable; alts: ProcessTable | undefined }
+interface WithSteps {
+  side: string;
+  file: AsIsFile | ToBeFile;
+  p: MapProcess;
+  row: MapProcess | undefined;
+  steps: ProcessTable;
+  alts: ProcessTable | undefined;
+}
 
-const roleList = (s: string): string[] => clean(s).split(/\s*(?:·|,|;|\/)\s*/).filter(Boolean);
+const roleList = (s: string): string[] =>
+  clean(s)
+    .split(/\s*(?:·|,|;|\/)\s*/)
+    .filter(Boolean);
 const PARALLEL = /^(\d+)[a-z]$/i;
 
 /** The objects of a step's `Object` cell: `ENT-nn · state`, several separated by `;`. */
 export function objectsOf(cell: string | null | undefined): StepObject[] {
-  return String(cell ?? '').split(';').map((part): StepObject | null => {
-    const id = part.match(/\bENT-\d+\b/)?.[0];
-    if (!id) return null;
-    const after = part.slice(part.indexOf(id) + id.length).replace(/\]\([^)]*\)/g, '').replace(/[`\]\[*]/g, '');
-    const state = after.includes('·') ? after.slice(after.indexOf('·') + 1).trim() : '';
-    return { id, state: state || null };
-  }).filter((o): o is StepObject => !!o);
+  return String(cell ?? '')
+    .split(';')
+    .map((part): StepObject | null => {
+      const id = part.match(/\bENT-\d+\b/)?.[0];
+      if (!id) return null;
+      const after = part
+        .slice(part.indexOf(id) + id.length)
+        .replace(/\]\([^)]*\)/g, '')
+        .replace(/[`\][*]/g, '');
+      const state = after.includes('·') ? after.slice(after.indexOf('·') + 1).trim() : '';
+      return { id, state: state || null };
+    })
+    .filter((o): o is StepObject => !!o);
 }
 
 export function build(model: Spec, sources: ViewSources): { view: View; loose: Loose[] } {
@@ -35,7 +55,10 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
   const bm = model.businessMap;
   const dir = `${c.root}/foundations/business-map/`;
   const withSteps: WithSteps[] = [];
-  for (const [side, f] of [['as-is', bm?.asIs], ['to-be', bm?.toBe]] as [string, AsIsFile | ToBeFile | null | undefined][]) {
+  for (const [side, f] of [
+    ['as-is', bm?.asIs],
+    ['to-be', bm?.toBe],
+  ] as [string, AsIsFile | ToBeFile | null | undefined][]) {
     for (const p of f?.processes ?? []) {
       const steps = p.tables.find((t) => t.header.some((h) => /^step$/i.test(h)) && t.header.some((h) => /^does$/i.test(h)));
       if (!steps) continue;
@@ -44,11 +67,34 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
       withSteps.push({ side, file: f!, p, row, steps, alts: altsOf(p.tables) });
       // The version planned next is drawn apart, beside the current one (DEC-58).
       const next = p.planned?.tables.find((t) => t.header.some((h) => /^step$/i.test(h)) && t.header.some((h) => /^does$/i.test(h)));
-      if (next) { const fields = { ...p.fields, ...row?.fields, ...p.planned!.fields }; withSteps.push({ side: 'planned', file: f!, p: { ...p, fields }, row: { ...(row ?? p), fields }, steps: next, alts: altsOf(p.planned!.tables) }); }
+      if (next) {
+        const fields = { ...p.fields, ...row?.fields, ...p.planned!.fields };
+        withSteps.push({
+          side: 'planned',
+          file: f!,
+          p: { ...p, fields },
+          row: { ...(row ?? p), fields },
+          steps: next,
+          alts: altsOf(p.planned!.tables),
+        });
+      }
     }
   }
-  if (!withSteps.length) return { view: view({ sources: [dir], empty: { artifact: 'steps of a business process', fill: '`/specify --business`: under each `### PRC-nn · <name>`, a table `Step` · `Role` · `Does` · `Tool`' } }), loose: [] };
-  const nodes: ViewNode[] = [], edges: ViewEdge[] = [], matrix: Matrix[] = [], out: Loose[] = [];
+  if (!withSteps.length)
+    return {
+      view: view({
+        sources: [dir],
+        empty: {
+          artifact: 'steps of a business process',
+          fill: '`/specify --business`: under each `### PRC-nn · <name>`, a table `Step` · `Role` · `Does` · `Tool`',
+        },
+      }),
+      loose: [],
+    };
+  const nodes: ViewNode[] = [],
+    edges: ViewEdge[] = [],
+    matrix: Matrix[] = [],
+    out: Loose[] = [];
   for (const { side, file, p, row, steps, alts } of withSteps) {
     const g = `${side}:${p.id}`;
     const id = (x: string) => `act:${g}:${x}`;
@@ -61,29 +107,64 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
     const laneOf = new Map(rows.map((r) => [clean(r.step), clean(r.role ?? '') || undefined]));
     // With the system, a process starts as it does today: the to-be takes the as-is's `Starts with` when it has none.
     const today = bm?.asIs?.processes.find((x) => x.id === p.id && !x.tables.length);
-    nodes.push({ id: id('start'), type: 'initial', label: clean(row?.fields.starts_with ?? '') || clean(today?.fields.starts_with ?? '') || `${p.name} starts`, lane: laneOf.get(clean(rows[0]?.step ?? '')), group: g, ...at });
+    nodes.push({
+      id: id('start'),
+      type: 'initial',
+      label: clean(row?.fields.starts_with ?? '') || clean(today?.fields.starts_with ?? '') || `${p.name} starts`,
+      lane: laneOf.get(clean(rows[0]?.step ?? '')),
+      group: g,
+      ...at,
+    });
     for (const r of rows) {
-      const s = clean(r.step), role = clean(r.role ?? '');
-      nodes.push({ id: id(s), type: 'action', label: clean(r.does), lane: role || undefined, tool: clean(r.tool ?? '') || undefined, group: g, ...at });
-      if (roles.size && role && !roleList(role).every((x) => roles.has(x))) flag('unknown-role', `step ${s} is run by \`${role}\`, not among the process's roles`);
+      const s = clean(r.step),
+        role = clean(r.role ?? '');
+      nodes.push({
+        id: id(s),
+        type: 'action',
+        label: clean(r.does),
+        lane: role || undefined,
+        tool: clean(r.tool ?? '') || undefined,
+        group: g,
+        ...at,
+      });
+      if (roles.size && role && !roleList(role).every((x) => roles.has(x)))
+        flag('unknown-role', `step ${s} is run by \`${role}\`, not among the process's roles`);
       objectsOf(r.object).forEach((o, k) => {
         const e = c.entities.get(o.id);
-        if (!e) { flag('unknown-entity', `step ${s} names \`${o.id}\`, an entity that does not exist`); return; }
-        if (o.state && !e.states.some((x) => x.name.replace(/`/g, '') === o.state)) flag('unknown-state', `step ${s} leaves ${e.name} \`${o.state}\`, a state ${o.id} does not have`);
+        if (!e) {
+          flag('unknown-entity', `step ${s} names \`${o.id}\`, an entity that does not exist`);
+          return;
+        }
+        if (o.state && !e.states.some((x) => x.name.replace(/`/g, '') === o.state))
+          flag('unknown-state', `step ${s} leaves ${e.name} \`${o.state}\`, a state ${o.id} does not have`);
         const on = id(`obj-${s}-${k + 1}`);
-        nodes.push({ id: on, type: 'object', label: o.state ? `${e.name} [${o.state}]` : e.name, entity: o.id, state: o.state ?? undefined, lane: role || undefined, group: g, ...at });
+        nodes.push({
+          id: on,
+          type: 'object',
+          label: o.state ? `${e.name} [${o.state}]` : e.name,
+          entity: o.id,
+          state: o.state ?? undefined,
+          lane: role || undefined,
+          group: g,
+          ...at,
+        });
         edges.push({ from: id(s), to: on, type: 'object-flow', ...at });
       });
     }
     const leaves = new Map<string, { a: BusinessRow; n: number }[]>();
     (alts?.rows ?? []).forEach((a, i) => {
       const from = clean(a.from ?? '').replace(/^.*\./, '');
-      if (!stepIds.has(from)) { flag('missing-end', `the alternate \`${clean(a.flow)}\` leaves from step \`${from}\`, which the process does not have`); return; }
+      if (!stepIds.has(from)) {
+        flag('missing-end', `the alternate \`${clean(a.flow)}\` leaves from step \`${from}\`, which the process does not have`);
+        return;
+      }
       (leaves.get(from) ?? leaves.set(from, []).get(from)!).push({ a, n: i + 1 });
     });
     // An alternate's `Ends in` naming a step returns there: a loop when the step came before, a merge after.
     const returnsTo = (endsIn: string): string | null => {
-      const m = clean(endsIn).replace(/^(?:step|paso)\s+/i, '').replace(/^.*\./, '');
+      const m = clean(endsIn)
+        .replace(/^(?:step|paso)\s+/i, '')
+        .replace(/^.*\./, '');
       return stepIds.has(m) ? m : null;
     };
     /** After a step, its decision when an alternate leaves it; returns the node the main path goes on from. */
@@ -98,7 +179,10 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
         nodes.push({ id: id(`alt-${n}`), type: 'alternate', label: clean(a.what_changes ?? a.flow), lane: laneOf.get(s), group: g, ...at });
         edges.push({ from: d, to: id(`alt-${n}`), type: 'next', label: guard ? `[${guard}]` : clean(a.flow), ...at });
         const back = returnsTo(a.ends_in ?? '');
-        if (back) { edges.push({ from: id(`alt-${n}`), to: id(back), type: 'next', label: 'returns', ...at }); continue; }
+        if (back) {
+          edges.push({ from: id(`alt-${n}`), to: id(back), type: 'next', label: 'returns', ...at });
+          continue;
+        }
         nodes.push({ id: id(`end-${n}`), type: 'final', label: clean(a.ends_in ?? '') || 'Ends', lane: laneOf.get(s), group: g, ...at });
         edges.push({ from: id(`alt-${n}`), to: id(`end-${n}`), type: 'next', ...at });
       }
@@ -120,7 +204,8 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
       const branch: string[] = [];
       while (i < rows.length && clean(rows[i].step).match(PARALLEL)?.[1] === par[1]) branch.push(clean(rows[i++].step));
       i--;
-      const fork = id(`fork-${par[1]}`), join = id(`join-${par[1]}`);
+      const fork = id(`fork-${par[1]}`),
+        join = id(`join-${par[1]}`);
       nodes.push({ id: fork, type: 'fork', label: '', lane: laneOf.get(branch[0]), group: g, ...at });
       link(fork);
       for (const b of branch) {
@@ -135,7 +220,15 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
     nodes.push({ id: id('end'), type: 'final', label: 'Ends', lane: laneOf.get(clean(rows[rows.length - 1]?.step ?? '')), group: g, ...at });
     link(id('end'));
     const lanes = [...new Set(rows.map((r) => clean(r.role ?? '')).filter(Boolean))];
-    matrix.push({ id: g, title: `${p.id} · ${p.name} (${side})`, group: g, rows: rows.map((r) => clean(r.step)), cols: [...lanes, 'Tool'], cells: rows.map((r) => [...lanes.map((l) => (clean(r.role ?? '') === l ? clean(r.does) : '')), clean(r.tool ?? '')]), ...at });
+    matrix.push({
+      id: g,
+      title: `${p.id} · ${p.name} (${side})`,
+      group: g,
+      rows: rows.map((r) => clean(r.step)),
+      cols: [...lanes, 'Tool'],
+      cells: rows.map((r) => [...lanes.map((l) => (clean(r.role ?? '') === l ? clean(r.does) : '')), clean(r.tool ?? '')]),
+      ...at,
+    });
   }
   const srcs = [...new Set(withSteps.map((x) => x.file.path))];
   return { view: view({ sources: srcs, nodes, edges, matrix }), loose: out };

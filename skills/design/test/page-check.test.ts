@@ -1,7 +1,8 @@
 // page-check on a page with what libraries ship: .sr-only text and a hidden input of a select.
-import { test } from 'node:test';
+
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { pw, SKIP } from './browser.ts';
 
@@ -20,6 +21,11 @@ test('sr-only text is not clipped, a hidden input needs no label; a real field d
     await page.setContent(HTML);
     const r = JSON.parse(await page.evaluate(CHECK));
     assert.equal(r.summary.clipped, 0, JSON.stringify(r.clipped));
-    assert.deepEqual(r.unlabelled.map((u: { el: string }) => u.el), ['#name']);
-  } finally { await browser.close(); }
+    assert.deepEqual(
+      r.unlabelled.map((u: { el: string }) => u.el),
+      ['#name'],
+    );
+  } finally {
+    await browser.close();
+  }
 });

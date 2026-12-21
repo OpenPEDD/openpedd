@@ -14,9 +14,17 @@ export const isCommitTitle = (title: string): boolean => TYPED.test(title) || RE
 function commitsCheck(_model: Spec, { commits }: Context) {
   const warnings: Finding[] = [];
   for (const c of commits || []) {
-    if (!isCommitTitle(c.title)) warnings.push({ path: c.sha, message: `"${c.title}": a title is <type>(<module or area>): <what changed>, with a type of ${COMMIT_TYPES.join(', ')}; or DEV-nnn · request: <slug> (ARCH-06). git commit --amend, or git rebase to reword it` });
+    if (!isCommitTitle(c.title))
+      warnings.push({
+        path: c.sha,
+        message: `"${c.title}": a title is <type>(<module or area>): <what changed>, with a type of ${COMMIT_TYPES.join(', ')}; or DEV-nnn · request: <slug> (ARCH-06). git commit --amend, or git rebase to reword it`,
+      });
   }
   return { failures: [], warnings };
 }
 
-export const commits: Check = { name: 'commits', summary: 'each commit the change adds, merges aside, has a typed title: a warning (ARCH-06, DEC-55)', run: commitsCheck };
+export const commits: Check = {
+  name: 'commits',
+  summary: 'each commit the change adds, merges aside, has a typed title: a warning (ARCH-06, DEC-55)',
+  run: commitsCheck,
+};

@@ -1,14 +1,19 @@
 // pedd install: a fresh project gets the skills and the judge with one command.
-import { test } from 'node:test';
+
 import assert from 'node:assert/strict';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { main } from '../dist/cli.js';
 
 const REPO = fileURLToPath(new URL('../../..', import.meta.url));
-const run = async (args: string[], cwd: string): Promise<{ code: number; out: string }> => { const out: string[] = []; const code = await main(args, { out: (s: string) => out.push(s), err: (s: string) => out.push(s), cwd }); return { code, out: out.join('\n') }; };
+const run = async (args: string[], cwd: string): Promise<{ code: number; out: string }> => {
+  const out: string[] = [];
+  const code = await main(args, { out: (s: string) => out.push(s), err: (s: string) => out.push(s), cwd });
+  return { code, out: out.join('\n') };
+};
 const fresh = () => mkdtempSync(join(tmpdir(), 'pedd-install-'));
 
 test('copies every skill and agent into .claude, without their tests (finding 1)', async () => {

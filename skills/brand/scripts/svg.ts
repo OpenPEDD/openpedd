@@ -12,7 +12,9 @@ export interface Finding {
 
 /** Every color painted in the SVG, lowercased, without none, transparent or currentColor. */
 export function paints(svg: string): string[] {
-  const found = [...svg.matchAll(/(?:fill|stroke|stop-color)\s*[:=]\s*["']?(#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|oklch\([^)]*\))/g)].map((m) => m[1].toLowerCase());
+  const found = [...svg.matchAll(/(?:fill|stroke|stop-color)\s*[:=]\s*["']?(#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|oklch\([^)]*\))/g)].map((m) =>
+    m[1].toLowerCase(),
+  );
   return [...new Set(found)];
 }
 
@@ -20,7 +22,10 @@ export function paints(svg: string): string[] {
 export function auditSvg(svg: string): Finding[] {
   const out: Finding[] = [];
   const add = (level: Finding['level'], code: string, msg: string) => out.push({ level, code, msg });
-  if (!/<svg[\s>]/.test(svg)) { add('fail', 'not-svg', 'not an SVG'); return out; }
+  if (!/<svg[\s>]/.test(svg)) {
+    add('fail', 'not-svg', 'not an SVG');
+    return out;
+  }
   if (!/viewBox=/.test(svg)) add('fail', 'no-viewbox', 'no viewBox, so it cannot scale');
   if (!/<title[\s>]/.test(svg)) add('fail', 'no-title', 'no <title>, so a screen reader gets nothing');
   if (/<text[\s>]/.test(svg)) add('fail', 'live-text', 'live <text>: letters change with the fonts installed; outline them as paths');
@@ -32,7 +37,8 @@ export function auditSvg(svg: string): Finding[] {
   const n = paints(svg).length;
   if (n > 3) add('warn', 'many-colors', `${n} colors: about three in four marks use three or fewer, and each one more costs recall and print`);
   if (/<(linear|radial)Gradient/.test(svg)) add('warn', 'gradient', 'a gradient: keep a flat master; gradients weaken small and in print');
-  if (/stroke-width|stroke\s*[:=]\s*["']?#/.test(svg)) add('warn', 'strokes', 'strokes: expand them to outlines in the master, so the weight holds at every size');
+  if (/stroke-width|stroke\s*[:=]\s*["']?#/.test(svg))
+    add('warn', 'strokes', 'strokes: expand them to outlines in the master, so the weight holds at every size');
   if (/opacity\s*[:=]\s*["']?0?\.\d/.test(svg)) add('warn', 'opacity', 'transparency: overlaps need a solid fallback for print');
   const vb = svg.match(/viewBox=["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/);
   if (vb) {

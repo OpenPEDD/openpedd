@@ -19,16 +19,19 @@ const PART: Record<string, string> = {
 /** The kinds in the order a name is read: the most specific first. A change has one branch (DEC-48). */
 export const KINDS = ['edit', 'change'];
 
-const escape = (s: string): string => s.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
+const escapeRegex = (s: string): string => s.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
 
 /** The regular expression of a pattern, with one named group per placeholder. */
 export function patternRegex(pattern: string): RegExp {
-  const src = pattern.split(/(\{\w+\})/).map((part) => {
-    const k = part.match(/^\{(\w+)\}$/)?.[1];
-    if (!k) return escape(part);
-    if (!PART[k]) throw new Error(`branches: unknown placeholder {${k}} in "${pattern}"`);
-    return `(?<${k}>${PART[k]})`;
-  }).join('');
+  const src = pattern
+    .split(/(\{\w+\})/)
+    .map((part) => {
+      const k = part.match(/^\{(\w+)\}$/)?.[1];
+      if (!k) return escapeRegex(part);
+      if (!PART[k]) throw new Error(`branches: unknown placeholder {${k}} in "${pattern}"`);
+      return `(?<${k}>${PART[k]})`;
+    })
+    .join('');
   return new RegExp(`^${src}$`);
 }
 
@@ -55,4 +58,10 @@ export function parseName(name: string, branches: Record<string, string>): ({ ki
 }
 
 /** A slug from free text: `Automations for jobs` → `automations-for-jobs`. */
-export const slugify = (s: unknown): string => String(s).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const slugify = (s: unknown): string =>
+  String(s)
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');

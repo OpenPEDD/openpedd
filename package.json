@@ -16,9 +16,12 @@
     "view": "node scripts/view.ts",
     "test": "pnpm -r test && node --test scripts/test/*.test.ts skills/design/test/*.test.ts skills/brand/test/*.test.ts",
     "pedd": "node packages/cli/bin/pedd.mjs",
-    "typecheck": "tsc -p tsconfig.scripts.json"
+    "typecheck": "tsc -p tsconfig.scripts.json",
+    "lint": "biome check .",
+    "format": "biome format --write ."
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "@types/node": "20.19.43",
     "typescript": "7.0.2"
   }
