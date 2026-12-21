@@ -47,14 +47,14 @@ variables, a Tailwind theme), that way stays, and the tiers still hold.
 |---|---|
 | A theme remaps semantic tokens; components do not know which theme runs | One component, every theme |
 | Dark is designed, not inverted: surfaces get lighter as they rise, saturation drops, pure black and pure white are avoided for large areas | Inverted light themes glare and lose depth |
-| **Each pair of tokens that meets on screen (text on surface, icon on primary) is checked for contrast in each theme, as a test**: [scripts/token-contrast.mjs](../scripts/token-contrast.mjs) `--fail` | A failing pair fails in every component that uses it, and is fixed once (MKT-06) |
+| **Each pair of tokens that meets on screen (text on surface, icon on primary) is checked for contrast in each theme, as a test**: [scripts/token-contrast.ts](../scripts/token-contrast.ts) `--fail` | A failing pair fails in every component that uses it, and is fixed once (MKT-06) |
 | The person's setting (`prefers-color-scheme`) is the default; a choice in the product overrides it and is kept | They chose once |
 
 ## A component
 
 | Rule | Why |
 |---|---|
-| **Search before building**: the catalog through its MCP or [scan-pieces.mjs](../scripts/scan-pieces.mjs) `--list`, then the code (the duplicate check) | A piece the catalog does not show does not exist for an agent (design PRD) |
+| **Search before building**: the catalog through its MCP or [scan-pieces.ts](../scripts/scan-pieces.ts) `--list`, then the code (the duplicate check) | A piece the catalog does not show does not exist for an agent (design PRD) |
 | One prop per axis: `variant` (primary, secondary, quiet, danger), `size` (sm, md, lg, sharing the size scale), and the states of [states.md](states.md) | Combined booleans (`isPrimary`, `isLarge`, `isRed`) multiply into variants nobody designed |
 | Composition over configuration: children and slots instead of twenty props | A new case is composed, not added as a prop |
 | Wrap vendor primitives; never edit the vendor's files | They are rewritten by the vendor's CLI (MKT-06) |
@@ -69,7 +69,7 @@ variables, a Tailwind theme), that way stays, and the tiers still hold.
 | `stable` | Nothing | It changes its API only in a major, with a migration path |
 | `deprecated` | `@deprecated Use <Piece>. <date>` | It stays until nothing uses it, then leaves in a major |
 
-[scripts/scan-pieces.mjs](../scripts/scan-pieces.mjs) shows each piece's status in `--list`, and over a
+[scripts/scan-pieces.ts](../scripts/scan-pieces.ts) shows each piece's status in `--list`, and over a
 change lists every use of a deprecated one with its replacement. `packages/ui` follows semver (a fix
 is a patch, a new piece or variant a minor, a removal or a broken API a major), and its changelog
 groups each version as Added, Changed, Deprecated, Removed, Fixed and Security. A piece becomes
@@ -82,4 +82,4 @@ groups each version as Added, Changed, Deprecated, Removed, Fixed and Security. 
 | A new token is a delta to the `Brand System` | Never a value written inline "for now" |
 | A token is retired by deprecation: it stays as an alias, marked with the date, until no code uses it | Removing it at once breaks what still reads it |
 | Raw values are refused by the linter where the stack allows it | `stylelint-declaration-strict-value`, the design system's own ESLint rule, or Tailwind's arbitrary-value rules |
-| Drift is counted | [scripts/scan-styles.mjs](../scripts/scan-styles.mjs) lists every raw color and arbitrary value, and the class sets repeated across files |
+| Drift is counted | [scripts/scan-styles.ts](../scripts/scan-styles.ts) lists every raw color and arbitrary value, and the class sets repeated across files |

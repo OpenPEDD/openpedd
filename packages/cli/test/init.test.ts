@@ -76,7 +76,7 @@ test('fixture 1, an empty folder: a new product with the whole template (FR-WSP-
   const r = await init(dir, ['--yes', '--project', 'acme']);
   assert.equal(r.code, 0, r.err);
   assert.match(r.out, /new product/i);
-  for (const p of ['spec/README.md', 'workspace.yaml', 'AGENTS.md', 'CLAUDE.md', 'scripts/check-links.mjs', '.github/workflows/pedd.yml']) assert.ok(existsSync(join(dir, p)), p);
+  for (const p of ['spec/README.md', 'workspace.yaml', 'AGENTS.md', 'CLAUDE.md', 'scripts/check-links.ts', '.github/workflows/pedd.yml']) assert.ok(existsSync(join(dir, p)), p);
   assert.match(read(dir, 'workspace.yaml'), /^project: acme\b/m);
   assert.match(read(dir, 'AGENTS.md'), /<!-- pedd -->[\s\S]*<!-- \/pedd -->/);
   assert.equal(read(dir, 'CLAUDE.md').trim(), '@AGENTS.md');
@@ -252,7 +252,7 @@ test('a folder that is not a git repo: init finishes, and says the check for unc
 test('the template as the package carries it: its gitignore is written back as .gitignore (DEC-42)', async () => {
   const carried = join(import.meta.dirname, '../template');
   try {
-    execFileSync('node', [join(import.meta.dirname, '../bin/pack-template.mjs')], { stdio: 'ignore' });
+    execFileSync('node', [join(import.meta.dirname, '../bin/pack-template.ts')], { stdio: 'ignore' });
     assert.ok(existsSync(join(carried, 'gitignore')) && !existsSync(join(carried, '.gitignore')), 'packed as gitignore');
     const dir = folder();
     await initFolder({ root: dir, yes: true, project: 'acme', template: carried }, null);

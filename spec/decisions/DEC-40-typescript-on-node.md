@@ -2,13 +2,13 @@
 title: "DEC-40 · The CLI and the MCP are TypeScript on Node, compiled by tsc, in a pnpm workspace"
 description: The language, the build and the package manager of OpenPEDD's code, and the order it moves in
 owner: Kevin
-version: "1.0"
-updated: "2026-12-01"
+version: "1.1"
+updated: "2026-12-21"
 ---
 
 # DEC-40 · The CLI and the MCP are TypeScript on Node, compiled by tsc, in a pnpm workspace
 
-**Closes:** `Q-11` · **Date:** 2026-12-01
+**Closes:** `Q-11` · **Date:** 2026-12-01 · Amended by [`DEC-69`](DEC-69-scripts-in-typescript.md): the scripts that `template/` and the skills copy are TypeScript too, run by Node with no build
 
 | What | Where it lives |
 |---|---|

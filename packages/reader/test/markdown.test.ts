@@ -46,7 +46,7 @@ test('frontmatter: flat strings lose quotes and comments; blocks become objects 
   assert.deepEqual(frontmatter('no frontmatter'), {});
 });
 
-// section reads lines, as scripts/view.mjs always did: a heading inside a code block still ends a section.
+// section reads lines, as scripts/view.ts always did: a heading inside a code block still ends a section.
 test('section: the body under a heading, its explicit anchor ignored, up to the next of its level', () => {
   const s = section(doc, 'The file')!;
   assert.match(s, /^\| Field/);

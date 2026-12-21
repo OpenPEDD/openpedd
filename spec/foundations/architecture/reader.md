@@ -2,8 +2,8 @@
 title: Spec reader
 description: ARCH-20 · The package that parses a spec, reads and writes a change's definition, numbers changes, renders the map and makes the data of a project's views, shared by the CLI and the Cloud
 owner: Kevin
-version: "1.10"
-updated: "2026-12-20"
+version: "1.11"
+updated: "2026-12-21"
 ---
 
 # ARCH-20 · Spec reader
@@ -56,6 +56,7 @@ links. OpenPEDD Cloud's public map, at `openpedd.com/framework`, shows the same 
 | The source is TypeScript, strict, in `src/`; `tsc` compiles it to `dist/` with its `.d.ts`, and copies beside it the pages and styles it reads at run time | The Cloud reads the model's shape from the types ([`DEC-40`](../../decisions/DEC-40-typescript-on-node.md)) |
 | `dist/` is what is published and what the CLI and `pnpm run view` import; `pnpm install` builds it, `pnpm build` after a change to `src/` | Node runs no `.ts` under `node_modules` ([`MKT-28`](../market/typescript-build.md)) |
 | The tests are TypeScript, run by Node against `dist/` | What is tested is what is published |
+| The repository's scripts, the template's and the skills' are TypeScript too, run by plain `node` with no build; `pnpm typecheck` checks them. The `bin/` files, the `human.mjs` hook, the template's ESLint configs and `page-check.js` stay JavaScript ([`DEC-69`](../../decisions/DEC-69-scripts-in-typescript.md)) | Node strips types outside `node_modules`; only `tsc` checks them |
 | The page's renderer (`views/mount.ts`, `views/names.ts`) is inlined from its compiled JS: one import per line, `export function` at the start of a line | `renderViews` drops those lines as text to make one page with no modules |
 
 ## Versions
@@ -64,7 +65,7 @@ links. OpenPEDD Cloud's public map, at `openpedd.com/framework`, shows the same 
 |---|---|
 | Semantic versions; a change to the model's shape is a major | The Cloud and the CLI upgrade on their own schedule |
 | A consumer pins the version; a new generator reaches the Cloud as a dependency bump | The public map is built by reviewed code, never by code fetched at run time |
-| The parsing in `scripts/view.mjs` (`section`, `tables`, `frontmatter`) moves into the package; the script calls it | One reading of a spec, free and paid alike |
+| The parsing in `scripts/view.ts` (`section`, `tables`, `frontmatter`) moves into the package; the script calls it | One reading of a spec, free and paid alike |
 
 ## Decisions
 

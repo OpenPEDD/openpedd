@@ -143,7 +143,7 @@ function hasGit(): boolean { try { execFileSync('git', ['--version'], { stdio: '
 export const HOOK = '.githooks/pre-push';
 
 /** On a running product, the template's spec part (init.md, What it installs). */
-const SPEC_PART = (p: string, specDir: string) => p.startsWith(`${specDir}/`) || p === 'workspace.yaml' || ['scripts/check-links.mjs', 'scripts/check-size.mjs', 'scripts/lib.mjs', '.github/workflows/pedd.yml', HOOK, '.gitattributes'].includes(p);
+const SPEC_PART = (p: string, specDir: string) => p.startsWith(`${specDir}/`) || p === 'workspace.yaml' || ['scripts/check-links.ts', 'scripts/check-size.ts', 'scripts/lib.ts', '.github/workflows/pedd.yml', HOOK, '.gitattributes'].includes(p);
 
 /** One Glossary column per locale after en: each table whose last column is en gets the others. */
 export function glossaryColumns(text: string, locales: string[]): string {
@@ -370,7 +370,7 @@ export async function init(opts: InitOptions, ask: Ask | null): Promise<InitRepo
   if (!newProduct) {
     for (const [file, what] of [['pnpm-workspace.yaml', 'pnpm'], ['turbo.json', 'Turborepo']] as const) if (!existsSync(join(root, file))) report.gaps.push(`${what} (${file}): the monorepo's tooling is recommended for an adopted product (ARCH-03, The tooling)`);
     if (!/hooksPath/.test(String(scripts.prepare ?? ''))) report.gaps.push(`package.json has no "prepare" that points git at .githooks: add it, so whoever clones the repo runs CI's checks before each push (DEC-54)`);
-    if (!scripts.check) report.gaps.push('package.json has no "check" script: add "check": "node scripts/check-links.mjs && node scripts/check-size.mjs"');
+    if (!scripts.check) report.gaps.push('package.json has no "check" script: add "check": "node scripts/check-links.ts && node scripts/check-size.ts"');
   }
   report.notRun.push(
     { step: 'repos (step 3)', why: 'a later slice: creating or connecting the repos with the GitHub CLI' },

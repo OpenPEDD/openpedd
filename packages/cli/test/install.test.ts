@@ -18,7 +18,7 @@ test('copies every skill and agent into .claude, without their tests (finding 1)
   const skills = readdirSync(join(REPO, 'skills')).filter((n) => existsSync(join(REPO, 'skills', n, 'SKILL.md')));
   assert.deepEqual(readdirSync(join(dir, '.claude', 'skills')).sort(), skills.sort());
   assert.ok(existsSync(join(dir, '.claude', 'agents', 'design-judge.md')));
-  assert.ok(existsSync(join(dir, '.claude', 'skills', 'design', 'scripts', 'sweep.mjs')));
+  assert.ok(existsSync(join(dir, '.claude', 'skills', 'design', 'scripts', 'sweep.ts')));
   assert.ok(!existsSync(join(dir, '.claude', 'skills', 'design', 'test')));
   // The judge's links to the design skill resolve where it is installed.
   assert.ok(existsSync(join(dir, '.claude', 'agents', '../skills/design/references/findings.md')));

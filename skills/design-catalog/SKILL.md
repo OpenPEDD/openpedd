@@ -15,7 +15,7 @@ story's meta to pick a piece, and redraws one when there is none. You document t
 
 1. **Read now**: *A component* and *A component's life* in [../design/references/tokens.md](../design/references/tokens.md), and *Each control* in [../design/references/states.md](../design/references/states.md).
 2. **Vendor folders** (shadcn's `components/ui`, a generated library) are never edited: document the product's wrapper of each, or propose one. Name them to the next command with `--vendor`, so they are listed apart and not first.
-3. **The list, most used first**: `node <design skill>/scripts/scan-pieces.mjs --dirs <the catalog's folders> --vendor <the vendor folders> --list --usage <the app's folders>`. Every piece with no docblock, no story, no docblock above its meta or no status tag is on your list, in that order.
+3. **The list, most used first**: `node <design skill>/scripts/scan-pieces.ts --dirs <the catalog's folders> --vendor <the vendor folders> --list --usage <the app's folders>`. Every piece with no docblock, no story, no docblock above its meta or no status tag is on your list, in that order.
 4. **The catalog tool**: Storybook (with `addon-vitest` and the a11y addon) or what the project uses. Without one, write the docblocks and statuses only, and propose the tool as a delta to the `Brand System`.
 
 ## Each piece, most used first
@@ -35,7 +35,7 @@ story's meta to pick a piece, and redraws one when there is none. You document t
    One line on what it is for; *Use when*; *Not for*, naming the piece to use instead.
 3. **Its stories**: one per variant, and one per state the piece really has (`default`, `hover`, `focus-visible`, `disabled`, `invalid`, `busy`, `selected`; with no content, with the longest content), on copy that looks real. Interactive states get a `play` function. **Follow how the catalog groups its stories**: a file per piece, with `component:` in its meta (the docblock above that meta is the one an agent reads), or a file per category, where each story renders the pieces it shows; `scan-pieces` maps both.
 4. **Its status**: `@stable` only with two real uses, a story per state, its docblock, and axe green in light and dark; otherwise `@experimental`. A piece with no tag reads as *unknown*.
-5. **Run its stories** with axe, in light and dark: the runner (`addon-vitest`) when the project has one; otherwise build it once (`npx storybook build -o <a temporary folder>`) and run `node <design skill>/scripts/axe-stories.mjs <that folder> --prefix <the pieces' ids>` with one `--globals` per theme the catalog switches, written as its toolbar sets them (`--globals theme:light --globals theme:dark`; a custom global such as `scheme:dark` beside `addon-themes`, the same way). A failure is not fixed here: it is a finding on the piece, or on the token when many pieces share it (`token-contrast`).
+5. **Run its stories** with axe, in light and dark: the runner (`addon-vitest`) when the project has one; otherwise build it once (`npx storybook build -o <a temporary folder>`) and run `node <design skill>/scripts/axe-stories.ts <that folder> --prefix <the pieces' ids>` with one `--globals` per theme the catalog switches, written as its toolbar sets them (`--globals theme:light --globals theme:dark`; a custom global such as `scheme:dark` beside `addon-themes`, the same way). A failure is not fixed here: it is a finding on the piece, or on the token when many pieces share it (`token-contrast`).
 
 ## Pieces that do the same thing
 

@@ -2,8 +2,8 @@
 title: Measuring drawers and navigation
 description: ARCH-29 · How the sweep opens each drawer from its screen and its address, checks Back, saving, asking and permissions, follows the pages a drawer replaced, and measures how each navigation moves
 owner: Kevin
-version: "1.0"
-updated: "2026-12-03"
+version: "1.1"
+updated: "2026-12-21"
 ---
 
 # ARCH-29 · Measuring drawers and navigation
@@ -53,4 +53,4 @@ destination of the bottom bar (`up`, with `marks`), as [`ARCH-28`](stability-che
 |---|---|
 | The screen behind a phone's drawer, scaled and dimmed | Seen in the screenshots, by a person |
 | A drawer closed by swiping or by the phone's back | The swipe is [`ARCH-31`](touch-checks.md)'s, with a `swipe` step; the phone's back is not emulated |
-| Durations and easings | [`scan-styles`](../../../skills/design/scripts/scan-styles.mjs) reads them from the code |
+| Durations and easings | [`scan-styles`](../../../skills/design/scripts/scan-styles.ts) reads them from the code |

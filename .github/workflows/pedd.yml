@@ -28,7 +28,7 @@ jobs:
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0 · the version in package.json's packageManager
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 22            # pnpm 11 needs 22.13 or later
+          node-version: 22            # the latest 22: pnpm 11 needs 22.13, the .ts scripts 22.18
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: pedd branch check
@@ -50,12 +50,13 @@ jobs:
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0 · the version in package.json's packageManager
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 22            # pnpm 11 needs 22.13 or later
+          node-version: 22            # the latest 22: pnpm 11 needs 22.13, the .ts scripts 22.18
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: pedd check
         run: pnpm pedd check ${BASE_REF:+--against "origin/$BASE_REF"}   # a document over budget fails if it grew, a loose item if the PR adds or touches it
         env:
           BASE_REF: ${{ github.base_ref }}
-      - run: node scripts/check-template.mjs
+      - run: node scripts/check-template.ts
+      - run: pnpm typecheck         # the scripts and the skills, which Node runs as TypeScript with no build
       - run: pnpm test

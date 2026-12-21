@@ -1,3 +1,4 @@
+// @ts-check
 // Measures the rendered page in the browser, at the current width and in the current state: page
 // overflow, clipped text, targets under 24 px that do not pass by spacing (and, where the pointer is a finger, every target under
 // 44 px: RULE-46), controls with no accessible name, fields with no label,
@@ -7,28 +8,54 @@
 // It measures; it decides nothing. Open the state first (a menu, a dialog, hover): it sees only what is
 // rendered. Text over an image or a gradient is listed as unverified, never as a pass.
 //
-// sweep.mjs runs it at every screen, state, width and theme. By hand, run it as an expression; it
+// sweep.ts runs it at every screen, state, width and theme. By hand, run it as an expression; it
 // returns a promise of a JSON string:
 //   Playwright:  const r = JSON.parse(await page.evaluate(readFileSync('page-check.js', 'utf8')));
 //   A browser tool that evaluates JavaScript: paste the file as it is, and await its result.
 // For the layout shifts of a load, run it once the data has arrived (after the slow network of the
 // development menu, for a skeleton), on the same page load: a reload starts the count again.
 // Source: OpenPEDD design skill, WCAG 2.2 (1.3.1, 1.4.3, 1.4.10, 2.5.8, 4.1.2), RULE-32 v1.0.
+/**
+ * @typedef {{ el: string, size: string, name: string }} SmallTarget
+ * @typedef {{ el: string, tag: string, placeholder: string | undefined }} Unnamed
+ * @typedef {{ color: string, background: string, ratio: number, needs: number, count: number, example: string, text: string }} ContrastPair
+ * @typedef {{ el: string, times: number, maxDy: number, maxDx: number, resized: boolean }} Moved
+ * @typedef {PerformanceEntry & { value: number, hadRecentInput: boolean, sources?: { node: Node | null, previousRect: DOMRectReadOnly, currentRect: DOMRectReadOnly }[] }} LayoutShift
+ * @typedef {object} Report
+ * @property {string} url
+ * @property {number} width
+ * @property {string} theme
+ * @property {{ pageScrollsSideways: boolean, scrollWidth: number, elements: { el: string, right: number }[] } | null} overflow
+ * @property {{ el: string, text: string, ellipsis: boolean, fullTextReachable: boolean }[]} clipped
+ * @property {SmallTarget[]} smallTargets
+ * @property {SmallTarget[]} smallTouchTargets
+ * @property {Unnamed[]} unnamed
+ * @property {Unnamed[]} unlabelled
+ * @property {ContrastPair[]} contrast
+ * @property {{ el: string, text: string, why: string }[]} contrastUnverified
+ * @property {{ el?: string, text?: string, problem: string }[]} headings
+ * @property {{ el: string, src: string }[]} imagesNoAlt
+ * @property {Record<string, string[]>} census
+ * @property {number} [smallTargetsSpaced]
+ * @property {boolean} [touch]
+ * @property {{ unverified?: string, total?: number, shifts?: number, moved?: Moved[] }} [layoutShift]
+ * @property {Record<string, unknown>} [summary]
+ */
 (async () => {
   const MAX = 25;
   const vw = document.documentElement.clientWidth;
   // What the sweep's plan says to leave out (the development menu) is not measured.
-  const visible = (el) => {
+  const visible = /** @param {Element} el */ (el) => {
     if (el.closest('[data-pedd-ignore]')) return false;
     const s = getComputedStyle(el);
     if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0) return false;
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0;
   };
-  const sel = (el) => {
+  const sel = /** @param {Element} el */ (el) => {
     if (el.id) return `#${CSS.escape(el.id)}`;
     const parts = [];
-    for (let e = el; e && e.nodeType === 1 && parts.length < 4; e = e.parentElement) {
+    for (let /** @type {Element | null} */ e = el; e && e.nodeType === 1 && parts.length < 4; e = e.parentElement) {
       let p = e.tagName.toLowerCase();
       const guide = e.getAttribute('data-guide') || e.getAttribute('data-testid');
       if (guide) { parts.unshift(`${p}[data-${e.hasAttribute('data-guide') ? 'guide' : 'testid'}="${guide}"]`); break; }
@@ -40,28 +67,28 @@
     }
     return parts.join(' > ');
   };
-  const text = (el) => (el.innerText || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+  const text = /** @param {Element & { innerText?: string }} el */ (el) => (el.innerText || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60);
   // Text hidden on purpose for screen readers (.sr-only: a 1 px box, clipped): read aloud, never cut.
-  const srOnly = (el) => { const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+  const srOnly = /** @param {Element} el */ (el) => { const r = el.getBoundingClientRect(), s = getComputedStyle(el);
     return r.width <= 1 && r.height <= 1 && (s.clip !== 'auto' || s.clipPath !== 'none' || s.position === 'absolute'); };
   // Out of the accessibility tree (a library's hidden input, aria-hidden or inert): no name to give.
-  const hiddenFromAt = (el) => Boolean(el.closest('[aria-hidden="true"], [inert]'));
+  const hiddenFromAt = /** @param {Element} el */ (el) => Boolean(el.closest('[aria-hidden="true"], [inert]'));
 
   // Any CSS color to sRGB [r, g, b, a], through a canvas, so oklch and color-mix resolve too.
-  const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
-  const rgba = (c) => {
+  const ctx = /** @type {CanvasRenderingContext2D} */ (Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true }));
+  const rgba = /** @param {string} c @returns {number[]} */ (c) => {
     if (!c || c === 'transparent') return [0, 0, 0, 0];
     ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = '#000'; ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1);
     const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
     return [r, g, b, a / 255];
   };
-  const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
+  const lum = /** @param {number[]} rgb */ ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
     .reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
-  const blend = (top, under) => { const a = top[3]; return [0, 1, 2].map((i) => top[i] * a + under[i] * (1 - a)).concat(1); };
+  const blend = /** @param {number[]} top @param {number[]} under */ (top, under) => { const a = top[3]; return [0, 1, 2].map((i) => top[i] * a + under[i] * (1 - a)).concat(1); };
   // The background under an element: blended up the tree; null when an image or gradient is in the way.
-  const background = (el) => {
+  const background = /** @param {Element} el */ (el) => {
     const layers = [];
-    for (let e = el; e; e = e.parentElement) {
+    for (let /** @type {Element | null} */ e = el; e; e = e.parentElement) {
       const s = getComputedStyle(e);
       if (s.backgroundImage && s.backgroundImage !== 'none') return null;
       const c = rgba(s.backgroundColor);
@@ -70,8 +97,9 @@
     }
     return layers.reverse().reduce((under, top) => blend(top, under), [255, 255, 255, 1]);
   };
-  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  const ratio = /** @param {number[]} a @param {number[]} b */ (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 
+  /** @type {Report} */
   const out = { url: location.href, width: vw, theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark (system)' : 'light (system)',
     overflow: null, clipped: [], smallTargets: [], smallTouchTargets: [], unnamed: [], unlabelled: [], contrast: [], contrastUnverified: [], headings: [], imagesNoAlt: [], census: {} };
 
@@ -97,10 +125,10 @@
   // a 24 px circle on the target's center reaches no other target, nor another small target's circle (WCAG 2.5.8).
   const interactive = all.filter((el) => el.matches('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=menuitem], [tabindex]:not([tabindex="-1"])'));
   const targets = interactive.map((el) => ({ el, r: el.getBoundingClientRect() })).filter((t) => t.r.width > 0 && t.r.height > 0);
-  const isSmall = (r) => r.width < 24 || r.height < 24;
-  const center = (r) => [r.left + r.width / 2, r.top + r.height / 2];
-  const toRect = ([x, y], r) => Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
-  const spaced = (t) => {
+  const isSmall = /** @param {DOMRect} r */ (r) => r.width < 24 || r.height < 24;
+  const center = /** @param {DOMRect} r @returns {[number, number]} */ (r) => [r.left + r.width / 2, r.top + r.height / 2];
+  const toRect = /** @param {[number, number]} p @param {DOMRect} r */ ([x, y], r) => Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+  const spaced = /** @param {{ el: Element, r: DOMRect }} t */ (t) => {
     const c = center(t.r);
     return targets.every((o) => o === t || o.el.contains(t.el) || t.el.contains(o.el) ||
       (toRect(c, o.r) >= 12 && (!isSmall(o.r) || Math.hypot(c[0] - center(o.r)[0], c[1] - center(o.r)[1]) >= 24)));
@@ -120,12 +148,12 @@
   if (out.touch) for (const { el, r } of targets) {
     if (r.width >= 44 && r.height >= 44) continue;
     const inline = el.tagName === 'A' && el.parentElement && /^(P|LI|SPAN|TD|DD|LABEL)$/.test(el.parentElement.tagName) && text(el.parentElement).length > text(el).length + 10;
-    if (inline || el.matches('input[type=checkbox], input[type=radio]') && el.closest('label')?.getBoundingClientRect().height >= 44) continue;
+    if (inline || el.matches('input[type=checkbox], input[type=radio]') && /** @type {number} */ (el.closest('label')?.getBoundingClientRect().height) >= 44) continue;
     out.smallTouchTargets.push({ el: sel(el), size: `${Math.round(r.width)}×${Math.round(r.height)}`, name: text(el) || el.getAttribute('aria-label') || '' });
   }
 
   // 4. Controls with no accessible name, fields with no label (WCAG 4.1.2, 1.3.1).
-  const named = (el) => {
+  const named = /** @param {Element & { labels?: NodeListOf<HTMLLabelElement> | null, value?: string }} el */ (el) => {
     if ((el.getAttribute('aria-label') || '').trim()) return true;
     const by = el.getAttribute('aria-labelledby');
     if (by && by.split(/\s+/).some((id) => (document.getElementById(id)?.textContent || '').trim())) return true;
@@ -143,7 +171,7 @@
 
   // 5. Text contrast against what is under it (WCAG 1.4.3), one row per color pair.
   const pairs = new Map();
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (/** @type {string} */ (n.textContent).trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
   const seen = new Set();
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const el = n.parentElement;
@@ -177,22 +205,24 @@
   out.imagesNoAlt = [...document.images].filter((i) => visible(i) && !i.hasAttribute('alt') && !i.closest('[aria-hidden="true"]')).slice(0, MAX).map((i) => ({ el: sel(i), src: i.currentSrc.slice(-60) }));
 
   // 7. What is in use: compare it with the tokens.
-  const count = (map, k) => map.set(k, (map.get(k) || 0) + 1);
+  const count = /** @param {Map<string, number>} map @param {string} k */ (map, k) => map.set(k, (map.get(k) || 0) + 1);
   const fs = new Map(), colors = new Map(), bgs = new Map(), fams = new Map(), radii = new Map();
   for (const el of all) {
     const s = getComputedStyle(el);
-    if (text(el) && [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) { count(fs, s.fontSize); count(colors, s.color); count(fams, s.fontFamily.split(',')[0].trim()); }
+    if (text(el) && [...el.childNodes].some((c) => c.nodeType === 3 && /** @type {string} */ (c.textContent).trim())) { count(fs, s.fontSize); count(colors, s.color); count(fams, s.fontFamily.split(',')[0].trim()); }
     if (rgba(s.backgroundColor)[3] > 0) count(bgs, s.backgroundColor);
     if (s.borderRadius !== '0px') count(radii, s.borderRadius);
   }
-  const list = (m) => [...m].sort((a, b) => b[1] - a[1]).map(([v, n]) => `${v} ×${n}`);
+  const list = /** @param {Map<string, number>} m */ (m) => [...m].sort((a, b) => b[1] - a[1]).map(([v, n]) => `${v} ×${n}`);
   out.census = { fontSizes: list(fs), textColors: list(colors), backgrounds: list(bgs), fontFamilies: list(fams), radii: list(radii) };
 
   // 8. Layout shifts since the page loaded, not caused by input (CLS; a skeleton that does not match).
+  /** @type {LayoutShift[] | null} */
   const shifts = await new Promise((resolve) => {
     if (!('PerformanceObserver' in window) || !PerformanceObserver.supportedEntryTypes?.includes('layout-shift')) return resolve(null);
+    /** @type {LayoutShift[]} */
     const got = [];
-    const po = new PerformanceObserver((list) => got.push(...list.getEntries()));
+    const po = new PerformanceObserver((list) => got.push(.../** @type {LayoutShift[]} */ (list.getEntries())));
     po.observe({ type: 'layout-shift', buffered: true });
     setTimeout(() => { po.disconnect(); resolve(got); }, 150);
   });
@@ -202,7 +232,7 @@
     const moved = new Map();
     for (const e of counted) for (const s of e.sources || []) {
       if (!s.node || s.node.nodeType !== 1) continue;
-      const k = sel(s.node), m = moved.get(k) ?? { el: k, times: 0, maxDy: 0, maxDx: 0, resized: false };
+      const k = sel(/** @type {Element} */ (s.node)), m = moved.get(k) ?? { el: k, times: 0, maxDy: 0, maxDx: 0, resized: false };
       m.times++;
       m.maxDy = Math.max(m.maxDy, Math.round(Math.abs(s.currentRect.y - s.previousRect.y)));
       m.maxDx = Math.max(m.maxDx, Math.round(Math.abs(s.currentRect.x - s.previousRect.x)));

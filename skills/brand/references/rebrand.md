@@ -5,7 +5,7 @@ The phases are in [the brand](../../../spec/modules/design/brand.md#a-rebrand). 
 ## Audit
 
 ```bash
-node <brand skill>/scripts/scan-brand.mjs apps packages --name "<the name>" --brand packages/brand --color <each old color>
+node <brand skill>/scripts/scan-brand.ts apps packages --name "<the name>" --brand packages/brand --color <each old color>
 ```
 
 Each item it lists becomes a row: the touchpoint, where, and **keep, change or remove**. What is kept

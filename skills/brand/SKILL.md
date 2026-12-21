@@ -16,7 +16,7 @@ decides.
 ## Before anything
 
 1. **Read now, in full:** the `Business` (problem, audience, positioning), the `Market`, the change's definition, `Voice & Tone` if written, and [Brand Guidelines](../../spec/foundations/brand/guidelines.md) as the project's spec has it.
-2. **What exists**, each with its file (RULE-21): `node <brand skill>/scripts/scan-brand.mjs apps packages --name "<the name>"`, plus the client's files (a logo, a deck, a site). On a product with screens, `/design-audit`'s census of colors and type too.
+2. **What exists**, each with its file (RULE-21): `node <brand skill>/scripts/scan-brand.ts apps packages --name "<the name>"`, plus the client's files (a logo, a deck, a site). On a product with screens, `/design-audit`'s census of colors and type too.
 3. **Which case** ([the brand](../../spec/modules/design/brand.md#when-it-runs)): a new brand, `--extract` (one that exists unwritten), a rebrand, or one part.
 
 ## Steps
@@ -41,9 +41,9 @@ and asks only what none of them say.
 ## The checks
 
 ```bash
-node <brand skill>/scripts/logo-sheet.mjs <concept>.svg... --refs <competitors' marks> --grey -o logo-sheet.html
-node <brand skill>/scripts/scan-brand.mjs apps packages --name "<name>" --brand packages/brand
-node <brand skill>/scripts/brand-check.mjs packages/brand --ui packages/ui/src/styles --fonts-in apps --fail
+node <brand skill>/scripts/logo-sheet.ts <concept>.svg... --refs <competitors' marks> --grey -o logo-sheet.html
+node <brand skill>/scripts/scan-brand.ts apps packages --name "<name>" --brand packages/brand
+node <brand skill>/scripts/brand-check.ts packages/brand --ui packages/ui/src/styles --fonts-in apps --fail
 ```
 
 `<brand skill>` is `.claude/skills/brand` installed, or `$PEDD_SKILLS/brand` from a checkout. Each

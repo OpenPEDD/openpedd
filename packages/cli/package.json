@@ -35,7 +35,7 @@
   "scripts": {
     "build": "tsc -p .",
     "prepare": "pnpm build",
-    "prepack": "node bin/pack-template.mjs",
+    "prepack": "node bin/pack-template.ts",
     "test": "pnpm build && tsc -p test && node --test test/*.test.ts"
   },
   "devDependencies": {
