@@ -56,7 +56,7 @@ links. OpenPEDD Cloud's public map, at `openpedd.com/framework`, shows the same 
 | The source is TypeScript, strict, in `src/`; `tsc` compiles it to `dist/` with its `.d.ts`, and copies beside it the pages and styles it reads at run time | The Cloud reads the model's shape from the types ([`DEC-40`](../../decisions/DEC-40-typescript-on-node.md)) |
 | `dist/` is what is published and what the CLI and `pnpm run view` import; `pnpm install` builds it, `pnpm build` after a change to `src/` | Node runs no `.ts` under `node_modules` ([`MKT-28`](../market/typescript-build.md)) |
 | The tests are TypeScript, run by Node against `dist/` | What is tested is what is published |
-| The repository's scripts, the template's and the skills' are TypeScript too, run by plain `node` with no build; `pnpm typecheck` checks them. The `bin/` files, the `human.mjs` hook, the template's ESLint configs and `page-check.js` stay JavaScript ([`DEC-69`](../../decisions/DEC-69-scripts-in-typescript.md)) | Node strips types outside `node_modules`; only `tsc` checks them |
+| The repository's scripts, the template's and the skills' are TypeScript too, run by plain `node` with no build; `pnpm typecheck` checks them. The `bin/` files, the `human.mjs` hook, the template's ESLint configs and `page-check.js` stay JavaScript ([`DEC-70`](../../decisions/DEC-70-scripts-in-typescript.md)) | Node strips types outside `node_modules`; only `tsc` checks them |
 | The page's renderer (`views/mount.ts`, `views/names.ts`) is inlined from its compiled JS: one import per line, `export function` at the start of a line | `renderViews` drops those lines as text to make one page with no modules |
 
 ## Versions

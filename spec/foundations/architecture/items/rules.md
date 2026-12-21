@@ -13,7 +13,7 @@ An item of **Domain** in [the map of a definition](../definition-map.md).
 | | |
 |---|---|
 | **Answers** | What always holds, and what happens when it does not |
-| **Its elements** | Each rule: what must hold, where it comes from (a law, a regulator, a contract, a policy), and what happens when it is broken. How a value is shown, a date or an amount, is no rule: it is the [Design System](design-system.md#the-form)'s ([`DEC-68`](../../../decisions/DEC-68-one-place-per-datum.md)) |
+| **Its elements** | Each rule: what must hold, where it comes from (a law, a regulator, a contract, a policy), and what happens when it is broken. How a value is shown, a date or an amount, is no rule: it is the [Design System](design-system.md#the-form)'s ([`DEC-69`](../../../decisions/DEC-69-one-place-per-datum.md)) |
 | **Needs first** | [Processes](processes.md), [Glossary](glossary.md) |
 | **Opens** | From the processes and the glossary, the laws and the contracts; from the [Initial Assessment](initial-assessment.md) too, for the policies already in place. A rule of one module moves to its PRD once the modules are known |
 | **Done when** | Every rule names its source and what happens when it is broken |

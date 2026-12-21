@@ -2,8 +2,8 @@
 title: Branches and tasks
 description: ARCH-06 · The one branch and one pull request of each change, chained or not, its tasks as commits, how it merges, commit titles, the base's protection, and its issue in the tracker
 owner: Kevin
-version: "1.17"
-updated: "2026-12-20"
+version: "1.18"
+updated: "2026-12-21"
 ---
 
 # ARCH-06 · Branches and tasks
@@ -26,6 +26,7 @@ dev ─────────────────────────�
 |---|---|---|---|---|
 | **Change branch**: `feat/automations` | The base (`dev`) | The whole change: its definition, the PRD or its edit, the `ADR`s, the mockup, the tests red, **one commit per task**, then every fix of the review and `verify` | The base, through **one PR** | When a person reads `verify`'s findings in the PR and merges |
 | **Chained change branch**: `feat/exports` | The branch of a change whose PR is open ([below](#a-chained-change)) | The same as a change branch | The branch below, through its PR, retargeted to the base when that one merges | As a change branch |
+| **Release branch**, optional: `release/january` | The base | What goes out next, and only its fixes ([`ARCH-08`](release.md#a-release)) | Production and the base, by two PRs | When a person confirms it |
 | **Edit branch**: `edit/DEV-nnn-1` | The change branch of an `agreed` request | One edit to its definition ([`ARCH-21`](requests.md#edit-branch)) | The change branch, through its own PR | When the builder merges it |
 
 **A branch a tool names**: `dependabot/…` enters as a `chore` into the base; `claude/…` is renamed to a change

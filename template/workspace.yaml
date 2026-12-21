@@ -80,6 +80,8 @@ runners:                                # where each stage runs: local · cloud 
 review:                                 # ARCH-13
   blocking: high                        # the lowest severity that blocks
   ci: true                              # the judges run on every PR
+  licenses: {}                          # licenses a person accepted, beyond the permissive ones (ARCH-32)
+#    "<package>": { license: <license>, why: <reason> }
 
 team: {}                                # who holds each role (ENT-24): per GitHub login, git email and roles; read by the gates and pedd time
 #  <github login>: { email: <git user.email>, roles: [product-engineer] }

@@ -240,7 +240,8 @@ export function workspaceYaml(template: string, a: Answers, newProduct: boolean)
 function fromTemplate(path: string, text: string, a: Answers, newProduct: boolean): string {
   if (path === 'workspace.yaml') return workspaceYaml(text, a, newProduct);
   // The base the CI checks on each push, and the one Dependabot's pull requests go to (DEC-63).
-  if (path === '.github/workflows/pedd.yml') return text.replace(/^( +branches: \[)dev\]/m, (_m, head: string) => `${head}${a.base}]`);
+  if (path === '.github/workflows/pedd.yml' || path === '.github/workflows/code-checks.yml')
+    return text.replace(/^( +branches: \[)dev\]/m, (_m, head: string) => `${head}${a.base}]`);
   if (path === '.github/dependabot.yml') return text.replace(/(target-branch: )dev\b/g, (_m, head: string) => `${head}${a.base}`);
   if (path.endsWith('foundations/glossary.md')) return glossaryColumns(text, a.locales);
   if (/(^|\/)(package\.json|tsconfig\.json|eslint\.config\.(js|mjs))$/.test(path)) {

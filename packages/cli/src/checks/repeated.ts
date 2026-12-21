@@ -1,4 +1,4 @@
-// pedd check, `repeated`: a datum written outside the item that decides it: a PRD's permission matrix, a transition's `By`, a long glossary line next to its `Defined in`: warnings (DEC-68).
+// pedd check, `repeated`: a datum written outside the item that decides it: a PRD's permission matrix, a transition's `By`, a long glossary line next to its `Defined in`: warnings (DEC-69).
 import { posix } from 'node:path';
 import type { Spec } from '@openpedd/reader';
 import { readDoc } from '@openpedd/reader/markdown';
@@ -11,11 +11,11 @@ const tablesAfter = (d: { path: string; text: string }, heading: RegExp) =>
     .tables.filter((t) => t.section && heading.test(t.section.text))
     .map((t) => ({ ...t, header: t.header.map(plain) }));
 
-/** A glossary line next to its `Defined in`: one short line, the rest lives where it is decided (DEC-68). */
+/** A glossary line next to its `Defined in`: one short line, the rest lives where it is decided (DEC-69). */
 export const GLOSS_WORDS = 20;
 
 /**
- * DEC-68: each datum lives in the item that decides it, the others link to it. What is written twice, by
+ * DEC-69: each datum lives in the item that decides it, the others link to it. What is written twice, by
  * where it sits and never by its wording, is a warning: a project written before still reads.
  */
 function repeatedCheck(model: Spec, { spec }: Context) {
@@ -28,7 +28,7 @@ function repeatedCheck(model: Spec, { spec }: Context) {
         warnings.push({
           path: d.path,
           line: t.line,
-          message: `its Permissions say who may do each action, as Roles & Permissions already does: name them under ## Actions, with no roles (DEC-68)`,
+          message: `its Permissions say who may do each action, as Roles & Permissions already does: name them under ## Actions, with no roles (DEC-69)`,
         });
     }
   }
@@ -40,7 +40,7 @@ function repeatedCheck(model: Spec, { spec }: Context) {
         warnings.push({
           path: d.path,
           line: row.line,
-          message: `its Transitions say who fires each one (\`By\`): start \`When\` with what fires it, an action or an event, and drop \`By\`; who may do an action is in Roles & Permissions (DEC-68)`,
+          message: `its Transitions say who fires each one (\`By\`): start \`When\` with what fires it, an action or an event, and drop \`By\`; who may do an action is in Roles & Permissions (DEC-69)`,
         });
     }
   }
@@ -57,7 +57,7 @@ function repeatedCheck(model: Spec, { spec }: Context) {
         warnings.push({
           path: glossary!.path,
           line: r.line,
-          message: `${plain(r.cells[0] ?? '')} has its own page and ${words} words here: leave one line of ${GLOSS_WORDS} at most (DEC-68)`,
+          message: `${plain(r.cells[0] ?? '')} has its own page and ${words} words here: leave one line of ${GLOSS_WORDS} at most (DEC-69)`,
         });
     }
   }
@@ -67,6 +67,6 @@ function repeatedCheck(model: Spec, { spec }: Context) {
 export const repeated: Check = {
   name: 'repeated',
   summary:
-    "a datum written outside the item that decides it: a PRD's permission matrix, a transition's `By`, a long glossary line next to its `Defined in`: warnings (DEC-68)",
+    "a datum written outside the item that decides it: a PRD's permission matrix, a transition's `By`, a long glossary line next to its `Defined in`: warnings (DEC-69)",
   run: repeatedCheck,
 };

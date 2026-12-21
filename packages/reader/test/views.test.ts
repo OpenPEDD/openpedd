@@ -216,7 +216,7 @@ test('prd: what a PRD leaves loose', () => {
   );
 });
 
-test('prd: a PRD names its actions, and who may do each is drawn from Roles & Permissions (DEC-68)', () => {
+test('prd: a PRD names its actions, and who may do each is drawn from Roles & Permissions (DEC-69)', () => {
   const f = product();
   f['spec/modules/jobs/prd.md'] = f['spec/modules/jobs/prd.md'].replace(
     '## Permissions\n\n| Action | company | candidate |\n|---|---|---|\n| Publish a post | yes | no |\n',

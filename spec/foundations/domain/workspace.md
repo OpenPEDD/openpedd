@@ -2,8 +2,8 @@
 title: Workspace
 description: ENT-16 · The repos of a project and how they connect
 owner: Kevin
-version: "1.14"
-updated: "2026-12-07"
+version: "1.15"
+updated: "2026-12-20"
 ---
 
 # ENT-16 · Workspace
@@ -31,7 +31,7 @@ shared packages ([`DEC-22`](../../decisions/DEC-22-monorepo-default.md)). It is 
 | `models` | The model profile and overrides ([`DEC-07`](../../decisions/DEC-07-models.md)) |
 | `stages` | Per-stage settings, and whether the optional `publish` and `measure` are on ([`DEC-48`](../../decisions/DEC-48-lean-cycle.md)) |
 | `runners` | Where each stage runs: `local`, `cloud` or `self-hosted`, its environment and how many in parallel ([`ARCH-12`](../architecture/running.md#where-agents-run)) |
-| `review` | What blocks a change, and whether the judges run on every PR ([`ARCH-13`](../architecture/review.md)) |
+| `review` | What blocks a change, whether the judges run on every PR ([`ARCH-13`](../architecture/review.md)), and the `licenses` a person accepted, each with its reason ([`ARCH-32`](../architecture/code-review.md#the-fixed-checks)) |
 | `budgets` | Token budgets per layer (`foundations: 2000`), or per folder by its path in the spec (`foundations/business-map/: 8000`); the longest path that matches wins ([`RULE-04`](../rules/writing.md#rule-04)) |
 | `pieces` | The weight in credits of each [piece kind](trace-event.md#pieces) of the project's sizing catalog: `form.compound: 2`. `pedd time` reads hours per credit from it |
 | `team` | Who holds each [role](team-role.md) of the team: per GitHub login, the git `email` and the `roles`. The gates and `pedd time` read it ([the team](../../modules/workspace/team.md)) |

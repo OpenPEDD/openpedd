@@ -78,7 +78,7 @@ pnpm check:links       # relative links to a missing file or anchor
 pnpm check:size        # token budget per document (RULE-04)
 pnpm check:template    # template/ scripts and guides match their sources
 pnpm test              # the tests of every package (packages/reader, packages/cli), the scripts' and the skills'
-pnpm typecheck         # the types of the scripts and the skills, which Node runs as .ts with no build (DEC-69)
+pnpm typecheck         # the types of the scripts and the skills, which Node runs as .ts with no build (DEC-70)
 pnpm lint              # Biome: its recommended rules, and the code formatted (pnpm format writes it)
 ```
 

@@ -213,3 +213,29 @@ test('branch check: a change branch with no changes/<DEV>/ of its own warns, and
   assert.equal(loose.ok, true);
   assert.match(loose.warnings[0], /holds no changes\/<DEV>\/ of its own: nobody can tell where it comes from/);
 });
+
+test('branch check: a release goes into production and into the base, and only a fix cut from it goes in (ARCH-08)', () => {
+  const { r, check } = setup();
+  sh(r.work, 'push', '--quiet', 'origin', 'origin/dev:refs/heads/release/january', 'origin/dev:refs/heads/fix/total');
+  commitOn(r, 'release/january', { 'apps/a.js': '1' });
+  assert.deepEqual(
+    [check('release/january', 'main').ok, check('release/january', 'dev').ok, check('release/january', 'main').kind],
+    [true, true, 'release'],
+  );
+  assert.match(check('release/january', 'feat/automations').problems[0], /merges into production, main, and into the base, dev/);
+  assert.equal(check('fix/total', 'release/january').ok, true);
+  assert.equal(check('feat/automations', 'release/january').ok, false, 'nothing new enters');
+  commitOn(r, 'dev', { 'apps/new.js': '1' });
+  sh(r.work, 'push', '--quiet', 'origin', 'origin/dev:refs/heads/fix/late');
+  commitOn(r, 'fix/late', { 'apps/late.js': '1' });
+  assert.match(check('fix/late', 'release/january').problems[0], /a fix of a release is cut from it, and nothing new enters/);
+});
+
+test("branch check: a fork's branch called as a release is not one", () => {
+  const { r, ws } = setup();
+  sh(r.work, 'push', '--quiet', 'origin', 'origin/dev:refs/heads/release/january');
+  sh(r.work, 'fetch', '--quiet', 'origin');
+  sh(r.work, 'checkout', '--quiet', '-B', 'fork', 'origin/dev');
+  sh(r.work, 'commit', '--quiet', '--allow-empty', '-m', 'feat: from a fork');
+  assert.match(checkBranch(r.git, ws, { head: 'release/january', target: 'main' }).problems[0], /not on this repository's release\/january/);
+});
