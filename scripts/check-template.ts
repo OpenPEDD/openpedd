@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { green, ROOT, read, red, specFiles } from './lib.ts';
 
-const SCRIPTS = ['check-links.ts', 'check-size.ts', 'lib.ts'];
+const SCRIPTS = ['check-links.ts', 'check-size.ts', 'check-licenses.ts', 'lib.ts'];
 const versionOf = (text: string): string | undefined => text.match(/^---\n[\s\S]*?^version:\s*"?([^"\n]+)"?\s*$/m)?.[1];
 
 let failed = 0;

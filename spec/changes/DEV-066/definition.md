@@ -41,7 +41,7 @@ cases go; they are the table of where a datum goes.
 
 ## Decisions
 
-In [`DEC-68`](../../decisions/DEC-68-one-place-per-datum.md).
+In [`DEC-69`](../../decisions/DEC-69-one-place-per-datum.md).
 
 | Decision | Instead of |
 |---|---|

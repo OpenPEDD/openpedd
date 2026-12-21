@@ -22,7 +22,7 @@ one drawn for the whole road lets every PRD be written late, when its answers ex
 ## RULE-54 · A module is an area of the business; the screen map checks the cut before any PRD [#rule-54]
 
 A module is **the use cases that work on the same entities**, each entity owned by one module, so that a
-usual change touches one ([Modules](../architecture/items/modules.md), [`DEC-68`](../../decisions/DEC-68-one-place-per-datum.md)).
+usual change touches one ([Modules](../architecture/items/modules.md), [`DEC-69`](../../decisions/DEC-69-one-place-per-datum.md)).
 Before any PRD, *Screens and Navigation* draws the [screen map](../architecture/screens.md): section, screen,
 module, tabs, permission, and where each role lands. **Each screen names one module, the owner of what it is
 for**; it may show what other modules own. Each tab of a screen is one PRD of its module. A module with no

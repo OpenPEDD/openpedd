@@ -1,12 +1,12 @@
 ---
-title: "DEC-68 · Each datum lives in the item that decides it: permissions in their matrix, a module is an area of the business, a format is the Design System's, and what is written twice warns"
+title: "DEC-69 · Each datum lives in the item that decides it: permissions in their matrix, a module is an area of the business, a format is the Design System's, and what is written twice warns"
 description: Where permissions, a transition's trigger, a module, a glossary line and a display format live, and the check that warns of what is written twice
 owner: Kevin
 version: "1.0"
 updated: "2026-12-21"
 ---
 
-# DEC-68 · Each datum lives in the item that decides it
+# DEC-69 · Each datum lives in the item that decides it
 
 **Date:** 2026-12-21 · Amends [`DEC-54`](DEC-54-screen-map-before-prds.md): what a module is · `@openpedd/reader` 0.25.0 · `@openpedd/cli` 0.27.0 · Research: [`MKT-45`](../foundations/market/one-place-per-datum.md)
 

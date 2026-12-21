@@ -7,6 +7,7 @@
 //   edit     into the change branch of its agreed request (ARCH-21)
 //   dependabot  a branch Dependabot named, into the base, as a chore (DEC-63)
 //   promotion  from the base, or an environment's branch, into the next environment's (ARCH-08)
+//   release  release/<name>, into production and into the base; only a fix merges into it (ARCH-08)
 import { isChangeId } from '@openpedd/reader';
 import { chainedOn } from './branch.js';
 import type { Git } from './git.js';
@@ -83,6 +84,35 @@ function checkPromotion(git: Git, ws: Workspace, { head, target, commit }: { hea
   return result();
 }
 
+/** A release branch (ARCH-08): cut from the base, it takes fixes only, and merges into production and the base. */
+const RELEASE = /^release\/.+/;
+
+/** A release into production, or back into the base with the fixes made on it. */
+function checkRelease(git: Git, ws: Workspace, { head, target, commit }: { head: string; target: string; commit: string }): BranchCheck {
+  const into = [ws.production, ws.branches.base];
+  const result = (problem?: string, fix: string | null = null): BranchCheck => ({
+    ok: !problem,
+    kind: 'release',
+    head,
+    target,
+    problems: problem ? [problem] : [],
+    fix,
+    warnings: [],
+  });
+  if (!into.includes(target))
+    return result(
+      `a release merges into production, ${ws.production}, and into the base, ${ws.branches.base}; this PR targets ${target}`,
+      `retarget the PR to ${ws.production}, and open another to ${ws.branches.base}`,
+    );
+  // As a promotion: a fork may call any branch a release.
+  const headSha = git.sha(commit),
+    own = git.remoteSha(head);
+  if (!headSha || !own) return result(`the head "${head}" (${commit}) is not in this clone: check out with full history (fetch-depth: 0)`);
+  if (!git.isAncestor(headSha, own))
+    return result(`this PR's commit is not on this repository's ${head}`, `merge it into ${head} first, by its own PR`);
+  return result();
+}
+
 /**
  * Checks one pull request.
  *
@@ -113,6 +143,7 @@ export function checkBranch(
   const me = parseName(head, b);
 
   if (ws.promotion.includes(head)) return checkPromotion(git, ws, { head, target, commit });
+  if (RELEASE.test(head)) return checkRelease(git, ws, { head, target, commit });
 
   // Dependabot names its own branches: one is a chore, with nothing of a change to check.
   if (!me && /^dependabot\//.test(head)) {
@@ -136,8 +167,9 @@ export function checkBranch(
   // Where it may merge (ARCH-06, the branches).
   const urgentTarget = me.kind === 'change' && me.prefix === 'fix' && target === ws.production && target !== b.base;
   const chained = me.kind === 'change' && targetIsChange && target !== head;
+  const releaseFix = me.kind === 'change' && me.prefix === 'fix' && RELEASE.test(target);
   const owner = me.kind === 'edit' ? changeBranchOf(git, ws, me) : null;
-  if (me.kind === 'change' && !(target === b.base || urgentTarget || chained)) {
+  if (me.kind === 'change' && !(target === b.base || urgentTarget || chained || releaseFix)) {
     problems.push(
       `a change branch merges into the base, ${b.base}${me.prefix === 'fix' ? `, or production, ${ws.production}, when urgent` : ''}, or into the change branch it is chained on; this PR targets ${target}`,
     );
@@ -169,13 +201,15 @@ export function checkBranch(
     }
   }
 
-  // An urgent fix is cut from production: it carries nothing the base has that production lacks.
-  if (urgentTarget && baseSha) {
+  // An urgent fix is cut from production, and a release's from the release: it carries nothing the base has that they lack.
+  if ((urgentTarget || releaseFix) && baseSha) {
     const baseOnly = new Set(git.only(baseSha, targetSha!));
     const carried = git.only(headSha!, targetSha!).filter((c) => baseOnly.has(c));
     if (carried.length) {
-      problems.push(`${head} carries ${carried.length} commit(s) of ${b.base} that ${target} lacks: an urgent fix is cut from production`);
-      fix = 'pedd branch change <slug> --urgent';
+      problems.push(
+        `${head} carries ${carried.length} commit(s) of ${b.base} that ${target} lacks: ${releaseFix ? 'a fix of a release is cut from it, and nothing new enters' : 'an urgent fix is cut from production'}`,
+      );
+      fix = releaseFix ? `cut it again from ${target}` : 'pedd branch change <slug> --urgent';
       return result(me.kind);
     }
   }

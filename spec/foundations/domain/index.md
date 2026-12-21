@@ -65,7 +65,7 @@ then its tables, under these headings, which the `entities` and `states` views r
 |---|---|---|
 | `Fields` | `Field` · `Type` · `What it holds` | A field that names another entity, by link or by ID, is a relationship; its type gives the cardinality: `ENT-nn` one, `ENT-nn?` zero or one, `ENT-nn[]` many |
 | `States` | `State` · `Means` | Only when it has states |
-| `Transitions` | `From` · `To` · `When` | As UML's state machine ([`MKT-14`](../market/modeling-standards.md#state-machine-uml)): the first state is where the initial pseudostate leads; `When` is the trigger and its guard, `trigger [condition]`: the trigger is an action, as the matrix of `Roles & Permissions` names it, or an event of the system or of time; who may do an action is that matrix's, never written here ([`DEC-68`](../../decisions/DEC-68-one-place-per-datum.md)); a state with no row out is final |
+| `Transitions` | `From` · `To` · `When` | As UML's state machine ([`MKT-14`](../market/modeling-standards.md#state-machine-uml)): the first state is where the initial pseudostate leads; `When` is the trigger and its guard, `trigger [condition]`: the trigger is an action, as the matrix of `Roles & Permissions` names it, or an event of the system or of time; who may do an action is that matrix's, never written here ([`DEC-69`](../../decisions/DEC-69-one-place-per-datum.md)); a state with no row out is final |
 
 `Type` may be left out of an entity that is never stored. **A stored entity has its table**, and the
 table says which entity it is: `COMMENT ON TABLE <table> IS 'ENT-nn'`, or the entity's name as the

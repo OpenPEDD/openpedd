@@ -8,7 +8,7 @@ updated: "2026-12-21"
 
 # DEC-54 · The screen map comes before the PRDs: modules are cut from screens, each role's day is walked, and the client clicks the navigation first
 
-**Date:** 2026-12-06 · Amended by [`DEC-68`](DEC-68-one-place-per-datum.md): a module is an area of the business, and the screen map checks the cut
+**Date:** 2026-12-06 · Amended by [`DEC-69`](DEC-69-one-place-per-datum.md): a module is an area of the business, and the screen map checks the cut
 
 A real product reached 13 PRDs `specified` with its modules cut by entity, as level 7 of the
 [map of a definition](../foundations/architecture/definition-map.md) said. When its navigation was drawn,

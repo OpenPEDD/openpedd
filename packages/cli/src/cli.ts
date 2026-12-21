@@ -118,7 +118,8 @@ ${ALL.map((c) => `        ${c.name.padEnd(13)}${c.summary}`).join('\n')}
       The rename at approval: feat/automations → feat/rec-412-automations.
   pedd branch check [--head <branch>] [--target <branch>] [--sha <commit>]
       The CI branch check: the head's name, its target and where it was cut from. The base into the next
-      environment's branch is a promotion, and passes (ARCH-08).
+      environment's branch is a promotion, and passes; so does release/<name> into production and
+      into the base, and a fix into it (ARCH-08).
 
       <change> is DEV-nnn or the change branch's name. --no-push builds the branch without pushing.
       --remote <name> (default origin).
@@ -367,7 +368,7 @@ function branch(args: string[], { cwd, out }: Io): number {
       if (r.ok) {
         out(
           green(
-            `✓ ${head} → ${target}: ${r.kind === 'promotion' ? 'a promotion to the next environment' : `a ${r.kind} branch, cut from the right branch`}`,
+            `✓ ${head} → ${target}: ${r.kind === 'promotion' ? 'a promotion to the next environment' : r.kind === 'release' ? 'a release' : `a ${r.kind} branch, cut from the right branch`}`,
           ),
         );
         return 0;

@@ -1,12 +1,12 @@
 ---
-title: "DEC-69 · The scripts and the skills' scripts are TypeScript too, run by Node with no build"
+title: "DEC-70 · The scripts and the skills' scripts are TypeScript too, run by Node with no build"
 description: Which of OpenPEDD's files are TypeScript run by Node's type stripping, which stay JavaScript, and the Node they need
 owner: Kevin
 version: "1.0"
 updated: "2026-12-21"
 ---
 
-# DEC-69 · The scripts and the skills' scripts are TypeScript too, run by Node with no build
+# DEC-70 · The scripts and the skills' scripts are TypeScript too, run by Node with no build
 
 **Date:** 2026-12-21 · Amends [`DEC-40`](DEC-40-typescript-on-node.md): the scripts that `template/` and the skills copy into a project · Research: [`MKT-28`](../foundations/market/typescript-build.md)
 

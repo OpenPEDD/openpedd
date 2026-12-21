@@ -2,8 +2,8 @@
 title: Release
 description: ARCH-08 · Environments, the preview a PR is tried on, the difference between deploying and launching, and what happens when production breaks or a feature retires
 owner: Kevin
-version: "1.6"
-updated: "2026-12-20"
+version: "1.7"
+updated: "2026-12-21"
 ---
 
 # ARCH-08 · Release
@@ -34,6 +34,22 @@ A project with no staging goes from the base straight to `main`.
 | The branch check passes it only with commits already on that branch of this repository ([`ARCH-06`](branches.md#creating-a-branch)) | A fork can name any branch `dev` |
 | Nothing is promoted from the last environment; an urgent fix returns to the base by its own PR ([below](#when-production-breaks)) | Work goes one way |
 | An environment's branch is protected from deletion, as [the base](branches.md#protecting-the-base) is | Head branches are deleted on merge, and here the head is `dev` |
+
+### A release, optional [#a-release]
+
+When trying the base holds up those who go on working, what goes out is prepared apart, on its own branch and environment.
+Otherwise the base goes straight on.
+
+| # | Step |
+|---|---|
+| 1 | `release/<name>` is cut from the base and deployed on its own, with its own data. One open at a time |
+| 2 | It is tried. Its fixes are made there, each by its `fix/` PR; nothing new enters, and what reaches the base meanwhile waits for the next |
+| 3 | A person confirms it |
+| 4 | It merges into production **and into the base at the same moment**, by two PRs opened before any merge, so the base receives the fixes |
+| 5 | The branch is deleted |
+
+An urgent fix while one is open goes into it too, or the release would undo it. A project uses this or a fixed `release` branch as an
+environment, never both: git does not allow the two names ([`DEC-68`](../../decisions/DEC-68-domain-and-architecture-items.md)).
 
 ## The preview [#the-preview]
 
