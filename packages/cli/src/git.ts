@@ -5,6 +5,18 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+/**
+ * One git command in `cwd`, its output as git wrote it; null when it fails or git is missing. For a
+ * question whose failure is an answer: a file not at that commit, a folder that is no repository.
+ */
+export function gitOut(cwd: string, args: string[], input?: string): string | null {
+  try {
+    return execFileSync('git', args, { cwd, input, encoding: 'utf8', stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 });
+  } catch {
+    return null;
+  }
+}
+
 /** How one git command runs: what it reads on stdin, extra environment, and whether a failure returns null. */
 export interface RunOptions { input?: string; env?: Record<string, string>; allowFail?: boolean }
 

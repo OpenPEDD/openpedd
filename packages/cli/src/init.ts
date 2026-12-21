@@ -3,19 +3,18 @@
 // what the code does not say, and reports. It writes safely (modules/workspace, Writing safely): a dry
 // run first if asked, only what is missing, a backup before the one file it may change, a manifest of
 // what it wrote. The template is the copy this CLI carries (DEC-42).
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VERSION } from './version.js';
 import { ANALYTICS_DEPS, ROLES, SCREEN_DEPS, guessLogin, proposeRoles, recommendRoles, teamOf, teamYaml, uncovered } from './team.js';
 import type { Member, ProductSignals, Recommended } from './team.js';
+import { gitOut } from './git.js';
+import { backup, stampOf } from './backup.js';
+import { PeddError } from './errors.js';
 
-export class InitError extends Error {
-  code: number;
-  constructor(message: string, code = 1) { super(message); this.code = code; }
-}
+export class InitError extends PeddError {}
 
 /** Asks a person one question, with the proposal they take by answering nothing. */
 export type Ask = (question: string, proposal: string) => Promise<string>;
@@ -132,10 +131,7 @@ export function componentsOf(root: string): { components: string[]; from: string
   return { components: [...found].sort(), from };
 }
 
-function git(root: string, args: string[]): string | null {
-  try { return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; }
-}
-function hasGit(): boolean { try { execFileSync('git', ['--version'], { stdio: 'ignore' }); return true; } catch { return false; } }
+const hasGit = (): boolean => gitOut(process.cwd(), ['--version']) !== null;
 
 // ---- what it writes --------------------------------------------------------------------------
 
@@ -234,12 +230,12 @@ export function productSignals(root: string, components: string[], newProduct: b
 
 /** The people who committed in the last 180 days, most commits first; or the git user, in a new repo. */
 function committers(root: string): string[] {
-  const log = git(root, ['log', '--since=180.days', '--format=%ae']);
+  const log = gitOut(root, ['log', '--since=180.days', '--format=%ae']);
   const count = new Map<string, number>();
   for (const e of (log ?? '').split('\n').map((x) => x.trim().toLowerCase()).filter(Boolean)) count.set(e, (count.get(e) ?? 0) + 1);
   const people = [...count].sort((a, b) => b[1] - a[1]).map(([e]) => e).slice(0, 8);
   if (people.length) return people;
-  const me = git(root, ['config', 'user.email'])?.trim();
+  const me = gitOut(root, ['config', 'user.email'])?.trim();
   return me ? [me] : [];
 }
 
@@ -294,9 +290,9 @@ export async function init(opts: InitOptions, ask: Ask | null): Promise<InitRepo
 
   // Uncommitted changes: warn and ask; with --yes, stop unless --allow-dirty (FR-WSP-10).
   if (!hasGit()) report.notRun.push({ step: 'uncommitted changes', why: 'git is not installed' });
-  else if (git(root, ['rev-parse', '--is-inside-work-tree'])?.trim() !== 'true') report.notRun.push({ step: 'uncommitted changes', why: 'not a git repo' });
+  else if (gitOut(root, ['rev-parse', '--is-inside-work-tree'])?.trim() !== 'true') report.notRun.push({ step: 'uncommitted changes', why: 'not a git repo' });
   else {
-    const dirty = (git(root, ['status', '--porcelain']) ?? '').split('\n').filter(Boolean).map((l) => l.slice(3));
+    const dirty = (gitOut(root, ['status', '--porcelain']) ?? '').split('\n').filter(Boolean).map((l) => l.slice(3));
     if (dirty.length && !opts.allowDirty) {
       const list = dirty.slice(0, 10).join(', ') + (dirty.length > 10 ? ', …' : '');
       if (opts.yes || !ask) throw new InitError(`uncommitted changes in ${list}: commit them first, so what init writes is reviewed apart, or pass --allow-dirty`);
@@ -387,26 +383,20 @@ export async function init(opts: InitOptions, ask: Ask | null): Promise<InitRepo
     return report;
   }
   if (!writes.length) return report;
-  const stamp = (opts.now ?? new Date()).toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  const stamp = stampOf(opts.now ?? new Date());
   for (const w of writes) {
     const target = join(root, w.path);
-    if (w.action === 'change') {
-      const backup = join(root, '.pedd', 'backups', stamp, w.path);
-      mkdirSync(dirname(backup), { recursive: true });
-      copyFileSync(target, backup);
-    }
+    if (w.action === 'change') backup(root, w.path, stamp);
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, w.after, w.path.startsWith('.githooks/') ? { mode: 0o755 } : undefined);
   }
   // Git runs the pre-push hook from .githooks, unless the project already set a hooks folder of its own.
-  if (existsSync(join(root, HOOK)) && hasGit() && git(root, ['rev-parse', '--is-inside-work-tree'])?.trim() === 'true') {
-    const set = git(root, ['config', '--get', 'core.hooksPath'])?.trim();
-    if (!set) { git(root, ['config', 'core.hooksPath', '.githooks']); report.hooks = '.githooks'; }
+  if (existsSync(join(root, HOOK)) && hasGit() && gitOut(root, ['rev-parse', '--is-inside-work-tree'])?.trim() === 'true') {
+    const set = gitOut(root, ['config', '--get', 'core.hooksPath'])?.trim();
+    if (!set) { gitOut(root, ['config', 'core.hooksPath', '.githooks']); report.hooks = '.githooks'; }
     else if (set === '.githooks') report.hooks = set;
     else report.gaps.push(`git runs hooks from ${set}: call .githooks/pre-push from there, so CI's checks run before each push`);
   }
-  const backups = join(root, '.pedd', 'backups');
-  if (existsSync(backups)) for (const old of readdirSync(backups).sort().slice(0, -5)) rmSync(join(backups, old), { recursive: true, force: true });
   const manifestPath = join(root, '.pedd', 'manifest.json');
   const manifest = (readJson(manifestPath) ?? {}) as { template?: string; files?: Record<string, string> };
   const files = { ...(manifest.files ?? {}) };

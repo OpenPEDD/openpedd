@@ -1,17 +1,18 @@
 // The step clock (ENT-23, steps): `pedd step start|deliver|pass|reject` append `step` events to
 // .pedd/trace/events.jsonl, with the tool's time and the person's git user.email, never the agent's.
-import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { isChangeId } from '@openpedd/reader';
 import { splitRow } from '@openpedd/reader/markdown';
+import { gitOut } from './git.js';
+import { PeddError } from './errors.js';
 
 export const EVENTS = '.pedd/trace/events.jsonl';
 /** The stages and steps a clock starts on (DEC-48, DEC-50): build runs in two sessions, build-tests and build. */
 export const STAGES = ['specify', 'architect', 'design', 'build-tests', 'build', 'verify', 'publish', 'measure'];
 
-export class StepError extends Error {}
+export class StepError extends PeddError {}
 
 export type StepState = 'started' | 'delivered' | 'passed' | 'rejected';
 
@@ -64,9 +65,7 @@ export function appendEvent<E extends TraceEvent>(root: string, event: E): E {
 
 /** The person: git user.email in the project, else "unknown". */
 export function person(root: string): string {
-  try {
-    return execFileSync('git', ['config', 'user.email'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || 'unknown';
-  } catch { return 'unknown'; }
+  return gitOut(root, ['config', 'user.email'])?.trim() || 'unknown';
 }
 
 /** The steps, by ID: what started them, and their last state. */

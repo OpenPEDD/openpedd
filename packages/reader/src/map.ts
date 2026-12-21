@@ -93,26 +93,38 @@ export function blocksOf(text: Text): Block[] {
   }).filter((b) => b.heading || b.pieces.length);
 }
 
-/**
- * The map's data, as `pnpm run view` writes it to `.pedd/map/map.json`.
- *
- * @param model  what `readSpec` gives, for the framework's own repository.
- * @param opts.built  the build date, `YYYY-MM-DD`; today by default.
- */
-export function mapData(model: Spec, { built = new Date().toISOString().slice(0, 10) }: { built?: string } = {}) {
+/** What the map reads: whether the spec has a file, and its text, failing clearly when it lacks one it needs. */
+interface Source { has: (p: string) => boolean; read: (p: string) => string }
+
+function sourceOf(model: Spec): Source {
   const byPath = new Map(model.documents.map((d) => [d.path, d.text]));
   const all = new Set(model.paths);
-  const has = (p: string) => all.has(p);
-  const read = (p: string): string => {
-    if (!byPath.has(p)) throw new Error(`the map needs ${p}, which is not among the files given`);
-    return byPath.get(p)!;
+  return {
+    has: (p) => all.has(p),
+    read: (p) => {
+      const text = byPath.get(p);
+      if (text === undefined) throw new Error(`the map needs ${p}, which is not among the files given`);
+      return text;
+    },
   };
+}
 
-  // ---------- The cycle ----------
+/** The first table of a document with each of `cols`, which the map needs. */
+function tableOf(text: string, path: string, ...cols: string[]): Table {
+  const t = tableWith(text, ...cols);
+  if (!t) throw new Error(`the map needs a table ${cols.join(' · ')} in ${path}`);
+  return t;
+}
 
-  const cycle = read('spec/modules/cycle/prd.md');
-  const stageTable = tableWith(cycle, 'Stage', 'Mode', 'Does');
-  const stages = stageTable!.rows.map(([n, name, mode, does]): MapStage => {
+const layerOf = (p: string): string => {
+  const parts = p.split('/');
+  if (parts[1] === 'foundations') return parts.length > 3 ? parts[2] : 'foundations';
+  return parts[1]?.endsWith('.md') ? 'spec' : parts[1];
+};
+
+/** The cycle's stages, each from its row in the cycle and its own PRD. */
+function stagesOf({ has, read }: Source): MapStage[] {
+  return tableOf(read('spec/modules/cycle/prd.md'), 'spec/modules/cycle/prd.md', 'Stage', 'Mode', 'Does').rows.map(([n, name, mode, does]): MapStage => {
     const id = code(name)[0];
     const path = `spec/modules/${id}/prd.md`;
     const text = has(path) ? read(path) : '';
@@ -134,40 +146,38 @@ export function mapData(model: Spec, { built = new Date().toISOString().slice(0,
       perTrack: section(text, 'Per track') === null ? null : tableWith(section(text, 'Per track'), 'Track')?.rows || [],
     };
   });
-  const stageIds = new Set(stages.map((s) => s.id));
+}
 
-  // Which stage feeds which: every input whose "From" names another stage.
+/** Which stage feeds which: every input whose "From" names another stage. */
+function flowsOf(stages: MapStage[]): { from: string; to: string; what: string }[] {
+  const stageIds = new Set(stages.map((s) => s.id));
   const flows: { from: string; to: string; what: string }[] = [];
   for (const s of stages) for (const [what, from] of s.inputs) {
     for (const src of code(from).filter((c) => stageIds.has(c) && c !== s.id)) flows.push({ from: src, to: s.id, what });
   }
+  return flows;
+}
 
-  // ---------- Tracks ----------
-
-  const tracksText = read('spec/modules/tracks/prd.md');
-  // One row per track; one column per stage it may run, `build` → `verify` being one column (DEC-48).
-  const tt = tableWith(tracksText, 'Track', 'For');
-  const stageCols = tt!.header.map((h, i) => [code(h).join(' → '), i] as const).filter(([c, i]) => i > 1 && c);
+/** One row per track; one column per stage it may run, `build` → `verify` being one column (DEC-48). */
+function tracksOf({ read }: Source) {
+  const tt = tableOf(read('spec/modules/tracks/prd.md'), 'spec/modules/tracks/prd.md', 'Track', 'For');
+  const stageCols = tt.header.map((h, i) => [code(h).join(' → '), i] as const).filter(([c, i]) => i > 1 && c);
   const trackCols = stageCols.map(([c]) => c);
-  const changes = tt!.rows.map((row) => ({
+  const changes = tt.rows.map((row) => ({
     touches: row[1],
     track: code(row[0])[0] || null,
     cells: Object.fromEntries(stageCols.map(([c, i]) => [c, row[i]])),
   }));
+  return { trackCols, changes };
+}
 
-  // ---------- Review lenses ----------
+function lensesOf({ read }: Source) {
+  const path = 'spec/foundations/architecture/review-lenses.md', text = read(path);
+  return { lenses: tableOf(text, path, 'Lens', 'Reads', 'Off when').rows, lensItems: tableOf(text, path, 'Lens', 'Item').rows };
+}
 
-  const lensText = read('spec/foundations/architecture/review-lenses.md');
-  const lenses = tableWith(lensText, 'Lens', 'Reads', 'Off when')!.rows;
-  const lensItems = tableWith(lensText, 'Lens', 'Item')!.rows;
-
-  // ---------- Documents and their links ----------
-
-  const layerOf = (p: string): string => {
-    const parts = p.split('/');
-    if (parts[1] === 'foundations') return parts.length > 3 ? parts[2] : 'foundations';
-    return parts[1]?.endsWith('.md') ? 'spec' : parts[1];
-  };
+/** The spec's documents and the links between them. */
+function docsOf(model: Spec, { read }: Source): MapDoc[] {
   const docs = model.paths.filter((p) => p.endsWith('.md') && p.startsWith('spec/') && !p.startsWith('spec/history') && !p.startsWith('spec/changes/archive')).map((p): MapDoc => {
     const text = read(p);
     const fm = flat(frontmatter(text));
@@ -199,11 +209,14 @@ export function mapData(model: Spec, { built = new Date().toISOString().slice(0,
   const incoming = new Map(docs.map((d) => [d.path, 0]));
   for (const d of docs) for (const l of d.links) incoming.set(l.to, incoming.get(l.to)! + 1);
   for (const d of docs) d.incoming = incoming.get(d.path);
+  return docs;
+}
 
-  // ---------- Architecture ----------
-
+/** The overview's pieces and diagram, the architecture documents, and the reading order. */
+function architectureOf({ read }: Source, docs: MapDoc[]) {
+  const docPaths = new Set(docs.map((d) => d.path));
   const overview = read('spec/foundations/architecture/overview.md');
-  const pieces = tableWith(overview, 'Piece', 'Does')!.rows.map(([piece, does, detail]): MapPiece => ({ piece, does, detail }));
+  const pieces = tableOf(overview, 'spec/foundations/architecture/overview.md', 'Piece', 'Does').rows.map(([piece, does, detail]): MapPiece => ({ piece, does, detail }));
   const diagram = overview.match(/```\n([\s\S]*?)```/)?.[1] || '';
   const cloudLines: string[] = [];
   let inCloud = false;
@@ -224,19 +237,25 @@ export function mapData(model: Spec, { built = new Date().toISOString().slice(0,
   for (const p of pieces) p.docs = [...p.detail.matchAll(/\]\(([^)#\s]+)/g)].map(([, t]) => normalize(join('spec/foundations/architecture', t)).split(sep).join('/')).filter((t) => docPaths.has(t));
 
   // The reading order of the spec's layers, from its README.
-  const readingOrder = tableWith(read('spec/README.md'), 'Where', 'What it holds')!.rows.map(([, where]) => {
+  const readingOrder = tableOf(read('spec/README.md'), 'spec/README.md', 'Where', 'What it holds').rows.map(([, where]) => {
     const p = code(where)[0] || '';
     return p === 'foundations/glossary.md' ? 'foundations' : p.replace(/\/$/, '').split('/').pop();
   });
+  return { pieces, openLayers, cloud, external, connections, readingOrder, archDocs };
+}
 
-  // ---------- Capabilities: the published skill and judge lists ----------
-
+/** The published skill and judge lists. */
+function capabilitiesOf({ read }: Source) {
   const caps = read('spec/capabilities.md');
-  const capSkills = tableWith(section(caps, 'Skills'), 'Stage', 'Skills')?.rows || [];
-  const capJudges = tableWith(section(caps, 'Judges'), 'Stage', 'Judge')?.rows || [];
+  return {
+    capSkills: tableWith(section(caps, 'Skills'), 'Stage', 'Skills')?.rows || [],
+    capJudges: tableWith(section(caps, 'Judges'), 'Stage', 'Judge')?.rows || [],
+  };
+}
 
-  // ---------- Artifacts: what each stage makes, reads and checks ----------
-
+/** What each stage makes, reads and checks of each artifact of the catalog. */
+function artifactsOf({ read }: Source, stages: MapStage[]): MapArtifact[] {
+  const stageIds = new Set(stages.map((s) => s.id));
   const catalog = read('spec/foundations/artifacts.md');
   const artifacts: MapArtifact[] = [];
   for (const [group, t] of [['The spec', 'The spec: what governs'], ['Not decided yet', 'What does not govern yet'], ['Records', 'Records: what happened'], ['Derived', 'Derived artifacts: produced from the spec']].map(([g, h]): [string, Table | undefined] => [g, tables(section(catalog, h))[0]])) {
@@ -290,9 +309,12 @@ export function mapData(model: Spec, { built = new Date().toISOString().slice(0,
       if (checks.length) a.checked[s.id] = checks;
     }
   }
+  return artifacts;
+}
 
-  // ---------- Skills and judges: one row each ----------
-
+/** Each skill and judge of the stages, with what it reads, leaves and follows. */
+function skillsOf({ has, read }: Source, stages: MapStage[], docs: MapDoc[]) {
+  const docPaths = new Set(docs.map((d) => d.path));
   const agentsDoc = read('spec/foundations/architecture/agents.md');
   const judgeInput = (tableWith(section(agentsDoc, 'How judges run'), 'Form', 'How')?.rows.find((r) => /subagent/i.test(r[0])) || [])[1] || '';
   const promptPath = (kind: string, name: string): string => (kind === 'Skill' ? `skills/${name.replace(/^\//, '').split(' ')[0]}/SKILL.md` : `agents/${name}.md`);
@@ -316,9 +338,11 @@ export function mapData(model: Spec, { built = new Date().toISOString().slice(0,
       });
     }
   }
+  return { skills, judgeInput };
+}
 
-  // ---------- Gaps: what the spec says about itself that does not add up ----------
-
+/** What the spec says about itself that does not add up. */
+function gapsOf({ stages, trackCols, capSkills, capJudges, artifacts, skills, docs }: { stages: MapStage[]; trackCols: string[]; capSkills: string[][]; capJudges: string[][]; artifacts: MapArtifact[]; skills: MapSkill[]; docs: MapDoc[] }): MapGap[] {
   const gaps: MapGap[] = [];
   const trackStages = new Set(trackCols.flatMap((c) => c.split(' → ')));
   // "plan → verify" covers plan, build and verify.
@@ -358,10 +382,27 @@ export function mapData(model: Spec, { built = new Date().toISOString().slice(0,
     if (noPrompt.length) gaps.push({ kind: 'Prompts', where: '.claude/', text: `${noPrompt.length} of ${skills.length} skills and judges have no prompt file yet (${sk.filter((x) => !x.prompt).length} skills, ${jd.filter((x) => !x.prompt).length} judges)` });
   }
   for (const d of docs) if (d.incoming === 0 && !/README|index|capabilities/.test(d.path)) gaps.push({ kind: 'Links', where: d.path, text: `"${d.title}" is linked from no other document` });
+  return gaps;
+}
 
+/**
+ * The map's data, as `pnpm run view` writes it to `.pedd/map/map.json`.
+ *
+ * @param model  what `readSpec` gives, for the framework's own repository.
+ * @param opts.built  the build date, `YYYY-MM-DD`; today by default.
+ */
+export function mapData(model: Spec, { built = new Date().toISOString().slice(0, 10) }: { built?: string } = {}) {
+  const src = sourceOf(model);
+  const stages = stagesOf(src);
+  const { trackCols, changes } = tracksOf(src);
+  const docs = docsOf(model, src);
+  const { capSkills, capJudges } = capabilitiesOf(src);
+  const artifacts = artifactsOf(src, stages);
+  const { skills, judgeInput } = skillsOf(src, stages, docs);
   return {
     built,
-    stages, flows, trackCols, changes, lenses, lensItems, docs, pieces, openLayers, cloud, external, connections, readingOrder, archDocs, artifacts, skills, judgeInput, gaps,
+    stages, flows: flowsOf(stages), trackCols, changes, ...lensesOf(src), docs, ...architectureOf(src, docs), artifacts, skills, judgeInput,
+    gaps: gapsOf({ stages, trackCols, capSkills, capJudges, artifacts, skills, docs }),
   };
 }
 

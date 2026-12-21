@@ -13,6 +13,7 @@ import { isChangeId, nextChangeId, readDefinition, writeDefinition } from '@open
 import { RETIRED_TRACKS, TRACK_PREFIX, formatName, parseName, slugify } from './names.js';
 import type { Git } from './git.js';
 import type { Workspace } from './workspace.js';
+import { PeddError } from './errors.js';
 
 /** A change branch found: its change ID (null when it holds none or several), its name, its kind and placeholders. */
 export interface ChangeRef { id: string | null; branch: string; kind: string; slug: string; [placeholder: string]: string | null }
@@ -23,7 +24,7 @@ export interface Cut { branch: string; id: string | null; from: string; commit?:
 /** How many times the next number is tried after a clash (ARCH-21, numbering). */
 const RETRIES = 3;
 
-export class BranchError extends Error {}
+export class BranchError extends PeddError {}
 
 /** Every change ID a remote holds: the base's changes/ and history, and every branch's changes/. */
 function changeSources(git: Git, ws: Workspace): (string | string[])[] {

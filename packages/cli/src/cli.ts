@@ -1,5 +1,4 @@
 // The commands of `pedd`, with their arguments read. Each returns an exit code.
-import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -9,17 +8,18 @@ type Loose = LooseItem[];
 import { readFiles } from '@openpedd/reader/files';
 import { BranchError, cutChange, cutEdit, renameChange } from './branch.js';
 import { checkBranch } from './branch-check.js';
-import { CHECKS, LOCK, lockTests, readLock, readTests, runChecks, testFiles } from './check.js';
-import { Git } from './git.js';
+import { ALL, CHECKS, LOCK, lockTests, readLock, readTests, runChecks, testFiles } from './check.js';
+import { Git, gitOut } from './git.js';
 import { changedPaths, filesAt, viewSources } from './sources.js';
-import { ViewError, buildViews, firstView, mermaidOf, openInBrowser, viewLocale, viewTarget, watchViews, writeViews } from './view.js';
+import { buildViews, firstView, mermaidOf, openInBrowser, viewLocale, viewTarget, watchViews, writeViews } from './view.js';
 import type { OpenAt } from './view.js';
 import type { Cut } from './branch.js';
-import { InitError, init, reportText } from './init.js';
-import { InstallError, install } from './install.js';
+import { init, reportText } from './init.js';
+import { install } from './install.js';
+import { PeddError } from './errors.js';
 import type { Ask } from './init.js';
 import { readWorkspace } from './workspace.js';
-import { ClockError, installClock } from './clock.js';
+import { installClock } from './clock.js';
 import { StepError, appendEvent, closeStep, person, readEvents, startStep } from './steps.js';
 import { PIECES, formatPieces, piecesReport } from './pieces.js';
 import { formatTime, humanTime } from './time.js';
@@ -42,7 +42,9 @@ export interface Io {
 }
 
 /** A command's arguments that are not what it takes: an unknown flag, or a flag without its value. */
-export class UsageError extends Error {}
+export class UsageError extends PeddError {
+  constructor(message: string) { super(message, 2); }
+}
 
 const red = (s: string) => `\x1b[31m${s}\x1b[0m`, yellow = (s: string) => `\x1b[33m${s}\x1b[0m`, green = (s: string) => `\x1b[32m${s}\x1b[0m`;
 
@@ -78,6 +80,7 @@ const HELP = `pedd ${VERSION}
       requirement being built or later fails with no test named with its ID; a test locked in
       tests.lock fails if it changed; a flow that needs a sequence and has none is a warning; each
       commit since --against, merges aside, is a warning without a typed title (type(area): what changed).
+${ALL.map((c) => `        ${c.name.padEnd(13)}${c.summary}`).join('\n')}
 
   pedd lock [--root <dir>]
       At the end of build·tests: every test file that names a criterion, with its hash, in tests.lock.
@@ -172,10 +175,8 @@ function looseState(root: string, ws: Workspace, files: Map<string, string>, mod
 /** The commits on HEAD that `against` lacks, merges aside, each with its title; none when against is HEAD. */
 function commitsSince(root: string, against: string): { sha: string; title: string }[] {
   if (against === 'HEAD') return [];
-  try {
-    const log = execFileSync('git', ['log', '--no-merges', '--format=%h%x09%s', `${against}..HEAD`], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
-    return log.split('\n').filter(Boolean).map((l) => { const [sha, ...t] = l.split('\t'); return { sha, title: t.join('\t') }; });
-  } catch { return []; }
+  const log = gitOut(root, ['log', '--no-merges', '--format=%h%x09%s', `${against}..HEAD`]) ?? '';
+  return log.split('\n').filter(Boolean).map((l) => { const [sha, ...t] = l.split('\t'); return { sha, title: t.join('\t') }; });
 }
 
 async function check(args: string[], { cwd, out, err }: Io): Promise<number> {
@@ -186,9 +187,7 @@ async function check(args: string[], { cwd, out, err }: Io): Promise<number> {
   const ws = readWorkspace(root);
   const files = readFiles(root);
   const model = readSpec(files, { root: ws.spec });
-  const before = (path: string): string | null => {
-    try { return execFileSync('git', ['show', `${against}:${path}`], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; }
-  };
+  const before = (path: string): string | null => gitOut(root, ['show', `${against}:${path}`]);
   const only = opts.only ? opts.only.split(',') : CHECKS;
   const loose = only.includes('loose') ? looseState(root, ws, files, model, against) : null;
   const tests = only.includes('criteria') ? readTests(root) : null;
@@ -305,7 +304,7 @@ function branch(args: string[], { cwd, out }: Io): number {
 /** The project's root: --root, else the git top level of cwd, else cwd. */
 function projectRoot(cwd: string, opts: { root?: string }): string {
   if (opts.root) return resolve(cwd, opts.root);
-  try { return execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return cwd; }
+  return gitOut(cwd, ['rev-parse', '--show-toplevel'])?.trim() || cwd;
 }
 
 function stepCmd(args: string[], { cwd, out }: Io): number {
@@ -374,40 +373,31 @@ function need(v: string | undefined, usage: string): string {
   return v;
 }
 
-function installCmd(args: string[], { cwd, out, err }: Io): number {
+function installCmd(args: string[], { cwd, out }: Io): number {
   const { opts } = options(args, ['from', 'root'], ['link', 'force']);
-  try {
-    const r = install({ root: resolve(cwd, opts.root || '.'), from: opts.from, link: opts.link, force: opts.force });
-    for (const it of r.items) out(`${it.result.startsWith('kept') ? yellow('!') : green('✓')} ${it.kind} ${it.name}: ${it.result}`);
-    const n = (k: string) => r.items.filter((i) => i.kind === k && !i.result.startsWith('kept')).length;
-    out(`\n${n('skill')} skills and ${n('agent')} agents in ${resolve(r.root, '.claude')}, from ${r.source}${r.link ? ' (linked: they follow that checkout\'s branch)' : ''}.`);
-    out(yellow('Not run: the permission rules, the read hook and the MCP are not installed yet.'));
-    return r.items.some((i) => i.result.startsWith('kept')) ? 1 : 0;
-  } catch (e) {
-    if (e instanceof InstallError) { err(red(e.message)); return 2; }
-    throw e;
-  }
+  const r = install({ root: resolve(cwd, opts.root || '.'), from: opts.from, link: opts.link, force: opts.force });
+  for (const it of r.items) out(`${it.result.startsWith('kept') ? yellow('!') : green('✓')} ${it.kind} ${it.name}: ${it.result}`);
+  const n = (k: string) => r.items.filter((i) => i.kind === k && !i.result.startsWith('kept')).length;
+  out(`\n${n('skill')} skills and ${n('agent')} agents in ${resolve(r.root, '.claude')}, from ${r.source}${r.link ? ' (linked: they follow that checkout\'s branch)' : ''}.`);
+  out(yellow('Not run: the permission rules, the read hook and the MCP are not installed yet.'));
+  return r.items.some((i) => i.result.startsWith('kept')) ? 1 : 0;
 }
 
 async function initCmd(args: string[], io: Io): Promise<number> {
   const { opts } = options(args, ['project', 'language', 'locales', 'root'], ['yes', 'json', 'dry-run', 'allow-dirty']);
-  try {
-    const report = await init({
-      root: resolve(io.cwd, opts.root || '.'), yes: opts.yes || opts.json, dryRun: opts['dry-run'], allowDirty: opts['allow-dirty'],
-      project: opts.project, language: opts.language, locales: opts.locales ? String(opts.locales).split(',').map((x) => x.trim()).filter(Boolean) : undefined,
-    }, io.ask ?? null);
-    // The human clock (modules/workspace, the human clock): in every project, on OpenPEDD already too.
-    const clock = installClock(resolve(io.cwd, opts.root || '.'), { dryRun: Boolean(opts['dry-run']) });
-    if (opts.json) { io.out(JSON.stringify({ ...report, clock }, null, 2)); return 0; }
-    for (const line of reportText(report)) io.out(line);
-    io.out(`\nThe human clock${opts['dry-run'] ? ' (dry run: nothing written)' : ''}:`);
-    for (const d of clock) io.out(`  ${d.what === 'already there' ? green('✓') : yellow(opts['dry-run'] ? '~' : '+')} ${d.path}: ${d.what}${d.backup ? ` · backup in ${d.backup}` : ''}`);
-    io.out('  Each message a person types appends its time, never its words, to .pedd/trace/events.jsonl. Commit these files.');
-    return 0;
-  } catch (e) {
-    if (e instanceof InitError) { io.err(red(`✗ ${e.message}`)); return e.code; }
-    throw e;
-  }
+  const now = new Date();
+  const report = await init({
+    root: resolve(io.cwd, opts.root || '.'), now, yes: opts.yes || opts.json, dryRun: opts['dry-run'], allowDirty: opts['allow-dirty'],
+    project: opts.project, language: opts.language, locales: opts.locales ? String(opts.locales).split(',').map((x) => x.trim()).filter(Boolean) : undefined,
+  }, io.ask ?? null);
+  // The human clock (modules/workspace, the human clock): in every project, on OpenPEDD already too.
+  const clock = installClock(resolve(io.cwd, opts.root || '.'), { dryRun: Boolean(opts['dry-run']), now });
+  if (opts.json) { io.out(JSON.stringify({ ...report, clock }, null, 2)); return 0; }
+  for (const line of reportText(report)) io.out(line);
+  io.out(`\nThe human clock${opts['dry-run'] ? ' (dry run: nothing written)' : ''}:`);
+  for (const d of clock) io.out(`  ${d.what === 'already there' ? green('✓') : yellow(opts['dry-run'] ? '~' : '+')} ${d.path}: ${d.what}${d.backup ? ` · backup in ${d.backup}` : ''}`);
+  io.out('  Each message a person types appends its time, never its words, to .pedd/trace/events.jsonl. Commit these files.');
+  return 0;
 }
 
 export async function main(argv: string[], io: Io): Promise<number> {
@@ -433,8 +423,8 @@ export async function main(argv: string[], io: Io): Promise<number> {
         return 2;
     }
   } catch (e) {
-    if (e instanceof BranchError || e instanceof StepError || e instanceof ClockError) { io.err(red(`✗ ${e.message}`)); return 1; }
-    if (e instanceof ViewError || e instanceof UsageError) { io.err(red(`✗ ${e.message}`)); return 2; }
-    throw e;
+    if (!(e instanceof PeddError)) throw e;
+    io.err(red(`✗ ${e.message}`));
+    return e.code;
   }
 }

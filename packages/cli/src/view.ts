@@ -14,8 +14,12 @@ import type { AddressInfo } from 'node:net';
 import type { FSWatcher } from 'node:fs';
 import { viewSources } from './sources.js';
 import { readWorkspace } from './workspace.js';
+import { PeddError } from './errors.js';
 
-export class ViewError extends Error {}
+/** A view that cannot be built or named: a usage problem, exit 2. */
+export class ViewError extends PeddError {
+  constructor(message: string) { super(message, 2); }
+}
 
 /** The arguments of `pedd view [<kind> [<id>]]`: the view, and the ID and depth it is scoped to. */
 export interface ViewTarget { kind: string | null; id: string | null; depth: number }

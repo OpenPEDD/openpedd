@@ -1,17 +1,18 @@
 // The human clock in a project (workspace, the human clock): the hook in .pedd/hooks/, its entry in
 // .claude/settings.json beside the hooks already there, and the union merge for the events. Writes
 // only what is missing; backs up a file before changing it (writing safely); --dry-run writes nothing.
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { backup, stampOf } from './backup.js';
+import { PeddError } from './errors.js';
 
 export const HOOK = '.pedd/hooks/human.mjs';
 export const HOOK_COMMAND = `node "$CLAUDE_PROJECT_DIR/${HOOK}"`;
 export const UNION = '.pedd/trace/events.jsonl merge=union';
 const SOURCE = join(dirname(fileURLToPath(import.meta.url)), '..', 'hooks', 'human.mjs');
-const KEEP = 5;
 
-export class ClockError extends Error {}
+export class ClockError extends PeddError {}
 
 /** A file of the clock, and what was (or would be) done to it. */
 export interface ClockItem { path: string; what: string; backup?: string | null }
@@ -21,16 +22,6 @@ interface HookGroup { hooks?: HookEntry[] }
 /** `.claude/settings.json`, as far as the clock reads it. */
 export interface Settings { hooks?: { UserPromptSubmit?: HookGroup[]; [event: string]: unknown }; [key: string]: unknown }
 
-function backup(root: string, rel: string, stamp: string): string | null {
-  const from = join(root, rel);
-  if (!existsSync(from)) return null;
-  const dir = join(root, '.pedd', 'backups', stamp);
-  mkdirSync(dirname(join(dir, rel)), { recursive: true });
-  copyFileSync(from, join(dir, rel));
-  const all = readdirSync(join(root, '.pedd', 'backups')).sort();
-  for (const old of all.slice(0, Math.max(0, all.length - KEEP))) rmSync(join(root, '.pedd', 'backups', old), { recursive: true, force: true });
-  return `.pedd/backups/${stamp}/${rel}`;
-}
 
 /** The settings with the hook added, or null when it is there already. */
 export function withHook(settings: Settings | null | undefined): Settings | null {
@@ -45,7 +36,7 @@ export function withHook(settings: Settings | null | undefined): Settings | null
 
 /** Installs the human clock in a project; returns each file and what was (or would be) done. */
 export function installClock(root: string, { dryRun = false, now = new Date() }: { dryRun?: boolean; now?: Date } = {}): ClockItem[] {
-  const stamp = now.toISOString().replace(/[:.]/g, '-');
+  const stamp = stampOf(now);
   const done: ClockItem[] = [];
   const write = (rel: string, text: string, what: string): void => {
     const changed = existsSync(join(root, rel));

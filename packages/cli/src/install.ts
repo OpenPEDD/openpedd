@@ -5,8 +5,11 @@
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PeddError } from './errors.js';
 
-export class InstallError extends Error {}
+export class InstallError extends PeddError {
+  constructor(message: string) { super(message, 2); }
+}
 
 export interface InstallItem { kind: 'skill' | 'agent'; name: string; from: string; to: string; result: string }
 export interface InstallReport { source: string; root: string; link: boolean; items: InstallItem[] }
