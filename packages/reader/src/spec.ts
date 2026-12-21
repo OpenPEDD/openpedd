@@ -85,10 +85,10 @@ export function comparePaths(a: string, b: string): number {
   return x.length - y.length;
 }
 
-/** A `Map` or a plain object of path → text, as a `Map` with forward-slash paths. */
+/** A `Map` or a plain object of path → text, as a `Map` with forward-slash paths and `\n` line ends. */
 export function toFiles(files: Files | null | undefined): Map<string, string> {
   const entries = files instanceof Map ? [...files] : Object.entries(files || {});
-  return new Map(entries.map(([p, t]) => [p.replace(/\\/g, '/').replace(/^\.\//, ''), String(t)]));
+  return new Map(entries.map(([p, t]) => [p.replace(/\\/g, '/').replace(/^\.\//, ''), String(t).replace(/\r\n?/g, '\n')]));
 }
 
 /** Tables with the heading each sits under. */

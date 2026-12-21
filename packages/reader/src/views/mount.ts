@@ -121,6 +121,9 @@ export function mountViews(root: Element, data: MountData, opts?: MountOptions |
   const main = el('main', { class: 'main' });
   const detail = el('aside', { class: 'detail', 'aria-label': 'Item' });
   root.replaceChildren(side, main, detail);
+  // A draw's window listeners live until the next draw; the mount's until destroy.
+  let drawn = new AbortController();
+  const mounted = new AbortController();
 
   function go(patch: Partial<MountState>): void {
     Object.assign(state, patch);
@@ -306,8 +309,9 @@ export function mountViews(root: Element, data: MountData, opts?: MountOptions |
     let start: { x: number; y: number; l: number; t: number } | null = null, zoom = 1;
     const W = Number(svg.getAttribute('width')), H = Number(svg.getAttribute('height'));
     svg.addEventListener('pointerdown', (e) => { if ((e.target as Element).closest('.node')) return; start = { x: e.clientX, y: e.clientY, l: box.scrollLeft, t: box.scrollTop }; svg.classList.add('drag'); });
-    window.addEventListener('pointermove', (e) => { if (start) { box.scrollLeft = start.l - (e.clientX - start.x); box.scrollTop = start.t - (e.clientY - start.y); } });
-    window.addEventListener('pointerup', () => { start = null; svg.classList.remove('drag'); });
+    const { signal } = drawn;
+    window.addEventListener('pointermove', (e) => { if (start) { box.scrollLeft = start.l - (e.clientX - start.x); box.scrollTop = start.t - (e.clientY - start.y); } }, { signal });
+    window.addEventListener('pointerup', () => { start = null; svg.classList.remove('drag'); }, { signal });
     svg.addEventListener('wheel', (e) => {
       if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
@@ -344,6 +348,8 @@ export function mountViews(root: Element, data: MountData, opts?: MountOptions |
   }
 
   function draw() {
+    drawn.abort();
+    drawn = new AbortController();
     drawSide();
     const full = data.views[state.kind];
     // The prd view opens on modules and their PRDs; a PRD opens to its detail (FR-VEW-10).
@@ -403,8 +409,10 @@ export function mountViews(root: Element, data: MountData, opts?: MountOptions |
     ].filter((x): x is HTMLElement => Boolean(x)));
   }
 
-  if (useHash) window.addEventListener('hashchange', () => { fromHash(); draw(); });
-  if (options.live && typeof EventSource !== 'undefined') new EventSource('/events').onmessage = () => location.reload();
+  if (useHash) window.addEventListener('hashchange', () => { fromHash(); draw(); }, { signal: mounted.signal });
+  const events = options.live && typeof EventSource !== 'undefined' ? new EventSource('/events') : null;
+  if (events) events.onmessage = () => location.reload();
   draw();
-  return { go, get data() { return data; }, destroy: () => root.replaceChildren() };
+  const destroy = () => { drawn.abort(); mounted.abort(); events?.close(); root.replaceChildren(); };
+  return { go, get data() { return data; }, destroy };
 }

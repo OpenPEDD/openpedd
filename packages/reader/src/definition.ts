@@ -18,7 +18,7 @@
 //   ## Summary
 //
 //   What the client confirmed, what was assumed and what was deferred.
-import { body as bodyOf, frontmatter, section } from './markdown.js';
+import { body as bodyOf, frontmatter, headings, section, splitRow as cells } from './markdown.js';
 import type { FrontmatterValue, Text } from './markdown.js';
 
 /** A row of the items table. */
@@ -51,8 +51,6 @@ export const DEFINITION_STATUSES = ['draft', 'confirmed', 'agreed'];
 export const ITEM_STATES = ['answered', 'assumed', 'deferred', 'missing'];
 const KNOWN = ['status', 'agreed', 'prds'];
 
-/** A table row split on its unescaped pipes, with `\|` read back as `|`. */
-const cells = (line: string): string[] => line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
 const escape = (s: unknown): string => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
 
 /** The items table: its position in the body and its rows. */
@@ -129,12 +127,13 @@ export function writeDefinition(def: DefinitionInput): string {
     const t = itemsTable(def.body);
     if (t) lines.splice(t.start, t.end - t.start, renderItems(items));
     body = lines.join('\n');
-    if (section(body, 'Summary') !== null) {
+    const all = headings(body);
+    const h = all.find((x) => x.text === 'Summary');
+    if (h) {
       const b = body.split('\n');
-      const at = b.findIndex((l) => /^##\s+Summary\s*$/.test(l));
-      let end = at + 1;
-      while (end < b.length && !/^#{1,2}\s/.test(b[end])) end++;
-      b.splice(at + 1, end - at - 1, '', ...(summary ? [summary, ''] : []));
+      const next = all.find((x) => x.line > h.line && x.level <= h.level);
+      const end = next ? next.line - 1 : b.length;
+      b.splice(h.line, end - h.line, '', ...(summary ? [summary, ''] : []));
       body = b.join('\n');
     }
   } else {

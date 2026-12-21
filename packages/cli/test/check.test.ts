@@ -87,6 +87,22 @@ test('pedd check passes on this repository and on the template', async () => {
   assert.equal(await main(['check', '--root', 'template'], { ...io, cwd: REPO }), 0, out.join('\n'));
 });
 
+test('pedd check: --against a ref that is not a commit fails instead of passing', async () => {
+  const out: string[] = [];
+  const io = { out: (s: string) => out.push(s), err: (s: string) => out.push(s) };
+  assert.equal(await main(['check', '--against', 'no-such-ref', '--only', 'commits'], { ...io, cwd: REPO }), 2);
+  assert.match(out.join('\n'), /no-such-ref is not a commit of this repository/);
+});
+
+test('pedd: an unknown flag, or a flag without its value, is a usage error', async () => {
+  const out: string[] = [];
+  const io = { out: (s: string) => out.push(s), err: (s: string) => out.push(s) };
+  assert.equal(await main(['check', '--agains', 'main'], { ...io, cwd: REPO }), 2);
+  assert.match(out.join('\n'), /Unknown option '--agains'/);
+  assert.equal(await main(['check', '--against', '--json'], { ...io, cwd: REPO }), 2);
+  assert.match(out.join('\n'), /argument is ambiguous/);
+});
+
 test('pedd: a command the spec names and this version does not build says why', async () => {
   const err: string[] = [];
   assert.equal(await main(['status'], { out: () => {}, err: (s: string) => err.push(s), cwd: REPO }), 3);

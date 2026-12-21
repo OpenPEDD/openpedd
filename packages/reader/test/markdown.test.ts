@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { code, frontmatter, headings, parseFrontmatter, prose, section, tableWith, tables } from '../dist/markdown.js';
+import { code, frontmatter, headings, parseFrontmatter, prose, section, splitRow, tableWith, tables } from '../dist/markdown.js';
 
 const doc = `---
 title: "DEC-26 · One reader"
@@ -83,4 +83,14 @@ test('parseFrontmatter: a quoted value keeps a # inside it; a frontmatter not on
   assert.deepEqual(parseFrontmatter('---\nx:\n  - a\n  b: c\n---\n').problems, [{ line: 4, message: '`x` mixes a list and `key: value` lines' }]);
   assert.deepEqual(parseFrontmatter('---\n  orphan: 1\n---\n').problems, [{ line: 2, message: 'an indented line with no key above it to belong to: `orphan: 1`' }]);
   assert.equal(parseFrontmatter('# none').present, false);
+});
+
+test('splitRow: an escaped pipe stays in its cell', () => {
+  assert.deepEqual(splitRow('| a \\| b | c |'), ['a | b', 'c']);
+  assert.deepEqual(tables('| X | Y |\n|---|---|\n| `a \\| b` | c |')[0].rows, [['`a | b`', 'c']]);
+});
+
+test('section: a `#` line inside a code block does not end it', () => {
+  const md = '## Setup\n\n```bash\n# install first\npnpm install\n```\n\nThen run it.\n\n## Next\n';
+  assert.equal(section(md, 'Setup'), '```bash\n# install first\npnpm install\n```\n\nThen run it.');
 });

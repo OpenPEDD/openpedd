@@ -123,3 +123,11 @@ test('leastAdvanced: the PRD carries its least advanced requirement; deprecated 
 test('readSpec: this repository has no broken frontmatter', () => {
   assert.deepEqual(readSpec(readFiles(REPO)).problems, []);
 });
+
+test('readSpec: a file saved with Windows line ends reads like any other', () => {
+  const text = '---\r\ntitle: A\r\n---\r\n\r\n# A\r\n\r\n## Rules\r\n\r\n| ID | Rule |\r\n|---|---|\r\n| RULE-01 | One place |\r\n';
+  const doc = readSpec({ 'spec/a.md': text }).documents.find((d) => d.path === 'spec/a.md')!;
+  assert.equal(doc.frontmatter.title, 'A');
+  assert.deepEqual(doc.headings.map((h) => h.text), ['A', 'Rules']);
+  assert.deepEqual(doc.tables[0].rows, [['RULE-01', 'One place']]);
+});

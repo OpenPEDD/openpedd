@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
 import { readSpec, readUseCases, sizeChange, viewData } from '@openpedd/reader';
 import type { Loose as LooseItem, Spec } from '@openpedd/reader';
 type Loose = LooseItem[];
@@ -40,11 +41,8 @@ export interface Io {
   ask?: Ask;
 }
 
-/**
- * Options read from `--flag value` (a string) and `--flag` (true). `any` because each command reads its
- * own flags as one or the other, and the flags a person types are not known ahead.
- */
-type Options = { [flag: string]: any };
+/** A command's arguments that are not what it takes: an unknown flag, or a flag without its value. */
+export class UsageError extends Error {}
 
 const red = (s: string) => `\x1b[31m${s}\x1b[0m`, yellow = (s: string) => `\x1b[33m${s}\x1b[0m`, green = (s: string) => `\x1b[32m${s}\x1b[0m`;
 
@@ -147,17 +145,17 @@ const HELP = `pedd ${VERSION}
 
 Not built yet: ${Object.keys(NOT_BUILT).join(', ')}. Run one for why.`;
 
-/** Reads `--flag value` and `--flag` (boolean) options out of the arguments. */
-function options(args: string[], booleans: string[] = []): { opts: Options; rest: string[] } {
-  const opts: Options = {}, rest: string[] = [];
-  for (let i = 0; i < args.length; i++) {
-    const a = args[i];
-    if (!a.startsWith('--')) { rest.push(a); continue; }
-    const key = a.slice(2);
-    if (booleans.includes(key)) opts[key] = true;
-    else opts[key] = args[++i];
+type Options<S extends string, B extends string> = { [K in S]?: string } & { [K in B]?: boolean };
+
+/** A command's `--flag value` (each of `strings`) and `--flag` (each of `booleans`) options, and the other arguments. */
+function options<S extends string = never, B extends string = never>(args: string[], strings: readonly S[], booleans: readonly B[] = []): { opts: Options<S, B>; rest: string[] } {
+  const spec = Object.fromEntries([...strings.map((k) => [k, { type: 'string' }]), ...booleans.map((k) => [k, { type: 'boolean' }])]);
+  try {
+    const { values, positionals } = parseArgs({ args, options: spec, strict: true, allowPositionals: true });
+    return { opts: values as Options<S, B>, rest: positionals };
+  } catch (e) {
+    throw new UsageError(`${(e as Error).message}. pedd help lists the options.`);
   }
-  return { opts, rest };
 }
 
 /** The loose items of the working tree and of the base, and what changed between them (F3). */
@@ -180,13 +178,14 @@ function commitsSince(root: string, against: string): { sha: string; title: stri
   } catch { return []; }
 }
 
-async function check(args: string[], { cwd, out }: Io): Promise<number> {
-  const { opts } = options(args, ['json']);
+async function check(args: string[], { cwd, out, err }: Io): Promise<number> {
+  const { opts } = options(args, ['only', 'against', 'root'], ['json']);
   const root = resolve(cwd, opts.root || '.');
+  const against = opts.against || 'HEAD';
+  if (opts.against && !new Git(root).sha(against)) { err(red(`✗ ${against} is not a commit of this repository`)); return 2; }
   const ws = readWorkspace(root);
   const files = readFiles(root);
   const model = readSpec(files, { root: ws.spec });
-  const against = opts.against || 'HEAD';
   const before = (path: string): string | null => {
     try { return execFileSync('git', ['show', `${against}:${path}`], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; }
   };
@@ -216,7 +215,7 @@ async function check(args: string[], { cwd, out }: Io): Promise<number> {
 
 /** `pedd lock`: the test files that name a criterion, with their hash, in tests.lock (DEC-50). */
 function lockCmd(args: string[], { cwd, out }: Io): number {
-  const { opts } = options(args);
+  const { opts } = options(args, ['root']);
   const root = resolve(cwd, opts.root || '.');
   const ws = readWorkspace(root);
   const model = readSpec(readFiles(root), { root: ws.spec });
@@ -229,7 +228,7 @@ function lockCmd(args: string[], { cwd, out }: Io): number {
 }
 
 async function view(args: string[], { cwd, out, err }: Io): Promise<number> {
-  const { opts, rest } = options(args, ['watch', 'no-open']);
+  const { opts, rest } = options(args, ['depth', 'format', 'locale', 'port', 'root'], ['watch', 'no-open']);
   const root = resolve(cwd, opts.root || '.');
   const target = viewTarget(rest, opts);
   const locale = viewLocale(root, opts.locale);
@@ -257,7 +256,7 @@ async function view(args: string[], { cwd, out, err }: Io): Promise<number> {
 }
 
 function branch(args: string[], { cwd, out }: Io): number {
-  const { opts, rest } = options(args, ['no-push', 'urgent']);
+  const { opts, rest } = options(args, ['track', 'on', 'key', 'head', 'target', 'sha', 'remote'], ['no-push', 'urgent']);
   const [sub, ...params] = rest;
   const git = new Git(cwd, opts.remote || 'origin');
   const root = git.run(['rev-parse', '--show-toplevel'])!;
@@ -280,7 +279,7 @@ function branch(args: string[], { cwd, out }: Io): number {
     case 'task': throw new BranchError('a task has no branch of its own: it is one commit on the change branch (ARCH-06)');
     case 'edit': return report(cutEdit(git, ws, { change: need(params[0], 'pedd branch edit <change>'), push }));
     case 'rename': {
-      const r = renameChange(git, ws, { change: need(params[0], 'pedd branch rename <change> --track <track>'), track: opts.track, key: opts.key, push });
+      const r = renameChange(git, ws, { change: need(params[0], 'pedd branch rename <change> --track <track>'), track: opts.track ?? '', key: opts.key, push });
       if (!r.renamed) { out(`${r.branch}: already named so`); return 0; }
       out(r.branch);
       out(`  renamed from ${r.from}${r.pushed === false ? ' · not pushed (--no-push)' : ` · ${r.from} deleted on ${git.remote}`}`);
@@ -304,13 +303,13 @@ function branch(args: string[], { cwd, out }: Io): number {
 }
 
 /** The project's root: --root, else the git top level of cwd, else cwd. */
-function projectRoot(cwd: string, opts: Options): string {
+function projectRoot(cwd: string, opts: { root?: string }): string {
   if (opts.root) return resolve(cwd, opts.root);
   try { return execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return cwd; }
 }
 
 function stepCmd(args: string[], { cwd, out }: Io): number {
-  const { opts, rest } = options(args, ['json']);
+  const { opts, rest } = options(args, ['change', 'prd', 'flow', 'piece', 'as', 'root'], ['json']);
   const [sub, arg] = rest as (string | undefined)[];
   const root = projectRoot(cwd, opts);
   const ws = readWorkspace(root);
@@ -327,7 +326,7 @@ function stepCmd(args: string[], { cwd, out }: Io): number {
 }
 
 function timeCmd(args: string[], { cwd, out }: Io): number {
-  const { opts } = options(args, ['json']);
+  const { opts } = options(args, ['change', 'prd', 'since', 'until', 'root'], ['json']);
   const root = projectRoot(cwd, opts);
   const ws = readWorkspace(root);
   const catalog: Record<string, unknown> = ws.data.pieces && typeof ws.data.pieces === 'object' ? ws.data.pieces : {};
@@ -339,7 +338,7 @@ function timeCmd(args: string[], { cwd, out }: Io): number {
 
 /** `pedd size`: the points of the product, or of what differs from --against (DEC-59). */
 function sizeCmd(args: string[], { cwd, out, err }: Io): number {
-  const { opts } = options(args, ['json']);
+  const { opts } = options(args, ['against', 'root'], ['json']);
   const root = projectRoot(cwd, opts);
   const ws = readWorkspace(root);
   const now = readUseCases(readSpec(readFiles(root), { root: ws.spec }));
@@ -353,7 +352,7 @@ function sizeCmd(args: string[], { cwd, out, err }: Io): number {
 
 /** `pedd pieces`: which piece to keep, improve or remove; `pedd pieces drill <piece> caught|missed` records a drill (ARCH-27). */
 function piecesCmd(args: string[], { cwd, out, err }: Io): number {
-  const { opts, rest } = options(args, ['json']);
+  const { opts, rest } = options(args, ['window', 'since', 'change', 'note', 'root'], ['json']);
   const root = projectRoot(cwd, opts);
   if (rest[0] === 'drill') {
     const [, piece, result] = rest;
@@ -376,7 +375,7 @@ function need(v: string | undefined, usage: string): string {
 }
 
 function installCmd(args: string[], { cwd, out, err }: Io): number {
-  const { opts } = options(args, ['link', 'force']);
+  const { opts } = options(args, ['from', 'root'], ['link', 'force']);
   try {
     const r = install({ root: resolve(cwd, opts.root || '.'), from: opts.from, link: opts.link, force: opts.force });
     for (const it of r.items) out(`${it.result.startsWith('kept') ? yellow('!') : green('✓')} ${it.kind} ${it.name}: ${it.result}`);
@@ -391,7 +390,7 @@ function installCmd(args: string[], { cwd, out, err }: Io): number {
 }
 
 async function initCmd(args: string[], io: Io): Promise<number> {
-  const { opts } = options(args, ['yes', 'json', 'dry-run', 'allow-dirty']);
+  const { opts } = options(args, ['project', 'language', 'locales', 'root'], ['yes', 'json', 'dry-run', 'allow-dirty']);
   try {
     const report = await init({
       root: resolve(io.cwd, opts.root || '.'), yes: opts.yes || opts.json, dryRun: opts['dry-run'], allowDirty: opts['allow-dirty'],
@@ -435,7 +434,7 @@ export async function main(argv: string[], io: Io): Promise<number> {
     }
   } catch (e) {
     if (e instanceof BranchError || e instanceof StepError || e instanceof ClockError) { io.err(red(`✗ ${e.message}`)); return 1; }
-    if (e instanceof ViewError) { io.err(red(`✗ ${e.message}`)); return 2; }
+    if (e instanceof ViewError || e instanceof UsageError) { io.err(red(`✗ ${e.message}`)); return 2; }
     throw e;
   }
 }

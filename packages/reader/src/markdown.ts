@@ -40,8 +40,10 @@ export function section(text: Text, heading: string): string | null {
   if (start < 0) return null;
   const level = lines[start].match(/^#+/)![0].length;
   const out: string[] = [];
+  let fenced = false;
   for (const l of lines.slice(start + 1)) {
-    const m = l.match(/^(#+)\s/);
+    if (l.startsWith('```')) fenced = !fenced;
+    const m = !fenced && l.match(/^(#+)\s/);
     if (m && m[1].length <= level) break;
     out.push(l);
   }
@@ -63,7 +65,9 @@ export function headings(text: Text): Heading[] {
   return out;
 }
 
-export const splitRow = (line: string): string[] => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+/** A table row split on its unescaped pipes, with `\|` read back as `|`. */
+export const splitRow = (line: string): string[] =>
+  line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
 
 /** Every table in a piece of Markdown, as { header, rows } with rows as arrays of cells. */
 export function tables(md: Text): Table[] {

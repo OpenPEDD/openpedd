@@ -1,6 +1,6 @@
 // What every view builder shares: the IDs of a spec, its tables with their lines, and the shape of a view
 // (ARCH-22). Nothing here reads a disk; every builder works on the model and the sources it is handed.
-import { code, headingText, slug } from '../markdown.js';
+import { code, headingText, slug, splitRow as split } from '../markdown.js';
 import type { Text } from '../markdown.js';
 import type { HistoryLine, Spec, SpecDocument } from '../spec.js';
 
@@ -75,7 +75,6 @@ const ROW_FAMILIES = new Set(['obj', 'fr', 'nfr', 'ac', 'q', 'prc', 'buc', 'int'
 
 /** A cell as text: code ticks, bold and links dropped. */
 export const clean = (s: Text): string => (s ?? '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/`/g, '').replace(/\*\*/g, '').trim();
-const split = (line: string): string[] => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
 
 /**
  * A document read with its lines: every heading and every table outside code, each table under the
