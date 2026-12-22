@@ -43,6 +43,9 @@ export const idsIn = (s: Text): string[] => [...new Set((s || '').replace(PREFIX
 /** The family of an ID, as a node's `type`: `FR-VEW-01` → `fr`, `FR-VEW-01.AC1` → `ac`, `DEC-29` → `dec`. */
 export const familyOf = (id: string): string => (/\.AC\d+$/.test(id) ? 'ac' : id.match(/^(N?FR|[A-Z]+)-/)![1].toLowerCase());
 
+/** `ENT-01 · Product`: an ID and its name, on a title or a heading. */
+const NAMED = /^([A-Z][\w.-]*)\s+·\s(.*)$/;
+
 /** IDs written as rows of a table rather than as a heading: requirements, criteria, questions, processes, business use cases, providers, events, user stories. */
 const ROW_FAMILIES = new Set(['obj', 'fr', 'nfr', 'ac', 'q', 'prc', 'buc', 'int', 'evt', 'us', 'rsk']);
 
@@ -82,11 +85,11 @@ export function idIndex({
   };
   for (const doc of docs) {
     const fm = (byPath.get(doc.path)?.frontmatter || {}) as Record<string, string | undefined>;
-    const own = [fm.title, fm.description].map((s) => (s || '').match(/^([A-Z][\w.-]*-\d+(?:\.AC\d+)?)\s+·\s+(.*)$/)).find((m) => m && isId(m[1]));
-    if (own) define(own[1], { path: doc.path, line: 1, label: headingLabel(doc, own[1]) || own[2], anchor: null });
+    const own = [fm.title, fm.description].map((s) => (s || '').match(NAMED)).find((m) => m && isId(m[1]));
+    if (own) define(own[1], { path: doc.path, line: 1, label: headingLabel(doc, own[1]) || own[2].trim(), anchor: null });
     for (const h of doc.headings) {
-      const m = h.text.replace(/`/g, '').match(/^([A-Z][\w.-]*-\d+(?:\.AC\d+)?)\s+·\s+(.*)$/);
-      if (m && isId(m[1])) define(m[1], { path: doc.path, line: h.line, label: m[2], anchor: h.level === 1 ? null : h.anchor });
+      const m = h.text.replace(/`/g, '').match(NAMED);
+      if (m && isId(m[1])) define(m[1], { path: doc.path, line: h.line, label: m[2].trim(), anchor: h.level === 1 ? null : h.anchor });
     }
     for (const t of doc.tables)
       for (const r of t.rows) {
@@ -109,7 +112,7 @@ export function idIndex({
   }
   for (const p of model.paths) {
     const m = p.match(/(?:^|\/)changes\/(?:archive\/)?((?:DEV|CHG)-\d+)\//);
-    if (m) define(m[1], { path: p.replace(/((?:DEV|CHG)-\d+)\/.*$/, '$1'), line: 1, label: m[1], anchor: null });
+    if (m) define(m[1], { path: p.slice(0, m.index! + m[0].length - 1), line: 1, label: m[1], anchor: null });
   }
   for (const h of model.history as HistoryLine[])
     if (h.change && isId(h.change)) define(h.change, { path: `${model.root}/history/history.jsonl`, line: 1, label: h.change, anchor: null });
