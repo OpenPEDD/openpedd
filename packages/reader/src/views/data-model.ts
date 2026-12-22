@@ -1,5 +1,5 @@
 // data-model: each table as the ORM's schema in the code holds it, the entity it is, and where the two differ
-// (DEC-39, DEC-71). Loose is only what the code has and the spec never says: an entity is written before its
+// (DEC-39, DEC-71, DEC-72). Loose is only what the code has and the spec never says: an entity is written before its
 // table, so what is missing in the code is shown, never loose.
 import { prep } from '../model/prep.js';
 import type { Spec } from '../model/spec.js';
@@ -12,6 +12,7 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
   const schema = schemaOf(c);
   const empty = (fill: string) => view({ sources: schema ? [schema.path] : [], empty: { artifact: 'schema in the code', fill } });
   if (!schema) return { view: empty('`views.data-model` of `workspace.yaml`: the path of what the ORM keeps, and its `format`'), loose: [] };
+  const prisma = schema.format === 'prisma';
   if (schema.problem)
     return {
       view: empty(`\`${schema.path}\`, once it can be read: ${schema.problem}`),
@@ -21,7 +22,11 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
     };
   if (!schema.found)
     return {
-      view: empty(`the state of the first migration, in \`${schema.path}\`: \`drizzle-kit generate\` writes it, and it is committed`),
+      view: empty(
+        prisma
+          ? `the schema, in \`${schema.path}\`: \`schema.prisma\`, or from Prisma 8 the \`contract.json\` that \`prisma contract emit\` writes, and it is committed`
+          : `the state of the first migration, in \`${schema.path}\`: \`drizzle-kit generate\` writes it, and it is committed`,
+      ),
       loose: [],
     };
 
@@ -75,7 +80,7 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
           line: 1,
           message: t.comment
             ? `its comment says \`${t.comment}\`, which no entity is`
-            : "is no entity: write its entity, name the one it is with COMMENT ON TABLE … IS 'ENT-nn', or 'system' when only the system needs it",
+            : `is no entity: write its entity, name the one it is with ${prisma ? '`/// ENT-nn` above its model, or `/// system`' : "COMMENT ON TABLE … IS 'ENT-nn', or 'system'"} when only the system needs it`,
         }),
       );
   }

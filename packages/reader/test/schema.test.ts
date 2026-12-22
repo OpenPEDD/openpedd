@@ -101,11 +101,11 @@ test('a state with its first missing, one that is not JSON and a format not read
   for (const p of [...files.keys()]) if (p.includes('_first/')) files.delete(p);
   assert.match(readSchema({ path: 'drizzle-1', format: 'drizzle' }, files)!.problem!, /follows a migration that is not in the folder/);
   assert.match(readSchema({ path: 'a.json', format: 'drizzle' }, new Map([['a.json', '<<<<']]))!.problem!, /not JSON/);
-  const prisma = readSchema({ path: 'prisma/schema.prisma', format: 'prisma' }, new Map());
-  assert.match(prisma!.problem!, /`prisma` is not read yet/);
+  const other = readSchema({ path: 'a.ts', format: 'typeorm' }, new Map());
+  assert.match(other!.problem!, /`typeorm` is not read: drizzle, prisma/);
   assert.equal(readSchema(undefined, files), null);
   const d = viewData(readSpec(product()), { workspace: { views: { 'data-model': { path: 'supabase/schemas', format: 'sql' } } } });
-  assert.match(d.views['data-model'].empty!.fill, /not read yet/);
+  assert.match(d.views['data-model'].empty!.fill, /not read: drizzle, prisma/);
   assert.deepEqual(loose(d), []);
 });
 

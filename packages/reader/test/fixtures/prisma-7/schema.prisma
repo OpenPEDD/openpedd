@@ -1,0 +1,123 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated"
+  previewFeatures = ["views"]
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["public", "private"]
+}
+
+/// ENT-01 · what a company looks for
+model Vacancy {
+  id        String        @id @default(uuid()) @db.Uuid
+  title     String        @default("a { brace } // and a slash") // a note
+  salary    Decimal?      @db.Decimal(10, 2)
+  tags      String[]
+  status    VacancyStatus @default(OPEN)
+  companyId String        @map("company_id") @db.Uuid
+  company   Company       @relation(fields: [companyId], references: [id])
+  leadId    String?       @unique @map("lead_id") @db.Uuid
+  lead      Vacancy?      @relation("Leads", fields: [leadId], references: [id])
+  leads     Vacancy?      @relation("Leads")
+  skills    Skill[]
+  watchers  Company[]     @relation("Watched")
+
+  @@index([companyId])
+  @@map("vacancy")
+  @@schema("public")
+}
+
+model Company {
+  id        String    @id @db.Uuid
+  taxId     String    @map("tax_id")
+  country   String
+  vacancies Vacancy[]
+  watched   Vacancy[] @relation("Watched")
+  prices    PriceList[]
+
+  @@unique([taxId])
+  @@unique([country, taxId], map: "by_country")
+  @@map("companies")
+  @@schema("public")
+}
+
+model Skill {
+  id        Int       @id @default(autoincrement())
+  name      String
+  vacancies Vacancy[]
+  @@schema("public")
+}
+
+/* a block
+   model Ghost { id Int @id } */
+/// system
+model PriceList {
+  companyId String  @db.Uuid
+  company   Company @relation(fields: [companyId], references: [id])
+  year      Int
+  meta      Json
+  old       Unsupported("tsvector")?
+
+  @@id([companyId, year])
+  @@schema("private")
+}
+
+view OpenVacancy {
+  id String @unique
+  @@schema("public")
+}
+
+enum VacancyStatus {
+  OPEN   @map("open")
+  CLOSED
+  @@map("vacancy_status")
+  @@schema("public")
+}
+
+model Person {
+  id      BigInt   @id(map: "person_key") @default(autoincrement())
+  email   String   @unique(map: "one_email") @db.VarChar(120)
+  bornAt  DateTime? @map(name: "born_at") @db.Timestamptz(3)
+  weight  Float
+  photo   Bytes?
+  active  Boolean  @default(true)
+  secret  String   @ignore
+  friends Person[] @relation("Friends")
+  friendOf Person[] @relation("Friends")
+  tags    Tag[]
+  visits  Visit[]
+
+  @@map(name: "person")
+  @@schema("private")
+}
+
+model Tag {
+  code   String @id
+  people Person[]
+  @@schema("public")
+}
+
+model Visit {
+  personId BigInt
+  person   Person @relation(fields: [personId], references: [id], map: "visit_person")
+  day      DateTime @db.Date
+  notes    Note[]
+  @@id([personId, day], map: "visit_key")
+  @@unique([day(sort: Desc)])
+  @@schema("public")
+}
+model Note { 
+  id Int @id
+  personId BigInt? 
+  day DateTime? @db.Date
+  visit Visit? @relation(fields: [personId, day], references: [personId, day])
+  @@unique([personId, day])
+  @@schema("public")
+}
+model Old {
+  id Int @id
+  @@ignore
+  @@schema("public")
+}

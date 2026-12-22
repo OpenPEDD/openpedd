@@ -2,7 +2,7 @@
 title: Data
 description: An item of Architecture · whose each row is, and what protects it
 owner: Kevin
-version: "1.2"
+version: "1.3"
 updated: "2026-12-22"
 ---
 
@@ -62,7 +62,8 @@ Who sees each row is controlled in the system **and** in the database, with the 
 
 ## Always an ORM [#orm]
 
-**Drizzle** by default, or **Prisma**. The schema is one format, and its types come from it.
+**Drizzle** by default, or **Prisma**. The schema is one format, and its types come from it. Both are read: Drizzle's state beside each migration, and
+Prisma's `contract.json`, or its `schema.prisma` before version 8 ([`DEC-72`](../../../decisions/DEC-72-prisma-read-from-contract-or-schema.md)).
 
 | Project | What is done |
 |---|---|
@@ -88,5 +89,4 @@ A person resolves each difference; nothing is copied by itself.
 | A table with no owner, once another says its own | `pedd check`, today |
 | A table with no protection | `pedd check`, fails |
 | A table that is no entity, no join and not `system` | `pedd check`, fails |
-| The four answers above, with Drizzle | [`pedd view data-model`](../../../modules/views/data-model.md), shown; only the two rows above fail ([`DEC-71`](../../../decisions/DEC-71-schema-read-from-the-orm.md)) |
-| The same, with Prisma | **To build:** its reader |
+| The four answers above | [`pedd view data-model`](../../../modules/views/data-model.md), shown; only the two rows above fail ([`DEC-71`](../../../decisions/DEC-71-schema-read-from-the-orm.md)) |

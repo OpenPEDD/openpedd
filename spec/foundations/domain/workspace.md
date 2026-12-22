@@ -2,7 +2,7 @@
 title: Workspace
 description: ENT-16 · The repos of a project and how they connect
 owner: Kevin
-version: "1.16"
+version: "1.17"
 updated: "2026-12-22"
 ---
 
@@ -35,4 +35,4 @@ shared packages ([`DEC-22`](../../decisions/DEC-22-monorepo-default.md)). It is 
 | `budgets` | Token budgets per layer (`foundations: 2000`), or per folder by its path in the spec (`foundations/business-map/: 8000`); the longest path that matches wins ([`RULE-04`](../rules/writing.md#rule-04)) |
 | `pieces` | The weight in credits of each [piece kind](trace-event.md#pieces) of the project's sizing catalog: `form.compound: 2`. `pedd time` reads hours per credit from it |
 | `team` | Who holds each [role](team-role.md) of the team: per GitHub login, the git `email` and the `roles`. The gates and `pedd time` read it ([the team](../../modules/workspace/team.md)) |
-| `views` | The files in the code a view reads instead of a table in the spec: `security.permissions`, `security.policies`, each a path and its format ([`ENT-02`](foundation.md#tables-the-views-read)); `data-model`, the tables: a path, the ORM as its `format` (`drizzle`; `prisma`, not read yet), `schemas` (`[public]` by default) and `comments`, the folder of SQL migrations when it is another ([`DEC-71`](../../decisions/DEC-71-schema-read-from-the-orm.md)) |
+| `views` | The files in the code a view reads instead of a table in the spec: `security.permissions`, `security.policies`, each a path and its format ([`ENT-02`](foundation.md#tables-the-views-read)); `data-model`, the tables: a path, the ORM as its `format` (`drizzle` or `prisma`), `schemas` (`[public]` by default) and `comments`, the folder of SQL migrations when it is another ([`DEC-71`](../../decisions/DEC-71-schema-read-from-the-orm.md), [`DEC-72`](../../decisions/DEC-72-prisma-read-from-contract-or-schema.md)) |

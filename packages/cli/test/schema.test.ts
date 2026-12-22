@@ -89,7 +89,49 @@ test('pedd init finds the ORM of a running product and where it keeps the tables
     'packages/db/prisma/schema.prisma': 'model A {}\n',
   });
   assert.deepEqual(p.schema, { path: 'packages/db/prisma/schema.prisma', format: 'prisma' });
-  assert.ok(p.report.notRun.some((n) => /Prisma/.test(n.step)));
+  assert.ok(!p.report.notRun.some((n) => /Prisma/.test(n.step)));
+});
+
+test('pedd init finds what Prisma keeps from its config: the contract of 8, the schema and the migrations of 7 (FR-WSP-19.AC4)', async () => {
+  const of = async (config: string, files: Record<string, string> = {}) =>
+    (await run({ 'package.json': pkg('shop', { prisma: '8' }), 'prisma.config.ts': config, ...files })).schema;
+  assert.deepEqual(await of("export default definePrismaConfig({ orm: ormConfig({ contract: './src/prisma/contract.prisma' }) });"), {
+    path: 'src/prisma/contract.json',
+    format: 'prisma',
+  });
+  assert.deepEqual(await of("orm: ormConfig({ contract: prisma7Schema('./prisma/schema.prisma') })", { 'prisma/schema.prisma': '' }), {
+    path: 'prisma/contract.json',
+    format: 'prisma',
+  });
+  assert.deepEqual(await of("contract: { path: './a.prisma' }, output: './generated'"), { path: 'generated/contract.json', format: 'prisma' });
+  assert.deepEqual(await of("defineConfig({ schema: 'db/schema.prisma', migrations: { path: 'db/changes' } })"), {
+    path: 'db/schema.prisma',
+    format: 'prisma',
+    comments: 'db/changes',
+  });
+  assert.deepEqual(await of("defineConfig({ schema: './db', migrations: { path: './db/migrations' } })"), { path: 'db', format: 'prisma' });
+  assert.deepEqual((await run({}, 'prisma')).schema, { path: 'packages/db/src/prisma/contract.json', format: 'prisma' });
+});
+
+test('pedd check reads Prisma: a model the branch adds with no entity and no protection fails (FR-VEW-36.AC6)', async () => {
+  const model = (n: string, says = '') => `${says}model ${n} {\n  id Int @id\n}\n`;
+  const schema = (...m: string[]) => `datasource db {\n  provider = "postgresql"\n}\n${m.join('')}`;
+  const r = repo({
+    'workspace.yaml': `${WS}views:\n  data-model: { path: prisma/schema.prisma, format: prisma }\n`,
+    'prisma/schema.prisma': schema(model('Old')),
+    'prisma/migrations/1_a/migration.sql': 'CREATE TABLE "Old" ("id" INTEGER);\n',
+    'spec/README.md': '# Spec\n',
+  });
+  write(r.work, {
+    'prisma/schema.prisma': schema(model('Old'), model('New'), model('Session', '/// system\n')),
+    'prisma/migrations/2_b/migration.sql':
+      'CREATE TABLE "New" ("id" INTEGER);\nCREATE TABLE "Session" ("id" INTEGER);\nALTER TABLE "Session" ENABLE ROW LEVEL SECURITY;\n',
+  });
+  assert.deepEqual(await loose(r.work), {
+    code: 1,
+    failures: ['undocumented table:New', 'unprotected table:New'],
+    warnings: ['undocumented table:Old', 'unprotected table:Old'],
+  });
 });
 
 test('pedd init: tables in SQL with no ORM are a gap that names the guide (FR-WSP-19.AC3)', async () => {

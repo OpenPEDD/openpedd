@@ -49,7 +49,7 @@ const plurals = (n: string): string[] => [n, `${n}s`, `${n}es`, ...(/[^aeiou]y$/
 /** Only its two foreign keys, and when it was made: a relation, not a thing the business keeps. */
 const isJoin = (t: Table): boolean => {
   const held = new Set(t.foreignKeys.flatMap((f) => f.columns));
-  return t.foreignKeys.length === 2 && t.columns.every((x) => held.has(x.name) || OWN.test(x.name));
+  return t.foreignKeys.length === 2 && t.columns.every((x) => held.has(x.name) || OWN.test(snake(x.name)));
 };
 /** What a table has for itself, whatever it holds: its key and when a row was made or changed. */
 const OWN = /^(id|created_at|updated_at)$/;
@@ -59,7 +59,7 @@ export function meet(c: Prep, schema: Schema): Met[] {
   for (const e of c.entities.values()) for (const n of plurals(snake(e.name))) if (!byName.has(n)) byName.set(n, e);
   return schema.tables.map((table): Met => {
     if (table.comment === 'system') return { table, is: 'system', entity: null };
-    const entity = table.comment ? c.entities.get(table.comment) : byName.get(table.name);
+    const entity = table.comment ? c.entities.get(table.comment) : byName.get(snake(table.name));
     if (entity) return { table, is: 'entity', entity };
     return { table, is: !table.comment && isJoin(table) ? 'join' : 'unknown', entity: null };
   });
@@ -96,7 +96,7 @@ export function compare(c: Prep, met: Met[]): Compared[] {
     );
     const used = new Set<(typeof columns)[number]>();
     const named = (n: string) =>
-      columns.find((x) => bare(x.name) === bare(n)) ?? columns.find((x) => x.fk && bare(x.name.replace(/_id$/, '')) === bare(n));
+      columns.find((x) => bare(x.name) === bare(n)) ?? columns.find((x) => x.fk && bare(snake(x.name).replace(/_id$/, '')) === bare(n));
     const late: { name: string; type: string; relation: Relation }[] = [];
     for (const f of e.fields)
       for (const name of namesOf(f)) {
@@ -136,7 +136,7 @@ export function compare(c: Prep, met: Met[]): Compared[] {
         left[0].nullable === optional ? 'current' : 'different',
       );
     }
-    for (const x of columns) if (!used.has(x) && !OWN.test(x.name)) row(`${x.at.id}.${x.name}`, '', x.type, 'undocumented');
+    for (const x of columns) if (!used.has(x) && !OWN.test(snake(x.name))) row(`${x.at.id}.${x.name}`, '', x.type, 'undocumented');
   }
   for (const m of met) if (m.is === 'unknown') out.push({ what: m.table.id, inSpec: '', inCode: m.table.id, answer: 'undocumented' });
   return out;
