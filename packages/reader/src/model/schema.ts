@@ -56,7 +56,11 @@ export interface Schema {
 export const SCHEMA_FORMATS = ['drizzle'];
 
 type Json = Record<string, any>;
-const trimmed = (p: string): string => p.replace(/^\.\//, '').replace(/\/+$/, '');
+const trimmed = (p: string): string =>
+  p
+    .split('/')
+    .filter((x) => x && x !== '.')
+    .join('/');
 const under = (dir: string, p: string): boolean => dir === '' || dir === '.' || p.startsWith(`${dir}/`);
 const cmp = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
