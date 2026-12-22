@@ -2,7 +2,7 @@
 title: Project views
 description: ARCH-22 · How the reader turns a project's spec into the data of every view, and how pedd view and the Cloud render it
 owner: Kevin
-version: "1.13"
+version: "1.14"
 updated: "2026-12-21"
 ---
 
@@ -29,7 +29,7 @@ here, how its data is made. Answers [`NFR-VEW-01`](../../modules/views/prd.md#re
 | `diffViews` | Two `views.json` of one `format` | Per kind, the nodes added, removed or changed (label, status, group) and the edges added or removed, with their counts |
 | `mountViews` | An element, `views.json`, and `links`, `overlay`, `diff`, `labels` | The page's renderer as an ES module, for an app to mount; ELK passed in |
 
-**Each kind is one module of the reader** (`views/<kind>.mjs`) that exports `build(model, sources)`. It
+**Each kind is one module of the reader** (`views/<kind>.ts`) that exports `build(model, sources)`. It
 reads one kind of artifact and nothing is listed by hand, so a new file of that kind is a new node. A
 new kind is one new module and one row in the views table.
 

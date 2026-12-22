@@ -1,6 +1,6 @@
 {
   "name": "@openpedd/reader",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "description": "Reads an OpenPEDD spec: parses it and reports what is broken, reads the Business Map, reads and writes a change's definition, numbers changes, renders the framework map, and makes and renders every project view",
   "license": "Apache-2.0",
   "type": "module",
@@ -42,6 +42,7 @@
   },
   "files": [
     "dist",
+    "!dist/**/*.map",
     "bin",
     "README.md"
   ],
@@ -49,15 +50,15 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsc -p . && node build.mjs",
+    "build": "tsc -p . && node build.ts",
     "prepare": "pnpm build",
-    "test": "pnpm build && tsc -p test && node --test test/*.test.ts"
+    "test": "pnpm build && tsc -p test && node --enable-source-maps --test test/*.test.ts"
   },
   "dependencies": {
     "elkjs": "0.11.1"
   },
   "devDependencies": {
-    "@types/node": "20.19.43",
+    "@types/node": "22.20.8",
     "typescript": "7.0.2"
   }
 }

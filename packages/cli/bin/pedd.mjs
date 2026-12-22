@@ -8,7 +8,11 @@ import { main } from '../dist/cli.js';
 const ask = process.stdin.isTTY
   ? async (question, proposal) => {
       const rl = createInterface({ input: process.stdin, output: process.stdout });
-      try { return await rl.question(`${question}${proposal ? ` [${proposal}]` : ''} `); } finally { rl.close(); }
+      try {
+        return await rl.question(`${question}${proposal ? ` [${proposal}]` : ''} `);
+      } finally {
+        rl.close();
+      }
     }
   : undefined;
 

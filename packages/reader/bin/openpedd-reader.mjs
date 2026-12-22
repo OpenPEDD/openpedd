@@ -12,32 +12,53 @@
 //   openpedd-reader views-html [root]                  → its page
 //   openpedd-reader version
 import { resolve } from 'node:path';
-import { VERSION, mapData, nextChangeId, readSpec, readStages, renderMap, renderViews, viewData } from '../dist/index.js';
 import { readFiles } from '../dist/files.js';
+import { mapData, nextChangeId, readSpec, readStages, renderMap, renderViews, VERSION, viewData } from '../dist/index.js';
 
 const args = process.argv.slice(2);
-const flag = (name) => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
+const flag = (name) => {
+  const i = args.indexOf(name);
+  return i >= 0 ? args.splice(i, 2)[1] : undefined;
+};
 const built = flag('--built');
 const [command, root = '.'] = args;
 const opts = built ? { built } : {};
 const files = () => readFiles(resolve(root));
 
 switch (command) {
-  case 'map': process.stdout.write(JSON.stringify(mapData(readSpec(files()), opts))); break;
-  case 'html': process.stdout.write(renderMap(readSpec(files()), opts)); break;
-  case 'spec': process.stdout.write(JSON.stringify(readSpec(files()))); break;
-  case 'business-map': process.stdout.write(JSON.stringify(readSpec(files()).businessMap)); break;
+  case 'map':
+    process.stdout.write(JSON.stringify(mapData(readSpec(files()), opts)));
+    break;
+  case 'html':
+    process.stdout.write(renderMap(readSpec(files()), opts));
+    break;
+  case 'spec':
+    process.stdout.write(JSON.stringify(readSpec(files())));
+    break;
+  case 'business-map':
+    process.stdout.write(JSON.stringify(readSpec(files()).businessMap));
+    break;
   case 'problems': {
     const { problems } = readSpec(files());
     for (const p of problems) console.log(`${p.path}:${p.line}: ${p.kind}: ${p.message}`);
     process.exitCode = problems.length ? 1 : 0;
     break;
   }
-  case 'next-id': console.log(nextChangeId(files())); break;
-  case 'stages': process.stdout.write(JSON.stringify(readStages(readSpec(files())))); break;
-  case 'views': process.stdout.write(JSON.stringify(viewData(readSpec(files())))); break;
-  case 'views-html': process.stdout.write(renderViews(viewData(readSpec(files())))); break;
-  case 'version': console.log(VERSION); break;
+  case 'next-id':
+    console.log(nextChangeId(files()));
+    break;
+  case 'stages':
+    process.stdout.write(JSON.stringify(readStages(readSpec(files()))));
+    break;
+  case 'views':
+    process.stdout.write(JSON.stringify(viewData(readSpec(files()))));
+    break;
+  case 'views-html':
+    process.stdout.write(renderViews(viewData(readSpec(files()))));
+    break;
+  case 'version':
+    console.log(VERSION);
+    break;
   default:
     console.error('usage: openpedd-reader map|html|spec|business-map|problems|next-id|stages|views|views-html [root] [--built YYYY-MM-DD] · version');
     process.exit(2);

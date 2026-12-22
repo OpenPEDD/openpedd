@@ -48,7 +48,7 @@ once installed; run every command from the project's root):
 1. **Fill the seam**: the one file the mockup's data goes through gets the real calls; its interface stays, so no screen changes. In development, keep the menu and its URL contract reaching every state through it: **the forced state is answered before the real read**, or the menu goes silent on live data. Prove it with a unit test of the seam (`state: 'error'` forced → the seam returns the error and makes no request), and in the browser: a live screen with `pedd-state=error` shows `<html data-pedd-state="error">`.
 2. **No new markup outside the catalog** (RULE-33): wiring adds data, not pieces. A piece you need that does not exist is a `deviation`, not a local component.
 3. **Measure it again** on the task's screens, with the `Test Data` seeded into the local database, one test user per role, and the plan's `login` signing each in (credentials from the environment, ARCH-25):
-   - `node <design skill>/scripts/sweep.mjs <the app's design-sweep.json> --only "<the task's screens>" --out <a temporary folder>`: every state confirmed, every action passing;
+   - `node <design skill>/scripts/sweep.ts <the app's design-sweep.json> --only "<the task's screens>" --out <a temporary folder>`: every state confirmed, every action passing;
    - against the design: `--shots-only --baseline <spec>/changes/<DEV>/evidence/design`, on the same machine that took them: pixels and accessibility trees (with no change, the `design-runs/` folder the design left);
    - `scan-pieces`, `scan-styles` and `scan-copy` over the files you touched: nothing new.
 4. **What differs**: a defect is fixed; a difference that is not one (a real value longer than the test data) is a `deviation` with both screenshots.

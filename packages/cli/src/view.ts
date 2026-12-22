@@ -5,24 +5,32 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, statSync, watch, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
-import { KINDS, firstView, localizeViews, readSpec, renderViews, scopeView, toMermaid, viewData } from '@openpedd/reader';
 import type { OpenAt, ViewsData } from '@openpedd/reader';
+import { firstView, KINDS, localizeViews, readSpec, renderViews, scopeView, toMermaid, viewData } from '@openpedd/reader';
+
 export type { OpenAt, ViewsData };
-import { readFiles } from '@openpedd/reader/files';
+
+import type { FSWatcher } from 'node:fs';
 import type { Server, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import type { FSWatcher } from 'node:fs';
+import { readFiles } from '@openpedd/reader/files';
+import { PeddError } from './errors.js';
 import { viewSources } from './sources.js';
 import { readWorkspace } from './workspace.js';
 
-export class ViewError extends Error {}
-
-/** `views.json`: what the reader's `viewData` gives. */
+/** A view that cannot be built or named: a usage problem, exit 2. */
+export class ViewError extends PeddError {
+  constructor(message: string) {
+    super(message, 2);
+  }
+}
 
 /** The arguments of `pedd view [<kind> [<id>]]`: the view, and the ID and depth it is scoped to. */
-export interface ViewTarget { kind: string | null; id: string | null; depth: number }
-
-/** Where the page opens, as the reader's `renderViews` takes it. */
+export interface ViewTarget {
+  kind: string | null;
+  id: string | null;
+  depth: number;
+}
 
 /** Every view of the working tree at `root`, as `views.json` gives it. */
 export function buildViews(root: string): ViewsData {
@@ -43,7 +51,12 @@ export function viewLocale(root: string, locale?: string | null): string {
 }
 
 /** Writes `views.json` and `index.html` to `.pedd/view/`; gives the page's path. */
-export function writeViews(root: string, data: ViewsData, open: OpenAt | null | undefined, { live = false, locale = null }: { live?: boolean; locale?: string | null } = {}): string {
+export function writeViews(
+  root: string,
+  data: ViewsData,
+  open: OpenAt | null | undefined,
+  { live = false, locale = null }: { live?: boolean; locale?: string | null } = {},
+): string {
   const dir = join(root, '.pedd', 'view');
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'views.json'), `${JSON.stringify(data, null, 2)}\n`);
@@ -53,17 +66,39 @@ export function writeViews(root: string, data: ViewsData, open: OpenAt | null | 
 
 /** Opens a path or URL with the system's browser; quietly does nothing where there is none. */
 export function openInBrowser(target: string): void {
-  const [cmd, args]: [string, string[]] = process.platform === 'darwin' ? ['open', [target]] : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', target]] : ['xdg-open', [target]];
-  try { spawn(cmd, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref(); } catch { /* no browser: the path is printed */ }
+  const [cmd, args]: [string, string[]] =
+    process.platform === 'darwin' ? ['open', [target]] : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', target]] : ['xdg-open', [target]];
+  try {
+    spawn(cmd, args, { stdio: 'ignore', detached: true })
+      .on('error', () => {})
+      .unref();
+  } catch {
+    /* no browser: the path is printed */
+  }
 }
 
-const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.md': 'text/plain; charset=utf-8', '.yaml': 'text/plain; charset=utf-8', '.yml': 'text/plain; charset=utf-8', '.jsonl': 'text/plain; charset=utf-8' };
+const TYPES: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.json': 'application/json',
+  '.md': 'text/plain; charset=utf-8',
+  '.yaml': 'text/plain; charset=utf-8',
+  '.yml': 'text/plain; charset=utf-8',
+  '.jsonl': 'text/plain; charset=utf-8',
+};
 
 /**
  * `--watch`: serves the page on localhost and rebuilds the views each time a file of the spec is saved;
  * the open page reloads (FR-VEW-07). Gives { url, rebuilt, close }; `rebuilt` counts the rebuilds.
  */
-export async function watchViews(root: string, { open = null, port = 0, locale = null, onBuild = () => {} }: { open?: OpenAt | null; port?: number; locale?: string | null; onBuild?: (data: ViewsData | null, e?: Error) => void } = {}): Promise<{ url: string; readonly rebuilt: number; close: () => void }> {
+export async function watchViews(
+  root: string,
+  {
+    open = null,
+    port = 0,
+    locale = null,
+    onBuild = () => {},
+  }: { open?: OpenAt | null; port?: number; locale?: string | null; onBuild?: (data: ViewsData | null, e?: Error) => void } = {},
+): Promise<{ url: string; readonly rebuilt: number; close: () => void }> {
   const ws = readWorkspace(root);
   const clients = new Set<ServerResponse>();
   const state = { rebuilt: 0 };
@@ -86,20 +121,38 @@ export async function watchViews(root: string, { open = null, port = 0, locale =
     // The page, and the files of the working tree its links open; nothing outside `root`.
     const path = url.pathname === '/' ? join('.pedd', 'view', 'index.html') : normalize(decodeURIComponent(url.pathname)).replace(/^([/\\])+/, '');
     const full = join(root, path);
-    if (path.split(sep).includes('..') || !full.startsWith(root) || !existsSync(full) || !statSync(full).isFile() || !TYPES[extname(full)]) { res.writeHead(404); res.end('not found'); return; }
+    if (path.split(sep).includes('..') || !full.startsWith(root) || !existsSync(full) || !statSync(full).isFile() || !TYPES[extname(full)]) {
+      res.writeHead(404);
+      res.end('not found');
+      return;
+    }
     res.writeHead(200, { 'content-type': TYPES[extname(full)] });
     res.end(readFileSync(full));
   });
   await new Promise<void>((resolve) => server.listen(port, '127.0.0.1', resolve));
-  let timer: ReturnType<typeof setTimeout> | undefined = undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const watcher: FSWatcher = watch(join(root, ws.spec), { recursive: true }, () => {
     clearTimeout(timer);
-    timer = setTimeout(() => { state.rebuilt++; try { build(); } catch (e) { onBuild(null, e as Error); } }, 120);
+    timer = setTimeout(() => {
+      state.rebuilt++;
+      try {
+        build();
+      } catch (e) {
+        onBuild(null, e as Error);
+      }
+    }, 120);
   });
   return {
     url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/`,
-    get rebuilt() { return state.rebuilt; },
-    close: () => { clearTimeout(timer); watcher.close(); for (const c of clients) c.end(); server.close(); },
+    get rebuilt() {
+      return state.rebuilt;
+    },
+    close: () => {
+      clearTimeout(timer);
+      watcher.close();
+      for (const c of clients) c.end();
+      server.close();
+    },
   };
 }
 

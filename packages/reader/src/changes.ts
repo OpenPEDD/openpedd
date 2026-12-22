@@ -5,8 +5,9 @@
 //   - a path under `changes/<DEV>/` or `changes/archive/<DEV>/`, on the base or on any change branch;
 //   - the `change` field of each line of `history.jsonl`;
 //   - an ID given as is (`DEV-031`), such as one that clashed at the last try.
-import { readHistory, toFiles } from './spec.js';
+
 import type { Files } from './spec.js';
+import { readHistory, toFiles } from './spec.js';
 
 /** Where change IDs are found: a files map, a history.jsonl text or an ID, or a list of those. */
 export type ChangeSource = Files | string | Iterable<ChangeSource> | null | undefined;
@@ -26,7 +27,10 @@ export function changeIds(source: ChangeSource): Set<string> {
   };
   if (source == null) return out;
   if (typeof source === 'string') {
-    if (source.trim().startsWith('{')) for (const h of readHistory(source)) { if (h.change) take(h.change); }
+    if (source.trim().startsWith('{'))
+      for (const h of readHistory(source)) {
+        if (h.change) take(h.change);
+      }
     else take(source);
   } else if (Array.isArray(source) || source instanceof Set) {
     for (const s of source as Iterable<ChangeSource>) for (const id of changeIds(s)) out.add(id);

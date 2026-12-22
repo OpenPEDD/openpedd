@@ -3,13 +3,20 @@
 // `drill` (a defect planted on purpose, caught or missed). Each kind of piece is read by its own rule:
 // a frequent one by use and rounds, an insurance one by its drills, never by use; a reference one by
 // who reads it, which the MCP measures (not built yet).
-import { stepsOf } from './steps.js';
+
 import type { TraceEvent } from './steps.js';
+import { stepsOf } from './steps.js';
 
 export type PieceKind = 'frequent' | 'insurance' | 'reference';
 
 /** A piece of the framework, as ARCH-27's table lists it. */
-export interface Piece { id: string; kind: PieceKind; what: 'stage' | 'judge' | 'view' | 'lens' | 'check'; stage?: string; view?: string }
+export interface Piece {
+  id: string;
+  kind: PieceKind;
+  what: 'stage' | 'judge' | 'view' | 'lens' | 'check';
+  stage?: string;
+  view?: string;
+}
 
 export const PIECES: Piece[] = [
   { id: 'specify', kind: 'frequent', what: 'stage', stage: 'specify' },
@@ -26,27 +33,40 @@ export const PIECES: Piece[] = [
   { id: 'check:criteria', kind: 'insurance', what: 'check' },
   { id: 'check:locked', kind: 'insurance', what: 'check' },
   { id: 'check:loose', kind: 'insurance', what: 'check' },
-  ...['stages', 'entities', 'states', 'activity', 'sequence', 'prd'].map((v): Piece => ({ id: `view:${v}`, kind: 'frequent', what: 'view', view: v })),
+  ...['stages', 'entities', 'states', 'activity', 'sequence', 'prd'].map(
+    (v): Piece => ({ id: `view:${v}`, kind: 'frequent', what: 'view', view: v }),
+  ),
   { id: 'view:security', kind: 'insurance', what: 'view', view: 'security' },
   { id: 'view:context', kind: 'reference', what: 'view', view: 'context' },
   { id: 'view:glossary', kind: 'reference', what: 'view', view: 'glossary' },
 ];
 
-export interface PiecesOptions { window?: number; since?: string | null }
+export interface PiecesOptions {
+  window?: number;
+  since?: string | null;
+}
 
 /** One row of the report: the piece, what the events say of it, and what that reads as. */
 export interface PieceRow {
-  id: string; kind: PieceKind;
+  id: string;
+  kind: PieceKind;
   /** Changes it took part in, or views opened, in the window. */
   uses: number | null;
   /** For a judge: rounds rejected and passed. */
-  rejected: number | null; passed: number | null;
+  rejected: number | null;
+  passed: number | null;
   /** Drills, caught and missed. */
-  caught: number; missed: number;
+  caught: number;
+  missed: number;
   reading: string;
 }
 
-export interface PiecesReport { window: number; changes: number; since: string | null; rows: PieceRow[] }
+export interface PiecesReport {
+  window: number;
+  changes: number;
+  since: string | null;
+  rows: PieceRow[];
+}
 
 /** The report: the last `window` changes (by their steps), and the drills and view opens since then. */
 export function piecesReport(events: TraceEvent[], { window = 10, since = null }: PiecesOptions = {}): PiecesReport {
@@ -54,7 +74,10 @@ export function piecesReport(events: TraceEvent[], { window = 10, since = null }
   // The last `window` changes, by when their first step started.
   const first = new Map<string, string>();
   for (const s of steps) if (s.change && (!first.has(s.change) || s.startedAt < first.get(s.change)!)) first.set(s.change, s.startedAt);
-  const changes = [...first].sort((a, b) => b[1].localeCompare(a[1])).slice(0, window).map(([c]) => c);
+  const changes = [...first]
+    .sort((a, b) => b[1].localeCompare(a[1]))
+    .slice(0, window)
+    .map(([c]) => c);
   const from = changes.length ? first.get(changes[changes.length - 1])! : since;
   const inWindow = (e: TraceEvent) => (!from || (e.at ?? '') >= from) && (!since || (e.at ?? '') >= since);
   const mine = steps.filter((s) => s.change && changes.includes(s.change));
@@ -65,22 +88,40 @@ export function piecesReport(events: TraceEvent[], { window = 10, since = null }
 
   const rows = PIECES.map((p): PieceRow => {
     const d = drills.filter((e) => e.piece === p.id);
-    const caught = d.filter((e) => e.result === 'caught').length, missed = d.filter((e) => e.result === 'missed').length;
-    let uses: number | null = null, rejected: number | null = null, passed: number | null = null;
+    const caught = d.filter((e) => e.result === 'caught').length,
+      missed = d.filter((e) => e.result === 'missed').length;
+    let uses: number | null = null,
+      rejected: number | null = null,
+      passed: number | null = null;
     if (p.what === 'stage') uses = new Set(mine.filter((s) => s.stage === p.stage).map((s) => s.change)).size;
     if (p.what === 'judge') {
       const r = rounds.filter((e) => e.stage === p.stage);
-      rejected = r.filter((e) => e.to === 'rejected').length; passed = r.filter((e) => e.to === 'passed').length;
+      rejected = r.filter((e) => e.to === 'rejected').length;
+      passed = r.filter((e) => e.to === 'passed').length;
       uses = new Set(r.map((e) => e.change)).size;
     }
     if (p.what === 'view') uses = opens.filter((e) => e.view === p.view).length;
-    return { id: p.id, kind: p.kind, uses, rejected, passed, caught, missed, reading: readingOf(p, { uses, rejected, passed, caught, missed }, early, window) };
+    return {
+      id: p.id,
+      kind: p.kind,
+      uses,
+      rejected,
+      passed,
+      caught,
+      missed,
+      reading: readingOf(p, { uses, rejected, passed, caught, missed }, early, window),
+    };
   });
   return { window, changes: changes.length, since, rows };
 }
 
 /** ARCH-27's rule for each kind of piece. */
-function readingOf(p: Piece, r: { uses: number | null; rejected: number | null; passed: number | null; caught: number; missed: number }, early: string | null, window: number): string {
+function readingOf(
+  p: Piece,
+  r: { uses: number | null; rejected: number | null; passed: number | null; caught: number; missed: number },
+  early: string | null,
+  window: number,
+): string {
   if (p.kind === 'insurance') {
     if (r.missed) return `improve: missed ${r.missed} of ${r.caught + r.missed} planted defects`;
     if (!r.caught) return 'drill due: never judged by its use';
@@ -97,10 +138,15 @@ const pad = (s: string, n: number) => s.padEnd(n);
 
 /** The report as text. */
 export function formatPieces(r: PiecesReport): string {
-  const lines = [`The last ${r.changes} change(s)${r.since ? ` since ${r.since}` : ''} (window ${r.window}). Precision of findings and bugs at the merge come from the pull requests: OpenPEDD Cloud.`, ''];
+  const lines = [
+    `The last ${r.changes} change(s)${r.since ? ` since ${r.since}` : ''} (window ${r.window}). Precision of findings and bugs at the merge come from the pull requests: OpenPEDD Cloud.`,
+    '',
+  ];
   lines.push(`${pad('Piece', 26)}${pad('Kind', 11)}${pad('Uses', 6)}${pad('Rounds ✗/✓', 12)}${pad('Drills ✓/✗', 12)}Reading`);
   for (const x of r.rows) {
-    lines.push(`${pad(x.id, 26)}${pad(x.kind, 11)}${pad(x.uses === null ? '—' : String(x.uses), 6)}${pad(x.rejected === null ? '—' : `${x.rejected}/${x.passed}`, 12)}${pad(x.caught + x.missed ? `${x.caught}/${x.missed}` : '—', 12)}${x.reading}`);
+    lines.push(
+      `${pad(x.id, 26)}${pad(x.kind, 11)}${pad(x.uses === null ? '—' : String(x.uses), 6)}${pad(x.rejected === null ? '—' : `${x.rejected}/${x.passed}`, 12)}${pad(x.caught + x.missed ? `${x.caught}/${x.missed}` : '—', 12)}${x.reading}`,
+    );
   }
   return lines.join('\n');
 }

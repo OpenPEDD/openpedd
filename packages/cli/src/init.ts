@@ -3,19 +3,18 @@
 // what the code does not say, and reports. It writes safely (modules/workspace, Writing safely): a dry
 // run first if asked, only what is missing, a backup before the one file it may change, a manifest of
 // what it wrote. The template is the copy this CLI carries (DEC-42).
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { VERSION } from './version.js';
-import { ANALYTICS_DEPS, ROLES, SCREEN_DEPS, guessLogin, proposeRoles, recommendRoles, teamOf, teamYaml, uncovered } from './team.js';
+import { backup, stampOf } from './backup.js';
+import { PeddError } from './errors.js';
+import { gitOut } from './git.js';
 import type { Member, ProductSignals, Recommended } from './team.js';
+import { ANALYTICS_DEPS, guessLogin, proposeRoles, ROLES, recommendRoles, SCREEN_DEPS, teamOf, teamYaml, uncovered } from './team.js';
+import { VERSION } from './version.js';
 
-export class InitError extends Error {
-  code: number;
-  constructor(message: string, code = 1) { super(message); this.code = code; }
-}
+export class InitError extends PeddError {}
 
 /** Asks a person one question, with the proposal they take by answering nothing. */
 export type Ask = (question: string, proposal: string) => Promise<string>;
@@ -34,8 +33,16 @@ export interface InitOptions {
 }
 
 export type Situation = 'new' | 'running' | 'openpedd' | 'split';
-export interface Write { path: string; action: 'create' | 'change'; before: string | null; after: string }
-export interface NotRun { step: string; why: string }
+export interface Write {
+  path: string;
+  action: 'create' | 'change';
+  before: string | null;
+  after: string;
+}
+export interface NotRun {
+  step: string;
+  why: string;
+}
 export interface InitReport {
   situation: Situation;
   components: string[];
@@ -74,7 +81,13 @@ function filesUnder(dir: string, base = dir, out: string[] = []): string[] {
   }
   return out;
 }
-const readJson = (path: string): Record<string, unknown> | null => { try { return JSON.parse(readFileSync(path, 'utf8')); } catch { return null; } };
+const readJson = (path: string): Record<string, unknown> | null => {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch {
+    return null;
+  }
+};
 
 // ---- what the folder is ----------------------------------------------------------------------
 
@@ -89,7 +102,10 @@ export function situationOf(root: string): Situation {
   const entries = readdirSync(root).filter((n) => !CARRIED.test(n));
   if (!entries.length) return 'new';
   if (!existsSync(join(root, '.git'))) {
-    const repos = entries.filter((n) => { const d = join(root, n); return statSync(d).isDirectory() && existsSync(join(d, '.git')); });
+    const repos = entries.filter((n) => {
+      const d = join(root, n);
+      return statSync(d).isDirectory() && existsSync(join(d, '.git'));
+    });
     if (repos.length >= 2) return 'split';
   }
   return 'running';
@@ -104,7 +120,10 @@ export function componentsOf(root: string): { components: string[]; from: string
     from.push('pnpm-workspace.yaml');
     let inPackages = false;
     for (const line of readFileSync(pnpm, 'utf8').split('\n')) {
-      if (/^packages:/.test(line)) { inPackages = true; continue; }
+      if (/^packages:/.test(line)) {
+        inPackages = true;
+        continue;
+      }
       if (/^\S/.test(line)) inPackages = false;
       const g = inPackages && /^\s+-\s+['"]?([^'"#\s]+)/.exec(line);
       if (g) globs.push(g[1]);
@@ -113,29 +132,38 @@ export function componentsOf(root: string): { components: string[]; from: string
   const pkg = readJson(join(root, 'package.json'));
   if (!globs.length && pkg?.workspaces) {
     const ws = pkg.workspaces as string[] | { packages?: string[] };
-    globs = Array.isArray(ws) ? ws : ws.packages ?? [];
+    globs = Array.isArray(ws) ? ws : (ws.packages ?? []);
     from.push('package.json workspaces');
   }
   if (existsSync(join(root, 'turbo.json'))) from.push('turbo.json');
   const found = new Set<string>();
   const hasPkg = (d: string) => existsSync(join(root, d, 'package.json'));
-  const deep = (d: string): string[] => (existsSync(join(root, d)) ? readdirSync(join(root, d)).filter((n) => n !== 'node_modules' && !n.startsWith('.') && statSync(join(root, d, n)).isDirectory()).flatMap((n) => [`${d}/${n}`, ...deep(`${d}/${n}`)]) : []);
+  const deep = (d: string): string[] =>
+    existsSync(join(root, d))
+      ? readdirSync(join(root, d))
+          .filter((n) => n !== 'node_modules' && !n.startsWith('.') && statSync(join(root, d, n)).isDirectory())
+          .flatMap((n) => [`${d}/${n}`, ...deep(`${d}/${n}`)])
+      : [];
   for (const g of globs.filter((x) => !x.startsWith('!'))) {
     const clean = g.replace(/^\.\//, '').replace(/\/$/, '');
     const star = clean.indexOf('*');
-    if (star < 0) { if (hasPkg(clean)) found.add(clean); continue; }
+    if (star < 0) {
+      if (hasPkg(clean)) found.add(clean);
+      continue;
+    }
     const base = clean.slice(0, star).replace(/\/$/, '');
-    const candidates = clean.includes('**') ? deep(base) : (existsSync(join(root, base)) ? readdirSync(join(root, base)).map((n) => `${base}/${n}`) : []);
+    const candidates = clean.includes('**')
+      ? deep(base)
+      : existsSync(join(root, base))
+        ? readdirSync(join(root, base)).map((n) => `${base}/${n}`)
+        : [];
     for (const c of candidates) if (hasPkg(c)) found.add(c);
   }
   if (!found.size && pkg) found.add('.');
   return { components: [...found].sort(), from };
 }
 
-function git(root: string, args: string[]): string | null {
-  try { return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; }
-}
-function hasGit(): boolean { try { execFileSync('git', ['--version'], { stdio: 'ignore' }); return true; } catch { return false; } }
+const hasGit = (): boolean => gitOut(process.cwd(), ['--version']) !== null;
 
 // ---- what it writes --------------------------------------------------------------------------
 
@@ -143,25 +171,47 @@ function hasGit(): boolean { try { execFileSync('git', ['--version'], { stdio: '
 export const HOOK = '.githooks/pre-push';
 
 /** On a running product, the template's spec part (init.md, What it installs). */
-const SPEC_PART = (p: string, specDir: string) => p.startsWith(`${specDir}/`) || p === 'workspace.yaml' || ['scripts/check-links.mjs', 'scripts/check-size.mjs', 'scripts/lib.mjs', '.github/workflows/pedd.yml', HOOK, '.gitattributes'].includes(p);
+const SPEC_PART = (p: string, specDir: string) =>
+  p.startsWith(`${specDir}/`) ||
+  p === 'workspace.yaml' ||
+  ['scripts/check-links.ts', 'scripts/check-size.ts', 'scripts/lib.ts', '.github/workflows/pedd.yml', HOOK, '.gitattributes'].includes(p);
 
 /** One Glossary column per locale after en: each table whose last column is en gets the others. */
 export function glossaryColumns(text: string, locales: string[]): string {
   const extra = locales.filter((l) => l !== 'en');
   if (!extra.length) return text;
-  let inTable = false, row = 0;
-  return text.split('\n').map((line) => {
-    if (!line.startsWith('|')) { inTable = false; return line; }
-    if (!inTable && /\|\s*en\s*\|\s*$/.test(line)) { inTable = true; row = 0; }
-    if (!inTable) return line;
-    row++;
-    if (row === 1) return `${line} ${extra.join(' | ')} |`;
-    if (row === 2) return `${line}${extra.map(() => '---|').join('')}`;
-    return `${line}${extra.map(() => ' |').join('')}`;
-  }).join('\n');
+  let inTable = false,
+    row = 0;
+  return text
+    .split('\n')
+    .map((line) => {
+      if (!line.startsWith('|')) {
+        inTable = false;
+        return line;
+      }
+      if (!inTable && /\|\s*en\s*\|\s*$/.test(line)) {
+        inTable = true;
+        row = 0;
+      }
+      if (!inTable) return line;
+      row++;
+      if (row === 1) return `${line} ${extra.join(' | ')} |`;
+      if (row === 2) return `${line}${extra.map(() => '---|').join('')}`;
+      return `${line}${extra.map(() => ' |').join('')}`;
+    })
+    .join('\n');
 }
 
-interface Answers { project: string; language: string; locales: string[]; components: string[]; command: string; testUser: string; base: string; team?: Member[] }
+interface Answers {
+  project: string;
+  language: string;
+  locales: string[];
+  components: string[];
+  command: string;
+  testUser: string;
+  base: string;
+  team?: Member[];
+}
 
 /** workspace.yaml from the template's, with the answers in place and its comments kept. */
 export function workspaceYaml(template: string, a: Answers, newProduct: boolean): string {
@@ -178,7 +228,10 @@ export function workspaceYaml(template: string, a: Answers, newProduct: boolean)
     });
   }
   if (!newProduct) {
-    s = s.replace(/^(components:[^\n]*\n)((?:\s+- \{[^\n]*\n)+)/m, (_m, head: string) => head + a.components.map((c) => `  - { path: ${c}, modules: [] }\n`).join(''));
+    s = s.replace(
+      /^(components:[^\n]*\n)((?:\s+- \{[^\n]*\n)+)/m,
+      (_m, head: string) => head + a.components.map((c) => `  - { path: ${c}, modules: [] }\n`).join(''),
+    );
   }
   return s;
 }
@@ -187,7 +240,8 @@ export function workspaceYaml(template: string, a: Answers, newProduct: boolean)
 function fromTemplate(path: string, text: string, a: Answers, newProduct: boolean): string {
   if (path === 'workspace.yaml') return workspaceYaml(text, a, newProduct);
   // The base the CI checks on each push, and the one Dependabot's pull requests go to (DEC-63).
-  if (path === '.github/workflows/pedd.yml' || path === '.github/workflows/code-checks.yml') return text.replace(/^( +branches: \[)dev\]/m, (_m, head: string) => `${head}${a.base}]`);
+  if (path === '.github/workflows/pedd.yml' || path === '.github/workflows/code-checks.yml')
+    return text.replace(/^( +branches: \[)dev\]/m, (_m, head: string) => `${head}${a.base}]`);
   if (path === '.github/dependabot.yml') return text.replace(/(target-branch: )dev\b/g, (_m, head: string) => `${head}${a.base}`);
   if (path.endsWith('foundations/glossary.md')) return glossaryColumns(text, a.locales);
   if (/(^|\/)(package\.json|tsconfig\.json|eslint\.config\.(js|mjs))$/.test(path)) {
@@ -200,7 +254,8 @@ function fromTemplate(path: string, text: string, a: Answers, newProduct: boolea
 
 /** Lines of a change, as +/−, around what both have in common at the start and the end. */
 export function diffLines(before: string | null, after: string): string[] {
-  const a = before === null ? [] : before.split('\n'), b = after.split('\n');
+  const a = before === null ? [] : before.split('\n'),
+    b = after.split('\n');
   let start = 0;
   while (start < a.length && start < b.length && a[start] === b[start]) start++;
   let end = 0;
@@ -208,7 +263,12 @@ export function diffLines(before: string | null, after: string): string[] {
   return [...a.slice(start, a.length - end).map((l) => `-${l}`), ...b.slice(start, b.length - end).map((l) => `+${l}`)];
 }
 
-const slug = (s: string) => s.toLowerCase().replace(/^@[^/]+\//, '').replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '') || 'project';
+const slug = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/^@[^/]+\//, '')
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'project';
 
 /** What the folder says about the product, for the roles it needs (FR-WSP-17). */
 export function productSignals(root: string, components: string[], newProduct: boolean, locales: string[]): ProductSignals {
@@ -216,15 +276,19 @@ export function productSignals(root: string, components: string[], newProduct: b
   const deps = new Map<string, string>();
   for (const d of dirs) {
     const p = readJson(join(root, d, 'package.json')) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> } | null;
-    for (const name of Object.keys({ ...(p?.dependencies ?? {}), ...(p?.devDependencies ?? {}) })) if (!deps.has(name)) deps.set(name, d === '.' ? 'package.json' : d);
+    for (const name of Object.keys({ ...(p?.dependencies ?? {}), ...(p?.devDependencies ?? {}) }))
+      if (!deps.has(name)) deps.set(name, d === '.' ? 'package.json' : d);
   }
-  const first = (names: string[]): string | null => { const n = names.find((x) => deps.has(x)); return n ? `${deps.get(n)} uses ${n}` : null; };
+  const first = (names: string[]): string | null => {
+    const n = names.find((x) => deps.has(x));
+    return n ? `${deps.get(n)} uses ${n}` : null;
+  };
   const storybook = [...deps.keys()].find((n) => n === 'storybook' || n.startsWith('@storybook/'));
   const ui = components.find((c) => /(^|\/)ui$/.test(c)) ?? (newProduct ? 'packages/ui' : null);
   const help = components.find((c) => /(^|\/)help$/.test(c)) ?? (newProduct ? 'apps/help' : null);
   const site = components.find((c) => /(^|\/)(landing|site|web|www|marketing)$/.test(c)) ?? (newProduct ? 'apps/landing' : null);
   return {
-    screens: newProduct ? 'the template\'s apps' : first(SCREEN_DEPS),
+    screens: newProduct ? "the template's apps" : first(SCREEN_DEPS),
     catalog: storybook ? `${deps.get(storybook)} uses ${storybook}` : ui,
     words: locales.length > 1 ? `words in ${locales.length} locales` : help ? `a help center: ${help}` : null,
     analytics: first(ANALYTICS_DEPS),
@@ -234,12 +298,19 @@ export function productSignals(root: string, components: string[], newProduct: b
 
 /** The people who committed in the last 180 days, most commits first; or the git user, in a new repo. */
 function committers(root: string): string[] {
-  const log = git(root, ['log', '--since=180.days', '--format=%ae']);
+  const log = gitOut(root, ['log', '--since=180.days', '--format=%ae']);
   const count = new Map<string, number>();
-  for (const e of (log ?? '').split('\n').map((x) => x.trim().toLowerCase()).filter(Boolean)) count.set(e, (count.get(e) ?? 0) + 1);
-  const people = [...count].sort((a, b) => b[1] - a[1]).map(([e]) => e).slice(0, 8);
+  for (const e of (log ?? '')
+    .split('\n')
+    .map((x) => x.trim().toLowerCase())
+    .filter(Boolean))
+    count.set(e, (count.get(e) ?? 0) + 1);
+  const people = [...count]
+    .sort((a, b) => b[1] - a[1])
+    .map(([e]) => e)
+    .slice(0, 8);
   if (people.length) return people;
-  const me = git(root, ['config', 'user.email'])?.trim();
+  const me = gitOut(root, ['config', 'user.email'])?.trim();
   return me ? [me] : [];
 }
 
@@ -249,12 +320,18 @@ function committers(root: string): string[] {
  */
 async function askTeam(root: string, recommended: Recommended[], ask: Ask): Promise<Member[]> {
   const members: Member[] = [];
-  const needs = (): string => { const open = uncovered(recommended, members).map((r) => r.role); return open.length ? ` Recommended and held by nobody yet: ${open.join(', ')}.` : ''; };
+  const needs = (): string => {
+    const open = uncovered(recommended, members).map((r) => r.role);
+    return open.length ? ` Recommended and held by nobody yet: ${open.join(', ')}.` : '';
+  };
   const rolesOf = async (login: string, proposal: string[]): Promise<string[]> => {
     let problem = '';
     for (let tries = 0; tries < 2; tries++) {
       const said = (await ask(`${problem}Roles of ${login}, comma-separated?${needs()} (ENT-24)`, proposal.join(', '))).trim() || proposal.join(', ');
-      const roles = said.split(',').map((x) => x.trim()).filter(Boolean);
+      const roles = said
+        .split(',')
+        .map((x) => x.trim())
+        .filter(Boolean);
       const unknown = roles.filter((r) => !ROLES[r]);
       if (!unknown.length && roles.length) return roles;
       problem = `${unknown.join(', ') || 'No role'}: not a role; the roles are ${Object.keys(ROLES).join(', ')}. `;
@@ -282,25 +359,52 @@ async function askTeam(root: string, recommended: Recommended[], ask: Ask): Prom
 export async function init(opts: InitOptions, ask: Ask | null): Promise<InitReport> {
   const root = resolve(opts.root);
   const tpl = opts.template ?? templateDir();
-  const report: InitReport = { situation: situationOf(root), components: [], workspace: [], written: [], kept: [], gaps: [], notRun: [], branch: null, hooks: null, next: null, team: { members: [], recommended: [], uncovered: [] }, dryRun: Boolean(opts.dryRun), diff: [] };
-  const prompt: Ask = async (q, proposal) => (opts.yes || !ask ? proposal : ((await ask(q, proposal)).trim() || proposal));
+  const report: InitReport = {
+    situation: situationOf(root),
+    components: [],
+    workspace: [],
+    written: [],
+    kept: [],
+    gaps: [],
+    notRun: [],
+    branch: null,
+    hooks: null,
+    next: null,
+    team: { members: [], recommended: [], uncovered: [] },
+    dryRun: Boolean(opts.dryRun),
+    diff: [],
+  };
+  const prompt: Ask = async (q, proposal) => (opts.yes || !ask ? proposal : (await ask(q, proposal)).trim() || proposal);
 
-  if (report.situation === 'split') throw new InitError('this folder holds several repos and is not one: `split` is not supported yet. Run pedd init inside the repo that will hold the spec', 3);
+  if (report.situation === 'split')
+    throw new InitError(
+      'this folder holds several repos and is not one: `split` is not supported yet. Run pedd init inside the repo that will hold the spec',
+      3,
+    );
   if (report.situation === 'openpedd') {
-    report.notRun.push({ step: 'doctor', why: 'not built yet: it lists what each stage lacks against the baseline' }, { step: 'update', why: 'not built yet: it brings the framework\'s files to this CLI\'s version, from .pedd/manifest.json' });
+    report.notRun.push(
+      { step: 'doctor', why: 'not built yet: it lists what each stage lacks against the baseline' },
+      { step: 'update', why: "not built yet: it brings the framework's files to this CLI's version, from .pedd/manifest.json" },
+    );
     return report;
   }
   const newProduct = report.situation === 'new';
 
   // Uncommitted changes: warn and ask; with --yes, stop unless --allow-dirty (FR-WSP-10).
   if (!hasGit()) report.notRun.push({ step: 'uncommitted changes', why: 'git is not installed' });
-  else if (git(root, ['rev-parse', '--is-inside-work-tree'])?.trim() !== 'true') report.notRun.push({ step: 'uncommitted changes', why: 'not a git repo' });
+  else if (gitOut(root, ['rev-parse', '--is-inside-work-tree'])?.trim() !== 'true')
+    report.notRun.push({ step: 'uncommitted changes', why: 'not a git repo' });
   else {
-    const dirty = (git(root, ['status', '--porcelain']) ?? '').split('\n').filter(Boolean).map((l) => l.slice(3));
+    const dirty = (gitOut(root, ['status', '--porcelain']) ?? '')
+      .split('\n')
+      .filter(Boolean)
+      .map((l) => l.slice(3));
     if (dirty.length && !opts.allowDirty) {
       const list = dirty.slice(0, 10).join(', ') + (dirty.length > 10 ? ', …' : '');
-      if (opts.yes || !ask) throw new InitError(`uncommitted changes in ${list}: commit them first, so what init writes is reviewed apart, or pass --allow-dirty`);
-      if (!/^y/i.test(await ask(`There are uncommitted changes (${list}). What init writes would mix with them. Go on?`, 'no'))) throw new InitError('stopped: commit the changes first, then run pedd init again');
+      if (opts.yes || !ask)
+        throw new InitError(`uncommitted changes in ${list}: commit them first, so what init writes is reviewed apart, or pass --allow-dirty`);
+      if (!/^y/i.test(await ask(`There are uncommitted changes (${list}). What init writes would mix with them. Go on?`, 'no')))
+        throw new InitError('stopped: commit the changes first, then run pedd init again');
     }
   }
 
@@ -308,22 +412,47 @@ export async function init(opts: InitOptions, ask: Ask | null): Promise<InitRepo
   const pkg = readJson(join(root, 'package.json'));
   const detected = newProduct ? { components: [], from: [] } : componentsOf(root);
   report.workspace = detected.from;
-  const project = slug(opts.project ?? await prompt('The project\'s name, used as the repo prefix and the package scope?', slug(String(pkg?.name ?? basename(root)))));
-  const language = opts.language ?? await prompt('The language of the spec\'s prose (en, es, …)?', 'en');
-  const otherLocales = opts.locales ?? (await prompt('The product\'s other locales, after en (comma-separated)?', language === 'en' ? '' : language)).split(',').map((x) => x.trim()).filter(Boolean);
+  const project = slug(
+    opts.project ?? (await prompt("The project's name, used as the repo prefix and the package scope?", slug(String(pkg?.name ?? basename(root))))),
+  );
+  const language = opts.language ?? (await prompt("The language of the spec's prose (en, es, …)?", 'en'));
+  const otherLocales =
+    opts.locales ??
+    (await prompt("The product's other locales, after en (comma-separated)?", language === 'en' ? '' : language))
+      .split(',')
+      .map((x) => x.trim())
+      .filter(Boolean);
   const locales = ['en', ...otherLocales.filter((l) => l !== 'en')];
   let components = detected.components;
   if (!newProduct) {
     const said = await prompt(`The components found (${components.join(', ') || 'none'}). Right? Yes, or the paths, comma-separated`, 'yes');
-    if (!/^y(es)?$/i.test(said)) components = said.split(',').map((x) => x.trim()).filter(Boolean);
+    if (!/^y(es)?$/i.test(said))
+      components = said
+        .split(',')
+        .map((x) => x.trim())
+        .filter(Boolean);
   }
-  const lock = existsSync(join(root, 'pnpm-lock.yaml')) || existsSync(join(root, 'pnpm-workspace.yaml')) ? 'pnpm' : existsSync(join(root, 'yarn.lock')) ? 'yarn' : existsSync(join(root, 'package-lock.json')) ? 'npm run' : 'pnpm';
+  const lock =
+    existsSync(join(root, 'pnpm-lock.yaml')) || existsSync(join(root, 'pnpm-workspace.yaml'))
+      ? 'pnpm'
+      : existsSync(join(root, 'yarn.lock'))
+        ? 'yarn'
+        : existsSync(join(root, 'package-lock.json'))
+          ? 'npm run'
+          : 'pnpm';
   const scripts = (pkg?.scripts ?? {}) as Record<string, string>;
-  const command = await prompt('How do you run it locally?', newProduct || scripts.dev ? `${lock} dev` : scripts.start ? `${lock} start` : `${lock} dev`);
+  const command = await prompt(
+    'How do you run it locally?',
+    newProduct || scripts.dev ? `${lock} dev` : scripts.start ? `${lock} start` : `${lock} dev`,
+  );
   let testUser = await prompt('The name of the environment variable that holds the test user (the name, never its value)?', 'E2E_TEST_USER');
   if (!/^[A-Z_][A-Z0-9_]*$/.test(testUser)) {
     if (opts.yes || !ask) testUser = 'E2E_TEST_USER';
-    else testUser = await ask('That is not a variable\'s name. Write the name only, in capitals (E2E_TEST_USER): never the user or its password', 'E2E_TEST_USER');
+    else
+      testUser = await ask(
+        "That is not a variable's name. Write the name only, in capitals (E2E_TEST_USER): never the user or its password",
+        'E2E_TEST_USER',
+      );
     if (!/^[A-Z_][A-Z0-9_]*$/.test(testUser)) testUser = 'E2E_TEST_USER';
   }
   const base = await prompt('Which is the base branch, where finished changes land?', 'dev');
@@ -332,7 +461,14 @@ export async function init(opts: InitOptions, ask: Ask | null): Promise<InitRepo
   const writesWorkspace = !existsSync(join(root, 'workspace.yaml'));
   const team = writesWorkspace && !opts.yes && ask ? await askTeam(root, recommended, ask) : [];
   report.team = { members: team, recommended, uncovered: uncovered(recommended, team) };
-  if (writesWorkspace && !team.length) report.notRun.push({ step: 'who holds each role', why: opts.yes || !ask ? 'asked only with a person at the keyboard: add them to workspace.yaml team (modules/workspace/team.md)' : 'nobody was named: add them to workspace.yaml team' });
+  if (writesWorkspace && !team.length)
+    report.notRun.push({
+      step: 'who holds each role',
+      why:
+        opts.yes || !ask
+          ? 'asked only with a person at the keyboard: add them to workspace.yaml team (modules/workspace/team.md)'
+          : 'nobody was named: add them to workspace.yaml team',
+    });
   const answers: Answers = { project, language, locales, components, command, testUser, base, team };
   report.components = newProduct ? [] : components;
   report.branch = base;
@@ -346,7 +482,10 @@ export async function init(opts: InitOptions, ask: Ask | null): Promise<InitRepo
     if (['AGENTS.md', 'CLAUDE.md'].includes(path)) continue;
     if (!newProduct && !SPEC_PART(path, specDir)) continue;
     const target = join(root, path);
-    if (existsSync(target)) { report.kept.push(path); continue; }
+    if (existsSync(target)) {
+      report.kept.push(path);
+      continue;
+    }
     // The template holds text only: guides, configs and scripts.
     writes.push({ path, action: 'create', before: null, after: fromTemplate(path, readFileSync(join(tpl, source), 'utf8'), answers, newProduct) });
   }
@@ -354,7 +493,7 @@ export async function init(opts: InitOptions, ask: Ask | null): Promise<InitRepo
   // OpenPEDD's block in the agents' instructions, between its markers (FR-WSP-06).
   const tplAgents = readFileSync(join(tpl, 'AGENTS.md'), 'utf8');
   const block = MARK.exec(tplAgents)?.[0];
-  if (!block) throw new InitError('the template\'s AGENTS.md has no <!-- pedd --> block', 3);
+  if (!block) throw new InitError("the template's AGENTS.md has no <!-- pedd --> block", 3);
   const agentsFile = ['AGENTS.md', 'CLAUDE.md'].find((f) => existsSync(join(root, f)));
   if (!agentsFile) {
     writes.push({ path: 'AGENTS.md', action: 'create', before: null, after: tplAgents });
@@ -368,9 +507,18 @@ export async function init(opts: InitOptions, ask: Ask | null): Promise<InitRepo
 
   // The tooling a running product lacks is a recommended gap, never installed here (baseline).
   if (!newProduct) {
-    for (const [file, what] of [['pnpm-workspace.yaml', 'pnpm'], ['turbo.json', 'Turborepo']] as const) if (!existsSync(join(root, file))) report.gaps.push(`${what} (${file}): the monorepo's tooling is recommended for an adopted product (ARCH-03, The tooling)`);
-    if (!/hooksPath/.test(String(scripts.prepare ?? ''))) report.gaps.push(`package.json has no "prepare" that points git at .githooks: add it, so whoever clones the repo runs CI's checks before each push (DEC-54)`);
-    if (!scripts.check) report.gaps.push('package.json has no "check" script: add "check": "node scripts/check-links.mjs && node scripts/check-size.mjs"');
+    for (const [file, what] of [
+      ['pnpm-workspace.yaml', 'pnpm'],
+      ['turbo.json', 'Turborepo'],
+    ] as const)
+      if (!existsSync(join(root, file)))
+        report.gaps.push(`${what} (${file}): the monorepo's tooling is recommended for an adopted product (ARCH-03, The tooling)`);
+    if (!/hooksPath/.test(String(scripts.prepare ?? '')))
+      report.gaps.push(
+        `package.json has no "prepare" that points git at .githooks: add it, so whoever clones the repo runs CI's checks before each push (DEC-54)`,
+      );
+    if (!scripts.check)
+      report.gaps.push('package.json has no "check" script: add "check": "node scripts/check-links.ts && node scripts/check-size.ts"');
   }
   report.notRun.push(
     { step: 'repos (step 3)', why: 'a later slice: creating or connecting the repos with the GitHub CLI' },
@@ -387,32 +535,31 @@ export async function init(opts: InitOptions, ask: Ask | null): Promise<InitRepo
     return report;
   }
   if (!writes.length) return report;
-  const stamp = (opts.now ?? new Date()).toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  const stamp = stampOf(opts.now ?? new Date());
   for (const w of writes) {
     const target = join(root, w.path);
-    if (w.action === 'change') {
-      const backup = join(root, '.pedd', 'backups', stamp, w.path);
-      mkdirSync(dirname(backup), { recursive: true });
-      copyFileSync(target, backup);
-    }
+    if (w.action === 'change') backup(root, w.path, stamp);
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, w.after, w.path.startsWith('.githooks/') ? { mode: 0o755 } : undefined);
   }
   // Git runs the pre-push hook from .githooks, unless the project already set a hooks folder of its own.
-  if (existsSync(join(root, HOOK)) && hasGit() && git(root, ['rev-parse', '--is-inside-work-tree'])?.trim() === 'true') {
-    const set = git(root, ['config', '--get', 'core.hooksPath'])?.trim();
-    if (!set) { git(root, ['config', 'core.hooksPath', '.githooks']); report.hooks = '.githooks'; }
-    else if (set === '.githooks') report.hooks = set;
+  if (existsSync(join(root, HOOK)) && hasGit() && gitOut(root, ['rev-parse', '--is-inside-work-tree'])?.trim() === 'true') {
+    const set = gitOut(root, ['config', '--get', 'core.hooksPath'])?.trim();
+    if (!set) {
+      gitOut(root, ['config', 'core.hooksPath', '.githooks']);
+      report.hooks = '.githooks';
+    } else if (set === '.githooks') report.hooks = set;
     else report.gaps.push(`git runs hooks from ${set}: call .githooks/pre-push from there, so CI's checks run before each push`);
   }
-  const backups = join(root, '.pedd', 'backups');
-  if (existsSync(backups)) for (const old of readdirSync(backups).sort().slice(0, -5)) rmSync(join(backups, old), { recursive: true, force: true });
   const manifestPath = join(root, '.pedd', 'manifest.json');
   const manifest = (readJson(manifestPath) ?? {}) as { template?: string; files?: Record<string, string> };
   const files = { ...(manifest.files ?? {}) };
   for (const w of writes) files[w.path] = sha(readFileSync(join(root, w.path)));
   mkdirSync(dirname(manifestPath), { recursive: true });
-  writeFileSync(manifestPath, JSON.stringify({ template: VERSION, files: Object.fromEntries(Object.entries(files).sort(([x], [y]) => x.localeCompare(y))) }, null, 2) + '\n');
+  writeFileSync(
+    manifestPath,
+    JSON.stringify({ template: VERSION, files: Object.fromEntries(Object.entries(files).sort(([x], [y]) => x.localeCompare(y))) }, null, 2) + '\n',
+  );
   return report;
 }
 
@@ -435,8 +582,21 @@ export function protectionCommands(base: string, people = 1): { ruleset: string;
     rules: [
       { type: 'deletion' },
       { type: 'non_fast_forward' },
-      { type: 'pull_request', parameters: { required_approving_review_count: approvals, dismiss_stale_reviews_on_push: true, require_code_owner_review: false, require_last_push_approval: false, required_review_thread_resolution: false, allowed_merge_methods: ['merge'] } },
-      { type: 'required_status_checks', parameters: { strict_required_status_checks_policy: false, required_status_checks: checks.map((context) => ({ context })) } },
+      {
+        type: 'pull_request',
+        parameters: {
+          required_approving_review_count: approvals,
+          dismiss_stale_reviews_on_push: true,
+          require_code_owner_review: false,
+          require_last_push_approval: false,
+          required_review_thread_resolution: false,
+          allowed_merge_methods: ['merge'],
+        },
+      },
+      {
+        type: 'required_status_checks',
+        parameters: { strict_required_status_checks_policy: false, required_status_checks: checks.map((context) => ({ context })) },
+      },
     ],
   };
   const classic = {
@@ -451,16 +611,27 @@ export function protectionCommands(base: string, people = 1): { ruleset: string;
   return {
     ruleset: `echo '${JSON.stringify(ruleset)}' | gh api -X POST repos/{owner}/{repo}/rulesets --input -`,
     classic: `echo '${JSON.stringify(classic)}' | gh api -X PUT repos/{owner}/{repo}/branches/${base}/protection --input -`,
-    settings: 'gh api -X PATCH repos/{owner}/{repo} -F allow_merge_commit=true -F allow_squash_merge=false -F allow_rebase_merge=false -F delete_branch_on_merge=true',
+    settings:
+      'gh api -X PATCH repos/{owner}/{repo} -F allow_merge_commit=true -F allow_squash_merge=false -F allow_rebase_merge=false -F delete_branch_on_merge=true',
   };
 }
 
 /** The commands that commit what init wrote and put the base on the remote. Printed, never run (DEC-63). */
-export const commitCommands = (base: string): string[] => [`git switch ${base} || git switch -c ${base}`, 'git add -A', 'git commit -m "chore(spec): start the project with OpenPEDD"', `git push -u origin ${base}`];
+export const commitCommands = (base: string): string[] => [
+  `git switch ${base} || git switch -c ${base}`,
+  'git add -A',
+  'git commit -m "chore(spec): start the project with OpenPEDD"',
+  `git push -u origin ${base}`,
+];
 
 /** The report, as a person reads it (FR-WSP-13). */
 export function reportText(r: InitReport): string[] {
-  const says = { new: 'An empty folder: a new product.', running: 'Code already here: a running product.', openpedd: 'This folder is already on OpenPEDD.', split: '' }[r.situation];
+  const says = {
+    new: 'An empty folder: a new product.',
+    running: 'Code already here: a running product.',
+    openpedd: 'This folder is already on OpenPEDD.',
+    split: '',
+  }[r.situation];
   const out = [says];
   if (r.situation === 'openpedd') {
     out.push('Nothing written.', '', 'Not run:', ...r.notRun.map((n) => `  · ${n.step}: ${n.why}`));
@@ -472,8 +643,15 @@ export function reportText(r: InitReport): string[] {
   else {
     // Grouped by its top folder: 36 paths on one line are read by nobody.
     const groups = new Map<string, string[]>();
-    for (const w of r.written) { const top = w.path.includes('/') ? `${w.path.split('/')[0]}/` : w.path; groups.set(top, [...(groups.get(top) ?? []), `${w.action === 'change' ? 'changed' : 'created'} ${w.path}`]); }
-    out.push('', `Written (${r.written.length}):`, ...[...groups].map(([top, ws]) => (ws.length === 1 ? `  · ${ws[0]}` : `  · ${top}: ${ws.length} files`)));
+    for (const w of r.written) {
+      const top = w.path.includes('/') ? `${w.path.split('/')[0]}/` : w.path;
+      groups.set(top, [...(groups.get(top) ?? []), `${w.action === 'change' ? 'changed' : 'created'} ${w.path}`]);
+    }
+    out.push(
+      '',
+      `Written (${r.written.length}):`,
+      ...[...groups].map(([top, ws]) => (ws.length === 1 ? `  · ${ws[0]}` : `  · ${top}: ${ws.length} files`)),
+    );
   }
   if (r.kept.length) out.push(`Kept as they are (${r.kept.length}): ${r.kept.slice(0, 12).join(', ')}${r.kept.length > 12 ? ', …' : ''}`);
   if (r.gaps.length) out.push('', 'What it lacks, to plan:', ...r.gaps.map((g) => `  · ${g}`));
@@ -483,18 +661,29 @@ export function reportText(r: InitReport): string[] {
     for (const m of r.team.members) out.push(`  · ${m.login}: ${m.roles.join(', ')}`);
     if (r.team.uncovered.length) {
       const covers = r.team.members.some((m) => m.roles.includes('product-engineer'));
-      out.push(`  Recommended for this product and held by nobody${covers ? ' (the product engineer covers them meanwhile)' : ''}:`, ...r.team.uncovered.map((u) => `    · ${u.role}: ${u.why}`));
+      out.push(
+        `  Recommended for this product and held by nobody${covers ? ' (the product engineer covers them meanwhile)' : ''}:`,
+        ...r.team.uncovered.map((u) => `    · ${u.role}: ${u.why}`),
+      );
     }
   }
   out.push('', 'Not run:', ...r.notRun.map((n) => `  · ${n.step}: ${n.why}`));
   out.push('', `The spec belongs on ${r.branch}. Review what init wrote, then run:`, ...commitCommands(r.branch ?? 'dev').map((c) => `    ${c}`));
   if (r.branch) {
     const people = r.team.members.length;
-    out.push('', `Then protect ${r.branch} on GitHub (ARCH-06): a PR to merge, the pedd checks required, ${people > 1 ? 'one approval, asked again on each push' : 'no approval (a team of one cannot approve its own PR)'}, no force push or deletion, merge commits only, head branches deleted on merge. Not run; review and run:`);
+    out.push(
+      '',
+      `Then protect ${r.branch} on GitHub (ARCH-06): a PR to merge, the pedd checks required, ${people > 1 ? 'one approval, asked again on each push' : 'no approval (a team of one cannot approve its own PR)'}, no force push or deletion, merge commits only, head branches deleted on merge. Not run; review and run:`,
+    );
     const c = protectionCommands(r.branch, people);
-    out.push('  If the repository is public, or its plan allows rulesets (DEC-56), a ruleset:', `    ${c.ruleset}`,
-      '  Otherwise, the classic branch rules:', `    ${c.classic}`,
-      '  And in either case, the merge method and the head branches:', `    ${c.settings}`);
+    out.push(
+      '  If the repository is public, or its plan allows rulesets (DEC-56), a ruleset:',
+      `    ${c.ruleset}`,
+      '  Otherwise, the classic branch rules:',
+      `    ${c.classic}`,
+      '  And in either case, the merge method and the head branches:',
+      `    ${c.settings}`,
+    );
   }
   out.push(`Next step: ${r.next === 'map' ? '/specify --map, to read the code into the spec' : '/specify, to define the product'}.`);
   return out;

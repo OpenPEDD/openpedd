@@ -1,8 +1,8 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { readSpec, comparePaths, leastAdvanced } from '../dist/index.js';
 import { readFiles } from '../dist/files.js';
+import { comparePaths, leastAdvanced, readSpec } from '../dist/index.js';
 
 const REPO = fileURLToPath(new URL('../../..', import.meta.url));
 
@@ -42,11 +42,17 @@ status: draft
 
 test('readSpec: documents in directory order, with frontmatter, headings and tables', () => {
   const m = readSpec(files);
-  assert.deepEqual(m.documents.map((d) => d.path), ['README.md', 'spec/a/x.md', 'spec/a.md', 'spec/modules/README.md', 'spec/modules/billing/prd.md', 'spec/modules/jobs/prd.md']);
+  assert.deepEqual(
+    m.documents.map((d) => d.path),
+    ['README.md', 'spec/a/x.md', 'spec/a.md', 'spec/modules/README.md', 'spec/modules/billing/prd.md', 'spec/modules/jobs/prd.md'],
+  );
   const billing = m.documents.find((d) => d.path === 'spec/modules/billing/prd.md')!;
   assert.equal(billing.frontmatter.status, 'specified');
   assert.equal(billing.tables[0].section, 'Requirements');
-  assert.deepEqual(billing.headings.map((h) => h.anchor), ['requirements']);
+  assert.deepEqual(
+    billing.headings.map((h) => h.anchor),
+    ['requirements'],
+  );
 });
 
 test('readSpec: modules with their code, PRDs and requirements; status from the column, else the PRD (DEC-28)', () => {
@@ -77,7 +83,10 @@ test('readSpec: history lines, a broken one kept as an error', () => {
 test('readSpec: a Map works the same, and another spec root', () => {
   const m = readSpec(new Map(Object.entries({ 'docs/modules/x/prd.md': '---\nstatus: live\n---\n' })), { root: 'docs' });
   assert.equal(m.root, 'docs');
-  assert.deepEqual(m.prds.map((p) => [p.module, p.status]), [['x', 'live']]);
+  assert.deepEqual(
+    m.prds.map((p) => [p.module, p.status]),
+    [['x', 'live']],
+  );
 });
 
 test('comparePaths: a folder sorts by its name, as a directory listing does', () => {
@@ -122,4 +131,15 @@ test('leastAdvanced: the PRD carries its least advanced requirement; deprecated 
 
 test('readSpec: this repository has no broken frontmatter', () => {
   assert.deepEqual(readSpec(readFiles(REPO)).problems, []);
+});
+
+test('readSpec: a file saved with Windows line ends reads like any other', () => {
+  const text = '---\r\ntitle: A\r\n---\r\n\r\n# A\r\n\r\n## Rules\r\n\r\n| ID | Rule |\r\n|---|---|\r\n| RULE-01 | One place |\r\n';
+  const doc = readSpec({ 'spec/a.md': text }).documents.find((d) => d.path === 'spec/a.md')!;
+  assert.equal(doc.frontmatter.title, 'A');
+  assert.deepEqual(
+    doc.headings.map((h) => h.text),
+    ['A', 'Rules'],
+  );
+  assert.deepEqual(doc.tables[0].rows, [['RULE-01', 'One place']]);
 });

@@ -43,7 +43,7 @@ the person and `build` can open each one without inventing data.
      When only the prefix differs (`?dev-state=`), the plan's `"paramPrefix": "dev-"` is enough.
    - **Signing in per role**: seed the `Test Data` into the local database (the project's seed script, with one test user per role of `Roles & Permissions`), and give the plan a `login` per role, its credentials from the environment, never in the plan: `"login": { "admin": { "route": "/sign-in", "steps": [{ "fill": ["#email", "$E2E_ADMIN_EMAIL"] }, { "fill": ["#password", "$E2E_ADMIN_PASSWORD"] }, { "click": "[type=submit]" }], "ready": "[data-guide=home]" } }`. `pedd-role` switches users only on the mockup's data.
 
-3. **The sweep plan.** The product keeps one, `design-sweep.json` at the root of its app (`apps/app/`), with **every screen it has**: that is what a change is compared against. Add or update the change's screens from the inventory: the route, the `✓` states, the roles that reach it, and **one action per inline state and per write** of the inventory, each with what it must show. `/design-close` and the judge run [../design/scripts/sweep.mjs](../design/scripts/sweep.mjs) on it:
+3. **The sweep plan.** The product keeps one, `design-sweep.json` at the root of its app (`apps/app/`), with **every screen it has**: that is what a change is compared against. Add or update the change's screens from the inventory: the route, the `✓` states, the roles that reach it, and **one action per inline state and per write** of the inventory, each with what it must show. `/design-close` and the judge run [../design/scripts/sweep.ts](../design/scripts/sweep.ts) on it:
 
    ```json
    { "baseUrl": "http://localhost:<the port of the app's dev script>", "widths": [320, 375, 768, 1024, 1280, 1440], "themes": ["light", "dark"],
@@ -62,7 +62,7 @@ the person and `build` can open each one without inventing data.
 5. **Each write** shows `busy`, refuses a double submit, and on failure goes back and says so, next to the action, keeping the input.
 6. **Each role** that reaches the screen: switch to it (a test user per role) and check every `no-permission` cell.
 7. **The guides.** What a Walkthrough would point at gets its `data-guide`.
-8. **Tick the matrix**: each `✓` of the inventory opens from the menu and from its URL. Run, from the project's root, `node <design skill>/scripts/sweep.mjs apps/app/design-sweep.json --only "<the change's screens>" --widths 1280 --themes light --no-shots`: every state must read *confirmed*, and every action pass. A state that cannot be opened is not done.
+8. **Tick the matrix**: each `✓` of the inventory opens from the menu and from its URL. Run, from the project's root, `node <design skill>/scripts/sweep.ts apps/app/design-sweep.json --only "<the change's screens>" --widths 1280 --themes light --no-shots`: every state must read *confirmed*, and every action pass. A state that cannot be opened is not done.
 
 ## Done when
 

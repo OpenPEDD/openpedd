@@ -1,6 +1,7 @@
 // A small product spec where everything is linked: one entity with states, two PRDs with flows, one
 // decision, the security and integrations foundations. Each test breaks one thing on a copy.
-const fm = (title: string, extra = '') => `---\ntitle: ${title}\ndescription: ${title}\nowner: Ana\nversion: "1.0"\nupdated: "2026-11-22"\n${extra}---\n\n`;
+const fm = (title: string, extra = '') =>
+  `---\ntitle: ${title}\ndescription: ${title}\nowner: Ana\nversion: "1.0"\nupdated: "2026-11-22"\n${extra}---\n\n`;
 
 export const product = (): Record<string, string> => ({
   'workspace.yaml': 'project: acme\n',
@@ -144,5 +145,6 @@ Uses [Job Post](../../foundations/domain/job-post.md).
 
 A filled post closes ([\`FR-JOB-02\`](../modules/jobs/prd.md#requirements)).
 `,
-  'spec/history/history.jsonl': '{"path": "modules/jobs/prd.md", "version": "1.0", "date": "2026-11-22", "change": "CHG-001", "story": null, "stage": "specify", "summary": "jobs"}\n',
+  'spec/history/history.jsonl':
+    '{"path": "modules/jobs/prd.md", "version": "1.0", "date": "2026-11-22", "change": "CHG-001", "story": null, "stage": "specify", "summary": "jobs"}\n',
 });

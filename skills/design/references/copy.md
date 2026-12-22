@@ -77,7 +77,7 @@ translated without changing code:
 
 ## Measure it
 
-[scripts/scan-copy.mjs](../scripts/scan-copy.mjs) reads the base locale's messages and lists
+[scripts/scan-copy.ts](../scripts/scan-copy.ts) reads the base locale's messages and lists
 candidates: generic actions and links, errors that say only that something failed or give no next
 step, system words, blame, a number before a plural with no plural rule, a fixed number in a message,
 joined strings, the minority capitalization, mixed ellipses, and names the `Glossary` no longer uses,
@@ -87,7 +87,7 @@ Where the stack uses formatjs, its ESLint rules (`no-count-without-plural`, `enf
 "Submit" may be right on the one form whose action is submitting.
 
 ```
-node <design skill>/scripts/scan-copy.mjs packages/i18n --glossary spec/foundations/glossary.md
+node <design skill>/scripts/scan-copy.ts packages/i18n --glossary spec/foundations/glossary.md
 ```
 
 Then read the copy **on the screen**, in the sweep's screenshots: a message that is right in the file

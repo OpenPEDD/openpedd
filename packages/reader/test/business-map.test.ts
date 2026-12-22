@@ -1,6 +1,6 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readSpec, readBusinessMap } from '../dist/index.js';
+import { test } from 'node:test';
+import { readBusinessMap, readSpec } from '../dist/index.js';
 
 const asIs = `---
 title: As-is
@@ -101,7 +101,13 @@ test('readBusinessMap: the as-is by its sections, processes from rows and from h
   const m = readBusinessMap(files)!;
   assert.equal(m.asIs!.version, '1.2');
   assert.deepEqual(m.asIs!.people, [{ team: 'Sales', role: 'seller', people: '4', reports_to: 'sales_lead' }]);
-  assert.deepEqual(m.asIs!.processes.map((p) => [p.id, p.name]), [['PRC-01', 'Quote a job'], ['PRC-02', 'Invoice']]);
+  assert.deepEqual(
+    m.asIs!.processes.map((p) => [p.id, p.name]),
+    [
+      ['PRC-01', 'Quote a job'],
+      ['PRC-02', 'Invoice'],
+    ],
+  );
   assert.equal(m.asIs!.processes[0].fields.confirmed_by, 'seller');
   assert.equal(m.asIs!.processes[1].fields.confirmed_by, 'admin');
   assert.deepEqual(m.asIs!.processes[1].tables[0].rows, [{ step: '1. Copy the quote', role: 'admin', tool: 'Excel' }]);
@@ -112,9 +118,19 @@ test('readBusinessMap: the as-is by its sections, processes from rows and from h
 
 test('readBusinessMap: the to-be with each mark and module; an order written as a list', () => {
   const m = readBusinessMap(files)!;
-  assert.deepEqual(m.toBe!.processes.map((p) => [p.id, p.mark, p.module]), [['PRC-01', 'taken', 'quotes'], ['PRC-02', 'changed', 'billing'], ['PRC-03', null, null]]);
+  assert.deepEqual(
+    m.toBe!.processes.map((p) => [p.id, p.mark, p.module]),
+    [
+      ['PRC-01', 'taken', 'quotes'],
+      ['PRC-02', 'changed', 'billing'],
+      ['PRC-03', null, null],
+    ],
+  );
   assert.deepEqual(m.toBe!.modules, [{ module: 'quotes', takes: 'PRC-01', removes: 'Copying twice' }]);
-  assert.deepEqual(m.toBe!.order.map((o) => o.step), ['quotes: it removes the worst pain', 'billing']);
+  assert.deepEqual(
+    m.toBe!.order.map((o) => o.step),
+    ['quotes: it removes the worst pain', 'billing'],
+  );
   assert.deepEqual(m.toBe!.missing, ['People']);
 });
 
@@ -137,7 +153,15 @@ test('readSpec: the business map in the model; null without one; another root', 
 test('readBusinessMap: business use cases with their kind, business actors and processes (FR-VEW-21)', () => {
   const m = readBusinessMap(files)!;
   assert.deepEqual(m.useCases, [
-    { id: 'BUC-01', name: 'Do a job for a client', kind: 'core', actors: ['Client', 'Insurer'], processes: ['PRC-01', 'PRC-02'], includes: [], extends: [] },
+    {
+      id: 'BUC-01',
+      name: 'Do a job for a client',
+      kind: 'core',
+      actors: ['Client', 'Insurer'],
+      processes: ['PRC-01', 'PRC-02'],
+      includes: [],
+      extends: [],
+    },
     { id: 'BUC-02', name: "Know the month's margin", kind: 'management', actors: [], processes: [], includes: [], extends: [] },
   ]);
 });
@@ -184,7 +208,10 @@ test('readBusinessMap: «include» and «extend» between business use cases, wr
   const uc = Object.fromEntries(m.useCases.map((u) => [u.id, u]));
   assert.deepEqual(uc['BUC-01'].includes, ['BUC-02']);
   assert.deepEqual(uc['BUC-03'].includes, ['BUC-02']);
-  assert.deepEqual(uc['BUC-04'].extends, [{ id: 'BUC-01', when: 'the quote is above the market' }, { id: 'BUC-03', when: null }]);
+  assert.deepEqual(uc['BUC-04'].extends, [
+    { id: 'BUC-01', when: 'the quote is above the market' },
+    { id: 'BUC-03', when: null },
+  ]);
   assert.equal(m.asIs!.rules[0].comes_from, 'Ley 22.400');
   assert.equal(m.asIs!.documents[0].how_many, '40 a month');
 });

@@ -1,17 +1,48 @@
 // The reading every view shares, made once per model and sources: the spec's documents with their
 // lines, the IDs it defines and cites, the links between documents, its entities and its foundations.
 import { posix } from 'node:path';
-import { clean, colOf, idIndex, isId, readDoc, rowsOf, tableUnder } from './common.js';
-import type { Doc, IdIndex, Row, ViewSources } from './common.js';
 import type { Module, Spec, SpecDocument, UnmappedModule } from '../spec.js';
+import type { Doc, IdIndex, Row, ViewSources } from './common.js';
+import { clean, colOf, idIndex, isId, readDoc, rowsOf, tableUnder } from './common.js';
 
 /** A relative link between two documents of the spec. */
-export interface Link { from: string; to: string; anchor: string | null; line: number }
-export interface EntityField { name: string; type: string; holds: string; raw: Row; line: number }
-export interface EntityState { name: string; means: string; line: number }
-export interface EntityTransition { from: string; to: string; when: string; by: string; line: number }
+export interface Link {
+  from: string;
+  to: string;
+  anchor: string | null;
+  line: number;
+}
+export interface EntityField {
+  name: string;
+  type: string;
+  holds: string;
+  raw: Row;
+  line: number;
+}
+export interface EntityState {
+  name: string;
+  means: string;
+  line: number;
+}
+export interface EntityTransition {
+  from: string;
+  to: string;
+  when: string;
+  by: string;
+  line: number;
+}
 /** An entity of the domain, read from its file. */
-export interface Entity { id: string; name: string; path: string; line: number; what: string; fields: EntityField[]; states: EntityState[]; transitions: EntityTransition[]; doc: Doc }
+export interface Entity {
+  id: string;
+  name: string;
+  path: string;
+  line: number;
+  what: string;
+  fields: EntityField[];
+  states: EntityState[];
+  transitions: EntityTransition[];
+  doc: Doc;
+}
 
 /** The reading every view shares: what `prep` gives. */
 export interface Prep {
@@ -43,7 +74,9 @@ export function prep(model: Spec, sources: ViewSources = NO_SOURCES): Prep {
 function make(model: Spec, sources: ViewSources): Prep {
   const root = model.root || 'spec';
   const byPath = new Map(model.documents.map((d) => [d.path, d]));
-  const docs = model.documents.filter((d) => d.path.startsWith(`${root}/`) && !d.path.startsWith(`${root}/changes/archive/`)).map((d) => readDoc(d.path, d.text));
+  const docs = model.documents
+    .filter((d) => d.path.startsWith(`${root}/`) && !d.path.startsWith(`${root}/changes/archive/`))
+    .map((d) => readDoc(d.path, d.text));
   const docOf = new Map(docs.map((d) => [d.path, d]));
   const ctx = { model, sources, root, byPath, docs, docOf } as Prep;
   ctx.ids = idIndex(ctx);
@@ -82,29 +115,58 @@ function entitiesOf(ctx: Prep): Map<string, Entity> {
     const h1 = doc.headings.find((h) => h.level === 1);
     const m = h1?.text.replace(/`/g, '').match(/^(ENT-\d+)\s+·\s+(.*)$/);
     if (!m || !h1) continue;
-    const fieldsT = tableUnder(doc, 'Fields') ?? doc.tables.find((t) => /^field$/i.test(clean(t.header[0])) && colOf(t.header, /^what it holds$|^holds$/i) >= 0) ?? null;
+    const fieldsT =
+      tableUnder(doc, 'Fields') ??
+      doc.tables.find((t) => /^field$/i.test(clean(t.header[0])) && colOf(t.header, /^what it holds$|^holds$/i) >= 0) ??
+      null;
     const statesT = tableUnder(doc, 'States', ['State']) ?? null;
     const transT = tableUnder(doc, 'Transitions', ['From', 'To']) ?? null;
-    const fields = fieldsT ? rowsOf(fieldsT).map((r) => ({ name: clean(r.field), type: clean(r.type ?? ''), holds: r['what it holds'] ?? r.holds ?? '', raw: r, line: r.line })) : [];
-    const states = statesT ? rowsOf(statesT).map((r) => ({ name: clean(r.state), means: r.means ?? '', line: r.line })).filter((s) => s.name) : [];
-    const transitions = transT ? rowsOf(transT).map((r) => ({ from: clean(r.from), to: clean(r.to), when: r.when ?? '', by: clean(r.by ?? ''), line: r.line })) : [];
+    const fields = fieldsT
+      ? rowsOf(fieldsT).map((r) => ({
+          name: clean(r.field),
+          type: clean(r.type ?? ''),
+          holds: r['what it holds'] ?? r.holds ?? '',
+          raw: r,
+          line: r.line,
+        }))
+      : [];
+    const states = statesT
+      ? rowsOf(statesT)
+          .map((r) => ({ name: clean(r.state), means: r.means ?? '', line: r.line }))
+          .filter((s) => s.name)
+      : [];
+    const transitions = transT
+      ? rowsOf(transT).map((r) => ({ from: clean(r.from), to: clean(r.to), when: r.when ?? '', by: clean(r.by ?? ''), line: r.line }))
+      : [];
     // The paragraph under the heading, as written: what the entity is.
     const start = h1.line;
     const para: string[] = [];
-    for (const l of doc.lines.slice(start)) { if (l.startsWith('#') || l.startsWith('|')) break; if (!l.trim() && para.length) break; if (l.trim()) para.push(l.trim()); }
+    for (const l of doc.lines.slice(start)) {
+      if (l.startsWith('#') || l.startsWith('|')) break;
+      if (!l.trim() && para.length) break;
+      if (l.trim()) para.push(l.trim());
+    }
     out.set(m[1], { id: m[1], name: m[2], path: doc.path, line: h1.line, what: para.join(' '), fields, states, transitions, doc });
   }
   return out;
 }
 
-const SLUGS: Record<string, string[]> = { 'Roles & Permissions': ['roles-and-permissions', 'roles', 'permissions'], 'Security Policy': ['security-policy', 'security'], Integrations: ['integrations'], 'Quality Standards': ['quality-standards', 'quality'] };
+const SLUGS: Record<string, string[]> = {
+  'Roles & Permissions': ['roles-and-permissions', 'roles', 'permissions'],
+  'Security Policy': ['security-policy', 'security'],
+  Integrations: ['integrations'],
+  'Quality Standards': ['quality-standards', 'quality'],
+};
 
 /** A foundation by its name: a document under `foundations/` titled so, or the README of its folder. */
 function foundationDoc(ctx: Prep, name: string): Doc | null {
   const dir = `${ctx.root}/foundations/`;
-  const found = ctx.docs.filter((d) => d.path.startsWith(dir)).find((d) => (String(ctx.byPath.get(d.path)?.frontmatter.title || '')).toLowerCase() === name.toLowerCase());
+  const found = ctx.docs
+    .filter((d) => d.path.startsWith(dir))
+    .find((d) => String(ctx.byPath.get(d.path)?.frontmatter.title || '').toLowerCase() === name.toLowerCase());
   if (found) return found;
-  for (const s of SLUGS[name] || []) for (const p of [`${dir}${s}.md`, `${dir}${s}/README.md`, `${dir}${s}/index.md`]) if (ctx.docOf.has(p)) return ctx.docOf.get(p)!;
+  for (const s of SLUGS[name] || [])
+    for (const p of [`${dir}${s}.md`, `${dir}${s}/README.md`, `${dir}${s}/index.md`]) if (ctx.docOf.has(p)) return ctx.docOf.get(p)!;
   return null;
 }
 
@@ -112,12 +174,18 @@ function foundationDoc(ctx: Prep, name: string): Doc | null {
 export function itemAt(ctx: Prep, path: string, line: number): { id: string; says: string } {
   const doc = ctx.docOf.get(path);
   if (!doc) return { id: path, says: path };
-  for (const t of doc.tables) for (const r of t.rows) if (r.line === line && isId(clean(r.cells[0]))) {
-    const id = clean(r.cells[0]);
-    return { id, says: ctx.ids.defined.get(id)?.label ?? id };
-  }
+  for (const t of doc.tables)
+    for (const r of t.rows)
+      if (r.line === line && isId(clean(r.cells[0]))) {
+        const id = clean(r.cells[0]);
+        return { id, says: ctx.ids.defined.get(id)?.label ?? id };
+      }
   let h: string | null = null;
-  for (const x of doc.headings) { if (x.line > line) break; const m = x.text.replace(/`/g, '').match(/^([A-Z][\w.-]*-\d+(?:\.AC\d+)?)\s+·/); if (m && isId(m[1])) h = m[1]; }
+  for (const x of doc.headings) {
+    if (x.line > line) break;
+    const m = x.text.replace(/`/g, '').match(/^([A-Z][\w.-]*-\d+(?:\.AC\d+)?)\s+·/);
+    if (m && isId(m[1])) h = m[1];
+  }
   const fm = (ctx.byPath.get(path)?.frontmatter || {}) as Record<string, string | undefined>;
   const own = (fm.description || '').match(/^([A-Z][\w.-]*-\d+)\s+·/)?.[1];
   const id = h || (own && isId(own) ? own : null);

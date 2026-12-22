@@ -16,7 +16,7 @@ change's definition. You fix nothing; you return a verdict and findings.
 ## Checks
 
 `<brand skill>` is `.claude/skills/brand` installed, or `$PEDD_SKILLS/brand` from a checkout. First run
-`node <brand skill>/scripts/brand-check.mjs packages/brand --ui <the UI tokens> --fonts-in apps --json`
+`node <brand skill>/scripts/brand-check.ts packages/brand --ui <the UI tokens> --fonts-in apps --json`
 and, on a rebrand, `scan-brand` with the old colors and spellings. Each check below ends **passed**,
 **failed** with its findings, or **not run** with why (RULE-22).
 
