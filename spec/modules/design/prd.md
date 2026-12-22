@@ -2,8 +2,8 @@
 title: design
 description: Stage 3 · Turns the spec into screens; another implementation of the spec, with its own judge and its closing passes
 owner: Kevin
-version: "1.18"
-updated: "2026-12-08"
+version: "1.19"
+updated: "2026-12-22"
 status: draft
 ---
 
@@ -53,7 +53,7 @@ reference images aside.
 2. **Screen inventory.** Every screen the scope needs, each marked screen or drawer ([`RULE-51`](../../foundations/rules/navigation.md#rule-51)), and each state it can reach ([`RULE-32`](../../foundations/rules/interface.md#rule-32)), with what triggers it or why it does not apply. It goes under design in the change's issue ([`ARCH-15`](../../foundations/architecture/tracker.md#the-issue)).
 3. **Decides the big pieces first**: the visual base of the large ones (a canvas, an editor), and, for new navigation, where each new entry leads, confirmed with the person. These are the ones that get rebuilt when decided late.
 4. **Sets the seam.** Every read and every write goes through **one file**. `build` replaces that file, not the feature.
-5. **Diverge in Claude Design, from the catalog.** Before drawing, each screen is listed as the catalog pieces it is made of: a list of records is the product's table, a confirmation is its dialog, an empty state is its own. Then **every new or improved screen is designed first in Claude Design**: two or three options for the key screens, desk and phone, with those pieces, the tokens and the test data; an improvement shows the screen as it is beside each option. Each option is drawn in its ideal state, each element labelled with the catalog piece it stands for; the other states are drawn for the winner only. **The canvas is never evidence**: the browser is. An agent without Claude Design says so, and draws the options in code on the change branch. **A piece of its own says why no piece in the catalog fits**, and enters the catalog with its story ([`RULE-33`](../../foundations/rules/interface.md#rule-33)).
+5. **Diverge in Claude Design, from the catalog.** Before drawing, each screen is listed as the catalog pieces it is made of: a list of records is the product's table, a confirmation is its dialog, an empty state is its own. Then **every new or improved screen is designed first in Claude Design**: two or three options for the key screens, desk and phone, with those pieces, the tokens and the test data; an improvement shows the screen as it is beside each option. Each option is drawn in its ideal state, each element labelled with the catalog piece it stands for; the other states are drawn for the winner only. **The canvas is never evidence**: the browser is. An agent without Claude Design says so, and draws the options in code on the change branch. **A piece the catalog lacks is looked for** in the chosen library, then in open source, before it is built, and from there a person chooses among two or three ([where a piece is looked for](system.md#where-a-piece-is-looked-for)). **A piece of its own says why none fits**, and enters the catalog with its story ([`RULE-33`](../../foundations/rules/interface.md#rule-33)).
 6. **The person picks** the winner in Claude Design. A new flow is tested with people before it is built in full, and a new navigation with a tree test ([`ARCH-26`](../../foundations/architecture/research.md)). It is built in code with the catalog's pieces, and adjusted with small prompts with the product running; each round is one commit.
 7. **Converge.** The winner is completed in every state of the inventory, each reachable from a **development menu**, which includes a switch that makes every write fail. The menu renders only in development, and **opens every state from its URL too**, so the sweep reaches every screen in every state, role, width and theme without clicking; the change adds its screens to the product's sweep plan ([`ARCH-25`](../../foundations/architecture/screen-checks.md)). What a Walkthrough would point at gets its `data-guide`.
 8. **Reads `architect`'s decisions before each round**, so a screen is not built against a model that already changed.
@@ -112,7 +112,7 @@ Then **the person picks the mockup in the session** ([`DEC-48`](../../decisions/
 - **The same test data as the tests.** If the mockup shows invented data, the test and the mockup tell different stories.
 - **Copy comes from the glossary.** A new word on screen is a row added to the glossary. **How each piece is written** (buttons, links, errors, empty states, confirmations) is the copy pass's, and the words are read on the screen, not only in the file.
 - **Every state is designed**, not only the one with data ([`RULE-32`](../../foundations/rules/interface.md#rule-32)): empty and error are where it fails most.
-- **A new component** not in the brand system is added to it, saying why none of the existing fits ([`RULE-33`](../../foundations/rules/interface.md#rule-33)), and listed in the `Spec` section.
+- **A new component** not in the brand system is [looked for](system.md#where-a-piece-is-looked-for) before it is built, and added to it, saying why none of the existing fits ([`RULE-33`](../../foundations/rules/interface.md#rule-33)), and listed in the `Spec` section.
 - **A piece the catalog does not show does not exist for an agent.** Its story's docblock is what makes it findable; one without it is a name and props.
 - **Contrast fails in the theme, not the component.** When axe flags the same colour in many stories, the token is fixed once.
 - **The mockup has no backend.** It runs on the test data through the seam; wiring it is `build`'s work, on the same files.

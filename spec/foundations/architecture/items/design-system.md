@@ -2,8 +2,8 @@
 title: Design System
 description: An item of Product · which pieces every screen is built with
 owner: Kevin
-version: "1.2"
-updated: "2026-12-21"
+version: "1.3"
+updated: "2026-12-22"
 ---
 
 # Design System
@@ -39,6 +39,7 @@ Decided by Kevin ([`DEC-66`](../../../decisions/DEC-66-six-items.md)).
 |---|---|
 | **A piece enters on its second screen, if it changes there for the same reason**; looking alike is not enough | An agent copies with ease: waiting for a third leaves two copies that drift apart. The usual threshold is [three](https://danmall.com/posts/three-times-is-a-pattern), set for many teams |
 | **The catalog holds components and patterns**: a button, a table with filters, a form with its errors. Not whole screens | The published app shows the screens; a copy of each would go stale |
+| **A piece the catalog lacks is looked for before it is built**: the chosen library, then open source, then its own; [how](../../../modules/design/system.md#where-a-piece-is-looked-for) | What others maintain is not maintained here; a person chooses, because each one is kept for years |
 | **`design` proposes it, a person approves it on merging, and `verify` warns of one that already existed** | `design` looks first, before drawing; `verify` catches what `build` made alike |
 | A piece is changed, split or retired as [the catalog](../../../modules/design/system.md#the-catalog) says | Nothing is removed until every use has moved |
 
