@@ -2,7 +2,7 @@
 title: Branches and tasks
 description: ARCH-06 · The one branch and one pull request of each change, chained or not, its tasks as commits, how it merges, commit titles, the base's protection, and its issue in the tracker
 owner: Kevin
-version: "1.19"
+version: "1.20"
 updated: "2026-12-22"
 ---
 
@@ -85,8 +85,8 @@ merged again.
 
 ## A request [#a-request]
 
-**When a client asks for something, the change branch is cut from the base at once**, holding only its
-definition. How it is numbered, edited once agreed, renamed at approval and dropped is
+**A client's request has no branch until it is taken** ([`DEC-77`](../../decisions/DEC-77-requests-apart.md)). Then each development it brings gets
+its own, cut from the base, holding only its definition. How it is numbered, edited, renamed at approval and dropped is
 [`ARCH-21`](requests.md).
 
 ## Creating a branch [#creating-a-branch]

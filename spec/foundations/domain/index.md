@@ -2,8 +2,8 @@
 title: Domain
 description: Every concept OpenPEDD is made of, each defined once
 owner: Kevin
-version: "1.8"
-updated: "2026-12-21"
+version: "1.9"
+updated: "2026-12-22"
 ---
 
 The domain names every concept the framework works with. A PRD that needs one of these references
@@ -29,6 +29,7 @@ it; it never redefines it ([`RULE-01`](../rules/writing.md#rule-01)).
 | `ENT-21` | [Module](module.md) | A part of the product that stands on its own, with its PRDs |
 | `ENT-23` | [Trace Event](trace-event.md) | One step of a change, with the human time it took |
 | `ENT-24` | [Team Role](team-role.md) | A kind of work a person does in the team that builds the product |
+| `ENT-25` | [Request](request.md) | What someone asks for, before it is work |
 
 Retired, their IDs never reused ([`RULE-03`](../rules/writing.md#rule-03)): Delta, Report, Merge Gate, Anchor, History Entry and Trace Link. The spec is edited on the change branch and each edit is listed in the pull request; git keeps the history ([`DEC-49`](../../decisions/DEC-49-lean-records.md)).
 

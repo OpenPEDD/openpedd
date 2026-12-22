@@ -2,7 +2,7 @@
 title: Glossary
 description: What each thing is called, and the names no longer used
 owner: Kevin
-version: "1.44"
+version: "1.45"
 updated: "2026-12-22"
 ---
 
@@ -54,8 +54,9 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 | Change branch · base | The one branch of a change, and where it merges through one pull request; a task is a commit on it | [`ARCH-06`](architecture/branches.md) |
 | `Spec` section | The part of a change's pull request that lists every edit to the spec, each with its reason; a person approves them at the merge | [`RULE-10`](rules/cycle.md#rule-10) |
 | Undeclared assumption | One `verify` finds in the code that the `Spec` section does not list | [`ARCH-11`](architecture/pipeline.md#nothing-left-unrecorded) |
-| Request · `requested` · `dropped` · `retired` | A client's ask, which is a change branch from the start; a change dropped before approval, or retired after it | [`ARCH-21`](architecture/requests.md) · [`ENT-06`](domain/change.md) |
-| `draft` · `confirmed` · `agreed` | A request's definition: being defined, confirmed by the client, taken by the builder and queued. `agreed` is not `accepted`, a requirement's status once merged | [`DEC-27`](../decisions/DEC-27-request-agreed.md) |
+| Request | What someone asks for, before it is work: `draft`, `sent`, `accepted`, `rejected`, `withdrawn` | [`ENT-25`](domain/request.md) |
+| `requested` · `dropped` · `retired` | A change with only its definition; one dropped before approval, or retired after it | [`ENT-06`](domain/change.md) |
+| `draft` · `confirmed` · `agreed` | A definition on its branch: being defined and confirmed, only in those from before `DEC-77`; taken by the builder and queued. `agreed` is not `accepted`, a requirement's status once merged | [`DEC-27`](../decisions/DEC-27-request-agreed.md) |
 | Edit branch · `edit/` | One edit to an agreed request, merged into its branch by the builder | [`ARCH-21`](architecture/requests.md#edit-branch) |
 | `@openpedd/reader` | The package that reads a spec, shared by the CLI and the Cloud | [`ARCH-20`](architecture/reader.md) |
 | Business Map · business mode · product engineer | How a client's organization works today and with the system; `specify --business`, which draws it; the person who runs it | [map](../modules/map/prd.md#business-mode) |
