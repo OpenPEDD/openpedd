@@ -2,8 +2,8 @@
 title: Data
 description: An item of Architecture · whose each row is, and what protects it
 owner: Kevin
-version: "1.1"
-updated: "2026-12-21"
+version: "1.2"
+updated: "2026-12-22"
 ---
 
 # Data
@@ -67,8 +67,8 @@ Who sees each row is controlled in the system **and** in the database, with the 
 | Project | What is done |
 |---|---|
 | New | Starts with it |
-| One that exists in SQL | **Moves now, OpenPEDD Cloud first.** Drizzle reads the database and writes the first schema; a person reviews it, the protection of each table above all |
-| Until it moves | Read as today ([`DEC-39`](../../../decisions/DEC-39-data-model-read-from-schema.md)); against its entities it says `not comparable`, never *current* |
+| One that exists in SQL | **Moves now, OpenPEDD Cloud first.** Drizzle reads the database and writes the first schema; a person reviews it, the protection of each table above all: [the guide](../drizzle.md) |
+| Until it moves | Its tables are not read; against its entities it says `not comparable`, never *current* |
 
 ## Against the code [#against-the-code]
 
@@ -86,5 +86,7 @@ A person resolves each difference; nothing is copied by itself.
 | Found | By |
 |---|---|
 | A table with no owner, once another says its own | `pedd check`, today |
-| A table with no protection | **To build:** `pedd check`, fails |
-| The four answers above, with Drizzle and with Prisma | **To build:** one reader per ORM |
+| A table with no protection | `pedd check`, fails |
+| A table that is no entity, no join and not `system` | `pedd check`, fails |
+| The four answers above, with Drizzle | [`pedd view data-model`](../../../modules/views/data-model.md), shown; only the two rows above fail ([`DEC-71`](../../../decisions/DEC-71-schema-read-from-the-orm.md)) |
+| The same, with Prisma | **To build:** its reader |

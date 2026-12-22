@@ -1,0 +1,149 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f7b6a52e-3bf0-4be5-8f97-f3eaabdf39a8",
+  "prevIds": [
+    "2eafe665-79ea-404e-a24e-1226b60f1c5b"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "invoice_state"
+      ],
+      "writes": [
+        "s|enum|public.invoice_state"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "company"
+      ],
+      "writes": [
+        "s|tbl|public.company",
+        "n|tbl|public.company",
+        "n|rel|public.company",
+        "n|type|public.company",
+        "s|tbl|public.customer",
+        "n|tbl|public.customer",
+        "n|rel|public.customer",
+        "n|type|public.customer"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "private",
+        "secret"
+      ],
+      "writes": [
+        "s|tbl|private.secret",
+        "n|tbl|private.secret",
+        "e|tbl|private.secret",
+        "n|rel|private.secret",
+        "n|type|private.secret"
+      ],
+      "reads": [
+        "n|sch|private"
+      ]
+    },
+    {
+      "statementType": "alter_rls",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoices"
+      ],
+      "writes": [
+        "s|rls|public.invoices"
+      ],
+      "reads": [
+        "n|tbl|public.invoices",
+        "n|sch|public"
+      ],
+      "sqlHash": "7af837961400f879"
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "customer",
+        "name"
+      ],
+      "writes": [
+        "s|col|public.customer.name",
+        "n|col|public.customer.name",
+        "s|col|public.customer.full_name",
+        "n|col|public.customer.full_name"
+      ],
+      "reads": [
+        "n|tbl|public.customer",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"company\"]",
+      "set": {
+        "name": "customer"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"customer\",\"name\"]",
+      "set": {
+        "name": "full_name"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"private\",\"secret\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"private\",\"secret\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"private\",\"secret\",\"done\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"private\",\"secret\",\"secret_pkey\"]"
+    },
+    {
+      "op": "alter",
+      "key": "tables\u0000[\"public\",\"invoices\"]",
+      "set": {
+        "isRlsEnabled": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"invoice_state\"]",
+      "set": {
+        "values": [
+          "draft",
+          "sent",
+          "paid"
+        ]
+      }
+    }
+  ]
+}

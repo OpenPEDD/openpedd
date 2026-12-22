@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ec99a4b7-8df9-458e-8171-59aec68e34f2",
+  "prevIds": [
+    "f7b6a52e-3bf0-4be5-8f97-f3eaabdf39a8"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tag",
+        "color"
+      ],
+      "writes": [
+        "s|col|public.tag.color",
+        "n|col|public.tag.color",
+        "e|col|public.tag.color"
+      ],
+      "reads": [
+        "n|tbl|public.tag",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tag",
+        "name": "color",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

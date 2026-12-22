@@ -1,0 +1,38 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "2eafe665-79ea-404e-a24e-1226b60f1c5b",
+  "prevIds": [
+    "3a2e280e-e40d-413a-9f58-35c6a93cb8ff"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tag",
+        "label"
+      ],
+      "writes": [
+        "s|colprop|public.tag.label.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.tag",
+        "n|sch|public",
+        "n|col|public.tag.label"
+      ],
+      "sqlHash": "8ea82f84f9a06779"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"tag\",\"label\"]",
+      "set": {
+        "notNull": true
+      }
+    }
+  ]
+}

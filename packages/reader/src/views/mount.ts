@@ -109,10 +109,11 @@ export function mountViews(root: Element, data: MountData, opts?: MountOptions |
   data = localizeViews(raw, locale);
   const useHash = options.hash !== false;
   if (options.sourceBase == null) options = { ...options, sourceBase: '' };
-  const KINDS = ['stages', 'entities', 'states', 'activity', 'sequence', 'security', 'context', 'prd', 'glossary'];
+  const KINDS = ['stages', 'entities', 'data-model', 'states', 'activity', 'sequence', 'security', 'context', 'prd', 'glossary'];
   const SHOWS0: Record<string, string> = {
     stages: 'The stages of the work with the client: where it stands, what each delivers, what is missing and what is next',
     entities: 'Each entity with its fields, its relations, and the modules that use it',
+    'data-model': 'Each table as the code holds it, the entity it is, and where the two differ',
     states: 'One state machine per entity',
     security: 'Who does what, what protects each table, and the security rules',
     context: 'The system, who uses it, its apps and packages, and the services each talks to',
@@ -124,7 +125,7 @@ export function mountViews(root: Element, data: MountData, opts?: MountOptions |
     glossary: 'Every name: what it is, how it is said, and where it is defined',
   };
   const SHOWS = Object.fromEntries(Object.entries(SHOWS0).map(([k, v]) => [k, L(`shows.${k}`, v)]));
-  const TITLES: Record<string, string> = { prd: L('kind.prd', 'PRDs') };
+  const TITLES: Record<string, string> = { prd: L('kind.prd', 'PRDs'), 'data-model': L('kind.data-model', 'Data model') };
   const DIRECTION: Record<string, string> = { prd: 'RIGHT', states: 'RIGHT' };
   const GROUPED_OVER = 150;
   const elk = new ELK();
@@ -178,31 +179,31 @@ export function mountViews(root: Element, data: MountData, opts?: MountOptions |
         class: 'meta',
         text: [data.commit && `commit ${data.commit}`, data.loose ? `${allLoose.length} ${L('loose', 'loose')}` : null].filter(Boolean).join(' · '),
       }),
-      // A null child reaches the DOM as is, as before; typed as a Node.
-      (locales.length > 1
-        ? el(
-            'label',
-            { class: 'locale' },
-            `${L('namesIn', 'Names in')} `,
+      ...(locales.length > 1
+        ? [
             el(
-              'select',
-              {
-                'aria-label': L('namesIn', 'Names in'),
-                on: {
-                  change: (e: Event) => {
-                    locale = (e.target as HTMLSelectElement).value;
-                    data = localizeViews(raw, locale);
-                    draw();
+              'label',
+              { class: 'locale' },
+              `${L('namesIn', 'Names in')} `,
+              el(
+                'select',
+                {
+                  'aria-label': L('namesIn', 'Names in'),
+                  on: {
+                    change: (e: Event) => {
+                      locale = (e.target as HTMLSelectElement).value;
+                      data = localizeViews(raw, locale);
+                      draw();
+                    },
                   },
                 },
-              },
-              locales.map((l) => el('option', { value: l, selected: l === locale, text: l })),
+                locales.map((l) => el('option', { value: l, selected: l === locale, text: l })),
+              ),
             ),
-          )
-        : null) as Node,
-      ...(KINDS.map((k) => {
+          ]
+        : []),
+      ...KINDS.filter((k) => data.views[k]).map((k) => {
         const v = data.views[k];
-        if (!v) return null;
         const n = looseOf(k).length,
           d = diffOf(k),
           changed = d ? d.count.added + d.count.removed + d.count.changed : 0;
@@ -214,11 +215,11 @@ export function mountViews(root: Element, data: MountData, opts?: MountOptions |
             title: SHOWS[k],
             on: { click: () => go({ kind: k, id: '', selected: null, expanded: new Set() }) },
           },
-          L(`kind.${k}`, k),
+          L(`kind.${k}`, k.replace('-', ' ')),
           data.loose ? el('span', { class: `n${n ? '' : ' zero'}`, text: n }) : null,
           changed ? el('span', { class: 'n diff', title: L('changed', 'changed'), text: `±${changed}` }) : null,
         );
-      }) as Node[]),
+      }),
     );
   }
 

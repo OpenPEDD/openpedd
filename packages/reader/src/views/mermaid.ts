@@ -41,16 +41,25 @@ function states(view: MermaidInput): string {
   return lines.join('\n');
 }
 
-function er(view: MermaidInput): string {
+/** An entity-relationship diagram, of the entities or of the tables. */
+function er(view: MermaidInput, drawn: 'entity' | 'table'): string {
   const lines = ['erDiagram'];
-  for (const n of view.nodes.filter((x) => x.type === 'entity')) {
-    lines.push(`  ${safe(n.id)}["${text(`${n.label} (${n.id})`)}"] {`);
-    for (const f of (n.fields as { name: string; type?: string }[] | undefined) || [])
-      lines.push(`    ${(f.type || 'field').replace(/[^A-Za-z0-9_]/g, '_') || 'field'} ${String(f.name).replace(/[^A-Za-z0-9_]/g, '_') || 'field'}`);
+  for (const n of view.nodes.filter((x) => x.type === drawn)) {
+    const says = drawn === 'table' ? n.is : n.id;
+    lines.push(`  ${safe(n.id)}["${text(`${n.label}${says ? ` (${says})` : ''}`)}"] {`);
+    for (const f of (n.fields as { name: string; type?: string; key?: string }[] | undefined) || [])
+      lines.push(
+        `    ${(f.type || 'field').replace(/[^A-Za-z0-9_]/g, '_') || 'field'} ${String(f.name).replace(/[^A-Za-z0-9_]/g, '_') || 'field'}${f.key ? ` ${f.key}` : ''}`,
+      );
     lines.push('  }');
   }
-  for (const e of view.edges.filter((x) => x.type === 'relation'))
-    lines.push(`  ${safe(e.from)} ${/\[\]/.test(e.label || '') ? '||--o{' : '||--||'} ${safe(e.to)} : "${text(e.label)}"`);
+  for (const e of view.edges.filter((x) => x.type === 'relation')) {
+    const ends = /\[\]/.test(e.label || '') ? '||--o{' : e.ends === 'optional' ? '||--o|' : '||--||';
+    lines.push(`  ${safe(e.from)} ${ends} ${safe(e.to)} : "${text(e.label)}"`);
+  }
+  // A foreign key: how many rows hold it on its own table, one or none on the one it points to.
+  for (const e of view.edges.filter((x) => x.type === 'references'))
+    lines.push(`  ${safe(e.from)} ${e.alone ? '|o' : '}o'}--${e.optional ? 'o|' : '||'} ${safe(e.to)} : "${text(e.label)}"`);
   return lines.join('\n');
 }
 
@@ -109,10 +118,12 @@ export function toMermaid(view: MermaidInput | null | undefined, kind?: string):
       kind === 'states'
         ? states(view)
         : kind === 'entities'
-          ? er(view)
-          : kind === 'use-cases'
-            ? useCases(view)
-            : flowchart(view, ['prd', 'activity'].includes(kind!) ? 'LR' : 'TD');
+          ? er(view, 'entity')
+          : kind === 'data-model'
+            ? er(view, 'table')
+            : kind === 'use-cases'
+              ? useCases(view)
+              : flowchart(view, ['prd', 'activity'].includes(kind!) ? 'LR' : 'TD');
     parts.push(['```mermaid', body, '```'].join('\n'));
   }
   for (const m of (view.matrix || []) as Matrix[]) parts.push(table(m));

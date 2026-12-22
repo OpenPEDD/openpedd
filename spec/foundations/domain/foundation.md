@@ -2,8 +2,8 @@
 title: Foundation
 description: ENT-02 · A document every stage reads before working
 owner: Kevin
-version: "1.20"
-updated: "2026-12-20"
+version: "1.21"
+updated: "2026-12-22"
 ---
 
 # ENT-02 · Foundation
@@ -47,7 +47,7 @@ copy** ([`RULE-01`](../rules/writing.md#rule-01)).
 |---|---|---|---|
 | `Roles & Permissions` | Permissions | `Action`, then one column per role; each cell a [scope](#owners-and-roles), `yes`, `own unit`, `own` or `no`; `Acts on` (optional): the tables of `Tables` the action reads or changes, or `—` ([owners and roles](#owners-and-roles)) | `security.permissions`: a TOML, YAML or JSON file of role → action → scope, or a script that prints it as JSON; `Acts on` is still written in the spec |
 | `Roles & Permissions` | Roles (optional) | `Role` · `Answers for` · `Held in`: `everywhere`, a [group](#owners-and-roles) by its entity, or `outside` | — |
-| `Security Policy` | Tables | `Table` · `Protected by` · `Roles` · `Rule` · `Owner` (optional): `person`, a [group](#owners-and-roles) by its entity, both, or `shared`, each with the field that holds it in brackets: `Company (company_id) · person (author_id)` | `security.policies`: the migrations, where each `CREATE POLICY … ON <table>` is a row; the `Owner` column is still written in the spec |
+| `Security Policy` | Tables | `Table` · `Protected by` · `Roles` · `Rule` · `Owner` (optional): `person`, a [group](#owners-and-roles) by its entity, both, or `shared`, each with the field that holds it in brackets: `Company (company_id) · person (author_id)` | `security.policies`: the migrations, where each `CREATE POLICY … ON <table>` is a row; without it, `data-model`, each table with its policies ([`DEC-71`](../../decisions/DEC-71-schema-read-from-the-orm.md)). The `Owner` column is still written in the spec |
 | `Security Policy` | Rules | One `SEC-nn` heading per rule, the rule as its title | — |
 | `Integrations` | Providers | `INT-nn` · `Provider` · `Used for` · `Used by` (the components) | — |
 

@@ -2,8 +2,8 @@
 title: The map of a definition
 description: ARCH-24 · The 19 items and 2 records a product is defined with, in four parts; the six questions each item answers, the level of each answer, and when something is an item
 owner: Kevin
-version: "3.6"
-updated: "2026-12-21"
+version: "3.7"
+updated: "2026-12-22"
 ---
 
 # ARCH-24 · The map of a definition
@@ -36,7 +36,7 @@ where it is written now; nothing has moved.
 | 15 | [System Structure](items/system.md) | Architecture | Which blocks there are, and how they connect | `foundations/architecture/`, `Architecture Rules`, `ADR-nn` |
 | 16 | [Environments](items/environments.md) | Architecture | Which copies there are, where each runs, and how it recovers | `Delivery Pipeline` |
 | 17 | [Authentication](items/authentication.md) | Architecture | How each person gets in, through each access point | `Security Policy` |
-| 18 | [Data](items/data.md) | Architecture | Whose each row is, and what protects it | The schema in the code ([`DEC-39`](../../decisions/DEC-39-data-model-read-from-schema.md)); the `Tables` table of `Security Policy` |
+| 18 | [Data](items/data.md) | Architecture | Whose each row is, and what protects it | The schema in the code ([`DEC-71`](../../decisions/DEC-71-schema-read-from-the-orm.md)); the `Tables` table of `Security Policy` |
 | 19 | [Integrations](items/integrations.md) | Architecture | Who it connects with, and what is exchanged | `Integrations` (`INT-nn`) |
 
 | Record | Part | Holds | Lives in today |

@@ -13,9 +13,9 @@ const REPO = fileURLToPath(new URL('../../..', import.meta.url));
 const build = (files: Files, sources: ViewSources = {}) => viewData(readSpec(files), sources);
 const kinds = (data: ViewsData, view?: string) => data.loose.filter((l) => !view || l.view === view).map((l) => `${l.kind} ${l.id}`);
 
-test('FR-VEW-01.AC1: the nine kinds, and nothing loose opens on context', () => {
+test('FR-VEW-01.AC1: the ten kinds, and nothing loose opens on context', () => {
   const d = build(product());
-  assert.deepEqual(KINDS, ['stages', 'entities', 'states', 'activity', 'sequence', 'security', 'context', 'prd', 'glossary']);
+  assert.deepEqual(KINDS, ['stages', 'entities', 'data-model', 'states', 'activity', 'sequence', 'security', 'context', 'prd', 'glossary']);
   assert.deepEqual(Object.keys(d.views), KINDS);
   assert.equal(d.format, 1);
   assert.equal(d.product, null);

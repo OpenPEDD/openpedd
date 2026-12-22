@@ -44,7 +44,7 @@ pedd view --no-open · --root <dir>
 ```
 
 Beyond the spec it hands the reader what the working tree has: `workspace.yaml` (its `components` and
-the files `views.security` names), `.pedd/stack.json`, each component's `package.json`,
+the files `views.security` and `views.data-model` name), `.pedd/stack.json`, each component's `package.json`,
 `.pedd/code-index/`, `.pedd/spec-graph.json`, `.pedd/trace/*.jsonl`, and the `changes/` of every remote
 branch that differ from the working tree's. What is missing leaves its view empty.
 

@@ -210,8 +210,11 @@ interface Answers {
   command: string;
   testUser: string;
   base: string;
+  /** `views.data-model` (ENT-16): the ORM and where it keeps the tables; null for a product with none. */
+  schema: { path: string; format: Orm } | null;
   team?: Member[];
 }
+type Orm = 'drizzle' | 'prisma';
 
 /** workspace.yaml from the template's, with the answers in place and its comments kept. */
 export function workspaceYaml(template: string, a: Answers, newProduct: boolean): string {
@@ -221,6 +224,14 @@ export function workspaceYaml(template: string, a: Answers, newProduct: boolean)
   s = s.replace(/^(\s+command:\s*)(.*?)(\s+#.*)?$/m, (_m, head: string, _old: string, comment?: string) => `${head}${a.command}${comment ?? ''}`);
   s = s.replace(/^(\s+test_user:\s*)\S+/m, (_m, head: string) => `${head}${a.testUser}`);
   s = s.replace(/^(branches:[\s\S]*?\n\s+base:\s*)\S+/m, (_m, head: string) => `${head}${a.base}`);
+  if (a.schema) {
+    const { path, format } = a.schema;
+    s = s.replace(
+      /^views:\s*\{\}(\s+#.*)?$/m,
+      (_m, comment?: string) =>
+        `${`views:${comment ? `${' '.repeat(34)}${comment.trim()}` : ''}`}\n  data-model: { path: ${path}, format: ${format} }`,
+    );
+  }
   if (a.team?.length) {
     s = s.replace(/^team:\s*\{\}(\s+#.*)?$/m, (_m, comment?: string) => {
       const [head, ...rows] = teamYaml(a.team!).split('\n');
@@ -269,6 +280,35 @@ const slug = (s: string) =>
     .replace(/^@[^/]+\//, '')
     .replace(/[^a-z0-9-]+/g, '-')
     .replace(/^-+|-+$/g, '') || 'project';
+
+/** The ORM a running product uses and where it keeps the tables, from its dependencies and its config (FR-WSP-19). */
+export function ormOf(root: string, components: string[]): { path: string; format: Orm } | null {
+  const uses = (d: string, names: string[]) => {
+    const p = readJson(join(root, d, 'package.json')) as { dependencies?: object; devDependencies?: object } | null;
+    return names.some((n) => n in { ...p?.dependencies, ...p?.devDependencies });
+  };
+  const dirs = [...new Set([...components, '.'])];
+  const at = (d: string, p: string) => (d === '.' ? p : `${d}/${p}`).replace(/\/\.\//g, '/').replace(/\/+$/, '');
+  // Where its config is, first: several packages may use the tables and one keeps them.
+  for (const d of dirs)
+    for (const ext of ['ts', 'js', 'mjs', 'json']) {
+      const f = join(root, d, `drizzle.config.${ext}`);
+      if (!existsSync(f)) continue;
+      const out = /\bout["']?\s*:\s*["'`]([^"'`$]+)["'`]/.exec(readFileSync(f, 'utf8'))?.[1];
+      return { path: at(d, (out ?? 'drizzle').replace(/^\.\//, '')), format: 'drizzle' };
+    }
+  for (const d of dirs) if (existsSync(join(root, d, 'prisma/schema.prisma'))) return { path: at(d, 'prisma/schema.prisma'), format: 'prisma' };
+  for (const d of dirs) if (uses(d, ['drizzle-orm'])) return { path: at(d, 'drizzle'), format: 'drizzle' };
+  for (const d of dirs) if (uses(d, ['prisma', '@prisma/client'])) return { path: at(d, 'prisma/schema.prisma'), format: 'prisma' };
+  return null;
+}
+
+/** The migrations in SQL of a product with no ORM, the first folder found; null when it has none. */
+export const sqlOf = (root: string, components: string[]): string | null =>
+  ['.', ...components]
+    .flatMap((d) => ['supabase/migrations', 'supabase/schemas', 'migrations', 'db/migrations'].map((p) => (d === '.' ? p : `${d}/${p}`)))
+    .find((p) => existsSync(join(root, p)) && statSync(join(root, p)).isDirectory() && filesUnder(join(root, p)).some((f) => f.endsWith('.sql'))) ??
+  null;
 
 /** What the folder says about the product, for the roles it needs (FR-WSP-17). */
 export function productSignals(root: string, components: string[], newProduct: boolean, locales: string[]): ProductSignals {
@@ -456,6 +496,28 @@ export async function init(opts: InitOptions, ask: Ask | null): Promise<InitRepo
     if (!/^[A-Z_][A-Z0-9_]*$/.test(testUser)) testUser = 'E2E_TEST_USER';
   }
   const base = await prompt('Which is the base branch, where finished changes land?', 'dev');
+  // The ORM, always one when the product keeps data (DEC-68): where OpenPEDD reads the tables from (FR-WSP-19).
+  const found = newProduct ? null : ormOf(root, components);
+  const said = (
+    await prompt(
+      `Which ORM holds the tables: drizzle, prisma, or none when the product keeps no data?${found ? ` Found: ${found.format}, in ${found.path}` : ''}`,
+      newProduct ? 'drizzle' : (found?.format ?? 'none'),
+    )
+  ).toLowerCase();
+  const orm = /^(drizzle|prisma)$/.exec(said)?.[0] as Orm | undefined;
+  const schema = !orm
+    ? said === 'none'
+      ? null
+      : found
+    : found?.format === orm
+      ? found
+      : { path: orm === 'prisma' ? 'prisma/schema.prisma' : 'packages/db/drizzle', format: orm };
+  const inSql = !newProduct && !schema ? sqlOf(root, components) : null;
+  if (inSql)
+    report.gaps.push(
+      `the tables are in SQL (${inSql}) with no ORM: move them to Drizzle (ARCH-33), so they are read and compared with the entities; until then they are not comparable`,
+    );
+  if (schema?.format === 'prisma') report.notRun.push({ step: "the tables, from Prisma's schema", why: 'its reader is not built yet (DEC-71)' });
   // The team: the roles the product needs, recommended; who holds each, asked (FR-WSP-17, FR-WSP-18).
   const recommended = recommendRoles(productSignals(root, newProduct ? [] : components, newProduct, locales));
   const writesWorkspace = !existsSync(join(root, 'workspace.yaml'));
@@ -469,7 +531,7 @@ export async function init(opts: InitOptions, ask: Ask | null): Promise<InitRepo
           ? 'asked only with a person at the keyboard: add them to workspace.yaml team (modules/workspace/team.md)'
           : 'nobody was named: add them to workspace.yaml team',
     });
-  const answers: Answers = { project, language, locales, components, command, testUser, base, team };
+  const answers: Answers = { project, language, locales, components, command, testUser, base, schema, team };
   report.components = newProduct ? [] : components;
   report.branch = base;
 

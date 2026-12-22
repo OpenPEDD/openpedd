@@ -2,8 +2,8 @@
 title: architect
 description: Stage 2, only when the change has a how to decide · The team decides how to build what specify defined, after reading the spec, the code and those who solved it before
 owner: Kevin
-version: "2.1"
-updated: "2026-12-21"
+version: "2.2"
+updated: "2026-12-22"
 status: draft
 ---
 
@@ -60,7 +60,7 @@ The `NFR`s, `FR`s and flows in scope · `Architecture Rules` · `Security Policy
 7. **Compares options in a table** for every non-obvious decision: cost, risk, which `NFR` each meets; the discarded one stays, with its reason.
 8. **Draws the sequence** of each flow that answers yes to one of [the four questions](../../foundations/architecture/definition-map.md#sequence-questions): it proposes it, says which one, and writes it with the person under the flow's `#### Sequence`. `pedd check` warns on a flow that names an outside service or something asynchronous and has none.
 9. **Designs how it fails**: every operation with more than one write says how it survives a crash between them (one transaction, an idempotent retry, or a compensation); every contract between modules gets a check that fails before production; each measurable `NFR` becomes a fitness function.
-10. **Updates the data model**: migrations and the schema `views.data-model` names, each table commented with its `ENT` ([`DEC-39`](../../decisions/DEC-39-data-model-read-from-schema.md)), who writes each column, the policies per role, retention and deletion.
+10. **Updates the data model**: migrations and the schema `views.data-model` names, each table commented with its `ENT` when its name does not say it ([`DEC-71`](../../decisions/DEC-71-schema-read-from-the-orm.md)), who writes each column, the policies per role, retention and deletion.
 11. **Asks the team every open decision at once**, in one sheet, each with its options and a recommendation ([`RULE-26`](../../foundations/rules/cycle.md#rule-26)), and **records each** where it belongs: a row in the area's decisions table, or an `ADR` when it has real alternatives and lasting consequences.
 12. **A `FR` or `NFR` that cannot be met as written** is edited on the branch as a `deviation`, listed in the `Spec` section; the client decides it, since it changes the what.
 
