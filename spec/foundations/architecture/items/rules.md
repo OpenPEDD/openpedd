@@ -2,8 +2,8 @@
 title: Rules
 description: An item of Domain · what always holds, and what happens when it does not
 owner: Kevin
-version: "1.3"
-updated: "2026-12-21"
+version: "1.4"
+updated: "2026-12-22"
 ---
 
 # Rules
@@ -78,7 +78,7 @@ per case, **its last column `Result`**. A combination nobody answered is a row w
 | A rule that names a process or an entity that does not exist | The `rules` view lists it, today |
 | A `policy` with no `Comes from` or no `If broken` | `pedd check`, `rules`: a warning ([`DEC-67`](../../../decisions/DEC-67-glossary-rules-branch-checks.md)) |
 | A decision table with a case left unanswered | `pedd check`, `rules`: a warning |
-| A rule with no test | **To build:** `verify`, as with any criterion |
+| A rule with no test | `pedd check`, `complete`: a warning, once a test names a rule ([`DEC-76`](../../../decisions/DEC-76-compared-by-item.md)) |
 
 ## The view [#the-view]
 

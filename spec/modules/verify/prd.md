@@ -2,7 +2,7 @@
 title: verify
 description: Stage 5 · The product judge of the delegated block; its findings go in the pull request, and a person merges
 owner: Kevin
-version: "1.15"
+version: "1.16"
 updated: "2026-12-22"
 status: draft
 ---
@@ -38,7 +38,7 @@ Per area, never the whole change: the area's `FR`s, `NFR`s and `AC`s · the diff
 
 ## Procedure
 
-0. **Brings the base in, and reads what is left**: the base is merged into the change branch, and `pedd affected --branches` leaves nothing to review ([`ARCH-35`](../../foundations/architecture/development.md#crossing)).
+0. **Brings the base in, and reads what is left**: the base is merged into the change branch, and `pedd affected --branches` leaves nothing to review ([`ARCH-35`](../../foundations/architecture/development.md#crossing)). `pedd compare --against` the base then lists where the items it touched and the code differ, and what a judge has to read of the rest ([`ARCH-36`](../../foundations/architecture/comparison.md#stages)).
 1. **Hunts by lens, in parallel**: one `verify-judge` session per lens that applies to the area ([`ARCH-14`](../../foundations/architecture/review-lenses.md)), each with only its lens and the area's pack. The Spec lens covers drift: whatever the code does that the spec does not say (an extra screen, an extra field). What a security finding names, and what Security reads, is in [`ARCH-14`](../../foundations/architecture/review-lenses.md#security-findings). Hunters read; `pedd` gathers their findings.
 2. **Evidence**: runs each criterion's tests and takes **one screenshot per `AC` with a screen**, with the test data. Renders each one in every locale and fails on a raw key. With a Walkthrough declared, drafts it from the green tests' steps and walks it in the browser ([`ARCH-07`](../../foundations/architecture/walkthroughs.md)).
 3. **Tests that can catch**, **only in the last round**: once no high finding is left, with the whole suite run once and green, and nothing else changing. Runs mutation testing over the change's code, breaking it on purpose; a mutant that survives in code implementing an `AC` is a `finding`. Then runs each `AC` again **with data it varies itself**, once `build` is done, so `build` could not have seen it. A criterion that passes only with the original data is a high `finding`.

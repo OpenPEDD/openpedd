@@ -1,7 +1,7 @@
 // `pedd check`: the spec checks, run by `runChecks` (checks/), and their report.
 import { resolve } from 'node:path';
 import type { Loose as LooseItem, Spec } from '@openpedd/reader';
-import { readSpec, viewData } from '@openpedd/reader';
+import { localesOf, readSpec, viewData } from '@openpedd/reader';
 import { readFiles } from '@openpedd/reader/files';
 import { affectedBy } from '../affected.js';
 import { ALL, CHECKS, readLock, readTests, runChecks } from '../checks/index.js';
@@ -71,7 +71,7 @@ async function check(args: string[], { cwd, out, err }: Io): Promise<number> {
   const before = (path: string): string | null => gitOut(root, ['show', `${against}:${path}`]);
   const only = opts.only ? opts.only.split(',') : CHECKS;
   const loose = only.includes('loose') ? looseState(root, ws, files, model, against) : null;
-  const tests = only.includes('criteria') ? readTests(root) : null;
+  const tests = only.includes('criteria') || only.includes('complete') ? readTests(root) : null;
   const locked = only.includes('locked') ? readLock(root) : null;
   const commits = only.includes('commits') ? commitsSince(root, against) : null;
   // What workspace.yaml `views` reads from the code is not missing in the spec (ENT-02).
@@ -88,6 +88,7 @@ async function check(args: string[], { cwd, out, err }: Io): Promise<number> {
     team: ws.data.team,
     commits,
     affected: opts.against && only.includes('coverage') ? affectedBy(root, ws, against, model) : null,
+    locales: localesOf(ws.data),
     inCode,
   });
   if (opts.json) {

@@ -2,7 +2,7 @@
 title: Architecture
 description: How architecture documents are written
 owner: Kevin
-version: "1.26"
+version: "1.27"
 updated: "2026-12-22"
 ---
 
@@ -35,6 +35,7 @@ domain and the modules; a technical choice with options is an `ADR` in `decision
 | [Measuring stability and fidelity](stability-checks.md) | `ARCH-28` | How the sweep records every frame of a load and a navigation, region by region, judges what moved, and compares the built screens with their design |
 | [Measuring drawers and navigation](navigation-checks.md) | `ARCH-29` | How the sweep opens each drawer from its screen and its address, checks Back, saving, asking and permissions, follows the pages a drawer replaced, and measures how each navigation moves |
 | [Derivations](derivations.md) | `ARCH-34` | The named steps that complete each item from others, and the three deliveries of a new project |
+| [The definition against the code](comparison.md) | `ARCH-36` | How each item is compared with the code, and where something new is written |
 | [The development cycle](development.md) | `ARCH-35` | The kinds of development, how a change propagates, what is left to review, and where two cross |
 | [Moving to Drizzle](drizzle.md) | `ARCH-33` | How a product whose tables are in SQL moves them to Drizzle without changing its database, and what stays in SQL |
 | [The screen map](screens.md) | `ARCH-30` | Section, screen, module, tabs, permission and where each role lands; the format `pedd check` reads, and how the client approves it |

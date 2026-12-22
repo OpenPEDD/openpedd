@@ -2,8 +2,8 @@
 title: General Requirements
 description: An item of Product · how well the system must perform, and how that is measured
 owner: Kevin
-version: "1.1"
-updated: "2026-12-20"
+version: "1.2"
+updated: "2026-12-22"
 ---
 
 # General Requirements
@@ -61,8 +61,8 @@ The recovery numbers are our own criterion, from a daily copy.
 
 | Found | By |
 |---|---|
-| A requirement with no number or no `Measured by` | **To build:** `pedd check`, a warning |
-| A default nobody confirmed | **To build:** `pedd check`, a warning, until the client confirms or changes it |
+| A requirement that says *fast* or *many* with no number, or has no `Measured by` | `pedd check`, `complete`: a warning ([`DEC-76`](../../../decisions/DEC-76-compared-by-item.md)) |
+| A default nobody confirmed | `complete`, a warning, until the client confirms or changes it |
 | A number production misses | The project's monitor; `verify` reads it |
 
 ## The view [#the-view]

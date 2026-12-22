@@ -2,8 +2,8 @@
 title: Permissions
 description: An item of Product · who may do what, on which rows
 owner: Kevin
-version: "1.4"
-updated: "2026-12-21"
+version: "1.5"
+updated: "2026-12-22"
 ---
 
 # Permissions
@@ -72,8 +72,9 @@ The client reads **one role at a time**, in sentences: *The supervisor can… Ca
 | Found | By |
 |---|---|
 | A cell that is no scope, or a scope on rows nobody owns | `pedd check`, today: `unknown-cell` · `unscoped` |
-| A scope that holds in one of the tables it acts on and not in another | **To build:** `unscoped` looks at every table that is not `shared`; today one is enough |
-| An action with no test for a role that may and one that may not; on `own` or `own unit`, also on somebody else's row | `build` writes them from the matrix; `verify` reads them. **To build:** `pedd check` counts them |
+| A scope that holds in one of the tables it acts on and not in another | `pedd check`, `unscoped`: every table that is not `shared` ([`DEC-76`](../../../decisions/DEC-76-compared-by-item.md)) |
+| An action with no test for a role that may and one that may not; on `own` or `own unit`, also on somebody else's row | `build` writes them from the matrix; `verify` reads them. `complete` lists the actions no test names, once one does |
+| An action the code does not check, or one it checks and nobody wrote | `pedd compare` ([`ARCH-36`](../comparison.md#items)) |
 
 ## The view [#the-view]
 

@@ -86,6 +86,17 @@ export function schemaSources(root: string, source: SchemaSource | null | undefi
   return new Map(schemaFiles(source, all.keys()).map((p) => [p, all.get(p)!]));
 }
 
+/** What a comparison reads of the code: what git keeps, but tests, copies and what was generated (DEC-76). */
+const CODE = /\.(m?[jt]sx?|py|rb|go|php|sql|vue|svelte)$|(^|\/)(\.env[\w.-]*example|design-sweep\.json|turbo\.json)$/;
+const NO_CODE = /(^|\/)(node_modules|dist|build|vendor|migrations|test|tests|__tests__|fixtures|e2e|\.claude)\/|\.(test|spec|stories|d)\.\w+$/;
+export function codeFiles(root: string): Map<string, string> {
+  const listed = gitOut(root, ['ls-files', '--cached', '--others', '--exclude-standard']) ?? '';
+  const out = new Map<string, string>();
+  for (const p of listed.split('\n'))
+    if (p && CODE.test(p) && !NO_CODE.test(p) && existsSync(join(root, p))) out.set(p, readFileSync(join(root, p), 'utf8'));
+  return out;
+}
+
 /** The items the code holds, as `views` of workspace.yaml says: not written in the spec is not missing (ENT-02). */
 export function heldInCode(root: string, ws: Workspace): string[] {
   const security = ws.data.views?.security;

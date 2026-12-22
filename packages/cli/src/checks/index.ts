@@ -5,6 +5,7 @@ import type { Affected } from '../affected.js';
 import type { LockedTest } from '../lock.js';
 import { business } from './business.js';
 import { commits } from './commits.js';
+import { complete } from './complete.js';
 import { coverage } from './coverage.js';
 import { criteria } from './criteria.js';
 import { diagrams } from './diagrams.js';
@@ -60,7 +61,9 @@ export interface CheckOptions {
   team?: unknown;
   /** For `items`: the keys of the items the code holds, from workspace.yaml's `views`. */
   inCode?: string[];
-  /** For `criteria`: the text of each test file of the code; null skips the check. */
+  /** For `complete`: the locales a glossary has a column for. */
+  locales?: string[];
+  /** For `criteria` and `complete`: the text of each test file of the code; null skips what reads them. */
   tests?: string[] | null;
   /** For `locked`: each line of tests.lock with the file's hash now (null: the file is gone); null skips the check. */
   locked?: LockedTest[] | null;
@@ -88,6 +91,7 @@ export interface Context {
   team: unknown;
   commits: CommitTitle[] | null;
   affected: Affected | null;
+  locales: string[];
   inCode: string[];
 }
 
@@ -113,6 +117,7 @@ export const ALL: Check[] = [
   useCases,
   rules,
   repeated,
+  complete,
   coverage,
   loose,
   team,
@@ -149,12 +154,16 @@ export function runChecks(
     team = null,
     commits = null,
     affected = null,
+    locales = [],
     inCode = [],
   }: CheckOptions = {},
 ): CheckResult[] {
   return only.map((name) => {
     const check = ALL.find((c) => c.name === name);
     if (!check) throw new Error(`unknown check "${name}": ${CHECKS.join(', ')}`);
-    return { name, ...check.run(model, { root: root as string, spec, budgets, before, loose, tests, locked, team, commits, affected, inCode }) };
+    return {
+      name,
+      ...check.run(model, { root: root as string, spec, budgets, before, loose, tests, locked, team, commits, affected, locales, inCode }),
+    };
   });
 }

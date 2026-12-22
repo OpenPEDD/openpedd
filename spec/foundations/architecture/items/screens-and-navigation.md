@@ -2,8 +2,8 @@
 title: Screens and Navigation
 description: An item of Product · what each role opens, and how it gets there
 owner: Kevin
-version: "1.2"
-updated: "2026-12-20"
+version: "1.3"
+updated: "2026-12-22"
 ---
 
 # Screens and Navigation
@@ -49,7 +49,7 @@ Decided by Kevin ([`DEC-66`](../../../decisions/DEC-66-six-items.md)).
 | Found | By |
 |---|---|
 | What `screens` checks today | [`ARCH-30`](../screens.md) |
-| A screen with no `Purpose` row | **To build:** `pedd check`, a warning |
+| A screen with no `Purpose` row | `pedd check`, `complete`: a warning ([`DEC-76`](../../../decisions/DEC-76-compared-by-item.md)), once the map has a `Purpose` |
 
 ## The view [#the-view]
 

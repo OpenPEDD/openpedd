@@ -2,8 +2,8 @@
 title: PRD
 description: An item of Product · what the system does for each purpose, and how it is proved
 owner: Kevin
-version: "1.3"
-updated: "2026-12-21"
+version: "1.4"
+updated: "2026-12-22"
 ---
 
 # PRD
@@ -50,9 +50,9 @@ A `draft` PRD cannot be built ([`RULE-18`](../../rules/cycle.md#rule-18)).
 
 | Found | By |
 |---|---|
-| A `specified` PRD that still has `## Notes` | **To build:** `pedd check`, fails |
+| A `specified` PRD that still has `## Notes` | `pedd check`, `complete`: fails ([`DEC-76`](../../../decisions/DEC-76-compared-by-item.md)) |
 | A requirement `now` with no criterion | `pedd check`, today: every `FR` has one |
-| Each requirement as *passes*, *fails* or *no test* | **To build:** `pedd status` |
+| A criterion no test names | `pedd status`, and `criteria` while it is built. Whether it passes is the test run's to say |
 
 ## The view [#the-view]
 
