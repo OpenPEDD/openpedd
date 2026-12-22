@@ -2,8 +2,8 @@
 title: map
 description: Stage 0 · Reads an existing product and builds its spec, module by module, until every module has its PRD; in business mode, maps the organization a new system will change
 owner: Kevin
-version: "2.10"
-updated: "2026-12-18"
+version: "2.11"
+updated: "2026-12-21"
 status: draft
 ---
 
@@ -41,7 +41,7 @@ Per module, never the whole repo: the module's files, its routes and its data sc
 
 ## Procedure
 
-0. **If the product already has a spec**, imports it instead of inferring one: converts its documents to the framework's layers, keeps its IDs (mapped to the new ones in `.pedd/id-map.json`) and its history, and checks every requirement against the code. What the code does not do, or does differently, becomes a `Q`; nothing is rewritten from scratch. `/map --from-spec <path>`.
+0. **If the [product](../../foundations/domain/product.md) (`ENT-20`) already has a spec**, imports it instead of inferring one: converts its documents to the framework's layers, keeps its IDs (mapped to the new ones in `.pedd/id-map.json`) and its history, and checks every requirement against the code. What the code does not do, or does differently, becomes a `Q`; nothing is rewritten from scratch. `/map --from-spec <path>`.
 1. Builds the index of the modules, across every code repo and component, and confirms it with the person. Each module starts `unmapped`.
 2. Extracts the `Domain Model`: entities, fields, states. **From the schema when the product has one**: it declares `views.data-model` and proposes one `ENT` per table, its fields from the columns and its relations from the foreign keys; a join table with only its two keys is a relation, one with columns of its own an associative entity. A model writes only each entity's paragraph; the person marks the tables only the system needs, which are commented `system` ([`DEC-39`](../../decisions/DEC-39-data-model-read-from-schema.md)).
 3. Extracts the `Roles & Permissions` the code enforces.
@@ -55,7 +55,7 @@ Per module, never the whole repo: the module's files, its routes and its data sc
 | What | Status |
 |---|---|
 | Inferred foundations | `live` |
-| The index of modules | Each `unmapped` until its PRD exists |
+| The index of [modules](../../foundations/domain/module.md) (`ENT-21`) | Each `unmapped` until its PRD exists |
 | One PRD per module, as each is mapped | `live` |
 | `Q`s for what could not be known | Open |
 | Anchors from the code to the IDs | `fresh` |

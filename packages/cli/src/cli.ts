@@ -111,7 +111,8 @@ const HELP = `pedd ${VERSION}
       The rename at approval: feat/automations → feat/rec-412-automations.
   pedd branch check [--head <branch>] [--target <branch>] [--sha <commit>]
       The CI branch check: the head's name, its target and where it was cut from. The base into the next
-      environment's branch is a promotion, and passes (ARCH-08).
+      environment's branch is a promotion, and passes; so does release/<name> into production and
+      into the base, and a fix into it (ARCH-08).
 
       <change> is DEV-nnn or the change branch's name. --no-push builds the branch without pushing.
       --remote <name> (default origin).
@@ -292,7 +293,7 @@ function branch(args: string[], { cwd, out }: Io): number {
       const target = opts.target || process.env.GITHUB_BASE_REF || ws.branches.base;
       const r = checkBranch(git, ws, { head, target, commit: opts.sha || 'HEAD' });
       for (const w of r.warnings) out(yellow(`! ${w}`));
-      if (r.ok) { out(green(`✓ ${head} → ${target}: ${r.kind === 'promotion' ? 'a promotion to the next environment' : `a ${r.kind} branch, cut from the right branch`}`)); return 0; }
+      if (r.ok) { out(green(`✓ ${head} → ${target}: ${r.kind === 'promotion' ? 'a promotion to the next environment' : r.kind === 'release' ? 'a release' : `a ${r.kind} branch, cut from the right branch`}`)); return 0; }
       for (const p of r.problems) out(red(`✗ ${p}`));
       if (r.fix) out(`  fix: ${r.fix}`);
       return 1;

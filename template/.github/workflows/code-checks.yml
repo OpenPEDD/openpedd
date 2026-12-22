@@ -1,0 +1,79 @@
+# The code review's fixed checks (ARCH-32, DEC-65), on every pull request and on each push to the
+# base: unsafe code, secrets, vulnerable packages and licenses, and the project's lint. They cost
+# nothing, in a private repository too. A pull request answers for what it adds; a push, for it all.
+name: code checks
+
+on:
+  pull_request:
+  push:
+    branches: [dev]                   # branches.base of workspace.yaml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: code-checks-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  unsafe-code:
+    name: Unsafe code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: Semgrep, its free edition
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/src \
+            semgrep/semgrep:1.190.0 semgrep scan --config p/default --severity ERROR --error --metrics=off ${BASE_SHA:+--baseline-commit "$BASE_SHA"}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+
+  secrets:
+    name: Secrets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0              # the history too: a secret deleted later is still there
+      - name: gitleaks
+        run: |
+          curl -fsSL -o /tmp/gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v$VERSION/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "$SHA256  /tmp/gitleaks.tar.gz" | sha256sum --check
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          /tmp/gitleaks git --redact --no-banner --verbose ${BASE_SHA:+--log-opts="$BASE_SHA..HEAD"} .
+        env:
+          VERSION: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+
+  packages:
+    name: Packages and lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0 · the version in package.json's packageManager
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Known vulnerabilities      # in what the product ships; Dependabot follows the tooling's
+        run: pnpm audit --prod --audit-level high
+      - name: Licenses
+        if: ${{ !cancelled() }}
+        run: node scripts/check-licenses.mjs
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: pnpm lint
+
+  new-packages:
+    name: New packages                # GitHub's own review, free only in a public repository
+    if: github.event_name == 'pull_request' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
