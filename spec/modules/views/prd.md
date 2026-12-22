@@ -2,8 +2,8 @@
 title: views
 description: pedd view — every project's spec drawn as maps, generated on every change, and the check that fails on what is loose
 owner: Kevin
-version: "1.19"
-updated: "2026-12-20"
+version: "1.20"
+updated: "2026-12-21"
 status: draft
 ---
 
@@ -64,7 +64,7 @@ its view and listed by `pedd check`. **A module listed `unmapped` in the modules
 | A requirement no flow carries, in a PRD with flows | `prd` |
 | A `FR` with no criterion | `prd` |
 | A transition in a PRD's `States` that its entity does not have | `prd` · `states` |
-| A role or action in a PRD's `Permissions` that `Roles & Permissions` does not have | `security` · `prd` |
+| An action in a PRD's `Actions`, or a role or action in a `Permissions` matrix written before [`DEC-69`](../../decisions/DEC-69-one-place-per-datum.md), that `Roles & Permissions` does not have | `security` · `prd` |
 | A cell of `Permissions` that is none of `yes`, `own unit`, `own` and `no` | `security` · `prd` |
 | `own unit` in a role held `everywhere`, or `own` or `own unit` on tables whose `Owner` names no person, or no group | `security` |
 | A table nothing protects, when the project lists its tables | `security` |

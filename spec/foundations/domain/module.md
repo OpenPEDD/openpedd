@@ -1,15 +1,17 @@
 ---
 title: Module
-description: ENT-21 · A part of the product that stands on its own, with its PRDs
+description: ENT-21 · An area of the business that stands on its own, with its PRDs
 owner: Kevin
-version: "1.1"
-updated: "2026-11-10"
+version: "1.2"
+updated: "2026-12-21"
 ---
 
 # ENT-21 · Module
 
-A module is **a part of the product that stands on its own**: it has its own users' goals, its own
-flows and, often, its own owner and its own tracker project. ATS, Talent pool and Career site are
+A module is **an area of the business that stands on its own**: the use cases on the same entities, each
+entity owned by one module, so a usual change touches one ([`RULE-54`](../rules/definition.md#rule-54)). It has
+its own users' goals, its own flows and, often, its own owner and its own tracker project. A screen
+belongs to one module and may show what others own. ATS, Talent pool and Career site are
 modules of Reclee; `specify` and `build` are modules of OpenPEDD.
 
 A module is described by **one or more PRDs** in `modules/<module>/`. It starts with one; when the PRD
@@ -19,7 +21,7 @@ goes over its token budget, it is **split by topic**, not by size
 
 | Field | What it holds |
 |---|---|
-| `code` | Three letters, in the requirement IDs: `FR-AIR-09` |
+| `code` | Three letters, in the requirement IDs: `FR-VEW-20` |
 | `title` | Its name, the one the code uses |
 | `prds` | Its PRDs, in `modules/<module>/` |
 | `owner` | Who answers for it |

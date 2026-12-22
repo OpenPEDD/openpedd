@@ -2,7 +2,7 @@
 title: Code review
 description: ARCH-32 · How the whole code of a product is reviewed, by fixed checks and then by AI, and the report it leaves
 owner: Kevin
-version: "1.1"
+version: "1.2"
 updated: "2026-12-20"
 ---
 
@@ -10,7 +10,7 @@ updated: "2026-12-20"
 
 **A change is reviewed when it is made ([`ARCH-13`](review.md)); the code review looks at all the code that
 exists**, for vulnerabilities and improvements ([`DEC-64`](../../decisions/DEC-64-code-review.md)). It is
-specified and not built yet. **It runs once a month, and before a launch** ([`DEC-65`](../../decisions/DEC-65-public-repo-and-code-checks.md)).
+specified, and only its fixed checks are built. **It runs once a month, and before a launch** ([`DEC-65`](../../decisions/DEC-65-public-repo-and-code-checks.md)).
 
 ## The fixed checks [#the-fixed-checks]
 
@@ -19,10 +19,12 @@ specified and not built yet. **It runs once a month, and before a launch** ([`DE
 | Code that is unsafe | Semgrep, its free edition | Every repo |
 | Secrets, in the code and its history | gitleaks; GitHub secret scanning too where the repo is public | Every repo |
 | Dependencies with a known vulnerability | The package manager's audit; GitHub dependency review too where the repo is public | Every repo |
-| Dependencies' licenses | A list of each one's license: a permissive one passes (MIT, Apache-2.0, BSD, ISC); any other is asked of a person, whose answer is kept in `workspace.yaml` | Every repo |
+| Dependencies' licenses | A list of each one's license: a permissive one passes (MIT, Apache-2.0, BSD, ISC); any other is asked of a person, whose answer is kept in `review.licenses` of `workspace.yaml` | Every repo |
 | The project's own lint | Its own | Every repo |
 
-They also run on every PR: a `critical` or `high` finding fails it, a lower one goes to the judge. GitHub's code scanning
+They also run on every PR, over what it adds: a `critical` or `high` finding fails it, a lower one goes to the judge. The
+audit and the licenses look at what the product ships, and Dependabot follows the tooling. The template
+brings them in `.github/workflows/code-checks.yml`; a running product adds that file by hand. GitHub's code scanning
 is free on a public repo and paid on a private one, so a client pays nothing extra ([`MKT-44`](../market/code-checks.md)).
 
 ## The process
