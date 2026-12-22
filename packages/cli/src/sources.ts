@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import type { SchemaSource, ViewSources } from '@openpedd/reader';
-import { schemaFiles } from '@openpedd/reader';
+import { schemaFiles, schemaFolders } from '@openpedd/reader';
 
 export type { ViewSources };
 
@@ -69,18 +69,16 @@ export function filesAt(root: string, ref: string, dirs: string[], match = /\.(m
   return out;
 }
 
-/** The folders and files `views.data-model` names, and what is read in them. */
-const SCHEMA_FILE = /\.(json|sql)$/i;
-const schemaDirs = (s: SchemaSource): string[] =>
-  [s.path, s.comments].filter((p): p is string => !!p).map((p) => p.replace(/^\.\//, '').replace(/\/+$/, ''));
+/** What an ORM keeps, and the SQL beside it. */
+const SCHEMA_FILE = /\.(json|sql|prisma)$/i;
 
 /** The files of the tables' schema `views.data-model` names (DEC-71), as path → text; at a commit, or in the working tree. */
 export function schemaSources(root: string, source: SchemaSource | null | undefined, ref?: string): Map<string, string> {
   if (!source?.path) return new Map();
   let all = new Map<string, string>();
-  if (ref) all = filesAt(root, ref, schemaDirs(source), SCHEMA_FILE) ?? all;
+  if (ref) all = filesAt(root, ref, schemaFolders(source), SCHEMA_FILE) ?? all;
   else
-    for (const d of schemaDirs(source)) {
+    for (const d of schemaFolders(source)) {
       const p = join(root, d);
       if (existsSync(p) && statSync(p).isDirectory()) walk(root, p, SCHEMA_FILE, all);
       else if (existsSync(p)) all.set(d, readFileSync(p, 'utf8'));

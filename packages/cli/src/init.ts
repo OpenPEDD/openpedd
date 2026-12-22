@@ -211,10 +211,11 @@ interface Answers {
   testUser: string;
   base: string;
   /** `views.data-model` (ENT-16): the ORM and where it keeps the tables; null for a product with none. */
-  schema: { path: string; format: Orm } | null;
+  schema: Tables | null;
   team?: Member[];
 }
 type Orm = 'drizzle' | 'prisma';
+type Tables = { path: string; format: Orm; comments?: string };
 
 /** workspace.yaml from the template's, with the answers in place and its comments kept. */
 export function workspaceYaml(template: string, a: Answers, newProduct: boolean): string {
@@ -225,11 +226,11 @@ export function workspaceYaml(template: string, a: Answers, newProduct: boolean)
   s = s.replace(/^(\s+test_user:\s*)\S+/m, (_m, head: string) => `${head}${a.testUser}`);
   s = s.replace(/^(branches:[\s\S]*?\n\s+base:\s*)\S+/m, (_m, head: string) => `${head}${a.base}`);
   if (a.schema) {
-    const { path, format } = a.schema;
+    const { path, format, comments } = a.schema;
     s = s.replace(
       /^views:\s*\{\}(\s+#.*)?$/m,
       (_m, comment?: string) =>
-        `${`views:${comment ? `${' '.repeat(34)}${comment.trim()}` : ''}`}\n  data-model: { path: ${path}, format: ${format} }`,
+        `${`views:${comment ? `${' '.repeat(34)}${comment.trim()}` : ''}`}\n  data-model: { path: ${path}, format: ${format}${comments ? `, comments: ${comments}` : ''} }`,
     );
   }
   if (a.team?.length) {
@@ -281,8 +282,36 @@ const slug = (s: string) =>
     .replace(/[^a-z0-9-]+/g, '-')
     .replace(/^-+|-+$/g, '') || 'project';
 
+/** Where Prisma 8 writes the tables when nothing says another place. */
+const PRISMA_8 = 'src/prisma/contract.json';
+
+/**
+ * Where a package's Prisma keeps the tables, from `prisma.config` first: the `contract.json` beside its contract from
+ * Prisma 8, the `schema.prisma` or the folder of them before (DEC-72). Null when it says nothing.
+ */
+function prismaOf(dir: string): { path: string; comments?: string } | null {
+  const clean = (p: string) => p.replace(/^\.\//, '').replace(/\/$/, '');
+  const beside = (p: string) => (p.includes('/') ? p.slice(0, p.lastIndexOf('/') + 1) : '');
+  const config = ['ts', 'mts', 'js', 'mjs'].map((ext) => join(dir, `prisma.config.${ext}`)).find((p) => existsSync(p));
+  const text = config ? readFileSync(config, 'utf8') : '';
+  // `contract: './a.prisma'`, `contract: { path: './a.prisma' }` or `contract: prisma7Schema('./a.prisma')`.
+  const said = (key: string) => new RegExp(`\\b${key}["']?\\s*:\\s*(?:[\\w.]+\\(\\s*|\\{\\s*path\\s*:\\s*)?["'\`]([^"'\`$]+)["'\`]`).exec(text)?.[1];
+  const contract = said('contract');
+  if (contract) {
+    const output = said('output');
+    return { path: output?.endsWith('.json') ? clean(output) : `${output ? `${clean(output)}/` : beside(clean(contract))}contract.json` };
+  }
+  const old = readJson(join(dir, 'package.json')) as { prisma?: { schema?: string } } | null;
+  const schema = said('schema') ?? old?.prisma?.schema;
+  const path = schema ? clean(schema) : ['prisma/schema.prisma', 'schema.prisma', 'prisma/schema'].find((p) => existsSync(join(dir, p)));
+  if (!path) return null;
+  const migrations = clean(said('migrations') ?? '');
+  const usual = `${path.endsWith('.prisma') ? beside(path) : `${path}/`}migrations`;
+  return migrations && migrations !== usual ? { path, comments: migrations } : { path };
+}
+
 /** The ORM a running product uses and where it keeps the tables, from its dependencies and its config (FR-WSP-19). */
-export function ormOf(root: string, components: string[]): { path: string; format: Orm } | null {
+export function ormOf(root: string, components: string[]): Tables | null {
   const uses = (d: string, names: string[]) => {
     const p = readJson(join(root, d, 'package.json')) as { dependencies?: object; devDependencies?: object } | null;
     return names.some((n) => n in { ...p?.dependencies, ...p?.devDependencies });
@@ -297,8 +326,12 @@ export function ormOf(root: string, components: string[]): { path: string; forma
       const out = /\bout["']?\s*:\s*["'`]([^"'`$]+)["'`]/.exec(readFileSync(f, 'utf8'))?.[1];
       return { path: at(d, (out ?? 'drizzle').replace(/^\.\//, '')), format: 'drizzle' };
     }
-  for (const d of dirs) if (existsSync(join(root, d, 'prisma/schema.prisma'))) return { path: at(d, 'prisma/schema.prisma'), format: 'prisma' };
+  for (const d of dirs) {
+    const found = prismaOf(join(root, d));
+    if (found) return { path: at(d, found.path), format: 'prisma', ...(found.comments ? { comments: at(d, found.comments) } : {}) };
+  }
   for (const d of dirs) if (uses(d, ['drizzle-orm'])) return { path: at(d, 'drizzle'), format: 'drizzle' };
+  for (const d of dirs) if (uses(d, ['@prisma/orm-postgres'])) return { path: at(d, PRISMA_8), format: 'prisma' };
   for (const d of dirs) if (uses(d, ['prisma', '@prisma/client'])) return { path: at(d, 'prisma/schema.prisma'), format: 'prisma' };
   return null;
 }
@@ -511,13 +544,12 @@ export async function init(opts: InitOptions, ask: Ask | null): Promise<InitRepo
       : found
     : found?.format === orm
       ? found
-      : { path: orm === 'prisma' ? 'prisma/schema.prisma' : 'packages/db/drizzle', format: orm };
+      : { path: orm === 'prisma' ? `packages/db/${PRISMA_8}` : 'packages/db/drizzle', format: orm };
   const inSql = !newProduct && !schema ? sqlOf(root, components) : null;
   if (inSql)
     report.gaps.push(
       `the tables are in SQL (${inSql}) with no ORM: move them to Drizzle (ARCH-33), so they are read and compared with the entities; until then they are not comparable`,
     );
-  if (schema?.format === 'prisma') report.notRun.push({ step: "the tables, from Prisma's schema", why: 'its reader is not built yet (DEC-71)' });
   // The team: the roles the product needs, recommended; who holds each, asked (FR-WSP-17, FR-WSP-18).
   const recommended = recommendRoles(productSignals(root, newProduct ? [] : components, newProduct, locales));
   const writesWorkspace = !existsSync(join(root, 'workspace.yaml'));

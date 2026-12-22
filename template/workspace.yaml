@@ -90,7 +90,7 @@ views: {}                               # files in the code a view reads instead
 #  security:
 #    permissions: { path: <path>, format: toml }   # role → action → yes · own unit · own · no
 #    policies: { path: <migrations dir>, format: sql }  # each CREATE POLICY … ON <table>
-#  data-model: { path: packages/db/drizzle, format: drizzle }   # where the ORM keeps the tables; schemas: [public], comments: <folder of SQL migrations> (DEC-71)
+#  data-model: { path: packages/db/drizzle, format: drizzle }   # where the ORM keeps the tables, or prisma with its contract.json or schema.prisma; schemas: [public], comments: <folder of SQL migrations> (DEC-71, DEC-72)
 
 budgets:                                # tokens per document, by layer or by folder (RULE-04); a folder wins over its layer
 #  foundations/business-map/: 8000     # the default: a business map with every process's steps
