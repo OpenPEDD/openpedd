@@ -86,6 +86,15 @@ export function schemaSources(root: string, source: SchemaSource | null | undefi
   return new Map(schemaFiles(source, all.keys()).map((p) => [p, all.get(p)!]));
 }
 
+/** The items the code holds, as `views` of workspace.yaml says: not written in the spec is not missing (ENT-02). */
+export function heldInCode(root: string, ws: Workspace): string[] {
+  const security = ws.data.views?.security;
+  return [
+    ...(security?.permissions ? ['roles', 'permissions'] : []),
+    ...(security?.policies || schemaSources(root, ws.data.views?.['data-model']).size ? ['data'] : []),
+  ];
+}
+
 /** The changes of each remote branch that differ from the working tree's: [{ name, files, changes }]. */
 function branchesOf(root: string, spec: string, here: Map<string, string>): BranchChanges[] {
   const refs = (gitOut(root, ['for-each-ref', '--format=%(refname:short)', 'refs/remotes/']) ?? '')

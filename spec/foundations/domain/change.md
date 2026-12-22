@@ -2,8 +2,8 @@
 title: Change
 description: ENT-06 · One unit of work moving through the cycle, on one branch and one pull request
 owner: Kevin
-version: "1.8"
-updated: "2026-12-20"
+version: "1.9"
+updated: "2026-12-22"
 ---
 
 # ENT-06 · Change
@@ -19,6 +19,7 @@ there is no request apart from it ([`DEC-23`](../../decisions/DEC-23-request-is-
 | `track` | `full`, `fix` or `chore` ([`ENT-11`](track.md)) |
 | `story` | The originating issue in the tracker: `REC-412` |
 | `branch` | Its branch, cut from the base when the request is made: `feat/automations` ([`ARCH-06`](../architecture/branches.md)) |
+| `origin` | Where it came from, in `definition.md`: a request, an issue, a review ([`ARCH-35`](../architecture/development.md#origin)) |
 | `definition.md` | What the client asked for, before `specify` writes it ([`ARCH-18`](../architecture/definition.md#the-conversation)) |
 | `scope` | The IDs it touches |
 | `pull_request` | Its one pull request to the base. Its `Spec` section lists every edit to `spec/`, each with its reason ([`RULE-10`](../rules/cycle.md#rule-10)); its description and `verify`'s comment are what the person reads before merging |
@@ -32,6 +33,6 @@ there is no request apart from it ([`DEC-23`](../../decisions/DEC-23-request-is-
 | `dropped` | Dropped before its definition was approved: its branch deleted, so it leaves nothing behind |
 | `retired` | Dropped after its definition was approved, through another change that names it |
 
-The track is computed from the scope, and a person can force `full`. One change has **one issue** in
+The track is computed from the scope, and a person can force `full`. What it is, from a business change to a correction, is its [kind](../architecture/development.md#kinds). One change has **one issue** in
 the tracker; its tasks are a checklist in it ([`ARCH-15`](../architecture/tracker.md)). Its history is
 git: the branch's commits and the pull request ([`DEC-49`](../../decisions/DEC-49-lean-records.md)).

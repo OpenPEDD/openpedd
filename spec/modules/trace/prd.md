@@ -2,8 +2,8 @@
 title: trace
 description: pedd status — where every PRD and requirement stands, and which criteria lack a test, read on demand
 owner: Kevin
-version: "1.3"
-updated: "2026-12-03"
+version: "1.4"
+updated: "2026-12-22"
 status: draft
 ---
 
@@ -27,6 +27,7 @@ Watching continuously, across tools and over time: that is OpenPEDD Cloud
 
 | Flow | Is |
 |---|---|
+| `F0` · Status of the definition | `pedd status`: each item written, missing or held where the spec cannot tell, how many of the 19, and the next [derivation](../../foundations/architecture/derivations.md), with what it decides and who confirms it; then the requirements by status, and how many have a test for every criterion. **This is what runs today** |
 | `F1` · Status of the product | `pedd status`: product → modules → PRDs, each with its status ([`ENT-03`](../../foundations/domain/requirement.md#lifecycle)), how many modules are still `unmapped`, and each criterion with no test named with its ID; `--module`, `--prd` to narrow |
 | `F2` · Cost | `pedd status --cost`: what each change spent, from the agents' telemetry ([`ARCH-11`](../../foundations/architecture/pipeline.md#cost-per-change)) |
 | Exception · Module or PRD not found | Says so, and suggests the closest names |

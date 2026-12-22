@@ -2,8 +2,8 @@
 title: Glossary
 description: What each thing is called, and the names no longer used
 owner: Kevin
-version: "1.43"
-updated: "2026-12-21"
+version: "1.44"
+updated: "2026-12-22"
 ---
 
 Every name used in the framework, with the one way to write it. Definitions live in the domain;
@@ -93,6 +93,9 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 | `Context Pack` | What an agent reads | [`ENT-13`](domain/context-pack.md) |
 | `Foundations` · `Derived Artifacts` · `Records` | The three kinds of objects | [`ENT-02`](domain/foundation.md) · [`ENT-15`](domain/derived-artifact.md) |
 | Group · owner · scope · held in · acts on | An entity people belong to (an organization, a team) · whose the rows of a table are: `person`, a group, both, or `shared` · the rows a role does an action on: `yes`, `own unit`, `own` or `no` · where a role counts: `everywhere` or in a group · the tables an action reads or changes | [`ENT-02`](domain/foundation.md#owners-and-roles) |
+| Derivation | A named step that completes an item from others | [`ARCH-34`](architecture/derivations.md) |
+| Kind of development | What a development is, from a business change to a correction; its track says which stages run | [`ARCH-35`](architecture/development.md#kinds) |
+| To review · no impact | An element that uses one that changed and nobody looked at · one looked at, with why nothing follows | [`ARCH-35`](architecture/development.md#propagation) |
 
 ## Inside a PRD
 

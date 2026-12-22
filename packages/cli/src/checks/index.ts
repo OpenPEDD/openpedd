@@ -1,9 +1,11 @@
 // pedd check: the spec checks, on the model @openpedd/reader gives (DEC-26). Each check is a file of
 // checks/ with its name and what it looks for; this one runs them in order.
 import type { Loose, Spec } from '@openpedd/reader';
+import type { Affected } from '../affected.js';
 import type { LockedTest } from '../lock.js';
 import { business } from './business.js';
 import { commits } from './commits.js';
+import { coverage } from './coverage.js';
 import { criteria } from './criteria.js';
 import { diagrams } from './diagrams.js';
 import { frontmatter } from './frontmatter.js';
@@ -62,6 +64,8 @@ export interface CheckOptions {
   tests?: string[] | null;
   /** For `locked`: each line of tests.lock with the file's hash now (null: the file is gone); null skips the check. */
   locked?: LockedTest[] | null;
+  /** For `coverage`: what the branch changed since it left the base; null skips the check. */
+  affected?: Affected | null;
   /** For `commits`: the commits the change adds, merges aside; null skips the check. */
   commits?: CommitTitle[] | null;
 }
@@ -83,6 +87,7 @@ export interface Context {
   locked: LockedTest[] | null;
   team: unknown;
   commits: CommitTitle[] | null;
+  affected: Affected | null;
   inCode: string[];
 }
 
@@ -108,6 +113,7 @@ export const ALL: Check[] = [
   useCases,
   rules,
   repeated,
+  coverage,
   loose,
   team,
   commits,
@@ -142,12 +148,13 @@ export function runChecks(
     locked = null,
     team = null,
     commits = null,
+    affected = null,
     inCode = [],
   }: CheckOptions = {},
 ): CheckResult[] {
   return only.map((name) => {
     const check = ALL.find((c) => c.name === name);
     if (!check) throw new Error(`unknown check "${name}": ${CHECKS.join(', ')}`);
-    return { name, ...check.run(model, { root: root as string, spec, budgets, before, loose, tests, locked, team, commits, inCode }) };
+    return { name, ...check.run(model, { root: root as string, spec, budgets, before, loose, tests, locked, team, commits, affected, inCode }) };
   });
 }

@@ -3,6 +3,7 @@
 
 import type { Doc } from '../markdown.js';
 import { clean, colOf, tableUnder } from '../markdown.js';
+import { neededBy } from './derivations.js';
 import { prep } from './prep.js';
 import type { Spec } from './spec.js';
 import { readUseCases } from './use-cases.js';
@@ -27,49 +28,33 @@ export interface ItemsOptions {
 }
 
 /** The items and records, in the order they open. Each `key` is the name of its page in `architecture/items/`. */
-export const ITEMS: Item[] = [
-  { key: 'goal', name: 'Goal', part: 'Business', needs: [] },
-  { key: 'roles', name: 'Roles', part: 'Business', needs: ['goal'] },
-  { key: 'initial-assessment', name: 'Initial Assessment', part: 'Business', record: true, needs: ['goal', 'roles'] },
-  { key: 'processes', name: 'Processes', part: 'Business', needs: ['goal', 'roles'] },
-  { key: 'glossary', name: 'Glossary', part: 'Domain', needs: ['processes'] },
-  { key: 'rules', name: 'Rules', part: 'Domain', needs: ['processes', 'glossary'] },
-  { key: 'entities', name: 'Entities', part: 'Domain', needs: ['processes', 'glossary', 'rules'] },
-  { key: 'general-requirements', name: 'General Requirements', part: 'Product', needs: ['goal', 'roles', 'processes'] },
-  { key: 'brand', name: 'Brand', part: 'Product', needs: ['goal'] },
-  { key: 'design-system', name: 'Design System', part: 'Product', needs: ['brand'] },
-  { key: 'use-cases', name: 'Use Cases', part: 'Product', needs: ['goal', 'roles', 'processes', 'rules', 'entities'] },
-  { key: 'modules', name: 'Modules', part: 'Product', needs: ['processes', 'entities', 'use-cases'] },
-  {
-    key: 'screens-and-navigation',
-    name: 'Screens and Navigation',
-    part: 'Product',
-    needs: ['roles', 'processes', 'entities', 'modules', 'use-cases'],
-  },
-  { key: 'permissions', name: 'Permissions', part: 'Product', needs: ['roles', 'processes', 'modules', 'use-cases', 'screens-and-navigation'] },
-  { key: 'system', name: 'System Structure', part: 'Architecture', needs: ['goal', 'processes', 'general-requirements', 'modules'] },
-  { key: 'environments', name: 'Environments', part: 'Architecture', needs: ['goal', 'general-requirements', 'system'] },
-  { key: 'authentication', name: 'Authentication', part: 'Architecture', needs: ['roles', 'system', 'environments'] },
-  {
-    key: 'prd',
-    name: 'PRD',
-    part: 'Product',
-    needs: [
-      'processes',
-      'rules',
-      'entities',
-      'general-requirements',
-      'design-system',
-      'modules',
-      'use-cases',
-      'screens-and-navigation',
-      'permissions',
-    ],
-  },
-  { key: 'data', name: 'Data', part: 'Architecture', needs: ['entities', 'permissions', 'environments', 'prd'] },
-  { key: 'integrations', name: 'Integrations', part: 'Architecture', needs: ['processes', 'use-cases', 'system'] },
-  { key: 'seed-data', name: 'Seed Data', part: 'Architecture', record: true, needs: ['initial-assessment', 'entities', 'data'] },
+const NAMES: Omit<Item, 'needs'>[] = [
+  { key: 'goal', name: 'Goal', part: 'Business' },
+  { key: 'roles', name: 'Roles', part: 'Business' },
+  { key: 'initial-assessment', name: 'Initial Assessment', part: 'Business', record: true },
+  { key: 'processes', name: 'Processes', part: 'Business' },
+  { key: 'glossary', name: 'Glossary', part: 'Domain' },
+  { key: 'rules', name: 'Rules', part: 'Domain' },
+  { key: 'entities', name: 'Entities', part: 'Domain' },
+  { key: 'general-requirements', name: 'General Requirements', part: 'Product' },
+  { key: 'brand', name: 'Brand', part: 'Product' },
+  { key: 'design-system', name: 'Design System', part: 'Product' },
+  { key: 'use-cases', name: 'Use Cases', part: 'Product' },
+  { key: 'modules', name: 'Modules', part: 'Product' },
+  { key: 'screens-and-navigation', name: 'Screens and Navigation', part: 'Product' },
+  { key: 'permissions', name: 'Permissions', part: 'Product' },
+  { key: 'system', name: 'System Structure', part: 'Architecture' },
+  { key: 'environments', name: 'Environments', part: 'Architecture' },
+  { key: 'authentication', name: 'Authentication', part: 'Architecture' },
+  { key: 'prd', name: 'PRD', part: 'Product' },
+  { key: 'data', name: 'Data', part: 'Architecture' },
+  { key: 'integrations', name: 'Integrations', part: 'Architecture' },
+  { key: 'seed-data', name: 'Seed Data', part: 'Architecture', record: true },
 ];
+const RECORDS = new Set(NAMES.filter((i) => i.record).map((i) => i.key));
+
+/** Each with what it needs first, read from the derivations. A record may not apply, so only another record waits for one. */
+export const ITEMS: Item[] = NAMES.map((i) => ({ ...i, needs: neededBy(i.key).filter((k) => i.record || !RECORDS.has(k)) }));
 
 /** A template's document nobody filled yet says so (`**Empty.**`). */
 const filled = (d: Doc | null | undefined): d is Doc => !!d && !/^\*\*Empty\.\*\*/m.test(d.lines.join('\n'));

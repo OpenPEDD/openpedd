@@ -14,7 +14,7 @@ person decides it at the merge.
 
 ## Before the first line
 
-1. **The branch**: the change's branch, the one its pull request is open from. In parallel, `/build-batch` gives you a short branch of your own, merged locally into it.
+1. **The branch**: the change's branch, the one its pull request is open from. **`pedd affected` passes on it**: something left to review goes back to the stage that defines it, before any code. In parallel, `/build-batch` gives you a short branch of your own, merged locally into it.
 2. **The pack, and nothing else**: `get_context_for <task>` (the OpenPEDD MCP), or the pack `/build-tests` wrote. The task, its `FR`s and criteria, its red tests, the area's `ARCH` documents, the web guides it carries. Then the code it names. Not the next task, not the conversation of another stage.
 3. **The red tests run red**, and fail for the reason the criterion gives. A test that is green already, or red for another reason, is a technical question to whoever runs the stage, before any code.
 

@@ -12,14 +12,13 @@ export { UsageError } from './lib/errors.js';
 export const NOT_BUILT: Record<string, string> = {
   doctor: 'needs the stack detection and the baseline gaps (modules/workspace)',
   update: 'needs the manifest pedd init writes (.pedd/manifest.json)',
-  status: 'needs the requirements by status and the criteria with their tests (modules/trace)',
 };
 
 /** The commands the framework no longer has (DEC-49), and what does their work now. */
 export const REMOVED: Record<string, string> = {
   index: 'no spec graph: pedd check and pedd view read the spec directly',
   trace: 'each criterion has a test named with its ID; pedd check finds the ones with none',
-  impact: 'search the code and the spec for the IDs a change touches',
+  impact: 'pedd affected says what a branch changed and what is left to review',
   sweep: 'specify asks its questions in its own session',
   records: 'the pull request is the record: its Spec section lists every spec edit',
   weigh: 'deltas and their weights are gone: each spec edit is listed in the pull request',

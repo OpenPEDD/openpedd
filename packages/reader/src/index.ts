@@ -25,10 +25,26 @@ export type { ChangeSource } from './model/changes.js';
 export { changeIds, isChangeId, nextChangeId } from './model/changes.js';
 export type { Agreement, Definition, DefinitionInput, DefinitionItem } from './model/definition.js';
 export { DEFINITION_STATUSES, ITEM_STATES, readDefinition, writeDefinition } from './model/definition.js';
+export type { DefiningStage, Delivery, Derivation } from './model/derivations.js';
+export { DELIVERIES, DERIVATIONS, neededBy, reaches, stageOf } from './model/derivations.js';
 export type { EntitiesDraft, TablesDraft } from './model/drafts.js';
 export { draftEntities, draftTables } from './model/drafts.js';
 export type { FlowForm, FormEnd, FormPath, FormStep } from './model/flow-form.js';
 export { flowForm } from './model/flow-form.js';
+export type {
+  ChangeKind,
+  Crossing,
+  DevelopmentGroup,
+  DevelopmentType,
+  ElementChange,
+  Impact,
+  ItemImpact,
+  ItemState,
+  NoImpact,
+  SpecElement,
+  ToReview,
+} from './model/impact.js';
+export { changesBetween, crossings, DEVELOPMENT_TYPES, readElements, readImpact, readNoImpact, typeOf } from './model/impact.js';
 export type { Item, ItemPart, ItemRead, ItemsOptions } from './model/items.js';
 export { ITEMS, readItems } from './model/items.js';
 export type { AlternateFlow, DocumentCriterion, DocumentRequirement, Flow, FlowStep, Metric, Missing, PrdSection } from './model/prd-document.js';
@@ -52,4 +68,4 @@ export type { OpenAt, RenderViewsOptions } from './views/render.js';
 export type { Scope, ScopeInput } from './views/scope.js';
 export type { Approval, ApprovedIn, Owner, Piece as StagePiece, PieceState, Stage, StageRead, StageState, Stages } from './views/stages.js';
 export { PIECE_STATES, readStages, STAGE_STATES, STAGES } from './views/stages.js';
-export const VERSION = '0.29.0';
+export const VERSION = '0.30.0';
