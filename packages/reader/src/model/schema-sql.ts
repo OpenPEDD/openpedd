@@ -4,7 +4,7 @@ import type { TablePolicy } from './schema.js';
 import { idOf } from './schema-files.js';
 
 export interface SqlSays {
-  /** What each table's comment says it is: `ENT-nn` or `system`. */
+  /** What each table's comment says it is: `ENT-nn`, several when it keeps several, or `system`. */
   comments: Map<string, string>;
   /** Whether each table made or changed there has row-level security. */
   guarded: Map<string, boolean>;
@@ -28,10 +28,10 @@ const SAID = new RegExp(
   'gi',
 );
 
-/** What an `ENT-nn` or `system` at the start of a comment says, whatever follows it. */
+/** What the `ENT-nn`, or several with a comma between them, or the `system` a comment starts with says, whatever follows. */
 export function isSaid(comment: string): string | null {
-  const says = comment.match(/^\s*(ENT-\d+|system)\b/i)?.[1];
-  return says ? (/^system$/i.test(says) ? 'system' : says.toUpperCase()) : null;
+  const says = comment.match(/^\s*(ENT-\d+(?:, ?ENT-\d+)*|system)\b/i)?.[1];
+  return says ? (/^system$/i.test(says) ? 'system' : says.toUpperCase().replace(/, ?/g, ', ')) : null;
 }
 
 /** What `for`, `to`, `using` and `with check` say after a policy's table. */

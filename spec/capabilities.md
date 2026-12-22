@@ -2,14 +2,14 @@
 title: What OpenPEDD can do
 description: Every capability, procedure and tool of the framework in one place, for whoever wants to use it
 owner: Kevin
-version: "2.10"
-updated: "2026-12-20"
+version: "2.11"
+updated: "2026-12-22"
 ---
 
 # What OpenPEDD can do
 
 **Pre-release:** all of this is specified. What runs today is `pedd check`, `pedd view`, `pedd init`,
-`pedd install`, `pedd branch`, `pedd lock`, `pedd step`, `pedd time`, `pedd size` and `pedd pieces`. Each row points to where it is defined;
+`pedd install`, `pedd draft`, `pedd branch`, `pedd lock`, `pedd step`, `pedd time`, `pedd size` and `pedd pieces`. Each row points to where it is defined;
 this page defines nothing. **The core keeps what someone reads to decide or a check uses to verify**
 ([`DEC-46`](decisions/DEC-46-lean-definition.md) · [`DEC-47`](decisions/DEC-47-lean-views.md) ·
 [`DEC-48`](decisions/DEC-48-lean-cycle.md) · [`DEC-49`](decisions/DEC-49-lean-records.md) ·
@@ -103,6 +103,7 @@ One branch and one pull request per change ([Branches](foundations/architecture/
 | `pedd check` | Runs the checks: frontmatter, links, size (a warning), status, criteria with their tests, locked tests, loose items, the screen map against the modules; as warnings, a flow that needs a sequence and has none, an item of the definition written before what it needs first, and what the goal, the roles and the processes still lack; fails when those contradict each other |
 | `pedd lock` | Locks the test files that name a criterion in `tests.lock`, at the end of `build·tests` |
 | `pedd view` | The spec as maps; `<kind> <id>` scopes it, `--watch`, `--format mermaid`, `--locale` |
+| `pedd draft tables` · `pedd draft entities` | The table of each entity that has none, and the entity of each table that is none, for a person to review ([the drafts](modules/views/data-model.md#the-drafts)) |
 | `pedd status` | Where the product stands: requirements by status, criteria without a test |
 | `pedd branch` | Creates a change's branch from the right base |
 | `pedd step start <stage>` · `deliver` · `pass` · `reject` | A step's clock, stamped by the tool ([steps](foundations/domain/trace-event.md#steps)) |

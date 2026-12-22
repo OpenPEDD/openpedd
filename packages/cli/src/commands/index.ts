@@ -2,6 +2,7 @@
 import { branchCommand } from './branch.js';
 import { checkCommand } from './check.js';
 import type { Command } from './command.js';
+import { draftCommand } from './draft.js';
 import { initCommand } from './init.js';
 import { installCommand } from './install.js';
 import { lockCommand } from './lock.js';
@@ -15,6 +16,7 @@ export const COMMANDS: Command[] = [
   checkCommand,
   lockCommand,
   viewCommand,
+  draftCommand,
   initCommand,
   branchCommand,
   stepCommand,

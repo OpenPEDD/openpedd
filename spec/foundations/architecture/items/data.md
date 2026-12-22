@@ -2,7 +2,7 @@
 title: Data
 description: An item of Architecture · whose each row is, and what protects it
 owner: Kevin
-version: "1.3"
+version: "1.4"
 updated: "2026-12-22"
 ---
 
@@ -26,7 +26,7 @@ Each at its [level](../definition-map.md#levels).
 |---|---|---|
 | Decision | Whose each row is and what protects it. Decided by: the team | `answered` |
 | Source | [Entities](entities.md), [Permissions](permissions.md), [Environments](environments.md), [PRD](prd.md), and the team | `answered` |
-| Transformation | Each entity becomes a table, and each relation with data of its own too; the team says whose each row is and what protects it. A product that exists is read the other way: its tables propose the entities, and a person completes them | `answered` |
+| Transformation | Each entity becomes a table, and each relation with data of its own too; the team says whose each row is and what protects it. A product that exists is read the other way: its tables propose the entities, and a person completes them. [`pedd draft`](../../../modules/views/data-model.md#the-drafts) writes the first draft of either | `answered` |
 | Standard | [The form](#the-form). Always with an ORM; access is controlled [in the system and in the database](#two-barriers) | `answered` |
 | View | The tables with their owner and protection, drawn from the schema, each beside its entity | `answered` |
 | Freshness | The schema, an entity or a permission changes. `architect` edits it; `verify` compares it with the code | `answered` |
