@@ -2,8 +2,8 @@
 title: Branches and tasks
 description: ARCH-06 · The one branch and one pull request of each change, chained or not, its tasks as commits, how it merges, commit titles, the base's protection, and its issue in the tracker
 owner: Kevin
-version: "1.18"
-updated: "2026-12-21"
+version: "1.19"
+updated: "2026-12-22"
 ---
 
 # ARCH-06 · Branches and tasks
@@ -32,7 +32,8 @@ dev ─────────────────────────�
 **A branch a tool names**: `dependabot/…` enters as a `chore` into the base; `claude/…` is renamed to a change
 branch, with `git branch -m`, before its PR ([`DEC-63`](../../decisions/DEC-63-technical-defaults.md)).
 
-The prefix of the change branch follows the track: `feat/` for `full`, `fix/`, `chore/`. A
+The prefix of the change branch follows the track: `feat/` for `full`, `fix/`, `chore/`. A `chore` that only
+orders the code may be named `refactor/` by hand ([`DEC-70`](../../decisions/DEC-70-scripts-in-typescript.md)). A
 `fix --urgent` is cut from production and merges there and back into the base ([`ARCH-08`](release.md)).
 
 ## The pull request [#the-pull-request-to-the-base]
@@ -129,7 +130,7 @@ issue with a non-closing word.
 # workspace.yaml
 branches:
   base: dev                    # where finished changes land
-  change: "{prefix}/{slug}"    # feat/, fix/ or chore/, by track; its tasks are commits
+  change: "{prefix}/{slug}"    # feat/, fix/ or chore/, by track, or refactor/; its tasks are commits
   edit: "edit/{change}-{n}"    # one per edit to an agreed request
 ```
 

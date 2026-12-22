@@ -6,7 +6,8 @@ export const TRACK_PREFIX: Record<string, string> = { full: 'feat', fix: 'fix', 
 
 /** The tracks DEC-48 retired, and what each is now. */
 export const RETIRED_TRACKS: Record<string, string> = { story: '--track full', cover: '--track full', hotfix: '--track fix --urgent' };
-export const PREFIXES = [...new Set(Object.values(TRACK_PREFIX))];
+/** Every prefix a change branch may have. `refactor/` is a `chore` named by hand: the track never gives it (DEC-70). */
+export const PREFIXES = [...new Set(Object.values(TRACK_PREFIX)), 'refactor'];
 
 /** What each placeholder may hold. */
 const PART: Record<string, string> = {
