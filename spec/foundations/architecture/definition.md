@@ -92,7 +92,7 @@ off.
 
 | Field | Holds | Written when |
 |---|---|---|
-| `status` | `draft` · `confirmed` · `agreed` ([`DEC-27`](../../decisions/DEC-27-request-agreed.md)) | Born `agreed` from an accepted request. The other two: a development defined on its branch, and requests [from before](requests.md#before) |
+| `status` | `draft` · `confirmed` · `agreed` ([`DEC-27`](../../decisions/DEC-27-request-agreed.md)) | Born `agreed` from an agreed request. The other two: a development defined on its branch, and requests [from before](requests.md#before) |
 | `agreed` | `by`, the builder's name, and `at`, the date and time | The builder takes it |
 | `prds` | The paths of the PRDs the client confirmed it touches | The client confirms, or an edit changes them |
 

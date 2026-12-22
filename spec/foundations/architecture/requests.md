@@ -20,7 +20,7 @@ A **request** ([`ENT-25`](../domain/request.md)) and a **development** ([`ENT-06
 
 ## A request that is ready [#ready]
 
-It is sent only when it answers five things ([`DEC-61`](../../decisions/DEC-61-requests-ideas-interview.md)). One that lacks any stays, or
+It is confirmed only when it answers five things ([`DEC-61`](../../decisions/DEC-61-requests-ideas-interview.md)). One that lacks any stays, or
 goes back to, `draft`, with the question that is missing.
 
 | It says | For example |
@@ -39,12 +39,12 @@ The conversation reads the other open requests and the developments not built ye
 
 | Finds | Proposes | For example |
 |---|---|---|
-| It asks for what another already does | Not to send it, and shows the other | A reminder, already in progress |
+| It asks for what another already does | Not to ask for it again, and shows the other | A reminder, already in progress |
 | Two results that serve apart | Two requests | A reminder, and a list of who did not come |
 | The same people, data and screen as another | To join it | The reminder also by email |
 | Nothing of that | To leave it apart | — |
 
-## Accepted: what it brings [#accepted]
+## Agreed: what it brings [#agreed]
 
 | It brings | When |
 |---|---|
@@ -77,7 +77,7 @@ One made before `DEC-77` has its branch since it was asked for, and `status: dra
 | `confirmed` | It [is ready](#ready) and the client confirmed the summary |
 | `agreed` | The builder took it, with who and when. Every new one starts here. Developments are taken in the order of `agreed.at` |
 
-## An edit once accepted [#edit-branch]
+## An edit once agreed [#edit-branch]
 
 An agreed definition is changed only through a pull request the builder merges.
 
@@ -99,7 +99,7 @@ the new name pushed and the old one deleted, and the pull request retargeted to 
 
 | It is dropped | What happens |
 |---|---|
-| **While it is a request** | It is `withdrawn` or `rejected`. The repo never knew of it |
+| **While it is a request** | It is `withdrawn` or `declined`. The repo never knew of it |
 | **A development, before its definition is approved** | The branch is deleted and the change is `dropped`. No issue or task exists yet, so there is nothing to undo |
 | **After it** | It is retired through a change: its requirements removed from the spec on that change's branch and listed in its pull request's `Spec` section, its issue closed and its open tasks `canceled`; the change is `retired` ([`ENT-06`](../domain/change.md)), so git says why |
 

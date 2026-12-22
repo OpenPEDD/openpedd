@@ -15,7 +15,7 @@ origin: RECLEE-1442
 ## What was asked
 
 Kevin, 2026-12-15 to 2026-12-22: *"los pedidos y el desarrollo son dos cosas aparte"*: a client asks for what they want with no branch
-in the repo, repeated asks are seen before they are sent, and one accepted may bring several developments or join one.
+in the repo, repeated asks are seen before they are confirmed, and one agreed may bring several developments or join one.
 
 ## Items
 
@@ -23,7 +23,7 @@ in the repo, repeated asks are seen before they are sent, and one accepted may b
 |---|---|---|
 | The decision, `ENT-25` and `ARCH-21` | done | — |
 | `pedd` and the reader read those with a branch from before | done | — |
-| The Cloud keeps the request until it is accepted | deferred | Its PRD is in the Cloud's repo |
+| The Cloud keeps the request until it is agreed | deferred | Its PRD is in the Cloud's repo |
 
 ## Decisions
 

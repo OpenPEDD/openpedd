@@ -54,7 +54,7 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 | Change branch · base | The one branch of a change, and where it merges through one pull request; a task is a commit on it | [`ARCH-06`](architecture/branches.md) |
 | `Spec` section | The part of a change's pull request that lists every edit to the spec, each with its reason; a person approves them at the merge | [`RULE-10`](rules/cycle.md#rule-10) |
 | Undeclared assumption | One `verify` finds in the code that the `Spec` section does not list | [`ARCH-11`](architecture/pipeline.md#nothing-left-unrecorded) |
-| Request | What someone asks for, before it is work: `draft`, `sent`, `accepted`, `rejected`, `withdrawn` | [`ENT-25`](domain/request.md) |
+| Request | What someone asks for, before it is work: `draft`, `confirmed`, `agreed`, `declined`, `withdrawn` | [`ENT-25`](domain/request.md) |
 | `requested` · `dropped` · `retired` | A change with only its definition; one dropped before approval, or retired after it | [`ENT-06`](domain/change.md) |
 | `draft` · `confirmed` · `agreed` | A definition on its branch: being defined and confirmed, only in those from before `DEC-77`; taken by the builder and queued. `agreed` is not `accepted`, a requirement's status once merged | [`DEC-27`](../decisions/DEC-27-request-agreed.md) |
 | Edit branch · `edit/` | One edit to an agreed request, merged into its branch by the builder | [`ARCH-21`](architecture/requests.md#edit-branch) |

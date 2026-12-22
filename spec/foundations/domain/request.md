@@ -24,28 +24,28 @@ progress is read ([`DEC-77`](../../decisions/DEC-77-requests-apart.md)).
 | `data` | text | What data it uses |
 | `result` | text | What result is expected |
 | `items` · `summary` | text | What was said, item by item, and its summary ([`ARCH-18`](../architecture/definition.md)) |
-| `reason` | text | Why it was rejected; when it repeats another, that one |
-| `developments` | `ENT-06[]` | The developments it brought or joined, once accepted |
+| `reason` | text | Why it was declined; when it repeats another, that one |
+| `developments` | `ENT-06[]` | The developments it brought or joined, once agreed |
 
 ## States
 
 | State | Means |
 |---|---|
 | `draft` | Whoever asks is still defining it |
-| `sent` | They confirmed it, and it waits for an answer |
-| `accepted` | The team takes it. The request ends here and the cycle starts |
-| `rejected` | It will not be done, with its reason |
+| `confirmed` | They confirmed it, and it waits for an answer |
+| `agreed` | The team takes it. The request ends here and the cycle starts |
+| `declined` | It will not be done, with its reason |
 | `withdrawn` | Whoever asked took it back |
 
 ## Transitions
 
 | From | To | When |
 |---|---|---|
-| `draft` | `sent` | Whoever asks confirms its summary, and [it is ready](../architecture/requests.md#ready) |
-| `sent` | `draft` | An answer is missing: it goes back with the question |
-| `sent` | `accepted` | The team takes it |
-| `sent` | `rejected` | The team says no, with a reason |
+| `draft` | `confirmed` | Whoever asks confirms its summary, and [it is ready](../architecture/requests.md#ready) |
+| `confirmed` | `draft` | An answer is missing: it goes back with the question |
+| `confirmed` | `agreed` | The team takes it |
+| `confirmed` | `declined` | The team says no, with a reason |
 | `draft` | `withdrawn` | Whoever asked takes it back |
-| `sent` | `withdrawn` | Whoever asked takes it back |
+| `confirmed` | `withdrawn` | Whoever asked takes it back |
 
-What happens once it is accepted is its development's: an edit, a cancellation, the merge.
+What happens once it is agreed is its development's: an edit, a cancellation, the merge.
