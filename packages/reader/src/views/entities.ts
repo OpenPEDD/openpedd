@@ -1,10 +1,10 @@
 // entities: each entity with its fields; a field that names another entity is a relation; the modules
 // whose PRDs cite it.
-import { posix } from 'node:path';
 import { prep } from '../model/prep.js';
+import { relationsOf } from '../model/relations.js';
 import type { Spec } from '../model/spec.js';
 import type { Loose, View, ViewEdge, ViewNode, ViewSources } from './common.js';
-import { at, clean, idsIn, loose, moduleOfPath, view } from './common.js';
+import { at, clean, loose, moduleOfPath, view } from './common.js';
 
 export function build(model: Spec, sources: ViewSources): { view: View; loose: Loose[] } {
   const c = prep(model, sources);
@@ -18,7 +18,6 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
       loose: [],
     };
 
-  const byFile = new Map([...c.entities.values()].map((e) => [e.path, e.id]));
   const nodes: ViewNode[] = [],
     edges: ViewEdge[] = [],
     out: Loose[] = [];
@@ -33,17 +32,17 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
       what: e.what,
       fields: e.fields.map((f) => ({ name: f.name, type: f.type || null, holds: f.holds, line: f.line })),
     });
-    for (const f of e.fields) {
-      // A field naming another entity, by link or by ID, is a relation; its type says how many.
-      const linked = [...`${f.type} ${f.holds}`.matchAll(/\]\(([^)#\s]+\.md)/g)]
-        .map((m) => byFile.get(posix.normalize(posix.join(posix.dirname(e.path), m[1]))))
-        .filter((x): x is string => !!x);
-      const named = idsIn(`${f.type} ${f.holds}`).filter((x) => c.entities.has(x));
-      for (const to of new Set([...linked, ...named]))
-        if (to !== e.id || named.includes(to)) {
-          edges.push({ from: e.id, to, type: 'relation', label: `${f.name}${/\[\]/.test(f.type) ? ' []' : ''}`, at: e.path, line: f.line });
-        }
-    }
+    for (const f of e.fields)
+      for (const { to, ends } of relationsOf(c, e, f))
+        edges.push({
+          from: e.id,
+          to,
+          type: 'relation',
+          label: `${f.name}${ends === 'many' ? ' []' : ''}`,
+          ...(ends === 'optional' ? { ends } : {}),
+          at: e.path,
+          line: f.line,
+        });
     // The modules that use it: those whose PRDs cite it, by ID or by link.
     const users = new Map<string, { path: string; line: number }>();
     for (const x of c.ids.cited)

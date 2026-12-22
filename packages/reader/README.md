@@ -33,7 +33,8 @@ hands it, as path → text: it never reads the spec from a disk.
 |---|---|
 | `decisions` | Each `DEC-nn` and `ADR-nn` file: its heading, `Status`, `Supersedes`, and every ID and module its body cites |
 | `entities` · `states` | Each `ENT-nn` file of `foundations/domain/`: `Fields`, `States`, `Transitions`; the PRDs that cite it |
-| `security` | `Roles & Permissions` (`Permissions`) and `Security Policy` (`Tables`, `SEC-nn` headings), found by title or by folder (`roles`, `security`); or `sources.files`, the TOML, YAML, JSON and SQL `workspace.yaml` names under `views.security` |
+| `data-model` | The tables as the ORM keeps them, `sources.files` under `views.data-model` of `workspace.yaml` (Drizzle's `snapshot.json`, 0.x and 1.0; the comments of its `.sql`), each beside its entity. `readSchema(source, files)` gives them alone, and `schemaFiles(source, paths)` says which files to read ([DEC-71](../../spec/decisions/DEC-71-schema-read-from-the-orm.md)) |
+| `security` | `Roles & Permissions` (`Permissions`) and `Security Policy` (`Tables`, `SEC-nn` headings), found by title or by folder (`roles`, `security`); or `sources.files`, the TOML, YAML, JSON and SQL `workspace.yaml` names under `views.security`, or the same schema |
 | `context` | `sources.workspace.components`, `sources.packages` (the workspace graph), `sources.stack`, the `Providers` of `Integrations` |
 | `code` | `sources.codeIndex`: each entry's `Where`, `IDs` and `Symbols` |
 | `business` | The `Business Map` |
@@ -47,7 +48,7 @@ A view whose source is not given is `empty`, naming what fills it. Every node an
 items** (RULE-27) come in `loose`, each with the view that marks it, the item as written (`says`), its
 ID, its file and line, and what is loose: `undefined-id`, `cites-nothing`, `supersedes-unknown`,
 `supersedes-loop`, `not-cited`, `missing-end`, `no-flow`, `no-criterion`, `unknown-transition`,
-`unknown-role`, `unknown-action`, `unprotected`, `unowned`, `owner-differs`, `unheld`, `unknown-group`, `untargeted`,
+`unknown-role`, `unknown-action`, `unprotected`, `undocumented`, `unknown-entity`, `unreadable-schema`, `unowned`, `owner-differs`, `unheld`, `unknown-group`, `untargeted`,
 `unknown-table`, `unknown-cell`, `unscoped`, `no-mark`,
 `unknown-module`. An ID linked to another
 spec (`[RULE-01](https://…)`) is defined there.

@@ -1,10 +1,11 @@
 // What `pedd view` and `pedd check` hand the reader beyond the spec (ARCH-22): the workspace, the files
-// `views.security` names, the stack, the workspace graph, the code index, the trace, and every change
+// `views.security` and `views.data-model` name, the stack, the workspace graph, the code index, the trace, and every change
 // branch's `changes/`. Each one missing leaves its view empty; nothing here fails for lack of it.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import type { ViewSources } from '@openpedd/reader';
+import type { SchemaSource, ViewSources } from '@openpedd/reader';
+import { schemaFiles } from '@openpedd/reader';
 
 export type { ViewSources };
 
@@ -40,12 +41,12 @@ function walk(root: string, dir: string, match: RegExp, out: Map<string, string>
  * The text of every file under some folders at a commit, as path (from `root`) → text, read in one
  * `git cat-file --batch`. Null when the commit cannot be read.
  */
-export function filesAt(root: string, ref: string, dirs: string[]): Map<string, string> | null {
+export function filesAt(root: string, ref: string, dirs: string[], match = /\.(md|jsonl|ya?ml)$/): Map<string, string> | null {
   const prefix = (gitOut(root, ['rev-parse', '--show-prefix']) ?? '').trim();
   if (gitOut(root, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]) === null) return null;
   const listed = gitOut(root, ['ls-tree', '-r', '--name-only', '--full-tree', ref, '--', ...dirs.map((d) => `${prefix}${d}`)]);
   if (listed === null) return null;
-  const paths = listed.split('\n').filter((p) => p && /\.(md|jsonl|ya?ml)$/.test(p));
+  const paths = listed.split('\n').filter((p) => p && match.test(p));
   const out = new Map<string, string>();
   if (!paths.length) return out;
   const buf = execFileSync('git', ['cat-file', '--batch'], {
@@ -66,6 +67,25 @@ export function filesAt(root: string, ref: string, dirs: string[]): Map<string, 
     at = nl + 1 + size + 1;
   }
   return out;
+}
+
+/** The folders and files `views.data-model` names, and what is read in them. */
+const SCHEMA_FILE = /\.(json|sql)$/i;
+const schemaDirs = (s: SchemaSource): string[] =>
+  [s.path, s.comments].filter((p): p is string => !!p).map((p) => p.replace(/^\.\//, '').replace(/\/+$/, ''));
+
+/** The files of the tables' schema `views.data-model` names (DEC-71), as path → text; at a commit, or in the working tree. */
+export function schemaSources(root: string, source: SchemaSource | null | undefined, ref?: string): Map<string, string> {
+  if (!source?.path) return new Map();
+  let all = new Map<string, string>();
+  if (ref) all = filesAt(root, ref, schemaDirs(source), SCHEMA_FILE) ?? all;
+  else
+    for (const d of schemaDirs(source)) {
+      const p = join(root, d);
+      if (existsSync(p) && statSync(p).isDirectory()) walk(root, p, SCHEMA_FILE, all);
+      else if (existsSync(p)) all.set(d, readFileSync(p, 'utf8'));
+    }
+  return new Map(schemaFiles(source, all.keys()).map((p) => [p, all.get(p)!]));
 }
 
 /** The changes of each remote branch that differ from the working tree's: [{ name, files, changes }]. */
@@ -130,6 +150,7 @@ export function viewSources(root: string, ws: Workspace, files: Map<string, stri
     if (existsSync(p) && statSync(p).isDirectory()) for (const [k, v] of walk(root, p, /\.sql$/i)) named.set(k, v);
     else if (existsSync(p)) named.set(sec.policies.path, readFileSync(p, 'utf8'));
   }
+  for (const [k, v] of schemaSources(root, data.views?.['data-model'])) named.set(k, v);
   const packages: Record<string, { name: string | null; dependencies: string[] }> = {};
   for (const c of Array.isArray(data.components) ? data.components : []) {
     const pkg = c?.path && readJson(join(root, c.path, 'package.json'));

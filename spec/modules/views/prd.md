@@ -2,8 +2,8 @@
 title: views
 description: pedd view — every project's spec drawn as maps, generated on every change, and the check that fails on what is loose
 owner: Kevin
-version: "1.20"
-updated: "2026-12-21"
+version: "1.21"
+updated: "2026-12-22"
 status: draft
 ---
 
@@ -141,7 +141,7 @@ its view and listed by `pedd check`. **A module listed `unmapped` in the modules
 
 | ID | Given | When | Then |
 |---|---|---|---|
-| `FR-VEW-01.AC1` | The template's spec with one entity, one PRD and one decision | `pedd view` runs | `views.json` holds the nine kinds, and the page opens on `context` |
+| `FR-VEW-01.AC1` | The template's spec with one entity, one PRD and one decision | `pedd view` runs | `views.json` holds the ten kinds, and the page opens on `context` |
 | `FR-VEW-01.AC2` | An entity citing an ID defined nowhere | `pedd view` runs | The page opens on `entities`, the entity marked loose |
 | `FR-VEW-02.AC1` | A PRD with flows `F1` and `F2` | `pedd view prd <its path>` | Only that PRD's flowcharts and transitions are shown |
 | `FR-VEW-03.AC1` | A spec and its `views.json` | Every node and edge is looked up | Each names the file and line it came from |

@@ -9,6 +9,7 @@ import * as business from './business.js';
 import type { Loose, View, ViewSources } from './common.js';
 import { loose } from './common.js';
 import * as context from './context.js';
+import * as dataModel from './data-model.js';
 import * as decisions from './decisions.js';
 import * as entities from './entities.js';
 import * as glossary from './glossary.js';
@@ -24,7 +25,7 @@ import * as stories from './stories.js';
 import * as useCases from './use-cases.js';
 
 /** The kinds, in the order the page lists them ([views](spec/modules/views/prd.md#the-views), DEC-47). */
-export const KINDS = ['stages', 'entities', 'states', 'activity', 'sequence', 'security', 'context', 'prd', 'glossary'];
+export const KINDS = ['stages', 'entities', 'data-model', 'states', 'activity', 'sequence', 'security', 'context', 'prd', 'glossary'];
 /** Kinds built only for their loose items: their checks stay in `pedd check`, their views are gone (DEC-47). */
 export const CHECK_ONLY = ['decisions', 'business', 'use-cases', 'rules', 'stories', 'risks'];
 /** What each view module gives: its view and the loose items it found. */
@@ -48,6 +49,7 @@ const BUILDERS: Record<string, Builder> = {
   stages,
   decisions,
   entities,
+  'data-model': dataModel,
   states,
   security,
   context,
@@ -89,7 +91,7 @@ const cmp = <T extends string | number>(a: T, b: T): number => (a < b ? -1 : a >
  * @param model    what `readSpec` gives.
  * @param sources  what the caller has beyond the spec; each one missing leaves its view empty:
  *   workspace     workspace.yaml, parsed; `workspaceLines` maps a component's path to its line
- *   files         path → text of the files `views.security` names in workspace.yaml
+ *   files         path → text of the files `views.security` and `views.data-model` name in workspace.yaml
  *   stack         `.pedd/stack.json`, parsed
  *   packages      component path → { name, dependencies }: the workspace graph
  *   branches      [{ name, files: path → text of its `changes/` }]: every change branch

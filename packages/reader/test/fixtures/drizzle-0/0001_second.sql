@@ -1,0 +1,1 @@
+ALTER TABLE "tag" ALTER COLUMN "label" SET NOT NULL;

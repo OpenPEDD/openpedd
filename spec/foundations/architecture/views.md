@@ -2,8 +2,8 @@
 title: Project views
 description: ARCH-22 · How the reader turns a project's spec into the data of every view, and how pedd view and the Cloud render it
 owner: Kevin
-version: "1.14"
-updated: "2026-12-21"
+version: "1.15"
+updated: "2026-12-22"
 ---
 
 # ARCH-22 · Project views
@@ -73,7 +73,7 @@ format has its own `format` number; a change to its shape is a major of the read
 |---|---|---|
 | `decisions` (check only) | The header of each file in `decisions/`: `Status`, `Supersedes` | `Supersedes` → `supersedes`; every other ID the body cites → `cites`, grouped by the module that owns it |
 | `entities` · `states` | Each entity's `Fields`, `States`, `Transitions` | A field that names an entity → relation; a PRD that cites the entity → `used by` |
-| `data-model` | The schema `views.data-model` names, never the migrations in order ([`DEC-39`](../../decisions/DEC-39-data-model-read-from-schema.md)) | Foreign key → `references`; table → `is` → [its entity](../../modules/views/data-model.md#how-a-table-meets-its-entity) |
+| `data-model` | What the ORM keeps, named by `views.data-model`; Drizzle's state beside each migration ([`DEC-71`](../../decisions/DEC-71-schema-read-from-the-orm.md)) | Foreign key → `references`; table → `is` → [its entity](../../modules/views/data-model.md#how-a-table-meets-its-entity) |
 | `security` | The matrix and tables of `Roles & Permissions` and `Security Policy`, their `Roles`, `Owner` and `Acts on` when written ([`ENT-02`](../domain/foundation.md#owners-and-roles)), or the files `workspace.yaml` names under `views.security` | Role → action, with its scope; policy → table; `SEC-nn` → what it cites; action → the table it acts on; table → the group that owns it; role → the group it is held in |
 | `context` | `workspace.yaml` components, `.pedd/stack.json`, `Integrations` | Component → component from the workspace graph; component → provider from `Used by` |
 | `business` (check only) | `initial-assessment.md` and `processes.md` of the `Business Map` | Role → process; process → module |
@@ -90,7 +90,7 @@ _check only_ is built for its loose items, never shown** ([`DEC-47`](../../decis
 
 ## Rendering
 
-The page is the same for `pedd view` and the Cloud: a sidebar of the nine kinds with their loose count,
+The page is the same for `pedd view` and the Cloud: a sidebar of the ten kinds with their loose count,
 the view in the middle, and the item as written on the right. **Layout is ELK** (layered for graphs), bundled into the page; **`activity` and `sequence` are
 drawn as UML draws them**: swimlanes with UML nodes, lifelines with messages in order; a graph over 150 nodes opens grouped by module, a group expanding on
 click. `renderViews` inlines `mountViews` into one file; the Cloud mounts it with its own links, live

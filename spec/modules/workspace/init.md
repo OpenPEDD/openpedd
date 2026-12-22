@@ -2,8 +2,8 @@
 title: pedd init
 description: Stage 0 · What pedd init installs in each kind of folder, and its requirements with their criteria, slice by slice
 owner: Kevin
-version: "1.5"
-updated: "2026-12-21"
+version: "1.6"
+updated: "2026-12-22"
 status: draft
 ---
 
@@ -44,6 +44,7 @@ The first slice: steps 1, 2 (`mono`), 4, 5, 7, 10 and 11 of the [main flow](prd.
 | `FR-WSP-11` | When `--yes` is given, the system shall take the detected values and, for `locales`, `en` and the prose's language; when `--json` is given, print the report as JSON | Without a person at the keyboard ([alternate flows](prd.md#alternate-flows)) | Team | `AC1` | `draft` |
 | `FR-WSP-12` | The system shall record in `.pedd/manifest.json` the template's version and every file it wrote, with its hash | `update` tells what changed from it | Team | `AC1` | `draft` |
 | `FR-WSP-13` | The system shall end with a report: what it wrote, what it kept, each step it did not run and why, and the next step (`map` when there is code, `specify` otherwise) | [`RULE-22`](../../foundations/rules/cycle.md#rule-22) | Team | `AC1` | `draft` |
+| `FR-WSP-19` | The system shall ask which ORM holds the tables (`drizzle`, `prisma` or none), proposing Drizzle on a new product and, on a running one, what its dependencies and its config say; write it with its path as `views.data-model`; and list tables found in SQL with no ORM as a gap, naming [the guide](../../foundations/architecture/drizzle.md) | Always an ORM ([`DEC-68`](../../decisions/DEC-68-domain-and-architecture-items.md)); the tables are read from it ([`DEC-71`](../../decisions/DEC-71-schema-read-from-the-orm.md)) | Team | `AC1` · `AC2` · `AC3` | `draft` |
 | `NFR-WSP-01` | The system shall finish `init` when a tool is missing (git, a package manager), saying what it could not do | A missing tool never stops `init` | — | `AC1` | `draft` |
 
 ## Acceptance criteria
@@ -70,6 +71,9 @@ The first slice: steps 1, 2 (`mono`), 4, 5, 7, 10 and 11 of the [main flow](prd.
 | `FR-WSP-11.AC1` | An empty folder | `pedd init --yes --json` | The report is JSON: the situation, the files written and kept, the steps not run |
 | `FR-WSP-12.AC1` | An empty folder | `pedd init --yes` | `.pedd/manifest.json` has the template's version and each file written with its SHA-256 |
 | `FR-WSP-13.AC1` | A running product | `pedd init --yes` | The report names `map` as the next step and lists the steps not run, each with why |
+| `FR-WSP-19.AC1` | An empty folder | `pedd init`, taking the proposal; again, answering `none` | `views.data-model` names `packages/db/drizzle`, format `drizzle`; with `none`, nothing is named |
+| `FR-WSP-19.AC2` | A monorepo whose `packages/db/drizzle.config.ts` says `out: './migrations'`; another with `prisma/schema.prisma` | `pedd init --yes` | `packages/db/migrations`, format `drizzle`; the schema's path, format `prisma`, and the report says it is not read yet |
+| `FR-WSP-19.AC3` | A running product with `supabase/migrations/` and no ORM | `pedd init --yes` | No schema is named; the report lists the gap and the guide |
 | `NFR-WSP-01.AC1` | A folder that is not a git repo | `pedd init --yes` | It finishes; the report says the uncommitted check did not run |
 
 ## The next slices [#next-slices]

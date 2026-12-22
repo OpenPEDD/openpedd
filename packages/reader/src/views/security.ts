@@ -4,6 +4,7 @@
 import type { Prep } from '../model/prep.js';
 import { prep } from '../model/prep.js';
 import type { Spec } from '../model/spec.js';
+import { schemaOf } from '../model/tables.js';
 import type { Doc, Loose, Matrix, View, ViewEdge, ViewNode, ViewSources } from './common.js';
 import { at, clean, familyOf, loose, rowsOf, tableUnder, view } from './common.js';
 
@@ -162,7 +163,7 @@ function yaml(text: string): Record<string, Record<string, string>> {
   return out;
 }
 
-/** The tables and what protects each: the `Tables` table of `Security Policy`, or each `CREATE POLICY … ON <table>`. */
+/** The tables and what protects each: the `Tables` table of `Security Policy`, each `CREATE POLICY … ON <table>`, or the ORM's schema. */
 function tablesOf(c: Prep): Tables | null {
   const file = c.sources.workspace?.views?.security?.policies;
   if (file?.path && c.sources.files) {
@@ -189,6 +190,19 @@ function tablesOf(c: Prep): Tables | null {
         });
       return { rows, listed: created, path: file.path, anchor: null };
     }
+  }
+  // The ORM's schema says it too: each policy, and each table closed to everyone with none.
+  const schema = schemaOf(c);
+  if (schema?.tables.some((x) => x.guarded !== null)) {
+    const at = { path: schema.path, line: 1 };
+    const rows = schema.tables
+      .filter((x) => x.guarded)
+      .flatMap((x): TableRow[] =>
+        x.policies.length
+          ? x.policies.map((p) => ({ table: x.id, protectedBy: p.name, roles: p.roles.join(', '), rule: p.rule, ...at }))
+          : [{ table: x.id, protectedBy: 'row-level security', roles: '', rule: 'no policy: closed to every role it applies to', ...at }],
+      );
+    return { rows, listed: schema.tables.map((x) => ({ table: x.id, ...at })), path: schema.path, anchor: null };
   }
   const doc = c.foundation('Security Policy');
   const t = doc && (tableUnder(doc, 'Tables', ['Table']) ?? doc.tables.find((x) => /^table$/i.test(clean(x.header[0]))));

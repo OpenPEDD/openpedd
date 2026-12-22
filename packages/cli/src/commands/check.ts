@@ -5,9 +5,9 @@ import { readSpec, viewData } from '@openpedd/reader';
 import { readFiles } from '@openpedd/reader/files';
 import { ALL, CHECKS, readLock, readTests, runChecks } from '../checks/index.js';
 import { Git, gitOut } from '../lib/git.js';
-import type { Workspace } from '../lib/workspace.js';
-import { readWorkspace } from '../lib/workspace.js';
-import { changedPaths, filesAt, viewSources } from '../sources.js';
+import type { Workspace, WorkspaceData } from '../lib/workspace.js';
+import { parseYaml, readWorkspace } from '../lib/workspace.js';
+import { changedPaths, filesAt, schemaSources, viewSources } from '../sources.js';
 import type { Command, Io } from './command.js';
 import { green, options, red, yellow } from './command.js';
 
@@ -25,9 +25,22 @@ function looseState(
   const now = viewData(model, sources).loose;
   const baseFiles = filesAt(root, against, [ws.spec]);
   if (!baseFiles) return { now, base: null, changed: null };
-  // The base keeps the working tree's other sources: only the spec is compared.
-  const base = viewData(readSpec(baseFiles, { root: ws.spec }), sources).loose;
-  return { now, base, changed: changedPaths(root, against) };
+  // The base keeps the working tree's other sources: only the spec is compared, and the tables, when the base
+  // names them too. A product that starts naming them is told of every table, and none of them fails.
+  const changed = changedPaths(root, against);
+  const schema = ws.data.views?.['data-model'];
+  const then = (parseYaml(gitOut(root, ['show', `${against}:./workspace.yaml`]) ?? '') as WorkspaceData).views?.['data-model'];
+  let baseSources = sources;
+  if (then?.path) {
+    const files = new Map(sources.files as Map<string, string>);
+    for (const p of schemaSources(root, schema).keys()) files.delete(p);
+    for (const [p, text] of schemaSources(root, then, against)) files.set(p, text);
+    baseSources = { ...sources, files, workspace: { ...ws.data, views: { ...ws.data.views, 'data-model': then } } };
+  }
+  // A migration changes the schema's file each time: only what it adds fails, never what was already there.
+  if (schema?.path) changed?.delete(String(schema.path).replace(/^\.\//, ''));
+  const base = viewData(readSpec(baseFiles, { root: ws.spec }), baseSources).loose;
+  return { now, base, changed };
 }
 
 /** The commits on HEAD that `against` lacks, merges aside, each with its title; none when against is HEAD. */
@@ -64,7 +77,7 @@ async function check(args: string[], { cwd, out, err }: Io): Promise<number> {
   const security = ws.data.views?.security;
   const inCode = [
     ...(security?.permissions ? ['roles', 'permissions'] : []),
-    ...(security?.policies || ws.data.views?.['data-model'] ? ['data'] : []),
+    ...(security?.policies || schemaSources(root, ws.data.views?.['data-model']).size ? ['data'] : []),
   ];
   const results = runChecks(model, {
     root,

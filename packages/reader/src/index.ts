@@ -30,6 +30,8 @@ export { flowForm } from './model/flow-form.js';
 export type { Item, ItemPart, ItemRead, ItemsOptions } from './model/items.js';
 export { ITEMS, readItems } from './model/items.js';
 export type { AlternateFlow, DocumentCriterion, DocumentRequirement, Flow, FlowStep, Metric, Missing, PrdSection } from './model/prd-document.js';
+export type { Column, ForeignKey, Schema, SchemaSource, Table as SchemaTable, TablePolicy } from './model/schema.js';
+export { readSchema, SCHEMA_FORMATS, schemaFiles } from './model/schema.js';
 // The types of what the reader takes and gives, for a consumer that compiles against it (the Cloud).
 export type { Files, HistoryLine, Module, Prd, ReadProblem, Requirement, SectionTable, Spec, SpecDocument, UnmappedModule } from './model/spec.js';
 export { comparePaths, leastAdvanced, REQUIREMENT_STATUSES, readHistory, readSpec } from './model/spec.js';
@@ -48,4 +50,4 @@ export type { OpenAt, RenderViewsOptions } from './views/render.js';
 export type { Scope, ScopeInput } from './views/scope.js';
 export type { Approval, ApprovedIn, Owner, Piece as StagePiece, PieceState, Stage, StageRead, StageState, Stages } from './views/stages.js';
 export { PIECE_STATES, readStages, STAGE_STATES, STAGES } from './views/stages.js';
-export const VERSION = '0.26.0';
+export const VERSION = '0.27.0';
