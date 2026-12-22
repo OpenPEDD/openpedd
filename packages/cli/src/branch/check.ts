@@ -12,7 +12,7 @@ import { isChangeId } from '@openpedd/reader';
 import type { Git } from '../lib/git.js';
 import type { Workspace } from '../lib/workspace.js';
 import { chainedOn } from './cut.js';
-import { parseName } from './names.js';
+import { PREFIXES, parseName } from './names.js';
 
 /** A branch name read back: its kind and each placeholder. */
 type Parsed = { kind: string } & Record<string, string>;
@@ -155,11 +155,11 @@ export function checkBranch(
   }
 
   if (!me) {
-    problems.push(`"${head}" is not named as a work branch: ${b.change.replace('{prefix}', 'feat|fix|chore')} · ${b.edit}`);
+    problems.push(`"${head}" is not named as a work branch: ${b.change.replace('{prefix}', PREFIXES.join('|'))} · ${b.edit}`);
     fix = targetIsChange
       ? `a task is a commit on the change branch, never a PR (ARCH-06): merge its short branch locally into ${target} and push that`
       : /^claude\//.test(head)
-        ? `git branch -m ${b.change.replace('{prefix}', 'feat|fix|chore').replace('{slug}', '<slug>')}, push it, and open the PR from it`
+        ? `git branch -m ${b.change.replace('{prefix}', PREFIXES.join('|')).replace('{slug}', '<slug>')}, push it, and open the PR from it`
         : fixes.change();
     return result(null);
   }
