@@ -1,8 +1,8 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { changeIds, nextChangeId } from '../dist/index.js';
 import { readFiles } from '../dist/files.js';
+import { changeIds, nextChangeId } from '../dist/index.js';
 
 test('nextChangeId: the highest on the base, its archive, its history and every branch, plus one (ARCH-21)', () => {
   const base = {

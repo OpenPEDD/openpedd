@@ -45,19 +45,19 @@ listing where it shows. A copied component in six files is one finding with six 
 
 | Kind | Found by |
 |---|---|
-| Spacing, type and colors outside the system | [scripts/scan-styles.mjs](../scripts/scan-styles.mjs) in the code; the census of [scripts/page-check.js](../scripts/page-check.js) on the rendered page |
-| Pieces that look alike and are built apart; component debt | [scripts/scan-pieces.mjs](../scripts/scan-pieces.mjs): local variants of a catalog piece and raw elements it replaces; the repeated class sets of `scan-styles`; the clones of the copy detector (`npx jscpd@5.4.3 --min-tokens 50`); components with the same role and different names (`Modal` and `Dialog`) |
+| Spacing, type and colors outside the system | [scripts/scan-styles.ts](../scripts/scan-styles.ts) in the code; the census of [scripts/page-check.js](../scripts/page-check.js) on the rendered page |
+| Pieces that look alike and are built apart; component debt | [scripts/scan-pieces.ts](../scripts/scan-pieces.ts): local variants of a catalog piece and raw elements it replaces; the repeated class sets of `scan-styles`; the clones of the copy detector (`npx jscpd@5.4.3 --min-tokens 50`); components with the same role and different names (`Modal` and `Dialog`) |
 | Skeletons that do not match; layout that jumps; bars shown after paint; a blank frame on navigation | The sweep's **Holds still** column: frame by frame on a slow load and each watched action (ARCH-28) |
 | A built screen apart from its approved design | The sweep's **Against the design** column (RULE-50) |
 | Inline states missing or blocking | Each inline state of [states.md](states.md) triggered: a write, an edit in place, a section failing alone |
 | Inconsistency between screens | Screenshots of the same pattern on each screen, side by side ([screens.md](screens.md)) |
 | Alignment, grid, hierarchy | The screenshot with a grid overlay; the squint test ([visual.md](visual.md)) |
 | Overflow, clipping, responsive | `page-check` at each width, in each state, with the pseudo-locale |
-| Contrast | [scripts/token-contrast.mjs](../scripts/token-contrast.mjs) at the token level, then `page-check` and axe per theme and high-contrast mode; by hand over images and gradients |
+| Contrast | [scripts/token-contrast.ts](../scripts/token-contrast.ts) at the token level, then `page-check` and axe per theme and high-contrast mode; by hand over images and gradients |
 | A regression a screen reader hears | The accessibility tree the sweep keeps, against the base's |
 | Missing states | The inventory against the development menu: a state that cannot be opened is missing |
 | Accessibility | axe, the keyboard walk, and [accessibility.md](accessibility.md) |
-| Copy that leaves a person guessing: vague errors, generic buttons, retired names, joined strings | [scripts/scan-copy.mjs](../scripts/scan-copy.mjs), then each state's words read in its screenshot against [copy.md](copy.md) |
+| Copy that leaves a person guessing: vague errors, generic buttons, retired names, joined strings | [scripts/scan-copy.ts](../scripts/scan-copy.ts), then each state's words read in its screenshot against [copy.md](copy.md) |
 | Inconsistent interaction | The same action done on each screen: where it is, what it says, how it confirms |
 
 Every state is opened before it is measured: hover, focus, open menus, dialogs and narrow widths

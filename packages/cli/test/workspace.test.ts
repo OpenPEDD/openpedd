@@ -1,11 +1,11 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { BRANCH_DEFAULTS, parseYaml, readWorkspace } from '../dist/workspace.js';
-import type { WorkspaceData } from '../dist/workspace.js';
+import type { WorkspaceData } from '../dist/lib/workspace.js';
+import { BRANCH_DEFAULTS, parseYaml, readWorkspace } from '../dist/lib/workspace.js';
 
 const REPO = fileURLToPath(new URL('../../..', import.meta.url));
 
@@ -31,7 +31,10 @@ budgets:
   assert.equal(y.project, 'x');
   assert.deepEqual(y.tools, {});
   assert.deepEqual(y.references, []);
-  assert.deepEqual(y.components, [{ path: 'apps/app', modules: [] }, { path: 'packages/ui', modules: ['a', 'b'] }]);
+  assert.deepEqual(y.components, [
+    { path: 'apps/app', modules: [] },
+    { path: 'packages/ui', modules: ['a', 'b'] },
+  ]);
   assert.equal(y.stages.architect.mode, 'guided');
   assert.equal(y.branches!.change, '{prefix}/{slug}');
   assert.equal(y.environments[0].public, true);

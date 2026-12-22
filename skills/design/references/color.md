@@ -50,7 +50,7 @@ Never a rainbow scale: its lightness rises and falls, so it shows steps that are
 
 | Check | Passes when |
 |---|---|
-| [scripts/token-contrast.mjs](../scripts/token-contrast.mjs) `--ramps` | Each ramp's lightness falls without a step back; it lists, per ramp, the first step that is readable as text on the lightest and on the darkest background |
-| [scripts/token-contrast.mjs](../scripts/token-contrast.mjs) `--fail` | Every pair the roles put together passes in every theme: text 4.5:1, large text, borders of inputs, icons and focus 3:1 |
+| [scripts/token-contrast.ts](../scripts/token-contrast.ts) `--ramps` | Each ramp's lightness falls without a step back; it lists, per ramp, the first step that is readable as text on the lightest and on the darkest background |
+| [scripts/token-contrast.ts](../scripts/token-contrast.ts) `--fail` | Every pair the roles put together passes in every theme: text 4.5:1, large text, borders of inputs, icons and focus 3:1 |
 | APCA | Read as advice only: it is proprietary and outside WCAG 3's draft; WCAG 2 is the gate |
 | A color-vision-deficiency simulation of the data palettes | Every series stays apart |

@@ -77,7 +77,9 @@ pnpm pedd view         # every view of the spec as a map, in .pedd/view/ (pnpm r
 pnpm check:links       # relative links to a missing file or anchor
 pnpm check:size        # token budget per document (RULE-04)
 pnpm check:template    # template/ scripts and guides match their sources
-pnpm test              # the tests of every package (packages/reader, packages/cli)
+pnpm test              # the tests of every package (packages/reader, packages/cli), the scripts' and the skills'
+pnpm typecheck         # the types of the scripts and the skills, which Node runs as .ts with no build (DEC-70)
+pnpm lint              # Biome: its recommended rules, and the code formatted (pnpm format writes it)
 ```
 
 Run them before committing. `check:size` only warns: a budget is a guide, never a gate (DEC-49). A guide in

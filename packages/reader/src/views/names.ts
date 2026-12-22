@@ -8,7 +8,10 @@ import type { View, ViewEdge, ViewNode } from './common.js';
 export type Names = Record<string, Record<string, string>>;
 
 /** Views with the labels of their names, as `viewData` gives them. */
-export interface Localizable { views: Record<string, View>; names?: Names }
+export interface Localizable {
+  views: Record<string, View>;
+  names?: Names;
+}
 
 /** Who does a transition, at the end of its label: `… · by A · B`. */
 const BY_NAMES = /(?:^| · )by (.+)$/;
@@ -29,11 +32,11 @@ export function namesLocales(names: Names | null | undefined): string[] {
 export function labelOf<T extends string | null | undefined>(names: Names | null | undefined, locale: string, name: T): T | string {
   if (!names || name == null) return name;
   const n = names[name] || names[String(name).trim()];
-  if (n && n[locale]) return n[locale];
+  if (n?.[locale]) return n[locale];
   // Said in parts (`PRC-01 · Take the orders`, `Supply a supermarket · core`): each part that is a name.
   const parts = String(name).split(' · ');
   if (parts.length < 2) return name;
-  const said = parts.map((p) => (names[p] && names[p][locale]) || p);
+  const said = parts.map((p) => names[p]?.[locale] || p);
   return said.some((p, i) => p !== parts[i]) ? said.join(' · ') : name;
 }
 
@@ -42,12 +45,20 @@ export function labelOf<T extends string | null | undefined>(names: Names | null
  * word by word. The prose around it is the spec's, already in its language, and stays as written.
  */
 export function localizeLabel<T extends string | null | undefined>(names: Names | null | undefined, locale: string, label: T): T | string {
-  const said = Object.keys(names || {}).filter((n) => names![n][locale] && names![n][locale] !== n).sort((a, b) => b.length - a.length);
+  const said = Object.keys(names || {})
+    .filter((n) => names![n][locale] && names![n][locale] !== n)
+    .sort((a, b) => b.length - a.length);
   if (!said.length || !label) return label;
   const words = new RegExp(`(?<![\\w])(${said.map(escapeRe).join('|')})(?![\\w])`, 'g');
   let out: string = label.replace(/\[[^\]]*\]/g, (guard) => guard.replace(words, (n) => labelOf(names, locale, n)));
   const by = out.match(BY_NAMES);
-  if (by) out = out.slice(0, out.length - by[1].length) + by[1].split(/(\s·\s|,\s*)/).map((part, i) => (i % 2 ? part : labelOf(names, locale, part))).join('');
+  if (by)
+    out =
+      out.slice(0, out.length - by[1].length) +
+      by[1]
+        .split(/(\s·\s|,\s*)/)
+        .map((part, i) => (i % 2 ? part : labelOf(names, locale, part)))
+        .join('');
   return out;
 }
 
@@ -57,13 +68,29 @@ export function localizeLabel<T extends string | null | undefined>(names: Names 
  * The same object when `data` carries no labels.
  */
 export function localizeViews<D extends Localizable | null | undefined>(data: D, locale?: string | null): D {
-  const names = data && data.names;
+  const names = data?.names;
   if (!data || !names || !Object.keys(names).length || !locale) return data;
   const node = (n: ViewNode): ViewNode => {
     const label = labelOf(names, locale, n.label);
-    return { ...n, label, ...(label !== n.label ? { written: n.label } : {}), ...(n.lane ? { lane: labelOf(names, locale, n.lane as string) } : {}), ...(n.fields ? { fields: (n.fields as { name: string }[]).map((f) => ({ ...f, name: labelOf(names, locale, f.name), ...(labelOf(names, locale, f.name) !== f.name ? { written: f.name } : {}) })) } : {}) };
+    return {
+      ...n,
+      label,
+      ...(label !== n.label ? { written: n.label } : {}),
+      ...(n.lane ? { lane: labelOf(names, locale, n.lane as string) } : {}),
+      ...(n.fields
+        ? {
+            fields: (n.fields as { name: string }[]).map((f) => ({
+              ...f,
+              name: labelOf(names, locale, f.name),
+              ...(labelOf(names, locale, f.name) !== f.name ? { written: f.name } : {}),
+            })),
+          }
+        : {}),
+    };
   };
   const edge = (e: ViewEdge): ViewEdge => (e.label ? { ...e, label: localizeLabel(names, locale, e.label) } : e);
-  const views = Object.fromEntries(Object.entries(data.views).map(([k, v]) => [k, { ...v, nodes: (v.nodes || []).map(node), edges: (v.edges || []).map(edge) }]));
+  const views = Object.fromEntries(
+    Object.entries(data.views).map(([k, v]) => [k, { ...v, nodes: (v.nodes || []).map(node), edges: (v.edges || []).map(edge) }]),
+  );
   return { ...data, views } as D;
 }

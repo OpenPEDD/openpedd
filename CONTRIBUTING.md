@@ -13,7 +13,7 @@ there, and read [`AGENTS.md`](AGENTS.md): it says where each thing goes and the 
 
 ## Making a change
 
-1. Fork the repository and cut a branch from `main`: `feat/…`, `fix/…` or `chore/…`.
+1. Fork the repository and cut a branch from `main`: `feat/…`, `fix/…`, `chore/…` or `refactor/…`.
 2. Change the spec first, then the code it describes.
 3. Write each commit title as `type(area): what changes`, for example `fix(reader): a blank cell is read as missing`.
 4. Run the checks:

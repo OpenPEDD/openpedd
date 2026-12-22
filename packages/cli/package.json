@@ -1,6 +1,6 @@
 {
   "name": "@openpedd/cli",
-  "version": "0.29.0",
+  "version": "0.30.0",
   "description": "pedd, the OpenPEDD command line: the spec checks, the project views, onboarding a project, installing the skills, the one way a work branch is cut, and the step and human clocks",
   "license": "Apache-2.0",
   "type": "module",
@@ -21,9 +21,9 @@
   },
   "files": [
     "dist",
+    "!dist/**/*.map",
     "bin",
     "hooks",
-    "prompts",
     "template",
     "README.md"
   ],
@@ -36,11 +36,11 @@
   "scripts": {
     "build": "tsc -p .",
     "prepare": "pnpm build",
-    "prepack": "node bin/pack-template.mjs",
-    "test": "pnpm build && tsc -p test && node --test test/*.test.ts"
+    "prepack": "node bin/pack-template.ts",
+    "test": "pnpm build && tsc -p test && node --enable-source-maps --test test/*.test.ts"
   },
   "devDependencies": {
-    "@types/node": "20.19.43",
+    "@types/node": "22.20.8",
     "typescript": "7.1.2"
   }
 }

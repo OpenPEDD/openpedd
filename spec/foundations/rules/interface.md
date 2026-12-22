@@ -2,8 +2,8 @@
 title: Interface rules
 description: What every stage that designs, builds or reviews a screen follows
 owner: Kevin
-version: "1.4"
-updated: "2026-12-03"
+version: "1.5"
+updated: "2026-12-21"
 ---
 
 These rules apply to every stage that touches a screen: `design` draws it, `build` wires it, `verify`
@@ -83,6 +83,6 @@ Otherwise the control shows it is working, in its own place. Each write's case c
 | `prefers-reduced-motion` turns movement into a fade or nothing | WCAG 2.3.3 |
 | Nothing loops but what shows work in progress; anything that moves alone over 5 s can be paused | WCAG 2.2.2 |
 
-[`scan-styles`](../../../skills/design/scripts/scan-styles.mjs) reports `transition: all`, a layout
+[`scan-styles`](../../../skills/design/scripts/scan-styles.ts) reports `transition: all`, a layout
 property, a raw or long duration, and animations with no reduced-motion guard.
 

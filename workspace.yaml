@@ -18,7 +18,7 @@ stages:
     mode: guided                        # DEC-08
 review:                                 # ARCH-32
   licenses:                             # accepted by a person, beyond the permissive ones
-    "elkjs": { license: "EPL-2.0", why: "lays out the drawings of packages/reader; used unmodified. Accepted by Kevin, 2026-12-21" }
+    "elkjs": { license: "EPL-2.0 OR GPL-3.0-or-later", why: "lays out the drawings of packages/reader; used unmodified, under EPL-2.0. Accepted by Kevin, 2026-12-22" }
 budgets:                                # tokens, RULE-04
   product: 4000
   foundations: 2000

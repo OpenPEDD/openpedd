@@ -110,7 +110,7 @@ The rule is [RULE-35](../../../spec/foundations/rules/interface.md#rule-35); how
 
 A tooltip next to one already open shows at once. Page transitions (View Transitions) are used only
 inside one document until they are Baseline across documents ([MKT-31](../../../spec/foundations/market/writes-and-motion.md)).
-[scripts/scan-styles.mjs](../scripts/scan-styles.mjs) reports `transition: all`, a layout property,
+[scripts/scan-styles.ts](../scripts/scan-styles.ts) reports `transition: all`, a layout property,
 a raw or long duration, and animations with no reduced-motion guard.
 
 ## What a screen is measured on
@@ -123,5 +123,5 @@ a raw or long duration, and animations with no reduced-motion guard.
 | Contrast | Every text and every control passes for its size, in every theme |
 | Emphasis | The squint test shows the item ranked first |
 
-[scripts/scan-styles.mjs](../scripts/scan-styles.mjs) counts the values in the code;
+[scripts/scan-styles.ts](../scripts/scan-styles.ts) counts the values in the code;
 [scripts/page-check.js](../scripts/page-check.js) measures the rendered page.

@@ -35,7 +35,7 @@ not claim. Score them (clear idea, distinct, simple, relevant to a trait, strong
 ## Tested, at least twice
 
 ```bash
-node <brand skill>/scripts/logo-sheet.mjs a.svg b.svg c.svg --names "A,B,C" --notes "idea A|idea B|idea C" --refs <competitors' marks> --grey -o logo-sheet.html
+node <brand skill>/scripts/logo-sheet.ts a.svg b.svg c.svg --names "A,B,C" --notes "idea A|idea B|idea C" --refs <competitors' marks> --grey -o logo-sheet.html
 ```
 
 Open it in a browser, screenshot it, and **look**: drawing an SVG in code is drawing blind.

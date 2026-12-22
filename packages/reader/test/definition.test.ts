@@ -1,5 +1,5 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { test } from 'node:test';
 import { readDefinition, writeDefinition } from '../dist/index.js';
 
 const text = `---
@@ -68,4 +68,14 @@ test('writeDefinition: a new definition, on the branch being cut', () => {
 test('writeDefinition: a status or a state outside the lists is refused', () => {
   assert.throws(() => writeDefinition({ status: 'accepted' }), /not one of draft, confirmed, agreed/);
   assert.throws(() => writeDefinition({ status: 'draft', items: [{ item: 'x', state: 'maybe' }] }), /not one of answered/);
+});
+
+test('writeDefinition: the Summary is replaced at any heading level, with or without an anchor', () => {
+  for (const heading of ['### Summary', '## Summary [#summary]']) {
+    const before = text.replace('## Summary', heading);
+    const after = writeDefinition({ ...readDefinition(before), summary: 'A new summary.' });
+    assert.ok(after.startsWith('---\n'), heading);
+    assert.match(after, new RegExp(`${heading.replace(/[[\]#]/g, '\\$&')}\n\nA new summary.\n$`), heading);
+    assert.equal(readDefinition(after).summary, 'A new summary.', heading);
+  }
 });

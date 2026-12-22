@@ -1,25 +1,31 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import type { IncomingMessage } from 'node:http';
+import { get } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { get } from 'node:http';
-import type { IncomingMessage } from 'node:http';
-import { main } from '../dist/cli.js';
-import { watchViews } from '../dist/view.js';
+import { test } from 'node:test';
+import type { ViewsData } from '@openpedd/reader';
 // The reader's fixture lives outside this package's root dir.
 import { product } from '../../reader/test/views-fixture.ts';
-import { commitOn, repo, sh, write } from './helpers.ts';
-import type { ViewsData } from '@openpedd/reader';
-import type { CheckResult } from '../dist/check.js';
+import type { CheckResult } from '../dist/checks/index.js';
+import { main } from '../dist/cli.js';
+import { watchViews } from '../dist/view.js';
+import { repo, sh, write } from './helpers.ts';
 
 const run = async (argv: string[], cwd: string) => {
-  const out: string[] = [], err: string[] = [];
+  const out: string[] = [],
+    err: string[] = [];
   const code = await main(argv, { out: (s) => out.push(s), err: (s) => err.push(s), cwd });
   return { code, out: out.join('\n'), err: err.join('\n') };
 };
+// biome-ignore lint/suspicious/noControlCharactersInRegex: it strips the terminal's color codes, which start with ESC
 const plain = (s: string) => s.replace(/\x1b\[\d+m/g, '');
-const dir = (files: Record<string, string>) => { const d = mkdtempSync(join(tmpdir(), 'pedd-view-')); write(d, files); return d; };
+const dir = (files: Record<string, string>) => {
+  const d = mkdtempSync(join(tmpdir(), 'pedd-view-'));
+  write(d, files);
+  return d;
+};
 
 test('pedd view: writes views.json and index.html to .pedd/view/, and opens on context when nothing is loose', async () => {
   const d = dir(product());
@@ -66,11 +72,24 @@ test('FR-VEW-07.AC1: --watch rebuilds on a save of an entity file and tells the 
   const d = dir(product());
   const w = await watchViews(d);
   try {
-    const page = await new Promise<string>((resolve, reject) => get(w.url, (res) => { let b = ''; res.on('data', (c) => (b += c)); res.on('end', () => resolve(b)); }).on('error', reject));
+    const page = await new Promise<string>((resolve, reject) =>
+      get(w.url, (res) => {
+        let b = '';
+        res.on('data', (c) => (b += c));
+        res.on('end', () => resolve(b));
+      }).on('error', reject),
+    );
     assert.match(page, /"live":true/);
     const events = await new Promise<IncomingMessage>((resolve, reject) => get(`${w.url}events`, resolve).on('error', reject));
-    const got = new Promise<string>((resolve) => events.on('data', (c: Buffer) => { if (String(c).startsWith('data:')) resolve(String(c)); }));
-    writeFileSync(join(d, 'spec/foundations/domain/invoice.md'), readFileSync(join(d, 'spec/foundations/domain/invoice.md'), 'utf8').replace('What a company pays for a post.', 'What a company pays.'));
+    const got = new Promise<string>((resolve) =>
+      events.on('data', (c: Buffer) => {
+        if (String(c).startsWith('data:')) resolve(String(c));
+      }),
+    );
+    writeFileSync(
+      join(d, 'spec/foundations/domain/invoice.md'),
+      readFileSync(join(d, 'spec/foundations/domain/invoice.md'), 'utf8').replace('What a company pays for a post.', 'What a company pays.'),
+    );
     assert.match(await got, /^data: 1/);
     const data: ViewsData = JSON.parse(readFileSync(join(d, '.pedd/view/views.json'), 'utf8'));
     assert.equal(data.views.entities.nodes.find((n) => n.id === 'ENT-02')!.what, 'What a company pays.');
@@ -92,7 +111,9 @@ test('FR-VEW-09.AC1 · AC2: pedd check fails on a loose item the change adds, an
   assert.equal(c.code, 0, c.out);
   assert.match(plain(c.out), /! loose · spec\/decisions\/DEC-02-old.md:\d+: "An old decision" \(DEC-02\) cites no requirement/);
   // The change adds an entity no PRD cites.
-  write(r.work, { 'spec/foundations/domain/tag.md': '# ENT-03 · Tag\n\n## Fields\n\n| Field | Type | What it holds |\n|---|---|---|\n| `name` | text | x |\n' });
+  write(r.work, {
+    'spec/foundations/domain/tag.md': '# ENT-03 · Tag\n\n## Fields\n\n| Field | Type | What it holds |\n|---|---|---|\n| `name` | text | x |\n',
+  });
   c = await run(['check', '--only', 'loose'], r.work);
   assert.equal(c.code, 1);
   assert.match(plain(c.out), /✗ loose · spec\/foundations\/domain\/tag.md:1: "Tag" \(ENT-03\) no PRD cites it · entities/);
@@ -103,24 +124,26 @@ test('FR-VEW-09.AC1 · AC2: pedd check fails on a loose item the change adds, an
   const res: CheckResult = JSON.parse(c.out).checks[0];
   assert.deepEqual(res.failures.map((x) => x.loose!.id).sort(), ['DEC-02', 'ENT-03']);
   // Committed, and compared with the base: still the change's.
-  sh(r.work, 'add', '-A'); sh(r.work, 'commit', '--quiet', '-m', 'tag');
+  sh(r.work, 'add', '-A');
+  sh(r.work, 'commit', '--quiet', '-m', 'tag');
   c = await run(['check', '--only', 'loose', '--against', 'origin/main'], r.work);
   assert.equal(c.code, 1);
   c = await run(['check', '--only', 'loose'], r.work);
   assert.equal(c.code, 0, c.out);
 });
 
-test('pedd check: without git, every loose item is the change\'s', async () => {
+test("pedd check: without git, every loose item is the change's", async () => {
   const f = product();
   f['spec/foundations/domain/tag.md'] = '# ENT-03 · Tag\n';
   const c = await run(['check', '--only', 'loose'], dir(f));
   assert.equal(c.code, 1);
 });
 
-test('FR-VEW-26: pedd view shows names in the prose\'s language, or in --locale', async () => {
+test("FR-VEW-26: pedd view shows names in the prose's language, or in --locale", async () => {
   const f = product();
   f['workspace.yaml'] = 'project: acme\nlanguage: es\n';
-  f['spec/foundations/glossary.md'] = '---\ntitle: Glossary\ndescription: Glossary\nowner: Ana\nversion: "1.0"\nupdated: "2026-11-22"\n---\n\n## Jobs\n\n| Name | Is | Defined in | en | es |\n|---|---|---|---|---|\n| `draft` · `published` · `closed` | States | [`ENT-01`](domain/job-post.md) | | borrador · publicado · cerrado |\n| company | A role | [`ENT-01`](domain/job-post.md) | | empresa |\n';
+  f['spec/foundations/glossary.md'] =
+    '---\ntitle: Glossary\ndescription: Glossary\nowner: Ana\nversion: "1.0"\nupdated: "2026-11-22"\n---\n\n## Jobs\n\n| Name | Is | Defined in | en | es |\n|---|---|---|---|---|\n| `draft` · `published` · `closed` | States | [`ENT-01`](domain/job-post.md) | | borrador · publicado · cerrado |\n| company | A role | [`ENT-01`](domain/job-post.md) | | empresa |\n';
   const d = dir(f);
   const es = await run(['view', 'states', 'ENT-01', '--format', 'mermaid'], d);
   assert.equal(es.code, 0, es.err);

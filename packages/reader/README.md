@@ -95,5 +95,5 @@ pnpm build
 pnpm test
 ```
 
-One dependency, [ELK](https://github.com/kieler/elkjs) (EPL-2.0), the layout `renderViews` inlines in
+One dependency, [ELK](https://github.com/kieler/elkjs) (EPL-2.0 or GPL-3.0, used under EPL-2.0), the layout `renderViews` inlines in
 the page.

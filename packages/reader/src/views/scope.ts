@@ -1,12 +1,20 @@
 // scopeView: one view cut to an ID and what it reaches within a depth (FR-VEW-02). It has no imports:
 // the page inlines its source, so the CLI and the page scope a view the same way. Its types are erased.
-import type { ViewEdge, ViewNode } from './common.js';
-import type { Matrix } from './common.js';
+import type { Matrix, ViewEdge, ViewNode } from './common.js';
 
 /** A view as `views.json` holds it: what `scopeView` cuts. */
-export interface ScopeInput { nodes: ViewNode[]; edges: ViewEdge[]; matrix?: unknown[] | null; empty?: unknown }
+export interface ScopeInput {
+  nodes: ViewNode[];
+  edges: ViewEdge[];
+  matrix?: unknown[] | null;
+  empty?: unknown;
+}
 /** What a scoped view says about its scope. */
-export interface Scope { id: string; depth: number; found: boolean }
+export interface Scope {
+  id: string;
+  depth: number;
+  found: boolean;
+}
 
 /**
  * The part of a view an ID reaches.
@@ -28,14 +36,22 @@ export function scopeView<V extends ScopeInput>(view: V, id?: string | null, dep
     for (let d = 0; d < Number(depth) && frontier.length; d++) {
       const next: string[] = [];
       for (const e of view.edges) {
-        if (frontier.includes(e.from) && !keep.has(e.to)) { keep.add(e.to); next.push(e.to); }
-        if (frontier.includes(e.to) && !keep.has(e.from)) { keep.add(e.from); next.push(e.from); }
+        if (frontier.includes(e.from) && !keep.has(e.to)) {
+          keep.add(e.to);
+          next.push(e.to);
+        }
+        if (frontier.includes(e.to) && !keep.has(e.from)) {
+          keep.add(e.from);
+          next.push(e.from);
+        }
       }
       frontier = next;
     }
   }
   const groups = new Set(view.nodes.filter((n) => keep.has(n.id)).map((n) => n.group));
-  const matrix = ((view.matrix || []) as Matrix[]).filter((m) => ends(String(m.id), id) || ends(String(m.group), id) || (inGroup.length && groups.has(m.group)));
+  const matrix = ((view.matrix || []) as Matrix[]).filter(
+    (m) => ends(String(m.id), id) || ends(String(m.group), id) || (inGroup.length && groups.has(m.group)),
+  );
   return {
     ...view,
     nodes: view.nodes.filter((n) => keep.has(n.id)),
