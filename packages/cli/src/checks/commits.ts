@@ -1,6 +1,6 @@
 // pedd check, `commits`: each commit the change adds, merges aside, has a typed title: a warning (ARCH-06, DEC-55).
 import type { Spec } from '@openpedd/reader';
-import type { Check, Context, Finding } from '../check.js';
+import type { Check, Context, Finding } from './index.js';
 
 /** The types a commit title starts with (ARCH-06, commit titles): commitlint's conventional ones, and `spec`. */
 export const COMMIT_TYPES = ['build', 'chore', 'ci', 'docs', 'feat', 'fix', 'perf', 'refactor', 'revert', 'spec', 'style', 'test'];

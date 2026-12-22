@@ -2,7 +2,7 @@
 
 import type { Spec } from '@openpedd/reader';
 import { readItems } from '@openpedd/reader';
-import type { Check, Context, Finding } from '../check.js';
+import type { Check, Context, Finding } from './index.js';
 
 /**
  * ARCH-24: an item written before what it needs first. One warning per item nobody wrote, with those that

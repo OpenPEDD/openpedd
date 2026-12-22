@@ -1,31 +1,31 @@
 // pedd check: the spec checks, on the model @openpedd/reader gives (DEC-26). Each check is a file of
 // checks/ with its name and what it looks for; this one runs them in order.
 import type { Loose, Spec } from '@openpedd/reader';
-import { business } from './checks/business.js';
-import { commits } from './checks/commits.js';
-import { criteria } from './checks/criteria.js';
-import { diagrams } from './checks/diagrams.js';
-import { frontmatter } from './checks/frontmatter.js';
-import { items } from './checks/items.js';
-import { links } from './checks/links.js';
-import { locked } from './checks/locked.js';
-import { loose } from './checks/loose.js';
-import { repeated } from './checks/repeated.js';
-import { rules } from './checks/rules.js';
-import { screens } from './checks/screens.js';
-import { size } from './checks/size.js';
-import { status } from './checks/status.js';
-import { team } from './checks/team.js';
-import { useCases } from './checks/use-cases.js';
-import type { LockedTest } from './lock.js';
+import type { LockedTest } from '../lock.js';
+import { business } from './business.js';
+import { commits } from './commits.js';
+import { criteria } from './criteria.js';
+import { diagrams } from './diagrams.js';
+import { frontmatter } from './frontmatter.js';
+import { items } from './items.js';
+import { links } from './links.js';
+import { locked } from './locked.js';
+import { loose } from './loose.js';
+import { repeated } from './repeated.js';
+import { rules } from './rules.js';
+import { screens } from './screens.js';
+import { size } from './size.js';
+import { status } from './status.js';
+import { team } from './team.js';
+import { useCases } from './use-cases.js';
 
-export { COMMIT_TYPES, isCommitTitle } from './checks/commits.js';
-export { looseKey } from './checks/loose.js';
-export { GLOSS_WORDS } from './checks/repeated.js';
-export { SCREEN_MAP } from './checks/screens.js';
-export { budgetOf, tokens } from './checks/size.js';
-export type { LockedTest } from './lock.js';
-export { criterionIds, hashOf, isTestFile, LOCK, lockTests, readLock, readTests, testFiles } from './lock.js';
+export type { LockedTest } from '../lock.js';
+export { criterionIds, hashOf, isTestFile, LOCK, lockTests, readLock, readTests, testFiles } from '../lock.js';
+export { COMMIT_TYPES, isCommitTitle } from './commits.js';
+export { looseKey } from './loose.js';
+export { GLOSS_WORDS } from './repeated.js';
+export { SCREEN_MAP } from './screens.js';
+export { budgetOf, tokens } from './size.js';
 
 /** One thing a check found. `loose` carries the loose item it came from. */
 export interface Finding {

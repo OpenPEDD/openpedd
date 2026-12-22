@@ -1,12 +1,12 @@
 // prd: per PRD, its use cases (roles × actions), its flows as flowcharts, and the transitions it touches.
 
-import { endText, flowForm, flowText } from '../flow-form.js';
-import type { Spec } from '../spec.js';
+import { endText, flowForm, flowText } from '../model/flow-form.js';
+import { prdDocument } from '../model/prd-document.js';
+import { prep } from '../model/prep.js';
+import type { Spec } from '../model/spec.js';
 import type { Loose, Matrix, View, ViewEdge, ViewNode, ViewSources } from './common.js';
 import { at, clean, code, colOf, flowsOf, idsIn, isId, loose, view } from './common.js';
 import { stateName } from './entities.js';
-import { prdDocument } from './prd-document.js';
-import { prep } from './prep.js';
 import { permissionsOf, scopeOf, unknownCells } from './security.js';
 import { stateId } from './states.js';
 

@@ -1,10 +1,10 @@
 // glossary: a business glossary (MKT-15): each term with its definition, its translations and where it
 // is defined; names no longer used beside their new name. From the `Glossary` (FR-VEW-13).
 import { posix } from 'node:path';
-import type { Spec } from '../spec.js';
+import { prep } from '../model/prep.js';
+import type { Spec } from '../model/spec.js';
 import type { Doc, DocTable, Loose, Matrix, View, ViewSources } from './common.js';
 import { clean, colOf, loose, view } from './common.js';
-import { prep } from './prep.js';
 
 /** Each name → locale → the label a person reads. */
 export type Names = Record<string, Record<string, string>>;

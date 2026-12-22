@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import type { ViewsData } from '@openpedd/reader';
 // The reader's fixture lives outside this package's root dir.
 import { product } from '../../reader/test/views-fixture.ts';
-import type { CheckResult } from '../dist/check.js';
+import type { CheckResult } from '../dist/checks/index.js';
 import { main } from '../dist/cli.js';
 import { watchViews } from '../dist/view.js';
 import { repo, sh, write } from './helpers.ts';

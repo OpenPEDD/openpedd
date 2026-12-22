@@ -2,7 +2,7 @@
 
 import type { Spec } from '@openpedd/reader';
 import { readUseCases } from '@openpedd/reader';
-import type { Check, Finding } from '../check.js';
+import type { Check, Finding } from './index.js';
 
 /** DEC-59: the list of use cases. A project with no list is asked for nothing: its flows are its use cases. */
 function useCasesCheck(model: Spec) {

@@ -3,10 +3,10 @@
 // participant a node in the order it appears; each message an edge in order, with its kind and the
 // fragment it is in (`alt`, `opt`, `loop`, `par`).
 
-import type { Spec } from '../spec.js';
+import { prep } from '../model/prep.js';
+import type { Spec } from '../model/spec.js';
 import type { Loose, View, ViewEdge, ViewNode, ViewSources } from './common.js';
 import { loose, view } from './common.js';
-import { prep } from './prep.js';
 
 /** One message of a sequence: who sends, who receives, its kind, its text and the fragments it is inside. */
 export interface Message {

@@ -1,11 +1,11 @@
 // readItems: the 19 items and 2 records a product is defined with (ARCH-24, DEC-57, DEC-59), each with what it
 // needs first and whether the spec holds it.
 
-import type { Doc } from './markdown.js';
-import { clean, colOf, tableUnder } from './markdown.js';
+import type { Doc } from '../markdown.js';
+import { clean, colOf, tableUnder } from '../markdown.js';
+import { prep } from './prep.js';
 import type { Spec } from './spec.js';
 import { readUseCases } from './use-cases.js';
-import { prep } from './views/prep.js';
 
 export type ItemPart = 'Business' | 'Domain' | 'Product' | 'Architecture';
 /** An item or a record of a definition. `needs`: the keys of what it needs first, as its page lists them. */

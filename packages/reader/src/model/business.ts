@@ -5,11 +5,11 @@
 // Each piece is written once and joined here: the starting value comes from the Initial Assessment, and the
 // processes a role takes part in, from Processes.
 
+import { clean, colOf } from '../markdown.js';
 import type { BusinessRow, MapProcess, PlannedVersion, ProcessTable } from './business-map.js';
 import { isOldMapFile, MAP_FILES } from './business-map.js';
-import { clean, colOf } from './markdown.js';
+import { prep } from './prep.js';
 import type { Spec } from './spec.js';
-import { prep } from './views/prep.js';
 
 /** An objective. `id` is null in a project from before, which wrote one metric with no ID. */
 export interface Objective {

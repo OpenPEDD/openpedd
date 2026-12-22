@@ -2,10 +2,10 @@
 // a contract or a policy, each with where it comes from and the processes and entities it governs. From
 // the `Rules and regulations` of the as-is and the product's own `RULE-nn` in `foundations/rules/` (FR-VEW-28).
 
-import type { Spec } from '../spec.js';
+import { prep } from '../model/prep.js';
+import type { Spec } from '../model/spec.js';
 import type { Definition, Loose, View, ViewEdge, ViewNode, ViewSources } from './common.js';
 import { at, clean, loose, view } from './common.js';
-import { prep } from './prep.js';
 
 const PRC = /\bPRC-\d+\b/g,
   ENT = /\bENT-\d+\b/g;

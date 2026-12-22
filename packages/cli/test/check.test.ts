@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { readSpec } from '@openpedd/reader';
-import { budgetOf, runChecks } from '../dist/check.js';
+import { budgetOf, runChecks } from '../dist/checks/index.js';
 import { main } from '../dist/cli.js';
 import { repo, sh } from './helpers.ts';
 
@@ -158,7 +158,7 @@ test('pedd branch check from the command line, on a clone', async () => {
 });
 
 test('locked: a test locked red fails once it changes or goes; pedd lock locks each test naming a criterion (DEC-50)', async () => {
-  const { lockTests, hashOf } = await import('../dist/check.js');
+  const { lockTests, hashOf } = await import('../dist/checks/index.js');
   const spec = readSpec({
     'spec/modules/jobs/prd.md': `---\ntitle: jobs\nstatus: building\n---\n\n| ID | Requirement | Criteria | Status |\n|---|---|---|---|\n| \`FR-JOB-01\` | x | \`AC1\` | building |\n`,
   });
@@ -211,7 +211,7 @@ test('team: each person holds one or more roles of ENT-24, and one email is one 
 });
 
 test('commits: each commit the change adds, merges aside, has a typed title (ARCH-06, DEC-55)', async () => {
-  const { isCommitTitle } = await import('../dist/check.js');
+  const { isCommitTitle } = await import('../dist/checks/index.js');
   for (const ok of [
     'feat(automations): 1.1 triggers',
     'spec(cycle): a change may chain on another',

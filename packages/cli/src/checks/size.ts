@@ -1,6 +1,6 @@
 // pedd check, `size`: token budgets per document (RULE-04): a warning, never a failure (DEC-49).
 import type { Spec } from '@openpedd/reader';
-import type { Check, Context, Finding } from '../check.js';
+import type { Check, Context, Finding } from './index.js';
 
 /** English prose averages about 4 characters per token (RULE-04). */
 export const tokens = (text: string): number => Math.ceil(text.length / 4);

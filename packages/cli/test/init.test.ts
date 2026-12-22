@@ -12,7 +12,7 @@ import { readSpec } from '@openpedd/reader';
 import { readFiles } from '@openpedd/reader/files';
 import { main } from '../dist/cli.js';
 import { init as initFolder, protectionCommands, reportText } from '../dist/init.js';
-import { readWorkspace } from '../dist/workspace.js';
+import { readWorkspace } from '../dist/lib/workspace.js';
 import { sh, write } from './helpers.ts';
 
 type Run = { code: number; out: string; err: string; asked: string[] };

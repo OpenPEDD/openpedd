@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { formatName, parseName, slugify } from '../dist/names.js';
-import { BRANCH_DEFAULTS as B } from '../dist/workspace.js';
+import { formatName, parseName, slugify } from '../dist/branch/names.js';
+import { BRANCH_DEFAULTS as B } from '../dist/lib/workspace.js';
 
 test('formatName: each kind from its pattern; an invalid slug is refused', () => {
   assert.equal(formatName(B.change, { prefix: 'feat', slug: 'automations' }), 'feat/automations');

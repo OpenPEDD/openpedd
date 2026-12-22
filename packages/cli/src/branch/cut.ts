@@ -10,10 +10,10 @@
 //
 // A change has one branch (DEC-48): its stages and its tasks commit on it.
 import { isChangeId, nextChangeId, readDefinition, writeDefinition } from '@openpedd/reader';
-import { PeddError } from './errors.js';
-import type { Git } from './git.js';
+import { PeddError } from '../lib/errors.js';
+import type { Git } from '../lib/git.js';
+import type { Workspace } from '../lib/workspace.js';
 import { formatName, parseName, RETIRED_TRACKS, slugify, TRACK_PREFIX } from './names.js';
-import type { Workspace } from './workspace.js';
 
 /** A change branch found: its change ID (null when it holds none or several), its name, its kind and placeholders. */
 export interface ChangeRef {

@@ -4,11 +4,11 @@
 // before them, the business use cases inside the business's boundary with their business actors (FR-VEW-21),
 // and the «include» and «extend» between them (FR-VEW-23).
 
-import { flowForm, flowText } from '../flow-form.js';
-import type { Prd, Spec } from '../spec.js';
+import { flowForm, flowText } from '../model/flow-form.js';
+import { prep } from '../model/prep.js';
+import type { Prd, Spec } from '../model/spec.js';
 import type { Doc, Loose, PrdFlow, View, ViewEdge, ViewNode, ViewSources } from './common.js';
 import { clean, colOf, flowsOf, loose, view } from './common.js';
-import { prep } from './prep.js';
 
 /** A flow of a PRD, `### F<n> · <name>`, with its steps. */
 interface Flow extends PrdFlow {

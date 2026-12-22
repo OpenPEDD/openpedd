@@ -1,7 +1,7 @@
 // pedd check, `diagrams`: a flow that names an outside service or something asynchronous and has no sequence: a warning (ARCH-24, DEC-50).
 import type { Spec } from '@openpedd/reader';
 import { readDoc } from '@openpedd/reader/markdown';
-import type { Check, Finding } from '../check.js';
+import type { Check, Finding } from './index.js';
 
 /** What makes a flow need a sequence, in words a steps table uses, in English or Spanish (ARCH-24, when a diagram is drawn). */
 const NEEDS_SEQUENCE =

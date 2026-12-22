@@ -3,7 +3,7 @@
 // with steps of its own and where it ends, and `#### Variations`.
 //
 // A flow written before (a steps table, its other paths in one table of the section) has none of it: `null`.
-import { tables } from './markdown.js';
+import { tables } from '../markdown.js';
 
 export interface FormStep {
   n: string;

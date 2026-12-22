@@ -2,7 +2,7 @@
 
 import type { Spec } from '@openpedd/reader';
 import { readBusiness } from '@openpedd/reader';
-import type { Check, Finding } from '../check.js';
+import type { Check, Finding } from './index.js';
 
 /**
  * DEC-58: the objectives, the roles and the processes. Two pieces that contradict each other fail; what is

@@ -4,8 +4,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { backup, stampOf } from './backup.js';
-import { PeddError } from './errors.js';
+import { backup, stampOf } from './lib/backup.js';
+import { PeddError } from './lib/errors.js';
 
 export const HOOK = '.pedd/hooks/human.mjs';
 export const HOOK_COMMAND = `node "$CLAUDE_PROJECT_DIR/${HOOK}"`;

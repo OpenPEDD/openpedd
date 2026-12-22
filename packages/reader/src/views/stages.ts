@@ -3,16 +3,16 @@
 // (FR-VEW-25). Nothing here is ticked by hand but the approvals of stages 1 and 2, in
 // `foundations/business/stages.md`; stages 3 and 4 read each module's status.
 
-import type { BusinessRow, ProcessTable } from '../business-map.js';
-import type { Spec } from '../spec.js';
-import { leastAdvanced, REQUIREMENT_STATUSES } from '../spec.js';
+import type { BusinessRow, ProcessTable } from '../model/business-map.js';
+import type { Prep } from '../model/prep.js';
+import { prep } from '../model/prep.js';
+import type { Spec } from '../model/spec.js';
+import { leastAdvanced, REQUIREMENT_STATUSES } from '../model/spec.js';
 import * as activity from './activity.js';
 import * as business from './business.js';
 import type { Loose, View, ViewEdge, ViewNode, ViewSources } from './common.js';
 import { clean, colOf, loose, rowsOf, view } from './common.js';
 import * as glossary from './glossary.js';
-import type { Prep } from './prep.js';
-import { prep } from './prep.js';
 import * as useCases from './use-cases.js';
 
 /** Where a stage's approval is recorded. */

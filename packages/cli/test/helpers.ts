@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { Git } from '../dist/git.js';
+import { Git } from '../dist/lib/git.js';
 
 export const ENV = {
   GIT_AUTHOR_NAME: 'Test',

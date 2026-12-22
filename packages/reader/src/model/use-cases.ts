@@ -4,12 +4,12 @@
 //
 // A spec with no list still has its use cases: the flows of its PRDs. It is asked for nothing new.
 
+import { clean, colOf } from '../markdown.js';
 import { readBusiness } from './business.js';
-import { clean, colOf } from './markdown.js';
+import type { AlternateFlow, Flow } from './prd-document.js';
+import { prdDocument } from './prd-document.js';
+import { prep } from './prep.js';
 import type { Spec } from './spec.js';
-import type { AlternateFlow, Flow } from './views/prd-document.js';
-import { prdDocument } from './views/prd-document.js';
-import { prep } from './views/prep.js';
 
 export type UseCaseSize = 'small' | 'medium' | 'large';
 /** What one role, or the system alone, does with the product for one purpose. `steps` and `paths` are its text, compared to size a change. */

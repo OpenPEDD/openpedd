@@ -1,10 +1,10 @@
 // states: one state machine per entity, from its `States` and `Transitions` tables.
 
-import type { Spec } from '../spec.js';
+import { prep } from '../model/prep.js';
+import type { Spec } from '../model/spec.js';
 import type { Loose, View, ViewEdge, ViewNode, ViewSources } from './common.js';
 import { at, loose, view } from './common.js';
 import { stateName } from './entities.js';
-import { prep } from './prep.js';
 
 /** The node ID of an entity's state: `ENT-06:open`. */
 export const stateId = (entity: string, state: string): string => `${entity}:${state}`;

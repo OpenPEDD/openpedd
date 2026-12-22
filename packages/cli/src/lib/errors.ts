@@ -8,3 +8,10 @@ export class PeddError extends Error {
     this.code = code;
   }
 }
+
+/** A command's arguments that are not what it takes: an unknown flag, or a flag without its value. */
+export class UsageError extends PeddError {
+  constructor(message: string) {
+    super(message, 2);
+  }
+}

@@ -1,10 +1,10 @@
 // risks: a project's RAID log (MKT-18, DEC-34): its risks, assumptions, dependencies and issues, each with its
 // probability, impact, owner, response and status, the worst first. From `open/risks.md` (FR-VEW-30).
 
-import type { Spec } from '../spec.js';
+import { prep } from '../model/prep.js';
+import type { Spec } from '../model/spec.js';
 import type { Loose, View, ViewSources } from './common.js';
 import { at, clean, isId, view } from './common.js';
-import { prep } from './prep.js';
 
 export const RISK_KINDS = ['risk', 'assumption', 'dependency', 'issue'];
 const LEVEL: Record<string, number> = { low: 1, medium: 2, high: 3 };

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { readFiles } from '../dist/files.js';
 import { mapData, readSpec, renderMap, VERSION } from '../dist/index.js';
-import { blocksOf } from '../dist/map.js';
+import { blocksOf } from '../dist/map/map.js';
 
 const REPO = fileURLToPath(new URL('../../..', import.meta.url));
 const model = readSpec(readFiles(REPO));
