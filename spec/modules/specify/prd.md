@@ -2,8 +2,8 @@
 title: specify
 description: Stage 1 · Defines what is built and why, maps what exists, in the client's words; opens the change's pull request
 owner: Kevin
-version: "1.18"
-updated: "2026-12-21"
+version: "1.19"
+updated: "2026-12-22"
 status: draft
 ---
 
@@ -24,6 +24,8 @@ assumptions in the middle.** It also takes in what were stages of their own
 |---|---|---|
 | `/specify --map` | Reads a product that exists and writes its PRDs, module by module | [map](../map/prd.md) |
 | `/specify --business` | Maps how the client's organization works today and with the system | [map](../map/prd.md#business-mode) |
+
+**It starts from a [request](../../foundations/domain/request.md) already taken** (`ENT-25`), copied into the development's `definition.md`, or from what the team defines with it ([`ARCH-21`](../../foundations/architecture/requests.md#agreed)).
 
 **The brand comes before any PRD** of a product with screens: with no `Brand System`, `specify` asks it
 first, *I have one*, *make one* or *later*, and `/design-brand` takes the first two ([`DEC-52`](../../decisions/DEC-52-brand-before-prds.md)).
