@@ -2,8 +2,8 @@
 title: Modules
 description: An item of Product · which areas there are, and what each one owns
 owner: Kevin
-version: "1.2"
-updated: "2026-12-20"
+version: "1.3"
+updated: "2026-12-22"
 ---
 
 # Modules
@@ -48,7 +48,8 @@ Decided by Kevin ([`DEC-66`](../../../decisions/DEC-66-six-items.md)).
 
 | Found | By |
 |---|---|
-| An entity with no owner, or with two | **To build:** `pedd check`, fails |
+| An entity with two owners, in `modules/README.md`'s `Entities` column | `pedd check`, `complete`: fails ([`DEC-76`](../../../decisions/DEC-76-compared-by-item.md)) |
+| An entity with none, once a module says which it owns | `complete`, a warning |
 | A module with no screen | `screens`, today ([`ARCH-30`](../screens.md)) |
 
 ## The view [#the-view]

@@ -2,14 +2,14 @@
 title: What OpenPEDD can do
 description: Every capability, procedure and tool of the framework in one place, for whoever wants to use it
 owner: Kevin
-version: "2.12"
+version: "2.13"
 updated: "2026-12-22"
 ---
 
 # What OpenPEDD can do
 
 **Pre-release:** all of this is specified. What runs today is `pedd check`, `pedd view`, `pedd init`,
-`pedd install`, `pedd draft`, `pedd affected`, `pedd status`, `pedd branch`, `pedd lock`, `pedd step`, `pedd time`, `pedd size` and `pedd pieces`. Each row points to where it is defined;
+`pedd install`, `pedd draft`, `pedd affected`, `pedd compare`, `pedd status`, `pedd branch`, `pedd lock`, `pedd step`, `pedd time`, `pedd size` and `pedd pieces`. Each row points to where it is defined;
 this page defines nothing. **The core keeps what someone reads to decide or a check uses to verify**
 ([`DEC-46`](decisions/DEC-46-lean-definition.md) · [`DEC-47`](decisions/DEC-47-lean-views.md) ·
 [`DEC-48`](decisions/DEC-48-lean-cycle.md) · [`DEC-49`](decisions/DEC-49-lean-records.md) ·
@@ -21,6 +21,7 @@ this page defines nothing. **The core keeps what someone reads to decide or a ch
 |---|---|---|
 | Keep one source of truth for the whole product | Product → Module → PRD → Requirement, with stable IDs | [Domain](foundations/domain/index.md) |
 | Know every item of a definition and where it lives | The 19 items and 2 records in four parts, from the goal to the integrations, what each needs first and when it is done | [Map of a definition](foundations/architecture/definition-map.md) |
+| Know whether the definition says what the code does | `pedd compare`: tables, actions, routes and names of keys; and what is left for an agent or a person | [The definition against the code](foundations/architecture/comparison.md) |
 | Know what a change reaches | `pedd affected`: from what the branch changed, each element that uses it and nobody looked at; `--branches`, where it crosses another | [The development cycle](foundations/architecture/development.md) |
 | Know when a process or a flow needs a diagram | An activity for a process with hand-offs, decisions, loops or money; a sequence for a flow with outside services or anything asynchronous. `architect` proposes it and `pedd check` warns on a flow that needs one and has none | [When a diagram is drawn](foundations/architecture/definition-map.md#when-a-diagram-is-drawn) |
 | Keep the client out of the how | `specify` talks in the client's words; `architect` runs with the team only when the change has an outside service, something asynchronous, a new entity or a tighter `NFR` | [architect](modules/architect/prd.md#when-it-runs) |
@@ -106,6 +107,7 @@ One branch and one pull request per change ([Branches](foundations/architecture/
 | `pedd view` | The spec as maps; `<kind> <id>` scopes it, `--watch`, `--format mermaid`, `--locale` |
 | `pedd draft tables` · `pedd draft entities` | The table of each entity that has none, and the entity of each table that is none, for a person to review ([the drafts](modules/views/data-model.md#the-drafts)) |
 | `pedd affected` | What this branch changed in the definition, the kind of development it is, and what is left to review ([the cycle](foundations/architecture/development.md)) |
+| `pedd compare` | Where the definition and the code differ, item by item, and what an agent or a person must look at ([ARCH-36](foundations/architecture/comparison.md)) |
 | `pedd status` | Where the definition stands, item by item, and the next step; requirements by status, criteria without a test |
 | `pedd branch` | Creates a change's branch from the right base |
 | `pedd step start <stage>` · `deliver` · `pass` · `reject` | A step's clock, stamped by the tool ([steps](foundations/domain/trace-event.md#steps)) |

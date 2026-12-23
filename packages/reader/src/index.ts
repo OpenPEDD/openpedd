@@ -23,6 +23,8 @@ export type {
 export { isOldMapFile, MAP_FILES, PROCESS_MARKS, readBusinessMap, USE_CASE_KINDS } from './model/business-map.js';
 export type { ChangeSource } from './model/changes.js';
 export { changeIds, isChangeId, nextChangeId } from './model/changes.js';
+export type { Comparison, ItemCompared } from './model/comparison.js';
+export { COMPARISONS, isRoute, readComparison, routeOf } from './model/comparison.js';
 export type { Agreement, Definition, DefinitionInput, DefinitionItem } from './model/definition.js';
 export { DEFINITION_STATUSES, ITEM_STATES, readDefinition, writeDefinition } from './model/definition.js';
 export type { DefiningStage, Delivery, Derivation } from './model/derivations.js';
@@ -58,6 +60,7 @@ export { readUseCases, sizeChange, sizeOf, USE_CASE_POINTS } from './model/use-c
 export type { BranchSource, Loose, Matrix, View, ViewEdge, ViewEmpty, ViewNode, ViewSources } from './views/common.js';
 export type { DiffInput, KindDiff, ViewsDiff } from './views/diff.js';
 export { diffViews } from './views/diff.js';
+export { localesOf } from './views/glossary.js';
 export type { ViewsData } from './views/index.js';
 export { firstView, KINDS, renderViews, scopeView, toMermaid, VIEWS_FORMAT, viewData } from './views/index.js';
 export type { MermaidInput } from './views/mermaid.js';
@@ -68,4 +71,4 @@ export type { OpenAt, RenderViewsOptions } from './views/render.js';
 export type { Scope, ScopeInput } from './views/scope.js';
 export type { Approval, ApprovedIn, Owner, Piece as StagePiece, PieceState, Stage, StageRead, StageState, Stages } from './views/stages.js';
 export { PIECE_STATES, readStages, STAGE_STATES, STAGES } from './views/stages.js';
-export const VERSION = '0.30.0';
+export const VERSION = '0.31.0';

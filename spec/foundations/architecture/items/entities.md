@@ -2,7 +2,7 @@
 title: Entities
 description: An item of Domain · what is kept, and the states each thing goes through
 owner: Kevin
-version: "1.3"
+version: "1.4"
 updated: "2026-12-22"
 ---
 
@@ -86,7 +86,7 @@ Its relations, its module, the PRDs that use it, who may act on it and its table
 | Found | By |
 |---|---|
 | A state with no way in, or a transition to a state that does not exist | `verify`, reading |
-| An entity with no example, or a field with no `Personal` answer | **To build:** `pedd check`, warns |
+| An entity with no example, or a field with no `Personal` answer | `pedd check`, `complete`: a warning ([`DEC-76`](../../../decisions/DEC-76-compared-by-item.md)), once one of them answers it |
 | A difference with the code | [`pedd view data-model`](data.md#checks), shown |
 
 ## The view [#the-view]

@@ -3,7 +3,7 @@ name: build
 description: Build one task of an OpenPEDD change - read only its context pack, make its red tests pass in small steps, anchor the code to the IDs it implements, run the pipeline's checks, record what could not be built as written, and commit the task once with its Spec section. With screens, wire the design's mockup to the real data through its seam and measure it again against what the design merged. Use when a task of a change is ready to build ("build task 1.2", "/build", "implementá la tarea", "conectá el backend de esta pantalla"). One task per session; never the next one in the same context.
 ---
 
-<!-- Source: OpenPEDD spec build PRD v1.19, DEC-50, ARCH-06, ARCH-11, ARCH-23, ARCH-25 v1.3, RULE-13, RULE-14, RULE-21, RULE-33 v1.0 and DEC-36. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec build PRD v1.19, DEC-50, ARCH-06, ARCH-11, ARCH-23, ARCH-25 v1.3, ARCH-36 v1.0, RULE-13, RULE-14, RULE-21, RULE-33 v1.0 and DEC-36. Change those first, then this file. -->
 
 # Build: one task, one pack, until its tests pass
 
@@ -57,6 +57,7 @@ once installed; run every command from the project's root):
 
 1. **The pipeline's checks** on what you touched: lint, types, the tests, the fitness functions, and every cheap check the project has. The full pipeline runs once, at the end of the change.
 2. **Edits to the spec** on the change's branch: a product gap is an `assumption` (RULE-13); the spec that cannot be met is a `deviation`. Each one goes in the PR's `Spec` section with what backs it (the ID or file, or `guess`) and what changes if it is rejected (RULE-10).
+   **Something new goes where it is decided** (ARCH-36): a word a person reads or a name in the code → the `Glossary`, with its label in each language, then every language file and the code; a datum or a state → Entities; a condition → Rules or the PRD; an action → Permissions; a piece → the Design System; a screen → Screens; a service → System and Integrations.
 3. **One commit for the task**, its ID first: `feat(<area>): 1.2 <what it does>`, and in the body:
 
    ```

@@ -585,10 +585,13 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
   // on tables whose `Owner` names no person, or no group.
   if (perms)
     for (const a of perms.actions) {
-      const on = (acts?.get(a)?.tables ?? []).map((t) => owners?.get(t)).filter((o): o is Owner => !!o?.parts.length);
-      const has = {
-        own: on.some((o) => o.parts.some((x) => /^person$/i.test(x.kind))),
-        'own unit': on.some((o) => o.parts.some((x) => !PLAIN.test(x.kind))),
+      const on = (acts?.get(a)?.tables ?? [])
+        .map((t) => ({ t, o: owners?.get(t) }))
+        .filter((x): x is { t: string; o: Owner } => !!x.o?.parts.length && !x.o.parts.every((p) => /^shared$/i.test(p.kind)));
+      // The tables where the scope says nothing: one is enough for rows nobody is said to own (DEC-76).
+      const off = {
+        own: on.filter(({ o }) => !o.parts.some((x) => /^person$/i.test(x.kind))).map(({ t }) => t),
+        'own unit': on.filter(({ o }) => !o.parts.some((x) => !PLAIN.test(x.kind))).map(({ t }) => t),
       };
       const why = new Map<string, string[]>();
       for (const r of perms.roles) {
@@ -597,8 +600,8 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
         const message =
           v === 'own unit' && /^everywhere$/i.test(held?.get(r)?.text ?? '')
             ? '`own unit`, in a role held everywhere and in no group'
-            : on.length && !has[v]
-              ? `\`${v}\`, and no table it acts on says which ${v === 'own' ? 'person' : 'group'} owns its rows`
+            : off[v].length
+              ? `\`${v}\`, and ${off[v].length === on.length ? 'no table it acts on' : off[v].join(', ')} ${off[v].length === on.length || off[v].length === 1 ? (off[v].length === on.length ? 'says' : 'does not say') : 'do not say'} which ${v === 'own' ? 'person' : 'group'} owns its rows`
               : null;
         if (message) (why.get(message) ?? why.set(message, []).get(message)!).push(r);
       }

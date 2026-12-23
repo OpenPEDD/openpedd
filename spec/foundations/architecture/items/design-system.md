@@ -2,7 +2,7 @@
 title: Design System
 description: An item of Product · which pieces every screen is built with
 owner: Kevin
-version: "1.3"
+version: "1.4"
 updated: "2026-12-22"
 ---
 
@@ -57,7 +57,7 @@ Decided by Kevin ([`DEC-66`](../../../decisions/DEC-66-six-items.md)).
 | Found | By |
 |---|---|
 | A piece with a state that has no story | `scan-pieces`, today |
-| Two pieces that do the same | **To build:** `verify`, a warning |
+| Two pieces that do the same | An agent, in `verify` ([`ARCH-36`](../comparison.md#items)) |
 
 ## The view [#the-view]
 

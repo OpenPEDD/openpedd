@@ -3,6 +3,7 @@ import { affectedCommand } from './affected.js';
 import { branchCommand } from './branch.js';
 import { checkCommand } from './check.js';
 import type { Command } from './command.js';
+import { compareCommand } from './compare.js';
 import { draftCommand } from './draft.js';
 import { initCommand } from './init.js';
 import { installCommand } from './install.js';
@@ -20,6 +21,7 @@ export const COMMANDS: Command[] = [
   viewCommand,
   draftCommand,
   affectedCommand,
+  compareCommand,
   statusCommand,
   initCommand,
   branchCommand,

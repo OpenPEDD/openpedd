@@ -2,8 +2,8 @@
 title: Brand
 description: An item of Product · how the product is recognized, and how it speaks
 owner: Kevin
-version: "1.1"
-updated: "2026-12-20"
+version: "1.2"
+updated: "2026-12-22"
 ---
 
 # Brand
@@ -52,7 +52,7 @@ The [Brand Guidelines](../../brand/README.md) hold all of it; this item asks for
 
 | Found | By |
 |---|---|
-| A field missing, and not `pending` | **To build:** `pedd check`, a warning |
+| A field missing, and not `pending` | `pedd check`, `complete`: a warning ([`DEC-76`](../../../decisions/DEC-76-compared-by-item.md)) |
 | A color or a font on screen that the brand does not hold | `brand-check`, today |
 
 ## The view [#the-view]
