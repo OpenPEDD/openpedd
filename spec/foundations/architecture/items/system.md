@@ -2,8 +2,8 @@
 title: System Structure
 description: An item of Architecture · which parts the system has inside, and how they connect
 owner: Kevin
-version: "1.1"
-updated: "2026-12-21"
+version: "1.2"
+updated: "2026-12-23"
 ---
 
 # System Structure
@@ -26,7 +26,7 @@ Each at its [level](../definition-map.md#levels).
 |---|---|---|
 | Decision | Which blocks there are and how they connect. Decided by: the team | `answered` |
 | Source | [Goal](goal.md), [Processes](processes.md), [General Requirements](general-requirements.md), [Modules](modules.md), and the team | `answered` |
-| Transformation | It starts from [our base](#base). Each module, general requirement and restriction of the goal is tried on it; what does not fit changes a block, with its `ADR` | `answered` |
+| Transformation | It starts from [our base](#base), [researched](../../../modules/architect/prd.md#research) once the other parts are settled. Each module, general requirement and restriction of the goal is tried on it; what does not fit changes a block, with its `ADR` | `answered` |
 | Standard | [The form](#the-form), and [when something is a block or a connection](#criteria) | `answered` |
 | View | One drawing: a box per block, an arrow per connection, the outside systems beyond the border | `answered` |
 | Freshness | A module, a provider or a restriction of the goal changes, or the code gains a block. `architect` edits it; `verify` compares it with the code | `answered` |

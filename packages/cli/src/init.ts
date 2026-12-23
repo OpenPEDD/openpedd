@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ITEMS } from '@openpedd/reader';
 import { backup, stampOf } from './lib/backup.js';
 import { PeddError } from './lib/errors.js';
 import { gitOut } from './lib/git.js';
@@ -55,6 +56,8 @@ export interface InitReport {
   /** The folder git runs hooks from, once init pointed it there (DEC-54); null when it did not. */
   hooks: string | null;
   next: 'map' | 'specify' | null;
+  /** What the product has to define, by part and in order (FR-WSP-20). */
+  define: { part: string; items: string[] }[];
   /** Who holds each role (FR-WSP-18), the roles the product needs (FR-WSP-17), and those nobody holds. */
   team: { members: Member[]; recommended: Recommended[]; uncovered: Recommended[] };
   dryRun: boolean;
@@ -443,6 +446,7 @@ export async function init(opts: InitOptions, ask: Ask | null): Promise<InitRepo
     branch: null,
     hooks: null,
     next: null,
+    define: [],
     team: { members: [], recommended: [], uncovered: [] },
     dryRun: Boolean(opts.dryRun),
     diff: [],
@@ -621,6 +625,10 @@ export async function init(opts: InitOptions, ask: Ask | null): Promise<InitRepo
     { step: 'skills, judges and MCP (step 9)', why: 'a later slice: pedd install, for skills and agents, is on its way in its own change' },
   );
   report.next = newProduct ? 'specify' : 'map';
+  report.define = (['Business', 'Domain', 'Product', 'Architecture'] as const).map((part) => ({
+    part,
+    items: ITEMS.filter((i) => i.part === part && !i.record).map((i) => i.name),
+  }));
 
   // Write, or show what would be written (FR-WSP-08, FR-WSP-09, FR-WSP-12).
   report.written = writes.map((w) => ({ path: w.path, action: w.action }));
@@ -778,6 +786,11 @@ export function reportText(r: InitReport): string[] {
       '  And in either case, the merge method and the head branches:',
       `    ${c.settings}`,
     );
+  }
+  if (r.define.length) {
+    out.push('', `What to define (${r.define.flatMap((d) => d.items).length} items, in this order; Architecture last, knowing the rest):`);
+    for (const d of r.define) out.push(`  ☐ ${d.part}: ${d.items.join(' · ')}`);
+    out.push('  pedd status says what is missing and the next step, at any moment.', '');
   }
   out.push(`Next step: ${r.next === 'map' ? '/specify --map, to read the code into the spec' : '/specify, to define the product'}.`);
   return out;

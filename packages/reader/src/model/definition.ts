@@ -56,7 +56,7 @@ export interface DefinitionInput {
 }
 
 export const DEFINITION_STATUSES = ['draft', 'confirmed', 'agreed'];
-export const ITEM_STATES = ['answered', 'assumed', 'deferred', 'missing'];
+export const ITEM_STATES = ['answered', 'assumed', 'deferred', 'missing', 'not applicable'];
 const KNOWN = ['status', 'agreed', 'prds'];
 
 const escapeCell = (s: unknown): string =>
@@ -73,7 +73,7 @@ function itemsTable(text: string): { start: number; end: number; rows: Definitio
     const item = header.indexOf('item'),
       state = header.indexOf('state');
     if (item < 0 || state < 0) continue;
-    const words = header.findIndex((h) => /words/.test(h));
+    const words = header.findIndex((h) => /words|^answer$/.test(h));
     let j = i + 2;
     const rows: DefinitionItem[] = [];
     for (; j < lines.length && lines[j].startsWith('|'); j++) {

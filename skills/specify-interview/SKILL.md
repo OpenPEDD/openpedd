@@ -3,7 +3,7 @@ name: specify-interview
 description: Interview a client, usually not technical, until what they want built is defined. Use when someone wants to define a new product, a new module or a request in a conversation ("I want an app that…", "we need a module for…", "quiero pedir…"), or asks to resume a definition in progress. Asks only what is missing, a few questions per turn, counts how complete the definition is, and ends with a short summary the client confirms. Leaves the notes that /specify writes the PRD from; it never writes the spec itself.
 ---
 
-<!-- Source: OpenPEDD spec ARCH-18 (guided definition) v1.11, ARCH-24 (the map of a definition) v3.4, DEC-52 v1.0, DEC-30 v1.0, DEC-31 v1.4, DEC-58 v1.0, DEC-59 v1.0, DEC-61 v1.0, ARCH-21 v1.3, DEC-20 v1.0 and DEC-21 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec ARCH-18 (guided definition) v1.13, ARCH-24 (the map of a definition) v3.9, ARCH-37 (the definition checklist) v1.0, DEC-79 v1.0, DEC-52 v1.0, DEC-30 v1.0, DEC-31 v1.4, DEC-58 v1.0, DEC-59 v1.0, DEC-61 v1.0, ARCH-21 v1.3, DEC-20 v1.0 and DEC-21 v1.0. Change those first, then this file. -->
 
 # Guided definition interview
 
@@ -108,7 +108,9 @@ Drop every item already answered by the spec or the code, and note where it was 
 - **Told, asked or proposed.** Note where each answer comes from: the client said it on their own (**told**), answered your question (**asked**), or accepted what you proposed (**proposed**). Never write a proposal as their words.
 - **No step for granted.** A step you deduced and nobody confirmed is *missing*. Ask it: *"After they pay, does someone check it, or does it end there?"*
 - **Contradictions.** If an answer contradicts an earlier one or what exists, say both in one line and ask which holds.
-- **Count.** Every three or four turns, and whenever asked, show it: *"9 of 14 · missing: payments, roles"*. An item nobody checked counts as missing.
+- **The list comes first.** On a branch, start with `pedd status DEV-nnn --write`: it lists everything to define. Mark what this does not touch as `not applicable`, each with its reason; for a request, keep only the items it touches.
+- **Count, and the next step.** When an item closes, every three or four turns, and whenever asked, run `pedd status DEV-nnn` and say it in plain words: *"9 of 14. Missing: payments and roles. Next, who may do what."* An item nobody checked counts as missing, and so does one with no answer written.
+- **How it is built comes last.** If they ask about it, or already have a provider, a budget or a law, note it under its item and say it is researched once the rest is settled.
 - The client may stop at any moment. Then tell them what is still missing, and save the definition as `in progress`.
 
 ## Notes, written as you go
@@ -143,7 +145,7 @@ updated: <date>
 <written at the end, below>
 ```
 
-From: **told**, **asked**, **proposed**, or the spec or code that already says it. States: **answered**, **assumed**, **deferred**, **missing**, and **team** for items the client is
+From: **told**, **asked**, **proposed**, or the spec or code that already says it. States: **answered**, **assumed**, **deferred** and **not applicable**, each with its answer or its reason; **missing**; and **team** for items the client is
 never asked (they do not count).
 
 ## Ending
@@ -157,7 +159,8 @@ When nothing is missing, or the client stops, write the summary, short, in the c
 
 Ask: *"Is this right? Reply OK, or tell me what to change."* A plain "OK" confirms what is listed;
 change only what they name. Then set `status: confirmed`, and tell the team, in one line, that the
-definition is ready for `/specify`, with the path of the notes and the list of Team items.
+definition is ready for `/specify`, with the path of the notes and the list of Team items. The architecture is the
+team's: `/architect-research`, once Business, Domain and Product are settled.
 
 ## Never
 

@@ -2,8 +2,8 @@
 title: Glossary
 description: What each thing is called, and the names no longer used
 owner: Kevin
-version: "1.45"
-updated: "2026-12-22"
+version: "1.46"
+updated: "2026-12-23"
 ---
 
 Every name used in the framework, with the one way to write it. Definitions live in the domain;
@@ -79,6 +79,7 @@ this page only names ([`RULE-01`](rules/writing.md#rule-01)).
 | Screen state: `initial` · `loading` · `empty` · `partial` · `populated` · `error` · `success` · `busy` · `disabled` · `no-permission` · `no-quota` · `offline` | Each condition a screen can reach, designed and checked | [`RULE-32`](rules/interface.md#rule-32) |
 | Development menu · URL contract · design sweep | The menu that opens every state in development; its URL parameters (`pedd-state`…); the script that opens every screen in every state, role, width and theme, planned in `design-sweep.json` | [design](../modules/design/prd.md) · [`ARCH-25`](architecture/screen-checks.md) |
 | Ramp · step job · `experimental` · `stable` · `deprecated` | A hue's steps by lightness, each with one use; a catalog piece's status | [`DEC-38`](../decisions/DEC-38-design-foundations.md) |
+| Definition checklist | What a product or a development has to define, each item settled or open, and the next step | [`ARCH-37`](architecture/checklist.md) |
 | Research study · `discovery` · `benchmark` · `/design-research` | A study with the people who use the product, run by people; it finds problems or measures | [`ARCH-26`](architecture/research.md) |
 | Interface finding | What a review or an audit of screens reports: where, the source it breaks, who it stops | [`ARCH-14`](architecture/review-lenses.md#interface-findings) |
 | `/brand` · `/design-brand` · `/design-catalog` · `/design-audit` · `Audit Report` | Making the brand; building the design system; documenting its pieces; measuring the screens that exist; what the audit leaves | [design](../modules/design/system.md#when-each-runs) |

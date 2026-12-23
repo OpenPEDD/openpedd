@@ -2,8 +2,8 @@
 title: Derivations
 description: ARCH-34 · The named steps that complete each item from others, who confirms each, and the three deliveries of a new project
 owner: Kevin
-version: "1.0"
-updated: "2026-12-22"
+version: "1.1"
+updated: "2026-12-23"
 ---
 
 # ARCH-34 · Derivations
@@ -11,7 +11,7 @@ updated: "2026-12-22"
 A **derivation** is a named step that takes data from some items and completes another. The 25 live in one place,
 `DERIVATIONS` of the [reader](reader.md); this table shows them, and a test keeps both the same
 ([`DEC-75`](../../decisions/DEC-75-derivations-and-impact.md)). What each item needs first, what is left to review when one changes
-and the next step of `pedd status` are read from it.
+and the next step of `pedd status`, of a product or [a development](checklist.md#next-step), are read from it.
 
 | # | Derivation | Uses | Completes | Decides | Confirms | Stage | Delivery |
 |---|---|---|---|---|---|---|---|

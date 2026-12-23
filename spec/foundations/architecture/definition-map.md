@@ -2,8 +2,8 @@
 title: The map of a definition
 description: ARCH-24 · The 19 items and 2 records a product is defined with, in four parts; the six questions each item answers, the level of each answer, and when something is an item
 owner: Kevin
-version: "3.8"
-updated: "2026-12-22"
+version: "3.9"
+updated: "2026-12-23"
 ---
 
 # ARCH-24 · The map of a definition
@@ -63,7 +63,7 @@ Asked in order; the first answer that fits decides.
 | 2 | Would it stay the same if rebuilt with another technology? | Yes | **Product** |
 | | | No | **Architecture** |
 
-The client confirms Business, Domain and Product; the team confirms Architecture.
+The client confirms Business, Domain and Product; the team confirms Architecture, which [opens last](checklist.md#architecture).
 
 ## When something is an item [#when-something-is-an-item]
 

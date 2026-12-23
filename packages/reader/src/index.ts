@@ -23,6 +23,8 @@ export type {
 export { isOldMapFile, MAP_FILES, PROCESS_MARKS, readBusinessMap, USE_CASE_KINDS } from './model/business-map.js';
 export type { ChangeSource } from './model/changes.js';
 export { changeIds, isChangeId, nextChangeId } from './model/changes.js';
+export type { Checklist, ChecklistItem } from './model/checklist.js';
+export { readChecklist, SETTLED_STATES, startChecklist } from './model/checklist.js';
 export type { Comparison, ItemCompared } from './model/comparison.js';
 export { COMPARISONS, isRoute, readComparison, routeOf } from './model/comparison.js';
 export type { Agreement, Definition, DefinitionInput, DefinitionItem } from './model/definition.js';
@@ -71,4 +73,4 @@ export type { OpenAt, RenderViewsOptions } from './views/render.js';
 export type { Scope, ScopeInput } from './views/scope.js';
 export type { Approval, ApprovedIn, Owner, Piece as StagePiece, PieceState, Stage, StageRead, StageState, Stages } from './views/stages.js';
 export { PIECE_STATES, readStages, STAGE_STATES, STAGES } from './views/stages.js';
-export const VERSION = '0.31.0';
+export const VERSION = '0.32.0';
