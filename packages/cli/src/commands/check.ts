@@ -3,11 +3,12 @@ import { resolve } from 'node:path';
 import type { Loose as LooseItem, Spec } from '@openpedd/reader';
 import { readSpec, viewData } from '@openpedd/reader';
 import { readFiles } from '@openpedd/reader/files';
+import { affectedBy } from '../affected.js';
 import { ALL, CHECKS, readLock, readTests, runChecks } from '../checks/index.js';
 import { Git, gitOut } from '../lib/git.js';
 import type { Workspace, WorkspaceData } from '../lib/workspace.js';
 import { parseYaml, readWorkspace } from '../lib/workspace.js';
-import { changedPaths, filesAt, schemaSources, viewSources } from '../sources.js';
+import { changedPaths, filesAt, heldInCode, schemaSources, viewSources } from '../sources.js';
 import type { Command, Io } from './command.js';
 import { green, options, red, yellow } from './command.js';
 
@@ -74,11 +75,7 @@ async function check(args: string[], { cwd, out, err }: Io): Promise<number> {
   const locked = only.includes('locked') ? readLock(root) : null;
   const commits = only.includes('commits') ? commitsSince(root, against) : null;
   // What workspace.yaml `views` reads from the code is not missing in the spec (ENT-02).
-  const security = ws.data.views?.security;
-  const inCode = [
-    ...(security?.permissions ? ['roles', 'permissions'] : []),
-    ...(security?.policies || schemaSources(root, ws.data.views?.['data-model']).size ? ['data'] : []),
-  ];
+  const inCode = heldInCode(root, ws);
   const results = runChecks(model, {
     root,
     spec: ws.spec,
@@ -90,6 +87,7 @@ async function check(args: string[], { cwd, out, err }: Io): Promise<number> {
     locked,
     team: ws.data.team,
     commits,
+    affected: opts.against && only.includes('coverage') ? affectedBy(root, ws, against, model) : null,
     inCode,
   });
   if (opts.json) {

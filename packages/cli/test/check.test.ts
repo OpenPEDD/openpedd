@@ -142,8 +142,8 @@ test('pedd: an unknown flag, or a flag without its value, is a usage error', asy
 
 test('pedd: a command the spec names and this version does not build says why', async () => {
   const err: string[] = [];
-  assert.equal(await main(['status'], { out: () => {}, err: (s: string) => err.push(s), cwd: REPO }), 3);
-  assert.match(err[0], /pedd status is not built yet/);
+  assert.equal(await main(['doctor'], { out: () => {}, err: (s: string) => err.push(s), cwd: REPO }), 3);
+  assert.match(err[0], /pedd doctor is not built yet/);
 });
 
 test('pedd branch check from the command line, on a clone', async () => {

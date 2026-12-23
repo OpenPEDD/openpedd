@@ -2,7 +2,7 @@
 title: The map of a definition
 description: ARCH-24 · The 19 items and 2 records a product is defined with, in four parts; the six questions each item answers, the level of each answer, and when something is an item
 owner: Kevin
-version: "3.7"
+version: "3.8"
 updated: "2026-12-22"
 ---
 
@@ -44,7 +44,7 @@ where it is written now; nothing has moved.
 | [Initial Assessment](items/initial-assessment.md) | Business | How the work was done before the project: its processes, tools, pains and starting values | `foundations/business-map/initial-assessment.md` |
 | [Seed Data](items/seed-data.md) | Architecture | What is brought in from before, how it is transformed, and who validates it | Nowhere yet |
 
-The order in which items are filled comes from what each needs first: an item opens when its sources hold
+The order in which items are filled comes from what each needs first, read from the [derivations](derivations.md): an item opens when its sources hold
 their minimum, closes when it meets its criterion and someone confirms it, and reopens when a source changes. **`pedd check` warns, and
 never fails, when an item is written and one it needs first is not** (`items`): an older project still reads. It cannot
 tell a design system, a schema, a sign-in or an environment that lives only in the code, nor whether a record applies,

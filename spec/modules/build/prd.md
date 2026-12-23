@@ -2,8 +2,8 @@
 title: build
 description: Stage 4 · build·tests writes the tasks and the red tests from the criteria and locks them; build·code, in other sessions, makes them pass, one task, one pack
 owner: Kevin
-version: "1.20"
-updated: "2026-12-07"
+version: "1.21"
+updated: "2026-12-22"
 status: draft
 ---
 
@@ -25,7 +25,7 @@ and a person approves it at the merge ([`RULE-10`](../../foundations/rules/cycle
 
 | What | From |
 |---|---|
-| The approved spec in scope | `specify` |
+| The approved spec in scope, with nothing left to review: `pedd affected` passes ([`ARCH-35`](../../foundations/architecture/development.md#propagation)) | `specify` |
 | Its `ADR`s, sequences and data model, when it ran | `architect` |
 | The winning mockup, if anything visible changes | `design` |
 | Then, per task: the task with no open blockers, its context pack and its locked red tests | `build·tests` |
