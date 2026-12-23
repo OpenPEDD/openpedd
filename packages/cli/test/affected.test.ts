@@ -66,3 +66,40 @@ test('pedd status counts the items and says the next step (TRC F1)', async () =>
   assert.match(r.out, /The client confirms it · for the Business Summary, which unlocks the mockup/);
   assert.equal(JSON.parse((await run(work, 'status', '--json')).out).next.key, 'goal-definition');
 });
+
+const DEV = 'spec/changes/DEV-001/definition.md';
+const items = (...rows: string[]) => `${fm('DEV-001')}# DEV-001\n\n## Items\n\n| Item | State | Answer |\n|---|---|---|\n${rows.join('\n')}\n`;
+
+test('pedd status DEV-nnn says what a development has left to define, Architecture last (ARCH-37)', async () => {
+  const { work } = repo({
+    ...FILES,
+    [DEV]: items('| Goal | answered | Sell more |', '| Permissions: invoices | missing | |', '| System Structure | answered | A queue |'),
+  });
+  const r = await run(work, 'status', 'DEV-001');
+  assert.equal(r.code, 0);
+  assert.match(r.out, /DEV-001 · 2 of 3 items settled/);
+  assert.match(r.out, /Architecture · opens once Product is settled/);
+  assert.match(r.out, /Answered before the rest was: System Structure/);
+  assert.match(r.out, /Missing \(1\): Permissions\nNext: Permission Assignment/);
+  assert.doesNotMatch(r.out, /architect-research/);
+  write(work, {
+    [DEV]: items('| Goal | answered | Sell more |', '| Permissions | deferred | The partner decides |', '| System Structure | missing | |').replace(
+      /\n/g,
+      '\r\n',
+    ),
+  });
+  assert.match((await run(work, 'status', 'DEV-001')).out, /Next: System Design.*\n.*The team confirms it\n.*\/architect-research/);
+});
+
+test('pedd status DEV-nnn --write adds every item once, and never touches one that lists some (ARCH-37)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { work } = repo({ ...FILES, [DEV]: items() });
+  assert.equal((await run(work, 'status', 'DEV-001')).code, 2, 'it lists none, and says how to add them');
+  assert.match((await run(work, 'status', 'DEV-001', '--write')).out, /0 of 21 items settled[\s\S]*Next: Goal Definition/);
+  const once = readFileSync(join(work, DEV), 'utf8');
+  await run(work, 'status', 'DEV-001', '--write');
+  assert.equal(readFileSync(join(work, DEV), 'utf8'), once);
+  assert.equal((await run(work, 'status', 'DEV-002')).code, 2, 'not on this branch');
+  assert.equal((await run(work, 'status', '--write')).code, 2);
+});

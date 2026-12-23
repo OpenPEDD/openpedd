@@ -4,7 +4,7 @@ description: Every artifact of an OpenPEDD project — what it defines, where it
 owner: <owner>
 version: "1.5"
 updated: "2026-12-20"
-source: spec/foundations/artifacts.md@2.2
+source: spec/foundations/artifacts.md@2.3
 ---
 
 Every kind of artifact a project has, in one table. **Each one defines one thing, and only that.**
@@ -43,6 +43,7 @@ Git and the change's pull request are the record: who changed what, when and why
 | Artifact | Records | Lives in | ID | Written by | How |
 |---|---|---|---|---|---|
 | Change | One unit of work: one branch, one pull request, its definition | `changes/<DEV>/definition.md` | `DEV-nnn` | `specify` | [`ENT-06`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/domain/change.md) |
+| Architecture research | What the definition asks of the how, the options of each choice with their sources, and one recommendation per choice | `changes/<DEV>/architecture.md` | — | `architect` | [`architect`](https://github.com/openpedd/openpedd/blob/main/spec/modules/architect/prd.md#research) |
 | Research study | One study with people: its question, method, participants by ID, tasks, metrics and findings with their evidence; recordings and consent stay outside | `changes/<DEV>/research/` | — | `design` | [`ARCH-26`](https://github.com/openpedd/openpedd/blob/main/spec/foundations/architecture/research.md) |
 | Detected stack | The technologies in the code, each with the file that proves it | `.pedd/stack.json` | — | The CLI | [`DEC-12`](https://github.com/openpedd/openpedd/blob/main/spec/decisions/DEC-12-stack-derived.md) |
 | Install manifest | Each file the framework installed, and its hash | `.pedd/manifest.json` | — | The CLI | [workspace](https://github.com/openpedd/openpedd/blob/main/spec/modules/workspace/prd.md) |

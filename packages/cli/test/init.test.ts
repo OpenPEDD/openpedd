@@ -460,6 +460,7 @@ test("pedd init prints the base's protection and runs none of it: merge commits 
     branch: 'dev',
     hooks: null,
     next: 'specify',
+    define: [],
     team: { members: [], recommended: [], uncovered: [] },
     dryRun: false,
     diff: [],
@@ -488,4 +489,12 @@ test('pedd init prints a ruleset first, for a public repository: the same rules,
   assert.equal(rule(one, 'required_linear_history'), undefined);
   const team = JSON.parse(protectionCommands('dev', 3).ruleset.match(/^echo '(.*)' \|/)![1]);
   assert.equal(rule(team, 'pull_request').parameters.required_approving_review_count, 1);
+});
+
+test('the report lists what the product has to define, Architecture last (FR-WSP-20.AC1)', async () => {
+  const r = await init(mkdtempSync(join(tmpdir(), 'pedd-define-')), ['--yes']);
+  assert.match(
+    r.out,
+    /What to define \(19 items[\s\S]*☐ Business: Goal · Roles · Processes\n[\s\S]*☐ Architecture: System Structure[^\n]*\n {2}pedd status says what is missing/,
+  );
 });

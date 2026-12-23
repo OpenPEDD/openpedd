@@ -2,8 +2,8 @@
 title: Artifacts
 description: Every artifact of an OpenPEDD project — what it defines, where it lives, who writes it and how
 owner: Kevin
-version: "2.2"
-updated: "2026-12-20"
+version: "2.3"
+updated: "2026-12-23"
 ---
 
 Every kind of artifact a project has, in one table. **Each one defines one thing, and only that.**
@@ -42,6 +42,7 @@ Git and the change's pull request are the record: who changed what, when and why
 | Artifact | Records | Lives in | ID | Written by | How |
 |---|---|---|---|---|---|
 | Change | One unit of work: one branch, one pull request, its definition | `changes/<DEV>/definition.md` | `DEV-nnn` | `specify` | [`ENT-06`](domain/change.md) |
+| Architecture research | What the definition asks of the how, the options of each choice with their sources, and one recommendation per choice | `changes/<DEV>/architecture.md` | — | `architect` | [`architect`](../modules/architect/prd.md#research) |
 | Research study | One study with people: its question, method, participants by ID, tasks, metrics and findings with their evidence; recordings and consent stay outside | `changes/<DEV>/research/` | — | `design` | [`ARCH-26`](architecture/research.md) |
 | Detected stack | The technologies in the code, each with the file that proves it | `.pedd/stack.json` | — | The CLI | [`DEC-12`](../decisions/DEC-12-stack-derived.md) |
 | Install manifest | Each file the framework installed, and its hash | `.pedd/manifest.json` | — | The CLI | [workspace](../modules/workspace/prd.md) |

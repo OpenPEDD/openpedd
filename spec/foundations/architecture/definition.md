@@ -2,8 +2,8 @@
 title: Guided definition
 description: ARCH-18 · The minimum each scope needs to be defined, who answers each item, and the conversation that fills it until it is complete
 owner: Kevin
-version: "1.12"
-updated: "2026-12-22"
+version: "1.13"
+updated: "2026-12-23"
 ---
 
 # ARCH-18 · Guided definition
@@ -81,8 +81,8 @@ off.
 2. **The scope**: a product, a module or a request, and its conditions.
 3. **Computes the map**, and drops what is already answered: by the spec, citing the ID; by the code, citing the file ([`RULE-21`](../rules/cycle.md#rule-21)).
 4. **Asks** as [`DEC-20`](../../decisions/DEC-20-definition-chat.md) says: two or three questions per turn, one topic, each with its options, a recommendation and why it matters, in the client's words ([`RULE-20`](../rules/cycle.md#rule-20)). What switches other items on or off goes first.
-5. **Writes as it goes**, to the [request](../domain/request.md) while it is one, in the Cloud or in its issue; and to `changes/<DEV>/definition.md` on the branch when a team defines a development with none ([`ARCH-21`](requests.md)): each item with its state (answered, assumed, deferred, missing) the client's own words, and where it comes from: **told** (said on their own), **asked** (the answer to a question) or **proposed** (the agent's, accepted). A step nobody confirmed is *missing*, never *answered*. A restart resumes from it.
-6. **Shows the count** every few turns: *9 of 14 · missing: payments, roles*.
+5. **Writes as it goes**, to the [request](../domain/request.md) while it is one, in the Cloud or in its issue; and to `changes/<DEV>/definition.md` on the branch when a team defines a development with none ([`ARCH-21`](requests.md)): each item with [its state](checklist.md#settled) the client's own words, and where it comes from: **told** (said on their own), **asked** (the answer to a question) or **proposed** (the agent's, accepted). A step nobody confirmed is *missing*, never *answered*. A restart resumes from it.
+6. **Shows the count and the next step** when an item closes, and every few turns: *9 of 14 · missing: payments, roles* ([`ARCH-37`](checklist.md#next-step)).
 7. **Ends** when nothing is missing, or when the client stops and is told what is. The summary keeps what the client said apart from what was assumed and what was deferred; the client confirms it.
 8. **Hands over**: `/specify` writes the PRD or its edit from the notes, the `spec-judge` runs, and the product engineer answers the Team items.
 
