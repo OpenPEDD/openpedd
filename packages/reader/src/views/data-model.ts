@@ -35,7 +35,7 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
     out: Loose[] = [];
   const met = meet(c, schema);
   const here = { at: schema.path, line: 1 };
-  for (const { table: t, is, entity } of met) {
+  for (const { table: t, is, entities } of met) {
     const id = `table:${t.id}`;
     nodes.push({
       id,
@@ -43,7 +43,7 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
       label: t.id,
       group: 'tables',
       ...here,
-      is: entity ? entity.id : is === 'unknown' ? null : is,
+      is: entities.length ? entities[0].id : is === 'unknown' ? null : is,
       protection: t.guarded === null ? null : t.guarded ? 'row-level security' : 'none',
       fields: t.columns.map((x) => {
         const fk = t.foreignKeys.find((f) => f.columns.includes(x.name));
@@ -67,8 +67,9 @@ export function build(model: Spec, sources: ViewSources): { view: View; loose: L
         ...here,
       });
     }
-    if (entity) {
-      nodes.push({ id: entity.id, type: 'entity', label: entity.name, group: 'entities', at: at(entity.path, null), line: entity.line });
+    for (const entity of entities) {
+      if (!nodes.some((n) => n.id === entity.id))
+        nodes.push({ id: entity.id, type: 'entity', label: entity.name, group: 'entities', at: at(entity.path, null), line: entity.line });
       edges.push({ from: id, to: entity.id, type: 'is', ...here });
     }
     if (is === 'unknown')

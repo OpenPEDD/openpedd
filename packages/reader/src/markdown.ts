@@ -59,18 +59,21 @@ export interface FrontmatterProblem {
 /** Drops fenced code blocks, so a heading or a table inside one is not read. */
 export const stripCode = (md: Text): string => (md || '').replace(FENCE, '');
 
+/** A heading in two: its words, and the anchor written at its end. Read from the end, so a long line stays cheap. */
+const splitAnchor = (heading: string): { words: string; anchor?: string } => {
+  const s = heading.trimEnd();
+  const at = s.endsWith(']') ? s.lastIndexOf('[#') : -1;
+  const anchor = at < 0 ? '' : s.slice(at + 2, -1);
+  return anchor && !anchor.includes(']') ? { words: s.slice(0, at), anchor } : { words: heading };
+};
+
 /** A heading's text without its explicit anchor: `## The file [#the-file]` → `The file`. */
-export const headingText = (line: string): string =>
-  line
-    .replace(/^#+\s+/, '')
-    .replace(/\s*\[#[^\]]+\]\s*$/, '')
-    .trim();
+export const headingText = (line: string): string => splitAnchor(line.replace(/^#+\s/, '')).words.trim();
 
 /** The slug GitHub gives a heading, the anchor when it names none. */
 export const slug = (heading: string): string =>
-  heading
-    .replace(/\[#[^\]]+\]\s*$/, '')
-    .toLowerCase()
+  splitAnchor(heading)
+    .words.toLowerCase()
     .replace(/[`*_]/g, '')
     .replace(/[^\p{L}\p{N}\s-]/gu, '')
     .trim()
@@ -272,10 +275,11 @@ export function readDoc(path: string, text: Text): Doc {
       continue;
     }
     if (fenced) continue;
-    const h = l.match(/^(#+)\s+(.*)$/);
+    const h = l.match(/^(#+)\s(.*)$/);
     if (h) {
-      const explicit = h[2].match(/\[#([^\]]+)\]\s*$/)?.[1];
-      under = { level: h[1].length, text: headingText(l), anchor: explicit || slug(h[2]), line: i + 1 };
+      const said = h[2].trim();
+      const explicit = splitAnchor(said).anchor;
+      under = { level: h[1].length, text: headingText(l), anchor: explicit || slug(said), line: i + 1 };
       headings.push(under);
       continue;
     }

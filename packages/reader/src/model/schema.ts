@@ -41,7 +41,7 @@ export interface Table {
   policies: TablePolicy[];
   /** Whether the database filters its rows; null when what the ORM keeps does not say. */
   guarded: boolean | null;
-  /** What its comment says it is: `ENT-nn` or `system`. */
+  /** What its comment says it is: `ENT-nn`, or `ENT-nn, ENT-nn` when it keeps several, or `system`. */
   comment: string | null;
 }
 export interface Schema {
