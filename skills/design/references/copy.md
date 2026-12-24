@@ -2,7 +2,8 @@
 
 **`Voice & Tone` says how the product sounds; the `Glossary` says what each thing is called. This
 file says how each piece of interface text is written.** Read the two first: a word on screen that is
-not in the `Glossary` is a delta to it (design PRD), and a tone the product does not use is a finding.
+not in the `Glossary` is a delta to it (design PRD), and a tone the product does not use is a finding. **With no `Voice & Tone`, or on what it leaves open, the
+tone is neutral and professional** (DEC-80), as [below](#neutral-and-professional).
 Copy is written in the base locale, English (DEC-21), as keys, never in code.
 
 ## Before writing a word
@@ -10,6 +11,18 @@ Copy is written in the base locale, English (DEC-21), as keys, never in code.
 1. **Name things with the `Glossary`'s words**, the ones the person uses. One thing, one word, on every screen: "invoice" everywhere, never "bill" on one screen and "invoice" on the next.
 2. **Write the job, then cut.** The first draft says what the person needs to know or do; the second removes every word that does not change what they do.
 3. **Front-load.** The word that decides goes first: people scan the first two words of a line.
+
+## Neutral and professional
+
+It names the thing and the action, and nobody is talking. In a language with regional forms, the one every country reads the same.
+
+| Write | Not |
+|---|---|
+| "Add member" | "Bring someone in" |
+| "Pending approval from Finance" | "Finance still has to say yes" |
+| "Roles updated" | "Done, you changed their roles" |
+| "Reason" (a field) | "Why are they leaving?" |
+| "No documents" | "There's nothing here yet" |
 
 ## Each piece
 

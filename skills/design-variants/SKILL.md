@@ -3,7 +3,7 @@ name: design-variants
 description: Decide the big pieces, set the seam, and design two or three options for a change's key screens in Claude Design, from the product's own catalog, tokens and test data, then build the winner in code. Steps 3 to 5 of OpenPEDD's design stage. Use once the screen and state inventory exists, when someone asks for "options", "variantes", "diseñá esta pantalla", "a new screen for this requirement", or to turn a requirement into a layout. Every new or improved screen is designed in Claude Design before any code; reuses existing patterns before creating any; builds accessible from the start.
 ---
 
-<!-- Source: OpenPEDD spec design PRD v1.19 (steps 3 to 5), A style across the product v1.0, RULE-32 v1.0, RULE-48 to RULE-50 v1.0, RULE-33 v1.0, MKT-23 v1.0, DEC-37 v1.0 and DEC-74 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec design PRD v1.20 (steps 3 to 5), A style across the product v1.0, RULE-32 v1.0, RULE-48 to RULE-50 v1.0, RULE-33 v1.0, MKT-23 v1.0, DEC-37 v1.0 and DEC-74 v1.0. Change those first, then this file. -->
 
 # Design variants: options from the catalog
 
@@ -53,7 +53,7 @@ the person picks.
 
 1. **In code, on the change branch**, made of catalog pieces and tokens (no raw value, no arbitrary class), on the `Test Data` through the seam, keyboard-operable, labelled and with contrast from the first commit, following the product's existing pattern wherever one exists.
 2. **Check it.** Run [../design/scripts/scan-styles.ts](../design/scripts/scan-styles.ts) and [../design/scripts/scan-pieces.ts](../design/scripts/scan-pieces.ts) over the files you touched: any raw color or arbitrary value, any local variant of a catalog piece and any raw element the catalog replaces is fixed, or explained in its delta. Open it at the narrowest and widest width beside its board.
-3. The person adjusts it with small prompts, with the product running; each round is one commit.
+3. The person adjusts it with small prompts, with the product running; each round is one commit, with what it changes in the requirements and in the entities' states written in it, as [the stage](../design/SKILL.md#the-steps) says (DEC-80).
 4. **A style for the whole product** (the picked option changes how every screen looks, not only these): before more code, the **rollout list** in the change's issue, one row per route with how it takes the style and each "no" with why; then the boards of every screen, the shared part first and one session per area, as [the style](../../spec/modules/design/style.md#building-it-with-agents) splits it; each screen's board as its `reference` in the sweep's plan, and **Against the design** clean at 390 and 1280, light and dark, or each difference named. Each choice the design did not make is an `assumption` delta (RULE-50).
 
 ## Never

@@ -19,6 +19,7 @@ the person and `build` can open each one without inventing data.
 ## Steps
 
 1. **The development menu.** One menu, rendered only in development, with: a state selector per screen of the inventory; a switch that makes **every write fail**; a slow network. A state is reached through the seam (the seam returns empty, partial, an error or a delay), never by a flag inside the screen.
+   A state of a record that the inventory shows and its entity's `States` lacks, or the other way round, is written in the entity now, with its transitions (DEC-80).
 2. **Its URL contract**, so a script reaches every state without clicking. In development only, the menu also reads these parameters, and once the state is on screen it sets `<html data-pedd-state="<state>">`:
 
    | Parameter | Does |
