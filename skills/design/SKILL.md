@@ -3,7 +3,7 @@ name: design
 description: Run the design stage of an OpenPEDD change. Turns the approved flows, requirements and copy into screens built in code with the product's own components, in every state each screen can reach, then closes them (mobile, skeletons, writes, refactor, copy, the whole product against the base) and leaves the deltas for design-merge. Use when a change with screens reaches design ("design DEV-044", "diseñá las pantallas", "/design"), when someone asks which design skill or reference a UI task needs, or before building any screen in a project that uses OpenPEDD. Each step is its own skill; this one keeps their order, their preconditions and what each reads.
 ---
 
-<!-- Source: OpenPEDD spec design PRD v1.19, ARCH-26 v1.1, RULE-32 v1.0, RULE-33 v1.0, ARCH-14 v1.4, ARCH-25 v1.6, ARCH-31 v1.1, ARCH-28 v1.0, RULE-42 to RULE-53 v1.0, ARCH-29 v1.0, MKT-23 v1.0, DEC-37 v1.0 and DEC-74 v1.0. Change those first, then this file. -->
+<!-- Source: OpenPEDD spec design PRD v1.20, ARCH-26 v1.1, RULE-32 v1.0, RULE-33 v1.0, ARCH-14 v1.4, ARCH-25 v1.6, ARCH-31 v1.1, ARCH-28 v1.0, RULE-42 to RULE-53 v1.0, ARCH-29 v1.0, MKT-23 v1.0, DEC-37 v1.0, DEC-74 v1.0 and DEC-80 v1.0. Change those first, then this file. -->
 
 # Design: the stage
 
@@ -35,6 +35,17 @@ step it launched, and you follow that step's skill (RULE-24).
 **Step 1, walking what exists.** Open each screen the scope touches and compare it, screen by
 screen, with the PRD and any reference. One row per gap, with your proposal. Two sources that
 contradict each other are asked about before building, in the same sheet (RULE-26).
+
+**Every round, as it happens** (DEC-80). A change the person asks for on a screen is not done until, in the same commit:
+
+| What changed | Is written in |
+|---|---|
+| What the product does: an action, a field, a step, a rule | The `FR` it adds, changes or withdraws, with its criterion |
+| How well it does it: speed, access by keyboard or touch, tone | An `NFR`, unless `Quality Standards` already says it |
+| **A state**: new, renamed, gone, or reached another way | The entity's `States` and `Transitions`, with the action that fires it; its name on screen, in the `Glossary`. The state diagrams are drawn from there. For each state, also what can be done while in it |
+| Any of them, and what is looks only | One line in the definition's `## What the design changed`: the change, and where it went |
+
+Tell the person in a line what was written, by what it says and not by its ID (RULE-20).
 
 **Steps 10 to 13.** Everything the design changed in what the PRD says (a step too many, a missing
 field, a state that was not there, copy that does not work) is a `proposal` delta with its reason. A
@@ -100,6 +111,7 @@ They hold in every step. When two pull apart, the one higher in the table wins.
 |---|---|---|
 | The project's stack and conventions win | `Architecture Rules` and the patterns already in the code win over any reference here | RULE-21 |
 | Designed before it is coded | Every new or improved screen is designed in Claude Design and picked there before any code; without Claude Design, the agent says so and designs in code. **The canvas is never evidence**: what is measured is the browser, so the canvas's own "do not verify" holds for the drawing, never for the screen | design PRD, step 5 |
+| The spec keeps up with the screen | A change made on the mockup is written in its requirement, and a state in its entity, in the same round | DEC-80 |
 | Every state it can reach | A screen is not done in its ideal state: empty, partial, error and no permission are designed too | RULE-32 |
 | It holds still | The loading state is the loaded one at its size, drawn by the same components; the bars are decided before paint; a tap answers at once; the list only grows down | RULE-48, RULE-49, [frontend.md](references/frontend.md#holding-still) |
 | A drawer before a page; navigation shows where it went | Creating or editing what belongs to a screen is a drawer over it, with its address; a page only for long work or a list that grows. A detail enters from the right, Back from the left, a destination rises; the first load does not move | RULE-51 to RULE-53, [frontend.md](references/frontend.md#drawers-and-motion) |
@@ -116,7 +128,7 @@ They hold in every step. When two pull apart, the one higher in the table wins.
 
 ## Never
 
-- Write the spec. Every change to it is a `proposal` delta (RULE-10).
+- Change the spec out of sight. Every change to it is a `proposal` delta (RULE-10), written in its round, never kept for the end.
 - Code a new or improved screen before its design was picked in Claude Design.
 - Design only the screen with data, or judge a screen by its screenshot alone.
 - Invent data. The mockup runs on the `Test Data`, through the seam.
